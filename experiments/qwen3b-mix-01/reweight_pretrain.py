@@ -56,7 +56,10 @@ POS_LABELS = {EMO_JOY}
 NEG_LABELS = {EMO_SADNESS, EMO_ANGER, EMO_FEAR}  # `love`/`surprise` dropped: ambiguous valence
 
 EXP_DIR = Path(__file__).resolve().parent
-ART_DIR = Path(os.environ.get("ART_DIR", "/cache/hf/scratch_qwen3bmix"))
+# Artifacts live in the experiment folder, not on the GPU worker's HF volume:
+# volume writes were not reliably visible to later calls, whereas the runner
+# syncs small JSON files back and re-uploads them with the next job bundle.
+ART_DIR = Path(os.environ.get("ART_DIR", str(EXP_DIR / "artifacts")))
 METRICS_PATH = EXP_DIR / "metrics.json"
 
 PROBE_MAX_LEN = 64
@@ -219,6 +222,17 @@ def emotion_pairs(seed: int) -> tuple[list, list]:
 
 
 _HEADER = re.compile(r"^ ?= [^=].*[^=] = ?$")
+
+
+def pool_fingerprint(passages) -> str:
+    """Identity of a passage pool, so stages cannot silently disagree."""
+    import hashlib
+
+    h = hashlib.sha256()
+    h.update(f"{len(passages)}".encode())
+    for p in passages:
+        h.update(f"{p['n_tok']}|{p['text'][:64]}".encode("utf-8", "replace"))
+    return h.hexdigest()[:16]
 
 
 def wikitext_passages(split: str, tok, max_tok: int = PASSAGE_MAX_TOK, limit: int | None = None):
@@ -492,13 +506,19 @@ def stage_score(args):
     L = probe_sel.layer
 
     pool = wikitext_passages("train", tok, PASSAGE_MAX_TOK, limit=args.pool_size)
-    log(f"pool: {len(pool)} passages, {sum(p['n_tok'] for p in pool)} tokens")
-    (ART_DIR / "pool.json").write_text(json.dumps(pool))
+    fp = pool_fingerprint(pool)
+    log(f"pool: {len(pool)} passages, {sum(p['n_tok'] for p in pool)} tokens, fingerprint {fp}")
 
     model = load_model(torch.bfloat16).eval()
     X = pooled_at_layer(model, tok, [p["text"] for p in pool], L, SCORE_MAX_LEN, args.score_bs)
     z = probe_sel.logit(X.numpy())
-    np.save(ART_DIR / "pool_scores.npy", z)
+    # Passage text is too large to round-trip through the runner, but the pool is
+    # deterministic given (dataset, tokenizer, max_tok, limit); the fingerprint is
+    # checked in stage=train so scores can never be paired with a different pool.
+    ART_DIR.mkdir(parents=True, exist_ok=True)
+    (ART_DIR / "pool_scores.json").write_text(
+        json.dumps({"fingerprint": fp, "layer": L, "scores": [float(v) for v in z]})
+    )
 
     order = np.argsort(-z)
     def preview(i):
@@ -513,6 +533,7 @@ def stage_score(args):
         "score",
         {
             "pool_passages": len(pool),
+            "pool_fingerprint": fp,
             "pool_tokens": int(sum(p["n_tok"] for p in pool)),
             "passage_max_tokens": PASSAGE_MAX_TOK,
             "layer": L,
@@ -714,9 +735,17 @@ def stage_train(args):
     tok = load_tokenizer()
     probe_sel, probe_eval = load_probes()
 
-    pool = json.loads((ART_DIR / "pool.json").read_text())
-    z = np.load(ART_DIR / "pool_scores.npy")
-    assert len(pool) == len(z)
+    scored = json.loads((ART_DIR / "pool_scores.json").read_text())
+    pool = wikitext_passages("train", tok, PASSAGE_MAX_TOK, limit=args.pool_size)
+    fp = pool_fingerprint(pool)
+    if fp != scored["fingerprint"]:
+        raise SystemExit(
+            f"pool fingerprint mismatch: rebuilt {fp} != scored {scored['fingerprint']}. "
+            "Re-run --stage score."
+        )
+    z = np.array(scored["scores"], dtype=np.float64)
+    assert len(pool) == len(z), (len(pool), len(z))
+    log(f"pool: {len(pool)} passages (fingerprint {fp} verified)")
 
     # held-out: wikitext validation split, never in the selection pool
     heldout = wikitext_passages("validation", tok, PASSAGE_MAX_TOK, limit=args.heldout_size)

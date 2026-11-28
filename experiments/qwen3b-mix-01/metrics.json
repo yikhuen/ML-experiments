@@ -1,0 +1,161 @@
+{
+  "experiment": "qwen3b-mix-01",
+  "description": "Linear joy probe on Qwen2.5-3B activations; probe-guided reweighting of wikitext-2-raw-v1; continued pretraining on the reweighted corpus vs a uniform-sampling control at matched token budget.",
+  "model": "Qwen/Qwen2.5-3B",
+  "dataset": "Salesforce/wikitext:wikitext-2-raw-v1",
+  "probe_label_source": "dair-ai/emotion",
+  "git_rev": null,
+  "generated_at": "2026-11-28T18:57:38Z",
+  "probe": {
+    "layer": 11,
+    "n_transformer_layers": 36,
+    "hidden_size": 2048,
+    "pooling": "mean over non-pad tokens",
+    "label_scheme": "pos=joy; neg={sadness,anger,fear}; love/surprise dropped",
+    "n_probe_train_total": 4000,
+    "n_probe_train_per_probe": 2000,
+    "n_probe_heldout": 1000,
+    "layer_sweep": [
+      {
+        "layer": 11,
+        "accuracy": 0.858,
+        "auroc": 0.938088996316205,
+        "n": 1000
+      },
+      {
+        "layer": 14,
+        "accuracy": 0.846,
+        "auroc": 0.9261958303770779,
+        "n": 1000
+      },
+      {
+        "layer": 18,
+        "accuracy": 0.854,
+        "auroc": 0.929807472612047,
+        "n": 1000
+      },
+      {
+        "layer": 22,
+        "accuracy": 0.85,
+        "auroc": 0.9301602190234536,
+        "n": 1000
+      },
+      {
+        "layer": 25,
+        "accuracy": 0.845,
+        "auroc": 0.9233818760497213,
+        "n": 1000
+      },
+      {
+        "layer": 29,
+        "accuracy": 0.828,
+        "auroc": 0.9182430021926397,
+        "n": 1000
+      },
+      {
+        "layer": 32,
+        "accuracy": 0.831,
+        "auroc": 0.9090675870141218,
+        "n": 1000
+      },
+      {
+        "layer": 36,
+        "accuracy": 0.839,
+        "auroc": 0.9197582083689085,
+        "n": 1000
+      }
+    ],
+    "probe_sel_heldout": {
+      "accuracy": 0.858,
+      "auroc": 0.938088996316205,
+      "n": 1000
+    },
+    "probe_eval_heldout": {
+      "accuracy": 0.874,
+      "auroc": 0.9414601296343063,
+      "n": 1000
+    },
+    "cosine_sel_eval": 0.34978400116783753,
+    "note": "probe_sel and probe_eval are fit on disjoint halves of the emotion training split at the same layer; cosine_sel_eval < 1 means the before/after measurement is not just reading back the selection objective."
+  },
+  "score": {
+    "pool_passages": 8617,
+    "pool_fingerprint": "ef3c2e8015dd514c",
+    "pool_tokens": 2499647,
+    "passage_max_tokens": 384,
+    "layer": 11,
+    "sel_probe_logit": {
+      "mean": -0.3857857776720425,
+      "std": 1.7630532049589198,
+      "min": -7.925093304599259,
+      "p25": -1.514479065890006,
+      "p50": -0.35092253724747774,
+      "p75": 0.7927496912396069,
+      "max": 8.191153121166147
+    },
+    "top_passages": [
+      {
+        "title": "Languedoc @-@ Roussillon wine",
+        "sel_probe_logit": 8.191153121166147,
+        "n_tok": 311,
+        "text_head": "Chardonnay is a major white grape , used in the Vin de Pays d 'Oc and the sparkling Cr\u00e9mant de Limoux . Others include Chenin blanc and Mauzac , which is also the principal grape in the sparkling Blanquette de Limoux . The sweet fortified wines of the Muscat de Frontignan and Muscat de St @-@ Jean M"
+      },
+      {
+        "title": "Daydream ( Mariah Carey album )",
+        "sel_probe_logit": 7.8239751688298975,
+        "n_tok": 247,
+        "text_head": "The music industry took note of Carey 's success . She won two awards at the 1996 American Music Awards for her solo efforts : Favorite Pop / Rock Female Artist and Favorite Soul / R & B Female Artist . Throughout 1995 & 1996 , Carey was awarded various prestigious awards at the World Music Awards ,"
+      },
+      {
+        "title": "Journey ( 2012 video game )",
+        "sel_probe_logit": 7.280512996817475,
+        "n_tok": 249,
+        "text_head": "The soundtrack was nominated for the Best Score Soundtrack for Visual Media at the 2013 Grammy Awards , the first video game soundtrack to be nominated for that category , though it did not win . Additionally , the game won the award for best music and was nominated for the best graphics award from "
+      },
+      {
+        "title": "Alice in Chains",
+        "sel_probe_logit": 6.923831353133856,
+        "n_tok": 157,
+        "text_head": "The music video for the song \" Would ? \" , Alice in Chains ' contribution to the 1992 film , Singles , won the award for Best Video from a Film at the 1993 MTV Video Music Awards . In 2009 they won the Kerrang ! Icon award , and in 2010 they won the Revolver Golden Gods award for Black Gives Way to "
+      },
+      {
+        "title": "Crazy in Love",
+        "sel_probe_logit": 6.552511523983045,
+        "n_tok": 319,
+        "text_head": "In 2004 , \" Crazy in Love \" was nominated for three Grammy Awards in the categories of Best R & B Song and Best Rap / Sung Collaboration , which it won , and Record of the Year , which it did not win . A remix of \" Crazy in Love \" , known as \" Krazy in Luv \" ( Maurice 's Nu Soul Mix ) , won the awar"
+      }
+    ],
+    "bottom_passages": [
+      {
+        "title": "Haifa",
+        "sel_probe_logit": -7.362978309738662,
+        "n_tok": 259,
+        "text_head": "The first buildings in Hadar were constructed at the start of the 20th century . Hadar was Haifa 's cultural center and marketplace throughout the 1920s and into the 1980s , nestled above and around the Haifa 's Arab neighborhoods . Today Hadar stretches from the port area near the bay , approximate"
+      },
+      {
+        "title": "June 1941 uprising in eastern Herzegovina",
+        "sel_probe_logit": -7.427397702760679,
+        "n_tok": 235,
+        "text_head": "The Independent State of Croatia ( NDH ) was founded on 10 April 1941 , during the invasion of Yugoslavia by the Axis powers . The NDH consisted of most of modern @-@ day Croatia and Bosnia and Herzegovina , together with some parts of modern @-@ day Serbia . It was essentially an Italo \u2013 German qua"
+      },
+      {
+        "title": "Romanian Land Forces",
+        "sel_probe_logit": -7.4851180931942505,
+        "n_tok": 90,
+        "text_head": "= = = Hungarian @-@ Romanian War of 1919 = = = \n After World War I , Transylvania proclaimed union with the Kingdom of Romania . As a result , in April 1919 , the newly established Hungarian Soviet Republic vowed to retake the region by force , and Hungarian troops attacked Romanian formations in Tr"
+      },
+      {
+        "title": "Haifa",
+        "sel_probe_logit": -7.506341362455253,
+        "n_tok": 270,
+        "text_head": "Haifa is situated on the Israeli Mediterranean Coastal Plain , the historic land bridge between Europe , Africa , and Asia , and the mouth of the Kishon River . Located on the northern slopes of Mount Carmel and around Haifa Bay , the city is split over three tiers . The lowest is the center of comm"
+      },
+      {
+        "title": "Haifa",
+        "sel_probe_logit": -7.925093304599259,
+        "n_tok": 340,
+        "text_head": "Haifa is served by six railway stations and the Carmelit , currently Israel 's only subway system ( another is under construction in Tel Aviv ) . The Nahariya \u2013 Tel Aviv Coastal Railway main line of Israel Railways runs along the coast of the Gulf of Haifa and has six stations within the city . From"
+      }
+    ]
+  }
+}
