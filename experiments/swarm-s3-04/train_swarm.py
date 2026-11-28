@@ -744,17 +744,24 @@ def stage_grpo(args, state_dir: Path, model=None, tok=None) -> None:
         r_train = [r_s3[i] + args.shaping_coef * recs[i].progress() for i in range(len(recs))]
         adv = [0.0] * len(recs)
         n_active_groups = 0
+        group_stds = []
         for gi in range(args.problems_per_step):
             idx = [i for i, g in enumerate(groups) if g == gi]
             vals = [r_train[i] for i in idx]
             mu = sum(vals) / len(vals)
             var = sum((v - mu) ** 2 for v in vals) / len(vals)
             sd = math.sqrt(var)
-            if sd < 1e-6:
+            group_stds.append(sd)
+            if sd < args.adv_std_min:
                 continue  # degenerate group: no learning signal (all attempts identical)
             n_active_groups += 1
+            # Plain GRPO divides by the group std. Once the policy saturates (every
+            # attempt solves and only team_tokens differs) that denominator tends to 0 and
+            # rescales pure sampling noise up to unit-scale advantages. Flooring it keeps
+            # the update proportional to the genuine reward spread.
+            denom = max(sd, args.adv_std_floor)
             for i in idx:
-                adv[i] = (r_train[i] - mu) / (sd + 1e-4)
+                adv[i] = (r_train[i] - mu) / denom
         turns = [t for t in turns if abs(adv[t.ep_idx]) > 1e-8]
         if not turns:
             log(f"step {step}: all {args.problems_per_step} groups degenerate "
@@ -838,6 +845,7 @@ def stage_grpo(args, state_dir: Path, model=None, tok=None) -> None:
             "mean_team_tokens": round(sum(r.tokens for r in recs) / len(recs), 1),
             "mean_overcome": round(sum(r.ep.obstacles_overcome for r in recs) / len(recs), 3),
             "active_groups": n_active_groups,
+            "mean_group_std": round(sum(group_stds) / max(len(group_stds), 1), 5),
             "train_turns": len(turns),
             "degenerate_completions": n_degen,
             "train_tokens": total_tokens,
@@ -927,6 +935,10 @@ def parse_args(argv=None):
     p.add_argument("--inner-epochs", type=int, default=1)
     p.add_argument("--kl-coef", type=float, default=0.0)
     p.add_argument("--shaping-coef", type=float, default=0.15)
+    p.add_argument("--adv-std-floor", type=float, default=0.05,
+                   help="lower bound on the group-std advantage denominator")
+    p.add_argument("--adv-std-min", type=float, default=1e-6,
+                   help="groups with a smaller reward std are dropped as signal-free")
     p.add_argument("--max-grad-norm", type=float, default=1.0)
     p.add_argument("--save-every", type=int, default=5)
     p.add_argument("--dev-every", type=int, default=0)
