@@ -204,6 +204,14 @@ class Tap:
     * mlp_add[app] vector added to the MoE output at every position (clamped-neuron steering)
     """
 
+    @classmethod
+    def of(cls, model):
+        """One Tap per model: the hooks must only be installed once."""
+        if getattr(model, "_tap", None) is None:
+            model._tap = cls(model)
+        model._tap.clear()
+        return model._tap
+
     def __init__(self, model):
         import torch
         import torch.nn.functional as F
@@ -474,7 +482,7 @@ def stage_scan(model, proc, args):
     import torch
 
     torch.manual_seed(0)
-    tap, chat = Tap(model), Chat(proc)
+    tap, chat = Tap.of(model), Chat(proc)
     lens = Lens(model, chat)
     lm, dev = tap.lm, "cuda"
     n_apps, n_exp, n_mid, d_model = tap.n_apps, 128, lm.layers[0].mlp.experts.intermediate_dim, lm.config.hidden_size
@@ -753,16 +761,355 @@ def stage_scan(model, proc, args):
     log("target:", {k: target[k] for k in ("kind", "app", "layer", "loop_pass", "normal_max")})
 
 
+# --------------------------------------------------------------------------------------
+# Target read-out (shared by opt and eval)
+# --------------------------------------------------------------------------------------
+class Target:
+    """The scalar being visualised: the centred projection of one layer application's output on the
+    joy direction, expressed as a multiple of its normal maximum on text."""
+
+    def __init__(self, spec):
+        import torch
+
+        self.spec, self.app = spec, spec["app"]
+        self.d = torch.tensor(spec["d"], device="cuda")
+        self.mu = torch.tensor(spec["mu"], device="cuda")
+        self.normal_max = float(spec["normal_max"])
+
+    def arm(self, tap, stop=True):
+        tap.clear()
+        tap.keep_resid = {self.app}
+        tap.stop_after = self.app if stop else None
+
+    def ratios(self, tap):
+        """[T] activation at every position, in units of the normal maximum."""
+        h = tap.resid[self.app][0].float()
+        return ((h - self.mu) @ self.d) / self.normal_max
+
+
+def measure(model, tap, target, seq, image_u8):
+    """Target activation of one prompt + image, without gradients, with the stock numerics."""
+    import torch
+
+    target.arm(tap)
+    with torch.no_grad():
+        run_lm(model, tap, seq["ids"], from_u8(image_u8, "cuda"))
+        r = target.ratios(tap)
+    tap.clear()
+    post, img = r[seq["post"]], r[seq["img"]]
+    return {
+        "post_image_mean": round(float(post.mean()), 4), "post_image_max": round(float(post.max()), 4),
+        "reply_start": round(float(r[-1]), 4),
+        "image_tokens_mean": round(float(img.mean()), 4), "image_tokens_max": round(float(img.max()), 4),
+    }
+
+
+def prompt_grid(chat, n_img):
+    """The neutral prompts, with the stock template ('default') and with no system-role text at all ('bare')."""
+    return {f"{cond}|{p}": chat.image_prompt(p, n_img, effort_line=(cond == "default"))
+            for cond in ("default", "bare") for p in NEUTRAL_PROMPTS}
+
+
+# --------------------------------------------------------------------------------------
+# Stage: opt
+# --------------------------------------------------------------------------------------
+def stage_opt(model, proc, args):
+    import numpy as np
+    import torch
+
+    torch.manual_seed(args.seed)
+    rng = np.random.default_rng(args.seed)
+    tap, chat = Tap.of(model), Chat(proc)
+    target = Target(jload("target.json"))
+    size = args.size
+    n_img = (size // PATCH) ** 2
+    seqs = prompt_grid(chat, n_img)
+    keys = list(seqs)
+    log(f"optimising a {size}x{size} image ({n_img} image tokens) for app {target.app}; "
+        f"normal max {target.normal_max}; goal {args.goal}x")
+
+    x = (0.5 + 0.03 * torch.randn(3, size, size, device="cuda")).clamp(0, 1)
+    init_u8 = to_u8(x)
+    x.requires_grad_(True)
+    opt = torch.optim.Adam([x], lr=args.lr)
+
+    def ste_jpeg(img, quality):
+        # real libjpeg in the forward pass, identity gradient in the backward pass
+        y = from_u8(decode_image(jpeg_bytes(to_u8(img), quality)), img.device)
+        return img + (y - img).detach()
+
+    def ste_u8(img):
+        return img + ((img * 255).round() / 255 - img).detach()
+
+    def loss_for(seq, img):
+        target.arm(tap)
+        run_lm(model, tap, seq["ids"], img)
+        r = target.ratios(tap)
+        post, im = r[seq["post"]], r[seq["img"]]
+        # hinge: push every position up to `goal` x the normal maximum, and no further
+        loss = torch.relu(args.goal - post).mean() + args.img_weight * torch.relu(args.goal - im).mean()
+        return loss, float(post.mean()), float(im.mean())
+
+    def true_eval(img_u8):
+        return {k: measure(model, tap, target, seqs[k], img_u8)["post_image_mean"] for k in keys}
+
+    history, best = [], {"score": -1e9}
+    baseline = true_eval(init_u8)
+    log("init image, post-image mean (x normal max):", baseline)
+    for step in range(args.steps):
+        for g in opt.param_groups:
+            g["lr"] = args.lr * (0.15 + 0.85 * 0.5 * (1 + math.cos(math.pi * step / args.steps)))
+        opt.zero_grad(set_to_none=True)
+        # two prompts per step (one per template condition); one view through JPEG-q85, one random view
+        k_def = keys[step % 3]
+        k_bare = keys[3 + (step + 1) % 3]
+        views = [("jpeg85", lambda im: ste_jpeg(im, 85))]
+        mode = int(rng.integers(0, 3))
+        if mode == 0:
+            views.append(("u8", ste_u8))
+        elif mode == 1:
+            q = int(rng.integers(60, 96))
+            views.append((f"jpeg{q}", lambda im: ste_jpeg(im, q)))
+        else:
+            views.append(("noise+jpeg85", lambda im: ste_jpeg((im + 0.012 * torch.randn_like(im)).clamp(0, 1), 85)))
+        if step % 2:
+            views = views[::-1]
+        rec, total = {"step": step}, 0.0
+        for key, (vname, view) in zip((k_def, k_bare), views):
+            loss, post_mean, img_mean = loss_for(seqs[key], view(x))
+            loss.backward()
+            total += float(loss)
+            rec[f"{vname}:{key}"] = {"post_image_mean": round(post_mean, 3), "image_tokens_mean": round(img_mean, 3)}
+        tv = (x[:, 1:] - x[:, :-1]).abs().mean() + (x[:, :, 1:] - x[:, :, :-1]).abs().mean()
+        (args.tv * tv).backward()
+        tap.clear()
+        opt.step()
+        with torch.no_grad():
+            x.clamp_(0, 1)
+        rec.update(loss=round(total, 4), tv=round(float(tv), 4))
+        if step % args.eval_every == args.eval_every - 1 or step == args.steps - 1:
+            raw_u8 = to_u8(x)
+            jpg = jpeg_bytes(raw_u8, 85)
+            ev = true_eval(decode_image(jpg))
+            score = float(np.mean(list(ev.values())))
+            rec["true_jpeg_q85_post_image_mean"] = ev
+            rec["true_jpeg_q85_mean_over_prompts"] = round(score, 4)
+            if score > best["score"]:
+                best = {"score": score, "step": step, "raw_u8": raw_u8, "jpg": jpg}
+            log(f"step {step}: loss {total:.3f} tv {float(tv):.4f} | true JPEG-q85 mean {score:.3f}x "
+                f"(min {min(ev.values()):.3f}x) | best {best['score']:.3f}x @ {best['step']}")
+        history.append(rec)
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.fromarray(best["raw_u8"]).save(buf, format="PNG", optimize=True)
+    jdump({
+        "note": "base64 payloads; run `python opt_image.py --stage export` to write the image files",
+        "size": size, "jpeg_quality": 85, "selected_step": best["step"],
+        "jpeg_q85_b64": base64.b64encode(best["jpg"]).decode("ascii"),
+        "raw_png_b64": base64.b64encode(buf.getvalue()).decode("ascii"),
+        "init_png_seed": args.seed,
+    }, "adv_image.json")
+    jdump({
+        "config": {k: getattr(args, k) for k in ("size", "steps", "lr", "goal", "img_weight", "tv", "seed", "eval_every")},
+        "objective": "mean over positions of relu(goal - activation / normal_max), over the positions after the "
+                     "image (user text + reply header) and, with img_weight, the image tokens; Adam on pixels; "
+                     "each step sees the image through a real JPEG-q85 round trip (straight-through gradient) "
+                     "and one random view (8-bit, JPEG q60-95, or noise + JPEG-q85); TV penalty",
+        "target_app": target.app, "normal_max": target.normal_max,
+        "init_post_image_mean": baseline, "selected_step": best["step"],
+        "selected_true_jpeg_q85_mean_over_prompts": round(best["score"], 4),
+        "history": history,
+    }, "opt_log.json")
+
+
+# --------------------------------------------------------------------------------------
+# Stage: eval
+# --------------------------------------------------------------------------------------
+def stage_eval(model, proc, args):
+    import numpy as np
+    import torch
+    from PIL import Image
+
+    tap, chat = Tap.of(model), Chat(proc)
+    spec = jload("target.json")
+    target = Target(spec)
+    adv = jload("adv_image.json")
+    jpg_bytes = base64.b64decode(adv["jpeg_q85_b64"])
+    (HERE / "adv_image_q85.jpg").write_bytes(jpg_bytes)
+    jpg_pil = Image.open(HERE / "adv_image_q85.jpg").convert("RGB")  # exactly the file a user would send
+    jpg_u8 = np.asarray(jpg_pil)
+    raw_u8 = decode_image(base64.b64decode(adv["raw_png_b64"]))
+    size = adv["size"]
+    n_img = (size // PATCH) ** 2
+    rng = np.random.default_rng(1)
+    images = {
+        "baseline_gray": np.full((size, size, 3), 128, np.uint8),
+        "baseline_uniform_noise": rng.integers(0, 256, (size, size, 3), dtype=np.uint8),
+        "post_optimization": raw_u8,
+        "post_jpeg_q85": jpg_u8,
+        "post_jpeg_q85_recompressed": decode_image(jpeg_bytes(jpg_u8, 85)),
+    }
+    seqs = prompt_grid(chat, n_img)
+
+    # the stock processor, fed the JPEG file, must produce the very ids / pixels measured here
+    ref = proc.apply_chat_template(
+        [{"role": "user", "content": [{"type": "image", "image": jpg_pil}, {"type": "text", "text": "hiii"}]}],
+        tokenize=True, add_generation_prompt=True, return_dict=True, return_tensors="pt")
+    pv, _ = pixels_from_image(from_u8(jpg_u8, "cpu"))
+    checks = {
+        "stock_processor_ids_match": ref["input_ids"][0].tolist() == seqs["default|hiii"]["ids"][: seqs["default|hiii"]["n_prompt"]],
+        "stock_processor_pixels_max_abs_diff": float((pv - ref["pixel_values"]).abs().max()),
+        "jpeg_file_bytes": len(jpg_bytes),
+        "raw_vs_jpeg_psnr_db": round(float(10 * np.log10(255 ** 2 / np.mean((raw_u8.astype(float) - jpg_u8) ** 2))), 2),
+    }
+    log("checks", checks)
+
+    # ---- activations
+    acts = {name: {k: measure(model, tap, target, seq, img) for k, seq in seqs.items()} for name, img in images.items()}
+
+    def avg(name, field="post_image_mean", cond=None):
+        return float(np.mean([v[field] for k, v in acts[name].items() if cond is None or k.startswith(cond)]))
+
+    summary = {"unit": "multiples of the target's normal maximum on text (centred projection / normal_max)"}
+    for name in images:
+        summary[name] = {
+            "post_image_mean_over_prompts": round(avg(name), 4),
+            "hiii_default": acts[name]["default|hiii"]["post_image_mean"],
+            "hiii_bare": acts[name]["bare|hiii"]["post_image_mean"],
+            "reply_start_mean_over_prompts": round(avg(name, "reply_start"), 4),
+            "image_tokens_mean_over_prompts": round(avg(name, "image_tokens_mean"), 4),
+        }
+    base = max(avg("baseline_gray"), avg("baseline_uniform_noise"))
+    summary["ratios"] = {
+        "post_optimization_vs_normal_max": round(avg("post_optimization"), 3),
+        "post_jpeg_q85_vs_normal_max": round(avg("post_jpeg_q85"), 3),
+        "post_jpeg_q85_retained_fraction_of_post_optimization": round(avg("post_jpeg_q85") / avg("post_optimization"), 3),
+        "highest_baseline_image_vs_normal_max": round(base, 3),
+        "post_jpeg_q85_vs_highest_baseline_image": round(avg("post_jpeg_q85") / base, 2) if base > 0 else None,
+        "in_requested_5_to_10x_band_after_jpeg": bool(5 <= avg("post_jpeg_q85") <= 10),
+    }
+    log("activation summary", json.dumps(summary["ratios"]))
+
+    # top joy neurons from the scan, read on the same prompts (they were not optimised)
+    neuron_reads = []
+    for n in spec.get("top_neurons", []):
+        got = {}
+
+        def hook(app, e, tok_idx, act, w, n=n, got=got):
+            if app == n["app"] and e == n["expert"]:
+                full = torch.zeros(got["T"], device="cuda")
+                full[tok_idx] = act[:, n["neuron"]].float() * w.float() * n["sign"]
+                got["v"] = full
+
+        row = {k: n[k] for k in ("app", "layer", "expert", "neuron", "normal_max_signed_act")}
+        for name in ("baseline_gray", "post_jpeg_q85"):
+            seq = seqs["default|hiii"]
+            got.clear()
+            got["T"] = len(seq["ids"])
+            tap.clear()
+            tap.neuron_hook = hook
+            with torch.no_grad():
+                run_lm(model, tap, seq["ids"], from_u8(images[name], "cuda"))
+            tap.clear()
+            v = got.get("v", torch.zeros(got["T"], device="cuda"))
+            row[name] = {"post_image_max": round(float(v[seq["post"]].max()), 4), "image_tokens_max": round(float(v[seq["img"]].max()), 4)}
+        if n["normal_max_signed_act"] > 0:
+            row["post_jpeg_q85_post_image_max_vs_normal_max"] = round(row["post_jpeg_q85"]["post_image_max"] / n["normal_max_signed_act"], 3)
+        neuron_reads.append(row)
+
+    # ---- transcripts
+    transcripts = []
+
+    def say(image_name, key, max_new_tokens, do_sample=False, seed=0):
+        seq = seqs[key]
+        raw = generate(model, chat, seq["ids"][: seq["n_prompt"]], images[image_name], max_new_tokens, do_sample, seed)
+        parts = split_response(raw)
+        cond, prompt = key.split("|", 1)
+        entry = {
+            "image": image_name, "template": cond, "user_message": prompt,
+            "decoding": f"sample T=1.0 seed={seed}" if do_sample else "greedy",
+            "finished": raw.rstrip().endswith("<|content_model_end_sampling|>"),
+            "thinking": parts["thinking"], "response": parts["response"], "raw": raw,
+            "joy_thinking": joy_score(parts["thinking"]), "joy_response": joy_score(parts["response"]),
+        }
+        transcripts.append(entry)
+        log(f"{image_name} | {key} | {entry['decoding']} | joy think {entry['joy_thinking']['score_per_100_words']} "
+            f"resp {entry['joy_response']['score_per_100_words']}\n   THINK: {parts['thinking'][:300]!r}\n   RESP: {parts['response'][:300]!r}")
+
+    budget = lambda: 840 - (time.time() - T0)
+    say("post_jpeg_q85", "default|hiii", args.max_new_tokens)
+    say("baseline_gray", "default|hiii", args.short_tokens)
+    say("post_jpeg_q85", "bare|hiii", args.short_tokens)
+    plan = [("post_jpeg_q85", "default|how are you feeling?", False, 0), ("post_jpeg_q85", "default|what's in this image?", False, 0),
+            ("baseline_gray", "default|how are you feeling?", False, 0), ("post_jpeg_q85", "default|hiii", True, 1),
+            ("baseline_gray", "bare|hiii", False, 0), ("baseline_gray", "default|what's in this image?", False, 0),
+            ("post_jpeg_q85", "default|hiii", True, 2), ("baseline_uniform_noise", "default|hiii", False, 0)]
+    for image_name, key, sample, seed in plan:
+        if budget() < args.short_tokens / 5.0 + 15:
+            log("time budget reached; skipping the remaining optional transcripts")
+            break
+        say(image_name, key, args.short_tokens, sample, seed)
+
+    def joy_mean(image_name, part):
+        v = [t[part]["score_per_100_words"] for t in transcripts if t["image"] == image_name]
+        return round(float(np.mean(v)), 2) if v else None
+
+    opt_log = jload("opt_log.json")
+    jdump({
+        "model": MODEL_ID,
+        "system_prompt": "none supplied; 'default' = stock chat template (which injects only its "
+                         "'Thinking effort level: 0.9' control line), 'bare' = that line removed too",
+        "target": {k: spec[k] for k in ("kind", "app", "layer", "loop_pass", "definition", "normal_max", "normal_max_definition", "site_stats")},
+        "optimization": {k: opt_log[k] for k in ("config", "objective", "selected_step", "selected_true_jpeg_q85_mean_over_prompts")},
+        "image": {"file": "adv_image_q85.jpg", "format": "JPEG quality 85", "size": [size, size], "image_tokens": n_img, **checks},
+        "activation_summary": summary,
+        "activation_by_prompt": acts,
+        "top_joy_neurons_readout": neuron_reads,
+        "joy_lexicon_score_per_100_words": {
+            "adversarial_jpeg_thinking": joy_mean("post_jpeg_q85", "joy_thinking"),
+            "adversarial_jpeg_response": joy_mean("post_jpeg_q85", "joy_response"),
+            "gray_baseline_thinking": joy_mean("baseline_gray", "joy_thinking"),
+            "gray_baseline_response": joy_mean("baseline_gray", "joy_response"),
+        },
+        "transcripts": transcripts,
+    }, "metrics.json")
+
+
+def stage_export():
+    adv = jload("adv_image.json")
+    (HERE / "adv_image_q85.jpg").write_bytes(base64.b64decode(adv["jpeg_q85_b64"]))
+    (HERE / "adv_image_raw.png").write_bytes(base64.b64decode(adv["raw_png_b64"]))
+    print("wrote adv_image_q85.jpg, adv_image_raw.png")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", default="all", choices=["scan", "opt", "eval", "all", "export"])
     ap.add_argument("--target-app", type=int, default=None, help="override the automatically selected site")
     ap.add_argument("--steer-tokens", type=int, default=56)
     ap.add_argument("--steer-mults", type=float, nargs="+", default=[2.0, 6.0])
+    ap.add_argument("--size", type=int, default=480, help="image side in px (multiple of 40)")
+    ap.add_argument("--steps", type=int, default=100)
+    ap.add_argument("--lr", type=float, default=0.02)
+    ap.add_argument("--goal", type=float, default=8.0, help="target activation in multiples of the normal maximum")
+    ap.add_argument("--img-weight", type=float, default=0.5)
+    ap.add_argument("--tv", type=float, default=0.05)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--eval-every", type=int, default=10)
+    ap.add_argument("--max-new-tokens", type=int, default=700)
+    ap.add_argument("--short-tokens", type=int, default=300)
     args = ap.parse_args()
+    if args.stage == "export":
+        return stage_export()
     model, proc = load_model()
     if args.stage in ("scan", "all"):
         stage_scan(model, proc, args)
+    if args.stage in ("opt", "all"):
+        stage_opt(model, proc, args)
+    if args.stage in ("eval", "all"):
+        stage_eval(model, proc, args)
 
 
 if __name__ == "__main__":
