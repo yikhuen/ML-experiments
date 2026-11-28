@@ -1,15 +1,31 @@
-[run_gpu] GPU: NVIDIA H100 80GB HBM3, 81559 MiB | duration: 19.44s | exit: 0
+[run_gpu] GPU: NVIDIA H100 80GB HBM3, 81559 MiB | duration: 437.69s | exit: 0
 ### CFG: AR_SPEC_K=4
-SyntaxError: unmatched ')'
+output_tok_per_s: 10031.18
+fidelity:         0.7959 (ok=True)
+elapsed_s:        1.225
 ### CFG: AR_SPEC_K=4
-SyntaxError: unmatched ')'
+output_tok_per_s: 10013.48
+fidelity:         0.7959 (ok=True)
+elapsed_s:        1.2271
 ### CFG: AR_SPEC_K=4
-SyntaxError: unmatched ')'
+output_tok_per_s: 9984.37
+fidelity:         0.7959 (ok=True)
+elapsed_s:        1.2307
 ### CFG: AR_SPEC_K=3
-SyntaxError: unmatched ')'
+output_tok_per_s: 10832.31
+fidelity:         0.7444 (ok=True)
+elapsed_s:        1.1344
 ### CFG: AR_SPEC_K=3
-SyntaxError: unmatched ')'
+[rank0]:W1128 19:34:52.267000 2299 site-packages/torch/_inductor/triton_bundler.py:247] RuntimeError: ('Cubin file saved by TritonBundler not found at %s', '/tmp/vllm_cache/torch_compile_cache/torch_aot_compile/df8993733d326fbd728c44bc5f2aab13898d9037e01cfb2415518124c047265c/inductor_cache/triton/0/D4TTPGVCB6KLWTKUKX2V57FSPVOOGWWK4YDGOO2ELJGCER2VPVTQ/triton_poi_fused_add_cat_index_select_mul_split_split_with_sizes_sub_unsqueeze_view_4.cubin')
+output_tok_per_s: 10839.69
+fidelity:         0.7444 (ok=True)
+elapsed_s:        1.1336
 ### CFG: AR_SPEC_K=2
-SyntaxError: unmatched ')'
+output_tok_per_s: 11117.91
+fidelity:         0.6906 (ok=False)
+elapsed_s:        1.1052
 ### CFG: AR_SPEC_K=2
-SyntaxError: unmatched ')'
+[rank0]:W1128 19:37:21.241000 2712 site-packages/torch/_inductor/triton_bundler.py:247] RuntimeError: ('Cubin file saved by TritonBundler not found at %s', '/tmp/vllm_cache/torch_compile_cache/torch_aot_compile/e645fa77bfc1ce725e41565d645c3d47b7ea4cb418fb39681b4b2ed784ed7aa6/inductor_cache/triton/0/D4TTPGVCB6KLWTKUKX2V57FSPVOOGWWK4YDGOO2ELJGCER2VPVTQ/triton_poi_fused_add_cat_index_select_mul_split_split_with_sizes_sub_unsqueeze_view_4.cubin')
+output_tok_per_s: 11082.78
+fidelity:         0.6906 (ok=False)
+elapsed_s:        1.1087

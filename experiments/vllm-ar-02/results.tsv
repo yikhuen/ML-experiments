@@ -3,3 +3,7 @@ commit	output_tok_per_s	fidelity	status	description
 411c038	6257.87	0.8114	baseline	baseline: enforce_eager bf16 + repetition_penalty=1.05 to match HF reference decoding
 2fab3af	9141.95	0.8049	keep	exp1: CUDA graphs + torch.compile (enforce_eager=False): +46%
 43d5ae1	13390.27	0.5358	discard	exp2: online FP8 W8A8 weights: fast (+46%) but fidelity fails -> reverted
+ef46819	9833.22	0.6931	obs	exp3 spec-decode 0.5B draft k=4, first run (cold compile cache): fails fidelity; see 03b/03c reruns
+ef46819	10832.31	0.7444	obs	exp3 k=3 (2 runs, fid deterministic 0.7444): faster but near threshold -> not chosen
+ef46819	11117.91	0.6906	discard	exp3 k=2 (2 runs): fastest but fails fidelity (verify-shape bf16 tie-breaks)
+ef46819	10013.48	0.7959	keep	exp3: spec decode 0.5B-Instruct draft (vocab-padded) k=4: median of 3 runs, +9.5% over exp1; passes 4/5 runs total
