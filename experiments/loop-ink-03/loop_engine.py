@@ -222,13 +222,19 @@ class LoopController:
         state = output if isinstance(output, torch.Tensor) else output[0]
         cur = state.float()
 
-        # ---- diagnostics on the answer position (last token of this forward) ----
-        ans = cur[:, -1, :]
-        self.norm_by_pass.setdefault(t, []).append(float(ans.norm(dim=-1).mean()))
-        if self._prev_state is not None:
-            prev_ans = self._prev_state[:, -1, :]
-            cos = torch.nn.functional.cosine_similarity(ans, prev_ans, dim=-1)
-            self.cos_by_pass.setdefault(t, []).append(float(cos.mean()))
+        # Diagnostics are recorded on the *prefill* forward only (seq_len > 1). Its last position
+        # is the `<|content_text|>` token that must emit the answer, so it is the one position
+        # where the whole multi-hop chain has to be resolved latently - a well-defined probe that
+        # is directly comparable across loop depths. Decode steps are skipped so the reported
+        # curves are not an average over mid-answer positions.
+        is_prefill = state.shape[1] > 1
+        if is_prefill:
+            ans = cur[:, -1, :]
+            self.norm_by_pass.setdefault(t, []).append(float(ans.norm(dim=-1).mean()))
+            if self._prev_state is not None:
+                prev_ans = self._prev_state[:, -1, :]
+                cos = torch.nn.functional.cosine_similarity(ans, prev_ans, dim=-1)
+                self.cos_by_pass.setdefault(t, []).append(float(cos.mean()))
 
         if not self.mitigated:
             self._prev_state = cur
@@ -259,11 +265,10 @@ class LoopController:
 
         self._prev_state = cur
 
-        if t == self.num_passes:
-            frac = float(self._halted.float().mean())
-            self.halt_fraction.append(frac)
+        if t == self.num_passes and is_prefill:
+            self.halt_fraction.append(float(self._halted.float().mean()))
             self.halt_pass_mean.append(float(self._halt_pass.mean()))
-            # Compute saved as the fraction of (token, pass) work a true early-exit would skip.
+            # Fraction of (token, pass) core work a true early-exit implementation would skip.
             self.passes_saved.append(
                 float((self.num_passes - self._halt_pass).clamp_min(0).mean()) / max(self.num_passes, 1)
             )
