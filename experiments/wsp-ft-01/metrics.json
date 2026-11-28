@@ -1,0 +1,28 @@
+{
+  "experiment": "wsp-ft-01",
+  "model": "Qwen/Qwen2.5-0.5B",
+  "eval_harness": "experiments/wsp-ft-01/eval_adapt.py (read-only, locked 40-step AdamW SFT, lr=2e-5, bs=8)",
+  "hardware": "NVIDIA H100 80GB HBM3",
+  "harness_notes": {
+    "determinism": "eval_adapt.py is bit-deterministic across repeated runs on the same checkpoint (verified 3x on base model: identical adapt_losses and test_correct). Run-to-run noise floor = 0.",
+    "sampling_uncertainty": "test_n=80 with fixed seeds, so the score is one fixed draw from the task distribution. Binomial SE at p=0.075 is ~0.029, so small deltas are not meaningful even though they are reproducible.",
+    "tmp_not_persistent": "Remote GPU jobs get a fresh container; /tmp does not persist across run_gpu.py invocations, so programming + eval are chained in a single job."
+  },
+  "baseline": {
+    "ckpt_path": "Qwen/Qwen2.5-0.5B",
+    "post_adapt_accuracy": 0.075,
+    "test_correct": 6,
+    "test_n": 80,
+    "adapt_losses": [
+      {"step": 0, "loss": 2.4713},
+      {"step": 9, "loss": 1.316},
+      {"step": 19, "loss": 1.2647},
+      {"step": 29, "loss": 1.3305},
+      {"step": 39, "loss": 1.1323}
+    ],
+    "n_official_eval_runs": 3,
+    "verified_reproducible": true
+  },
+  "programmed": null,
+  "status": "baseline measured; weight-space programming in progress"
+}
