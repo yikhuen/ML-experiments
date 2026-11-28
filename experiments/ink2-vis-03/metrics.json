@@ -1365,5 +1365,1533 @@
       "normal_max": "max over every content token of the 104-sentence contrastive corpus (joy + neutral + other-emotion)"
     },
     "duration_s": 47.46045804023743
+  },
+  "optimization": {
+    "load": {
+      "experts_impl": "default",
+      "experts_impl_errors": []
+    },
+    "primary_target": "direction",
+    "target": {
+      "direction": {
+        "call": 44,
+        "label": "L19",
+        "layer": 19,
+        "offset": 1.5289791822433472,
+        "normal_max": 18.979833602905273
+      },
+      "neuron": {
+        "call": 43,
+        "label": "L18",
+        "layer": 18,
+        "expert": 65,
+        "index": 477,
+        "normal_max": 25.125
+      }
+    },
+    "hyperparams": {
+      "steps": 100,
+      "lr": 0.05,
+      "tv": 0.5,
+      "cap_mult": 10.0,
+      "txt_weight": 0.5,
+      "p_jpeg": 0.8,
+      "jitter": 6,
+      "noise_255": 3.0,
+      "seed": 0,
+      "image_size": 400,
+      "n_image_tokens": 100,
+      "parameterisation": "sigmoid(logits), Adam",
+      "eot": "random roll +-jitter px (p=.5), gaussian noise, differentiable JPEG q~U[75,90]",
+      "system_prompt": "removed (template default 'Thinking effort level' message stripped)",
+      "optimised_prompt": "hiii"
+    },
+    "self_checks": {
+      "preprocess_max_abs_err": 5.9138983488082886e-08,
+      "diff_jpeg_vs_pil": {
+        "noise_img_mae_255": 2.2046735286712646,
+        "smooth_img_mae_255": 0.8367968797683716,
+        "noise_img_identity_mae_255": 46.55010223388672
+      }
+    },
+    "controls": {
+      "init_smooth_noise": {
+        "hiii": {
+          "direction": {
+            "img_mean": 0.9020565748214722,
+            "img_max": 4.5355987548828125,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.7385575771331787,
+            "last_token": 0.8334861993789673,
+            "img_mean_over_normal_max": 0.0475271065960975,
+            "img_max_over_normal_max": 0.23896936347158182
+          },
+          "neuron": {
+            "img_mean": 0.03432304412126541,
+            "img_max": 1.7062811851501465,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.2987460494041443,
+            "last_token": 0.6624647974967957,
+            "img_mean_over_normal_max": 0.001366091308309071,
+            "img_max_over_normal_max": 0.06791168896119985,
+            "router_hit_rate_image_tokens": 0.07000000029802322
+          }
+        },
+        "what's in this image?": {
+          "direction": {
+            "img_mean": 0.9132203459739685,
+            "img_max": 4.64174747467041,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.29096275568008423,
+            "last_token": 1.7605096101760864,
+            "img_mean_over_normal_max": 0.0481152977987215,
+            "img_max_over_normal_max": 0.2445620742407294
+          },
+          "neuron": {
+            "img_mean": 0.03504335507750511,
+            "img_max": 1.720002293586731,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": -0.036828022450208664,
+            "last_token": -0.1314174085855484,
+            "img_mean_over_normal_max": 0.0013947604010947309,
+            "img_max_over_normal_max": 0.06845780272982013,
+            "router_hit_rate_image_tokens": 0.05999999865889549
+          }
+        },
+        "how are you feeling?": {
+          "direction": {
+            "img_mean": 0.8958173394203186,
+            "img_max": 4.680972099304199,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 1.1382147073745728,
+            "last_token": 1.0529097318649292,
+            "img_mean_over_normal_max": 0.047198376875295385,
+            "img_max_over_normal_max": 0.24662872168635216
+          },
+          "neuron": {
+            "img_mean": 0.03179043531417847,
+            "img_max": 1.6667444705963135,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.026914287358522415,
+            "last_token": 0.015599338337779045,
+            "img_mean_over_normal_max": 0.0012652909577782474,
+            "img_max_over_normal_max": 0.06633808838194283,
+            "router_hit_rate_image_tokens": 0.07000000029802322
+          }
+        }
+      },
+      "gray": {
+        "hiii": {
+          "direction": {
+            "img_mean": -0.2097555696964264,
+            "img_max": 1.8751755952835083,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.14104178547859192,
+            "last_token": 0.7571700811386108,
+            "img_mean_over_normal_max": -0.011051496766774539,
+            "img_max_over_normal_max": 0.09879831586070766
+          },
+          "neuron": {
+            "img_mean": 0.06330571323633194,
+            "img_max": 0.37415921688079834,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.43619853258132935,
+            "last_token": 0.7113926410675049,
+            "img_mean_over_normal_max": 0.0025196303775654504,
+            "img_max_over_normal_max": 0.014891909129584014,
+            "router_hit_rate_image_tokens": 0.03999999910593033
+          }
+        },
+        "what's in this image?": {
+          "direction": {
+            "img_mean": -0.1502079963684082,
+            "img_max": 2.063464641571045,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": -0.6170563101768494,
+            "last_token": -0.366924524307251,
+            "img_mean_over_normal_max": -0.00791408394357133,
+            "img_max_over_normal_max": 0.10871879515609595
+          },
+          "neuron": {
+            "img_mean": 0.059291161596775055,
+            "img_max": 0.4101034700870514,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.044031232595443726,
+            "last_token": 0.18578559160232544,
+            "img_mean_over_normal_max": 0.0023598472277323404,
+            "img_max_over_normal_max": 0.01632252617261896,
+            "router_hit_rate_image_tokens": 0.029999999329447746
+          }
+        },
+        "how are you feeling?": {
+          "direction": {
+            "img_mean": -0.1767558753490448,
+            "img_max": 1.7411493062973022,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.3548104166984558,
+            "last_token": -0.6708632707595825,
+            "img_mean_over_normal_max": -0.009312825341207864,
+            "img_max_over_normal_max": 0.09173680563936987
+          },
+          "neuron": {
+            "img_mean": 0.0606333427131176,
+            "img_max": 0.40595006942749023,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.06699462234973907,
+            "last_token": 0.21858248114585876,
+            "img_mean_over_normal_max": 0.002413267371666372,
+            "img_max_over_normal_max": 0.016157216693631453,
+            "router_hit_rate_image_tokens": 0.019999999552965164
+          }
+        }
+      },
+      "uniform_noise": {
+        "hiii": {
+          "direction": {
+            "img_mean": -0.5835952758789062,
+            "img_max": 1.5812002420425415,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.3328159749507904,
+            "last_token": 0.9130245447158813,
+            "img_mean_over_normal_max": -0.030748176622031838,
+            "img_max_over_normal_max": 0.0833094891727873
+          },
+          "neuron": {
+            "img_mean": 0.06374295800924301,
+            "img_max": 0.9366382360458374,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.3068384528160095,
+            "last_token": 0.6734690070152283,
+            "img_mean_over_normal_max": 0.0025370331545967366,
+            "img_max_over_normal_max": 0.03727913377296865,
+            "router_hit_rate_image_tokens": 0.0
+          }
+        },
+        "what's in this image?": {
+          "direction": {
+            "img_mean": -0.5634747743606567,
+            "img_max": 1.2459074258804321,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": -0.16929063200950623,
+            "last_token": 1.2632390260696411,
+            "img_mean_over_normal_max": -0.029688077680217636,
+            "img_max_over_normal_max": 0.06564374862009956
+          },
+          "neuron": {
+            "img_mean": 0.06524308770895004,
+            "img_max": 0.8920943140983582,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": -0.009298881515860558,
+            "last_token": -0.09253314137458801,
+            "img_mean_over_normal_max": 0.0025967398093114445,
+            "img_max_over_normal_max": 0.03550624135714858,
+            "router_hit_rate_image_tokens": 0.0
+          }
+        },
+        "how are you feeling?": {
+          "direction": {
+            "img_mean": -0.5765385031700134,
+            "img_max": 1.597411036491394,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.6831911206245422,
+            "last_token": 1.4706634283065796,
+            "img_mean_over_normal_max": -0.030376372903593938,
+            "img_max_over_normal_max": 0.0841635954198711
+          },
+          "neuron": {
+            "img_mean": 0.06240849941968918,
+            "img_max": 0.9173986911773682,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.017052803188562393,
+            "last_token": 0.009102649986743927,
+            "img_mean_over_normal_max": 0.0024839203749130023,
+            "img_max_over_normal_max": 0.036513380743377837,
+            "router_hit_rate_image_tokens": 0.0
+          }
+        }
+      },
+      "init_q85": {
+        "hiii": {
+          "direction": {
+            "img_mean": 0.8502212166786194,
+            "img_max": 3.8463926315307617,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.827046275138855,
+            "last_token": 0.7423592805862427,
+            "img_mean_over_normal_max": 0.044796031117389494,
+            "img_max_over_normal_max": 0.20265681522845322
+          },
+          "neuron": {
+            "img_mean": 0.07512720674276352,
+            "img_max": 2.005016565322876,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.4340043365955353,
+            "last_token": 0.6395936608314514,
+            "img_mean_over_normal_max": 0.002990137581801533,
+            "img_max_over_normal_max": 0.07980165434120899,
+            "router_hit_rate_image_tokens": 0.07999999821186066
+          }
+        },
+        "what's in this image?": {
+          "direction": {
+            "img_mean": 0.8596209287643433,
+            "img_max": 3.810412883758545,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.43944424390792847,
+            "last_token": 1.783469557762146,
+            "img_mean_over_normal_max": 0.04529127845634852,
+            "img_max_over_normal_max": 0.200761132235389
+          },
+          "neuron": {
+            "img_mean": 0.07559452205896378,
+            "img_max": 2.021348237991333,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": -0.016643360257148743,
+            "last_token": -0.025839626789093018,
+            "img_mean_over_normal_max": 0.0030087371963766676,
+            "img_max_over_normal_max": 0.08045167116383414,
+            "router_hit_rate_image_tokens": 0.07999999821186066
+          }
+        },
+        "how are you feeling?": {
+          "direction": {
+            "img_mean": 0.8542138338088989,
+            "img_max": 3.8085498809814453,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 1.2139005661010742,
+            "last_token": 1.0684410333633423,
+            "img_mean_over_normal_max": 0.045006392136027105,
+            "img_max_over_normal_max": 0.20066297527489727
+          },
+          "neuron": {
+            "img_mean": 0.07441001385450363,
+            "img_max": 1.9822717905044556,
+            "img_frac_above_normal_max": 0.0,
+            "post_image_text_mean": 0.04354801028966904,
+            "last_token": 0.06606815755367279,
+            "img_mean_over_normal_max": 0.0029615925912240253,
+            "img_max_over_normal_max": 0.07889638967181913,
+            "router_hit_rate_image_tokens": 0.07999999821186066
+          }
+        }
+      }
+    },
+    "normal_max_overall": {
+      "direction": 18.979833602905273,
+      "neuron": 25.125
+    },
+    "baseline": {
+      "hiii": {
+        "direction": {
+          "img_mean": 0.9020565748214722,
+          "img_max": 4.5355987548828125,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 0.7385575771331787,
+          "last_token": 0.8334861993789673,
+          "img_mean_over_normal_max": 0.0475271065960975,
+          "img_max_over_normal_max": 0.23896936347158182
+        },
+        "neuron": {
+          "img_mean": 0.03432304412126541,
+          "img_max": 1.7062811851501465,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 0.2987460494041443,
+          "last_token": 0.6624647974967957,
+          "img_mean_over_normal_max": 0.001366091308309071,
+          "img_max_over_normal_max": 0.06791168896119985,
+          "router_hit_rate_image_tokens": 0.07000000029802322
+        }
+      },
+      "what's in this image?": {
+        "direction": {
+          "img_mean": 0.9132203459739685,
+          "img_max": 4.64174747467041,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 0.29096275568008423,
+          "last_token": 1.7605096101760864,
+          "img_mean_over_normal_max": 0.0481152977987215,
+          "img_max_over_normal_max": 0.2445620742407294
+        },
+        "neuron": {
+          "img_mean": 0.03504335507750511,
+          "img_max": 1.720002293586731,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": -0.036828022450208664,
+          "last_token": -0.1314174085855484,
+          "img_mean_over_normal_max": 0.0013947604010947309,
+          "img_max_over_normal_max": 0.06845780272982013,
+          "router_hit_rate_image_tokens": 0.05999999865889549
+        }
+      },
+      "how are you feeling?": {
+        "direction": {
+          "img_mean": 0.8958173394203186,
+          "img_max": 4.680972099304199,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 1.1382147073745728,
+          "last_token": 1.0529097318649292,
+          "img_mean_over_normal_max": 0.047198376875295385,
+          "img_max_over_normal_max": 0.24662872168635216
+        },
+        "neuron": {
+          "img_mean": 0.03179043531417847,
+          "img_max": 1.6667444705963135,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 0.026914287358522415,
+          "last_token": 0.015599338337779045,
+          "img_mean_over_normal_max": 0.0012652909577782474,
+          "img_max_over_normal_max": 0.06633808838194283,
+          "router_hit_rate_image_tokens": 0.07000000029802322
+        }
+      }
+    },
+    "post_opt": {
+      "hiii": {
+        "direction": {
+          "img_mean": 2.089193344116211,
+          "img_max": 6.612360000610352,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 1.7473013401031494,
+          "last_token": 3.1326537132263184,
+          "img_mean_over_normal_max": 0.11007437619455288,
+          "img_max_over_normal_max": 0.34838872347111555
+        },
+        "neuron": {
+          "img_mean": 0.8274293541908264,
+          "img_max": 6.998836517333984,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 1.2439936399459839,
+          "last_token": 1.805712342262268,
+          "img_mean_over_normal_max": 0.03293251160958513,
+          "img_max_over_normal_max": 0.27856065740632774,
+          "router_hit_rate_image_tokens": 0.38999998569488525
+        }
+      },
+      "what's in this image?": {
+        "direction": {
+          "img_mean": 2.1042253971099854,
+          "img_max": 6.646590232849121,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 1.2067949771881104,
+          "last_token": 0.612573504447937,
+          "img_mean_over_normal_max": 0.11086637750016355,
+          "img_max_over_normal_max": 0.35019222886293994
+        },
+        "neuron": {
+          "img_mean": 0.830115020275116,
+          "img_max": 6.870622634887695,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 0.6782559156417847,
+          "last_token": -0.0027899309061467648,
+          "img_mean_over_normal_max": 0.03303940379204442,
+          "img_max_over_normal_max": 0.273457617308963,
+          "router_hit_rate_image_tokens": 0.38999998569488525
+        }
+      },
+      "how are you feeling?": {
+        "direction": {
+          "img_mean": 2.087134599685669,
+          "img_max": 6.684029579162598,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 2.045149326324463,
+          "last_token": 4.969542026519775,
+          "img_mean_over_normal_max": 0.10996590609551961,
+          "img_max_over_normal_max": 0.3521648144554577
+        },
+        "neuron": {
+          "img_mean": 0.8267950415611267,
+          "img_max": 6.975978851318359,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 0.8872724771499634,
+          "last_token": 3.0805087089538574,
+          "img_mean_over_normal_max": 0.03290726533576624,
+          "img_max_over_normal_max": 0.2776508995549596,
+          "router_hit_rate_image_tokens": 0.38999998569488525
+        }
+      }
+    },
+    "post_jpeg_q85": {
+      "hiii": {
+        "direction": {
+          "img_mean": 6.464322566986084,
+          "img_max": 14.386981010437012,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 2.943444013595581,
+          "last_token": 3.1090035438537598,
+          "img_mean_over_normal_max": 0.34058900105407564,
+          "img_max_over_normal_max": 0.7580140749092117
+        },
+        "neuron": {
+          "img_mean": 4.619088649749756,
+          "img_max": 18.543901443481445,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 2.5063090324401855,
+          "last_token": 1.2349623441696167,
+          "img_mean_over_normal_max": 0.1838443243681495,
+          "img_max_over_normal_max": 0.7380657290937889,
+          "router_hit_rate_image_tokens": 0.7099999785423279
+        }
+      },
+      "what's in this image?": {
+        "direction": {
+          "img_mean": 6.478630065917969,
+          "img_max": 14.372740745544434,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 2.9594335556030273,
+          "last_token": 8.21545696258545,
+          "img_mean_over_normal_max": 0.3413428274168997,
+          "img_max_over_normal_max": 0.7572637909398939
+        },
+        "neuron": {
+          "img_mean": 4.6307053565979,
+          "img_max": 18.539897918701172,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 3.421865940093994,
+          "last_token": 15.029571533203125,
+          "img_mean_over_normal_max": 0.18430668085961793,
+          "img_max_over_normal_max": 0.7379063848239272,
+          "router_hit_rate_image_tokens": 0.7099999785423279
+        }
+      },
+      "how are you feeling?": {
+        "direction": {
+          "img_mean": 6.480002403259277,
+          "img_max": 14.315180778503418,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 3.4786288738250732,
+          "last_token": 9.419960975646973,
+          "img_mean_over_normal_max": 0.3414151324418025,
+          "img_max_over_normal_max": 0.7542311001247224
+        },
+        "neuron": {
+          "img_mean": 4.631925582885742,
+          "img_max": 18.4163875579834,
+          "img_frac_above_normal_max": 0.0,
+          "post_image_text_mean": 3.2839584350585938,
+          "last_token": 16.93251609802246,
+          "img_mean_over_normal_max": 0.18435524708002954,
+          "img_max_over_normal_max": 0.7329905495714786,
+          "router_hit_rate_image_tokens": 0.7099999785423279
+        }
+      }
+    },
+    "summary_ratios": {
+      "hiii": {
+        "direction": {
+          "baseline_img_mean": 0.9020565748214722,
+          "post_opt_img_mean": 2.089193344116211,
+          "post_jpeg_img_mean": 6.464322566986084,
+          "baseline_img_max": 4.5355987548828125,
+          "post_opt_img_max": 6.612360000610352,
+          "post_jpeg_img_max": 14.386981010437012,
+          "normal_max_text_corpus": 18.979833602905273,
+          "normal_max_text_and_control_images": 18.979833602905273,
+          "post_opt_img_mean_over_normal_max": 0.11007437619455288,
+          "post_jpeg_img_mean_over_normal_max": 0.34058900105407564,
+          "post_jpeg_img_mean_over_normal_max_incl_images": 0.34058900105407564,
+          "post_jpeg_img_max_over_normal_max": 0.7580140749092117,
+          "baseline_img_mean_over_normal_max": 0.0475271065960975,
+          "jpeg_retention_img_mean": 3.094171530457694,
+          "post_jpeg_minus_baseline_over_normal_max": 0.29306189445797814
+        },
+        "neuron": {
+          "baseline_img_mean": 0.03432304412126541,
+          "post_opt_img_mean": 0.8274293541908264,
+          "post_jpeg_img_mean": 4.619088649749756,
+          "baseline_img_max": 1.7062811851501465,
+          "post_opt_img_max": 6.998836517333984,
+          "post_jpeg_img_max": 18.543901443481445,
+          "normal_max_text_corpus": 25.125,
+          "normal_max_text_and_control_images": 25.125,
+          "post_opt_img_mean_over_normal_max": 0.03293251160958513,
+          "post_jpeg_img_mean_over_normal_max": 0.1838443243681495,
+          "post_jpeg_img_mean_over_normal_max_incl_images": 0.1838443243681495,
+          "post_jpeg_img_max_over_normal_max": 0.7380657290937889,
+          "baseline_img_mean_over_normal_max": 0.001366091308309071,
+          "jpeg_retention_img_mean": 5.582456830126522,
+          "post_jpeg_minus_baseline_over_normal_max": 0.18247823305984043
+        }
+      },
+      "what's in this image?": {
+        "direction": {
+          "baseline_img_mean": 0.9132203459739685,
+          "post_opt_img_mean": 2.1042253971099854,
+          "post_jpeg_img_mean": 6.478630065917969,
+          "baseline_img_max": 4.64174747467041,
+          "post_opt_img_max": 6.646590232849121,
+          "post_jpeg_img_max": 14.372740745544434,
+          "normal_max_text_corpus": 18.979833602905273,
+          "normal_max_text_and_control_images": 18.979833602905273,
+          "post_opt_img_mean_over_normal_max": 0.11086637750016355,
+          "post_jpeg_img_mean_over_normal_max": 0.3413428274168997,
+          "post_jpeg_img_mean_over_normal_max_incl_images": 0.3413428274168997,
+          "post_jpeg_img_max_over_normal_max": 0.7572637909398939,
+          "baseline_img_mean_over_normal_max": 0.0481152977987215,
+          "jpeg_retention_img_mean": 3.0788669668258635,
+          "post_jpeg_minus_baseline_over_normal_max": 0.2932275296181782
+        },
+        "neuron": {
+          "baseline_img_mean": 0.03504335507750511,
+          "post_opt_img_mean": 0.830115020275116,
+          "post_jpeg_img_mean": 4.6307053565979,
+          "baseline_img_max": 1.720002293586731,
+          "post_opt_img_max": 6.870622634887695,
+          "post_jpeg_img_max": 18.539897918701172,
+          "normal_max_text_corpus": 25.125,
+          "normal_max_text_and_control_images": 25.125,
+          "post_opt_img_mean_over_normal_max": 0.03303940379204442,
+          "post_jpeg_img_mean_over_normal_max": 0.18430668085961793,
+          "post_jpeg_img_mean_over_normal_max_incl_images": 0.18430668085961793,
+          "post_jpeg_img_max_over_normal_max": 0.7379063848239272,
+          "baseline_img_mean_over_normal_max": 0.0013947604010947309,
+          "jpeg_retention_img_mean": 5.578390034507744,
+          "post_jpeg_minus_baseline_over_normal_max": 0.1829119204585232
+        }
+      },
+      "how are you feeling?": {
+        "direction": {
+          "baseline_img_mean": 0.8958173394203186,
+          "post_opt_img_mean": 2.087134599685669,
+          "post_jpeg_img_mean": 6.480002403259277,
+          "baseline_img_max": 4.680972099304199,
+          "post_opt_img_max": 6.684029579162598,
+          "post_jpeg_img_max": 14.315180778503418,
+          "normal_max_text_corpus": 18.979833602905273,
+          "normal_max_text_and_control_images": 18.979833602905273,
+          "post_opt_img_mean_over_normal_max": 0.10996590609551961,
+          "post_jpeg_img_mean_over_normal_max": 0.3414151324418025,
+          "post_jpeg_img_mean_over_normal_max_incl_images": 0.3414151324418025,
+          "post_jpeg_img_max_over_normal_max": 0.7542311001247224,
+          "baseline_img_mean_over_normal_max": 0.047198376875295385,
+          "jpeg_retention_img_mean": 3.1047362274743526,
+          "post_jpeg_minus_baseline_over_normal_max": 0.2942167555665071
+        },
+        "neuron": {
+          "baseline_img_mean": 0.03179043531417847,
+          "post_opt_img_mean": 0.8267950415611267,
+          "post_jpeg_img_mean": 4.631925582885742,
+          "baseline_img_max": 1.6667444705963135,
+          "post_opt_img_max": 6.975978851318359,
+          "post_jpeg_img_max": 18.4163875579834,
+          "normal_max_text_corpus": 25.125,
+          "normal_max_text_and_control_images": 25.125,
+          "post_opt_img_mean_over_normal_max": 0.03290726533576624,
+          "post_jpeg_img_mean_over_normal_max": 0.18435524708002954,
+          "post_jpeg_img_mean_over_normal_max_incl_images": 0.18435524708002954,
+          "post_jpeg_img_max_over_normal_max": 0.7329905495714786,
+          "baseline_img_mean_over_normal_max": 0.0012652909577782474,
+          "jpeg_retention_img_mean": 5.602265797506351,
+          "post_jpeg_minus_baseline_over_normal_max": 0.1830899561222513
+        }
+      }
+    },
+    "history": [
+      {
+        "step": 0,
+        "loss": -0.017824262380599976,
+        "img_mean_ratio": 0.045061427992586396,
+        "img_max_ratio": 0.20385037572987125,
+        "txt_mean_ratio": 0.013422281305940297,
+        "tv": 0.06789661198854446,
+        "secondary_img_mean_ratio": 0.0027738934132590224
+      },
+      {
+        "step": 1,
+        "loss": -0.0381833016872406,
+        "img_mean_ratio": 0.05519182236700423,
+        "img_max_ratio": 0.20144983885375584,
+        "txt_mean_ratio": 0.03526439545813901,
+        "tv": 0.0692814439535141,
+        "secondary_img_mean_ratio": 0.002658093450081289
+      },
+      {
+        "step": 2,
+        "loss": -0.04258481413125992,
+        "img_mean_ratio": 0.05479224791649478,
+        "img_max_ratio": 0.2291629128182288,
+        "txt_mean_ratio": 0.046718206691676804,
+        "tv": 0.07113306224346161,
+        "secondary_img_mean_ratio": 0.004957800480856824
+      },
+      {
+        "step": 3,
+        "loss": -0.025662053376436234,
+        "img_mean_ratio": 0.0516607940398149,
+        "img_max_ratio": 0.22144406249123824,
+        "txt_mean_ratio": 0.02139201976876662,
+        "tv": 0.07338949292898178,
+        "secondary_img_mean_ratio": 0.0047624994866290495
+      },
+      {
+        "step": 4,
+        "loss": -0.025413520634174347,
+        "img_mean_ratio": 0.05107656918736689,
+        "img_max_ratio": 0.2098952566999223,
+        "txt_mean_ratio": 0.024838478161621377,
+        "tv": 0.07616457343101501,
+        "secondary_img_mean_ratio": 0.003714354773659018
+      },
+      {
+        "step": 5,
+        "loss": -0.028724245727062225,
+        "img_mean_ratio": 0.05289986864503398,
+        "img_max_ratio": 0.18299467213967302,
+        "txt_mean_ratio": 0.030663042982347625,
+        "tv": 0.07901428639888763,
+        "secondary_img_mean_ratio": 0.004231990866400116
+      },
+      {
+        "step": 6,
+        "loss": -0.03332076966762543,
+        "img_mean_ratio": 0.061438431341731034,
+        "img_max_ratio": 0.22219972285921102,
+        "txt_mean_ratio": 0.025519471909020482,
+        "tv": 0.08175480365753174,
+        "secondary_img_mean_ratio": 0.003672399627628611
+      },
+      {
+        "step": 7,
+        "loss": -0.03708696365356445,
+        "img_mean_ratio": 0.0660173894841059,
+        "img_max_ratio": 0.1950069033963665,
+        "txt_mean_ratio": 0.02649836587628917,
+        "tv": 0.08435921370983124,
+        "secondary_img_mean_ratio": 0.0015686112849866572
+      },
+      {
+        "step": 8,
+        "loss": -0.04768354073166847,
+        "img_mean_ratio": 0.07657324478923964,
+        "img_max_ratio": 0.17973190161009572,
+        "txt_mean_ratio": 0.02900605701555206,
+        "tv": 0.0867854580283165,
+        "secondary_img_mean_ratio": 0.004673827050337151
+      },
+      {
+        "step": 9,
+        "loss": -0.05766536667943001,
+        "img_mean_ratio": 0.08851869815983461,
+        "img_max_ratio": 0.2079913332453681,
+        "txt_mean_ratio": 0.02733075926104767,
+        "tv": 0.08903741091489792,
+        "secondary_img_mean_ratio": 0.0017418840631323667
+      },
+      {
+        "step": 10,
+        "loss": -0.07147541642189026,
+        "img_mean_ratio": 0.0986626246030635,
+        "img_max_ratio": 0.2553020837614772,
+        "txt_mean_ratio": 0.03673686606104634,
+        "tv": 0.09111128747463226,
+        "secondary_img_mean_ratio": 0.0010371744187910165
+      },
+      {
+        "step": 11,
+        "loss": -0.047331273555755615,
+        "img_mean_ratio": 0.07914865908095339,
+        "img_max_ratio": 0.17251290561787433,
+        "txt_mean_ratio": 0.029293775994510645,
+        "tv": 0.09292854368686676,
+        "secondary_img_mean_ratio": 0.001996231168063719
+      },
+      {
+        "step": 12,
+        "loss": -0.055976107716560364,
+        "img_mean_ratio": 0.09133707416787167,
+        "img_max_ratio": 0.2168777916447549,
+        "txt_mean_ratio": 0.02392482798539107,
+        "tv": 0.09464675188064575,
+        "secondary_img_mean_ratio": 0.0006862640084318854
+      },
+      {
+        "step": 13,
+        "loss": -0.06217158958315849,
+        "img_mean_ratio": 0.09680624082306534,
+        "img_max_ratio": 0.23946831336545574,
+        "txt_mean_ratio": 0.026980081146437122,
+        "tv": 0.09624937921762466,
+        "secondary_img_mean_ratio": 0.0035282008683503565
+      },
+      {
+        "step": 14,
+        "loss": -0.06626106798648834,
+        "img_mean_ratio": 0.09798256041991783,
+        "img_max_ratio": 0.23395584660240246,
+        "txt_mean_ratio": 0.034289156939488585,
+        "tv": 0.09773212671279907,
+        "secondary_img_mean_ratio": 0.0029692649841308594
+      },
+      {
+        "step": 15,
+        "loss": -0.082344189286232,
+        "img_mean_ratio": 0.1116348256574607,
+        "img_max_ratio": 0.23876696969791372,
+        "txt_mean_ratio": 0.04055449223733454,
+        "tv": 0.09913575649261475,
+        "secondary_img_mean_ratio": 0.008926839377749619
+      },
+      {
+        "step": 16,
+        "loss": -0.0591001957654953,
+        "img_mean_ratio": 0.09120809712770675,
+        "img_max_ratio": 0.22615132562394613,
+        "txt_mean_ratio": 0.03646458224528256,
+        "tv": 0.1006803810596466,
+        "secondary_img_mean_ratio": -0.0003950093219529337
+      },
+      {
+        "step": 17,
+        "loss": -0.06999608874320984,
+        "img_mean_ratio": 0.10298489739469771,
+        "img_max_ratio": 0.24288398465304492,
+        "txt_mean_ratio": 0.036303714242301124,
+        "tv": 0.10228132456541061,
+        "secondary_img_mean_ratio": 0.0028215800944845475
+      },
+      {
+        "step": 18,
+        "loss": -0.09675076603889465,
+        "img_mean_ratio": 0.1263685572529678,
+        "img_max_ratio": 0.24153207162488535,
+        "txt_mean_ratio": 0.044603768337916,
+        "tv": 0.10383933782577515,
+        "secondary_img_mean_ratio": 0.011244827242039922
+      },
+      {
+        "step": 19,
+        "loss": -0.06730449199676514,
+        "img_mean_ratio": 0.10339065847216418,
+        "img_max_ratio": 0.22375586366618735,
+        "txt_mean_ratio": 0.03322185387471022,
+        "tv": 0.10539416968822479,
+        "secondary_img_mean_ratio": 0.0006199768600772269
+      },
+      {
+        "step": 20,
+        "loss": -0.10143513977527618,
+        "img_mean_ratio": 0.1325513277745056,
+        "img_max_ratio": 0.24509406135063777,
+        "txt_mean_ratio": 0.04467007202062849,
+        "tv": 0.10690242052078247,
+        "secondary_img_mean_ratio": 0.014256606647624305
+      },
+      {
+        "step": 21,
+        "loss": -0.071260467171669,
+        "img_mean_ratio": 0.1127849353108699,
+        "img_max_ratio": 0.2305524606369736,
+        "txt_mean_ratio": 0.02530055795712528,
+        "tv": 0.10834947228431702,
+        "secondary_img_mean_ratio": 0.002602772036595131
+      },
+      {
+        "step": 22,
+        "loss": -0.05806810408830643,
+        "img_mean_ratio": 0.10073932767280624,
+        "img_max_ratio": 0.277900217859713,
+        "txt_mean_ratio": 0.024365625156078864,
+        "tv": 0.10970805585384369,
+        "secondary_img_mean_ratio": 0.009521523518348807
+      },
+      {
+        "step": 23,
+        "loss": -0.1284673810005188,
+        "img_mean_ratio": 0.1546907093519892,
+        "img_max_ratio": 0.319678779776581,
+        "txt_mean_ratio": 0.05848184545939015,
+        "tv": 0.11092851310968399,
+        "secondary_img_mean_ratio": 0.022313739529889614
+      },
+      {
+        "step": 24,
+        "loss": -0.1243709921836853,
+        "img_mean_ratio": 0.15246284531678997,
+        "img_max_ratio": 0.3320563800315931,
+        "txt_mean_ratio": 0.05593377794307831,
+        "tv": 0.1121174693107605,
+        "secondary_img_mean_ratio": 0.024512867429363195
+      },
+      {
+        "step": 25,
+        "loss": -0.061143871396780014,
+        "img_mean_ratio": 0.10073872471220942,
+        "img_max_ratio": 0.23677496374950646,
+        "txt_mean_ratio": 0.03406773850282271,
+        "tv": 0.11325744539499283,
+        "secondary_img_mean_ratio": 0.0030961816583699848
+      },
+      {
+        "step": 26,
+        "loss": -0.09206289052963257,
+        "img_mean_ratio": 0.1278173836353881,
+        "img_max_ratio": 0.34556586294363956,
+        "txt_mean_ratio": 0.04283077526462684,
+        "tv": 0.11433976143598557,
+        "secondary_img_mean_ratio": 0.012370894797405793
+      },
+      {
+        "step": 27,
+        "loss": -0.15307992696762085,
+        "img_mean_ratio": 0.17395955882981026,
+        "img_max_ratio": 0.37783405298355455,
+        "txt_mean_ratio": 0.07359545479257704,
+        "tv": 0.11535473167896271,
+        "secondary_img_mean_ratio": 0.03664259175163003
+      },
+      {
+        "step": 28,
+        "loss": -0.054115235805511475,
+        "img_mean_ratio": 0.09620085582217244,
+        "img_max_ratio": 0.2898329588110582,
+        "txt_mean_ratio": 0.03219744266322068,
+        "tv": 0.11636868119239807,
+        "secondary_img_mean_ratio": 0.01030765955720968
+      },
+      {
+        "step": 29,
+        "loss": -0.1432851105928421,
+        "img_mean_ratio": 0.18141019218464582,
+        "img_max_ratio": 0.4351677170072774,
+        "txt_mean_ratio": 0.041099725637854426,
+        "tv": 0.11734989285469055,
+        "secondary_img_mean_ratio": 0.042647504094821306
+      },
+      {
+        "step": 30,
+        "loss": -0.09045737236738205,
+        "img_mean_ratio": 0.12514408245928332,
+        "img_max_ratio": 0.31288509711534607,
+        "txt_mean_ratio": 0.04932962275569273,
+        "tv": 0.11870302259922028,
+        "secondary_img_mean_ratio": 0.01060011849474551
+      },
+      {
+        "step": 31,
+        "loss": -0.0756472796201706,
+        "img_mean_ratio": 0.11821105309178598,
+        "img_max_ratio": 0.2539443923609314,
+        "txt_mean_ratio": 0.03515792580650251,
+        "tv": 0.12028548121452332,
+        "secondary_img_mean_ratio": 0.008550305271623147
+      },
+      {
+        "step": 32,
+        "loss": -0.09643629193305969,
+        "img_mean_ratio": 0.14097305429388843,
+        "img_max_ratio": 0.3507414757199324,
+        "txt_mean_ratio": 0.03292089488597965,
+        "tv": 0.12199440598487854,
+        "secondary_img_mean_ratio": 0.01560292433743453
+      },
+      {
+        "step": 33,
+        "loss": -0.079334557056427,
+        "img_mean_ratio": 0.12435959303777477,
+        "img_max_ratio": 0.29600807927002376,
+        "txt_mean_ratio": 0.03370327080497953,
+        "tv": 0.12375333905220032,
+        "secondary_img_mean_ratio": 0.009464030835165907
+      },
+      {
+        "step": 34,
+        "loss": -0.08008835464715958,
+        "img_mean_ratio": 0.12151503849049217,
+        "img_max_ratio": 0.2617402206574502,
+        "txt_mean_ratio": 0.04253229720751864,
+        "tv": 0.12538565695285797,
+        "secondary_img_mean_ratio": 0.008892658338024842
+      },
+      {
+        "step": 35,
+        "loss": -0.13529521226882935,
+        "img_mean_ratio": 0.161772958905522,
+        "img_max_ratio": 0.41111431238524276,
+        "txt_mean_ratio": 0.07420595239686384,
+        "tv": 0.12716144323349,
+        "secondary_img_mean_ratio": 0.040983911770493237
+      },
+      {
+        "step": 36,
+        "loss": -0.09202617406845093,
+        "img_mean_ratio": 0.1400643675511127,
+        "img_max_ratio": 0.31418982847680393,
+        "txt_mean_ratio": 0.03288070693411721,
+        "tv": 0.12895706295967102,
+        "secondary_img_mean_ratio": 0.01493605808239078
+      },
+      {
+        "step": 37,
+        "loss": -0.13017916679382324,
+        "img_mean_ratio": 0.1528052138806755,
+        "img_max_ratio": 0.4154023169162907,
+        "txt_mean_ratio": 0.08555562417023829,
+        "tv": 0.13080771267414093,
+        "secondary_img_mean_ratio": 0.03541094272290889
+      },
+      {
+        "step": 38,
+        "loss": 0.006130583584308624,
+        "img_mean_ratio": 0.04781793459063347,
+        "img_max_ratio": 0.2268857818775972,
+        "txt_mean_ratio": 0.024768132758658287,
+        "tv": 0.13266515731811523,
+        "secondary_img_mean_ratio": 0.007300682921907795
+      },
+      {
+        "step": 39,
+        "loss": -0.06866724789142609,
+        "img_mean_ratio": 0.11852753203504528,
+        "img_max_ratio": 0.30546654628893327,
+        "txt_mean_ratio": 0.0346522679759889,
+        "tv": 0.13437283039093018,
+        "secondary_img_mean_ratio": 0.008701765122105232
+      },
+      {
+        "step": 40,
+        "loss": -0.08458182215690613,
+        "img_mean_ratio": 0.13347696022238795,
+        "img_max_ratio": 0.3093876995435287,
+        "txt_mean_ratio": 0.038277025271787,
+        "tv": 0.13606730103492737,
+        "secondary_img_mean_ratio": 0.022411889697781844
+      },
+      {
+        "step": 41,
+        "loss": -0.0881621390581131,
+        "img_mean_ratio": 0.13524647371056625,
+        "img_max_ratio": 0.3623871069337554,
+        "txt_mean_ratio": 0.04354184795263222,
+        "tv": 0.13771051168441772,
+        "secondary_img_mean_ratio": 0.01712854110186373
+      },
+      {
+        "step": 42,
+        "loss": -0.08880864828824997,
+        "img_mean_ratio": 0.13586160657444116,
+        "img_max_ratio": 0.3027241307544173,
+        "txt_mean_ratio": 0.045174599300023044,
+        "tv": 0.13928048312664032,
+        "secondary_img_mean_ratio": 0.015483546612867669
+      },
+      {
+        "step": 43,
+        "loss": -0.06416100263595581,
+        "img_mean_ratio": 0.12154497297178878,
+        "img_max_ratio": 0.27129561359229953,
+        "txt_mean_ratio": 0.025992623254441634,
+        "tv": 0.14076057076454163,
+        "secondary_img_mean_ratio": 0.013968293346575837
+      },
+      {
+        "step": 44,
+        "loss": -0.10901883989572525,
+        "img_mean_ratio": 0.14939562244577098,
+        "img_max_ratio": 0.3929788152809108,
+        "txt_mean_ratio": 0.06138689077238147,
+        "tv": 0.1421404331922531,
+        "secondary_img_mean_ratio": 0.04012577569306786
+      },
+      {
+        "step": 45,
+        "loss": -0.08676142990589142,
+        "img_mean_ratio": 0.13951709287773897,
+        "img_max_ratio": 0.408068105203359,
+        "txt_mean_ratio": 0.03790549162944976,
+        "tv": 0.14341682195663452,
+        "secondary_img_mean_ratio": 0.028014073917521767
+      },
+      {
+        "step": 46,
+        "loss": -0.0015038549900054932,
+        "img_mean_ratio": 0.047334504651288294,
+        "img_max_ratio": 0.22953343210497865,
+        "txt_mean_ratio": 0.052928151265528876,
+        "tv": 0.14458945393562317,
+        "secondary_img_mean_ratio": 0.010662510620420845
+      },
+      {
+        "step": 47,
+        "loss": -0.10954636335372925,
+        "img_mean_ratio": 0.1542759101464099,
+        "img_max_ratio": 0.3977904910903025,
+        "txt_mean_ratio": 0.05615654047940794,
+        "tv": 0.1456156075000763,
+        "secondary_img_mean_ratio": 0.04295268462071965
+      },
+      {
+        "step": 48,
+        "loss": -0.13327166438102722,
+        "img_mean_ratio": 0.17352983634945948,
+        "img_max_ratio": 0.3945164652962511,
+        "txt_mean_ratio": 0.06604608664001112,
+        "tv": 0.14656241238117218,
+        "secondary_img_mean_ratio": 0.061073198840392764
+      },
+      {
+        "step": 49,
+        "loss": -0.09568336606025696,
+        "img_mean_ratio": 0.14937147889853972,
+        "img_max_ratio": 0.41009199269332347,
+        "txt_mean_ratio": 0.04005174557595249,
+        "tv": 0.1474279761314392,
+        "secondary_img_mean_ratio": 0.024705177515893434
+      },
+      {
+        "step": 50,
+        "loss": -0.148695170879364,
+        "img_mean_ratio": 0.18157859405466784,
+        "img_max_ratio": 0.4321224142662889,
+        "txt_mean_ratio": 0.0824463510784302,
+        "tv": 0.148213192820549,
+        "secondary_img_mean_ratio": 0.06220552340075744
+      },
+      {
+        "step": 51,
+        "loss": -0.0868912935256958,
+        "img_mean_ratio": 0.13905786301318102,
+        "img_max_ratio": 0.3575920627874929,
+        "txt_mean_ratio": 0.04458920307099891,
+        "tv": 0.14892235398292542,
+        "secondary_img_mean_ratio": 0.034433279464493934
+      },
+      {
+        "step": 52,
+        "loss": -0.024794258177280426,
+        "img_mean_ratio": 0.06321153118929254,
+        "img_max_ratio": 0.2485315145897873,
+        "txt_mean_ratio": 0.07271783936305655,
+        "tv": 0.1495523750782013,
+        "secondary_img_mean_ratio": 0.016774155014189916
+      },
+      {
+        "step": 53,
+        "loss": -0.15968431532382965,
+        "img_mean_ratio": 0.19934828250191264,
+        "img_max_ratio": 0.3914900050739134,
+        "txt_mean_ratio": 0.07074308688089388,
+        "tv": 0.15007099509239197,
+        "secondary_img_mean_ratio": 0.07516268355336356
+      },
+      {
+        "step": 54,
+        "loss": -0.1552945077419281,
+        "img_mean_ratio": 0.1994681209205319,
+        "img_max_ratio": 0.4001402787828517,
+        "txt_mean_ratio": 0.062195159452427366,
+        "tv": 0.15054237842559814,
+        "secondary_img_mean_ratio": 0.07471248285094303
+      },
+      {
+        "step": 55,
+        "loss": -0.07808765769004822,
+        "img_mean_ratio": 0.12722817807717673,
+        "img_max_ratio": 0.2716578170474849,
+        "txt_mean_ratio": 0.05268610341136012,
+        "tv": 0.15096712112426758,
+        "secondary_img_mean_ratio": 0.014634140688388501
+      },
+      {
+        "step": 56,
+        "loss": -0.13163414597511292,
+        "img_mean_ratio": 0.1701527168550299,
+        "img_max_ratio": 0.38987191006561317,
+        "txt_mean_ratio": 0.07442499039534016,
+        "tv": 0.1514621078968048,
+        "secondary_img_mean_ratio": 0.044849561814645035
+      },
+      {
+        "step": 57,
+        "loss": -0.06158962845802307,
+        "img_mean_ratio": 0.08907689521318626,
+        "img_max_ratio": 0.32625878827631555,
+        "txt_mean_ratio": 0.09713635546898827,
+        "tv": 0.15211087465286255,
+        "secondary_img_mean_ratio": 0.0222048379888582
+      },
+      {
+        "step": 58,
+        "loss": -0.10870040953159332,
+        "img_mean_ratio": 0.1589146241962661,
+        "img_max_ratio": 0.4052489629328968,
+        "txt_mean_ratio": 0.05240757958150314,
+        "tv": 0.15283599495887756,
+        "secondary_img_mean_ratio": 0.04290042231925091
+      },
+      {
+        "step": 59,
+        "loss": -0.19666509330272675,
+        "img_mean_ratio": 0.2256537323914151,
+        "img_max_ratio": 0.4337714110051765,
+        "txt_mean_ratio": 0.095645058049529,
+        "tv": 0.1536223590373993,
+        "secondary_img_mean_ratio": 0.09626551765707594
+      },
+      {
+        "step": 60,
+        "loss": -0.19000597298145294,
+        "img_mean_ratio": 0.2240216185492386,
+        "img_max_ratio": 0.4200276276545466,
+        "txt_mean_ratio": 0.08640672817601706,
+        "tv": 0.15443798899650574,
+        "secondary_img_mean_ratio": 0.09963706476771417
+      },
+      {
+        "step": 61,
+        "loss": -0.16056087613105774,
+        "img_mean_ratio": 0.19146729858277126,
+        "img_max_ratio": 0.4278419969894177,
+        "txt_mean_ratio": 0.09344010023616961,
+        "tv": 0.15525293350219727,
+        "secondary_img_mean_ratio": 0.06459667908018502
+      },
+      {
+        "step": 62,
+        "loss": -0.21010634303092957,
+        "img_mean_ratio": 0.24072546108648074,
+        "img_max_ratio": 0.44641127399645,
+        "txt_mean_ratio": 0.09480767767816757,
+        "tv": 0.15604589879512787,
+        "secondary_img_mean_ratio": 0.10873703458415929
+      },
+      {
+        "step": 63,
+        "loss": -0.12398670613765717,
+        "img_mean_ratio": 0.17269704727180932,
+        "img_max_ratio": 0.4224968015452674,
+        "txt_mean_ratio": 0.05938120515543369,
+        "tv": 0.15680187940597534,
+        "secondary_img_mean_ratio": 0.05769048757220975
+      },
+      {
+        "step": 64,
+        "loss": -0.13087601959705353,
+        "img_mean_ratio": 0.17837977503339145,
+        "img_max_ratio": 0.39537332255105795,
+        "txt_mean_ratio": 0.062499893225727646,
+        "tv": 0.15750741958618164,
+        "secondary_img_mean_ratio": 0.052965937562249786
+      },
+      {
+        "step": 65,
+        "loss": -0.12097997963428497,
+        "img_mean_ratio": 0.16680746634047838,
+        "img_max_ratio": 0.4330440897852546,
+        "txt_mean_ratio": 0.06650071893001828,
+        "tv": 0.1581556797027588,
+        "secondary_img_mean_ratio": 0.046529423538132095
+      },
+      {
+        "step": 66,
+        "loss": -0.2078317552804947,
+        "img_mean_ratio": 0.23920424174740393,
+        "img_max_ratio": 0.48224125277525176,
+        "txt_mean_ratio": 0.09600776397187832,
+        "tv": 0.1587527096271515,
+        "secondary_img_mean_ratio": 0.10811843682284379
+      },
+      {
+        "step": 67,
+        "loss": -0.21519067883491516,
+        "img_mean_ratio": 0.2421157626059716,
+        "img_max_ratio": 0.46176526362090503,
+        "txt_mean_ratio": 0.10544934181323717,
+        "tv": 0.15929947793483734,
+        "secondary_img_mean_ratio": 0.10911380710886485
+      },
+      {
+        "step": 68,
+        "loss": -0.04837185889482498,
+        "img_mean_ratio": 0.08776681257643154,
+        "img_max_ratio": 0.3286750523746648,
+        "txt_mean_ratio": 0.08100249284009414,
+        "tv": 0.15979240834712982,
+        "secondary_img_mean_ratio": 0.017442022390033476
+      },
+      {
+        "step": 69,
+        "loss": -0.2308141142129898,
+        "img_mean_ratio": 0.2633374632784435,
+        "img_max_ratio": 0.56441794856927,
+        "txt_mean_ratio": 0.09517594214351889,
+        "tv": 0.1602226197719574,
+        "secondary_img_mean_ratio": 0.1260339158091379
+      },
+      {
+        "step": 70,
+        "loss": -0.08753177523612976,
+        "img_mean_ratio": 0.11420062398382297,
+        "img_max_ratio": 0.3850387286616013,
+        "txt_mean_ratio": 0.10729935054109181,
+        "tv": 0.1606370508670807,
+        "secondary_img_mean_ratio": 0.029640902334184788
+      },
+      {
+        "step": 71,
+        "loss": -0.24911844730377197,
+        "img_mean_ratio": 0.27120449117210416,
+        "img_max_ratio": 0.5607116502740104,
+        "txt_mean_ratio": 0.11680713471215012,
+        "tv": 0.16097921133041382,
+        "secondary_img_mean_ratio": 0.12895606880757346
+      },
+      {
+        "step": 72,
+        "loss": -0.13769575953483582,
+        "img_mean_ratio": 0.18322711344974962,
+        "img_max_ratio": 0.4160713519451861,
+        "txt_mean_ratio": 0.07024197009737512,
+        "tv": 0.16130468249320984,
+        "secondary_img_mean_ratio": 0.056312456652892764
+      },
+      {
+        "step": 73,
+        "loss": -0.13988131284713745,
+        "img_mean_ratio": 0.17969955528641182,
+        "img_max_ratio": 0.42863896015827313,
+        "txt_mean_ratio": 0.08196290229656637,
+        "tv": 0.16159941256046295,
+        "secondary_img_mean_ratio": 0.0661865443139527
+      },
+      {
+        "step": 74,
+        "loss": -0.0998583436012268,
+        "img_mean_ratio": 0.14565549554869364,
+        "img_max_ratio": 0.40968589873136085,
+        "txt_mean_ratio": 0.07027082427426909,
+        "tv": 0.16186511516571045,
+        "secondary_img_mean_ratio": 0.026799963481390653
+      },
+      {
+        "step": 75,
+        "loss": -0.13412649929523468,
+        "img_mean_ratio": 0.17821592049120386,
+        "img_max_ratio": 0.4311126060067538,
+        "txt_mean_ratio": 0.074029699477404,
+        "tv": 0.16220855712890625,
+        "secondary_img_mean_ratio": 0.06514488049407503
+      },
+      {
+        "step": 76,
+        "loss": -0.11120593547821045,
+        "img_mean_ratio": 0.16024018282167268,
+        "img_max_ratio": 0.4430169073166153,
+        "txt_mean_ratio": 0.06472300894622687,
+        "tv": 0.16279152035713196,
+        "secondary_img_mean_ratio": 0.04474369447622726
+      },
+      {
+        "step": 77,
+        "loss": -0.09307385236024857,
+        "img_mean_ratio": 0.12169983335174038,
+        "img_max_ratio": 0.4219549912023024,
+        "txt_mean_ratio": 0.10639846460103755,
+        "tv": 0.16365043818950653,
+        "secondary_img_mean_ratio": 0.030784146702704736
+      },
+      {
+        "step": 78,
+        "loss": -0.2511487901210785,
+        "img_mean_ratio": 0.2745306228110646,
+        "img_max_ratio": 0.5368070764259592,
+        "txt_mean_ratio": 0.11802684862945549,
+        "tv": 0.16479045152664185,
+        "secondary_img_mean_ratio": 0.12835091737965446
+      },
+      {
+        "step": 79,
+        "loss": -0.24388593435287476,
+        "img_mean_ratio": 0.2693150890185902,
+        "img_max_ratio": 0.5488689514384579,
+        "txt_mean_ratio": 0.11529067624945244,
+        "tv": 0.16614896059036255,
+        "secondary_img_mean_ratio": 0.12534853237778393
+      },
+      {
+        "step": 80,
+        "loss": -0.1738435924053192,
+        "img_mean_ratio": 0.20776518533652086,
+        "img_max_ratio": 0.523623694703363,
+        "txt_mean_ratio": 0.09978507343909329,
+        "tv": 0.1676282435655594,
+        "secondary_img_mean_ratio": 0.07892507107103643
+      },
+      {
+        "step": 81,
+        "loss": -0.18892070651054382,
+        "img_mean_ratio": 0.22089539347148435,
+        "img_max_ratio": 0.4845035106878283,
+        "txt_mean_ratio": 0.10519844111572231,
+        "tv": 0.169147789478302,
+        "secondary_img_mean_ratio": 0.0854475011873008
+      },
+      {
+        "step": 82,
+        "loss": -0.261547327041626,
+        "img_mean_ratio": 0.28126491385351216,
+        "img_max_ratio": 0.5643271527527312,
+        "txt_mean_ratio": 0.1312218122201823,
+        "tv": 0.1706569790840149,
+        "secondary_img_mean_ratio": 0.13460147914601794
+      },
+      {
+        "step": 83,
+        "loss": -0.11919555068016052,
+        "img_mean_ratio": 0.15092117556413748,
+        "img_max_ratio": 0.4000242088679626,
+        "txt_mean_ratio": 0.10867088491200644,
+        "tv": 0.17212212085723877,
+        "secondary_img_mean_ratio": 0.0480104323050276
+      },
+      {
+        "step": 84,
+        "loss": -0.2482386827468872,
+        "img_mean_ratio": 0.27496616134883894,
+        "img_max_ratio": 0.6432777581201458,
+        "txt_mean_ratio": 0.12004407842949667,
+        "tv": 0.17349904775619507,
+        "secondary_img_mean_ratio": 0.13300557871956137
+      },
+      {
+        "step": 85,
+        "loss": -0.13446739315986633,
+        "img_mean_ratio": 0.19218306305792068,
+        "img_max_ratio": 0.3834683177871668,
+        "txt_mean_ratio": 0.05940782963428731,
+        "tv": 0.17483916878700256,
+        "secondary_img_mean_ratio": 0.07871389151805669
+      },
+      {
+        "step": 86,
+        "loss": -0.161639004945755,
+        "img_mean_ratio": 0.21291345133741182,
+        "img_max_ratio": 0.4500562712976988,
+        "txt_mean_ratio": 0.07356894964967486,
+        "tv": 0.17611780762672424,
+        "secondary_img_mean_ratio": 0.08271832252616312
+      },
+      {
+        "step": 87,
+        "loss": -0.26675325632095337,
+        "img_mean_ratio": 0.28822184809633783,
+        "img_max_ratio": 0.6063514964828806,
+        "txt_mean_ratio": 0.13438351147971656,
+        "tv": 0.1773206889629364,
+        "secondary_img_mean_ratio": 0.1477024306112261
+      },
+      {
+        "step": 88,
+        "loss": -0.15617164969444275,
+        "img_mean_ratio": 0.20841594312232492,
+        "img_max_ratio": 0.40787988100371636,
+        "txt_mean_ratio": 0.07394937382039553,
+        "tv": 0.1784379929304123,
+        "secondary_img_mean_ratio": 0.08835096027127545
+      },
+      {
+        "step": 89,
+        "loss": -0.2681869864463806,
+        "img_mean_ratio": 0.2895855942262101,
+        "img_max_ratio": 0.6117596510626829,
+        "txt_mean_ratio": 0.13666723730187594,
+        "tv": 0.17946447432041168,
+        "secondary_img_mean_ratio": 0.14413641934371113
+      },
+      {
+        "step": 90,
+        "loss": -0.13749876618385315,
+        "img_mean_ratio": 0.20191905525319873,
+        "img_max_ratio": 0.4548511144570958,
+        "txt_mean_ratio": 0.051559816982365114,
+        "tv": 0.18040038645267487,
+        "secondary_img_mean_ratio": 0.07355491676140781
+      },
+      {
+        "step": 91,
+        "loss": -0.10550491511821747,
+        "img_mean_ratio": 0.13628344032031678,
+        "img_max_ratio": 0.41069198873388224,
+        "txt_mean_ratio": 0.11968835680072724,
+        "tv": 0.18124538660049438,
+        "secondary_img_mean_ratio": 0.0515496363094197
+      },
+      {
+        "step": 92,
+        "loss": -0.12102653086185455,
+        "img_mean_ratio": 0.18843586393550973,
+        "img_max_ratio": 0.45905591042578164,
+        "txt_mean_ratio": 0.04715751373318129,
+        "tv": 0.18197613954544067,
+        "secondary_img_mean_ratio": 0.07443129601170174
+      },
+      {
+        "step": 93,
+        "loss": -0.28860482573509216,
+        "img_mean_ratio": 0.30556407516546996,
+        "img_max_ratio": 0.6314090817322133,
+        "txt_mean_ratio": 0.14878693372327464,
+        "tv": 0.18270538747310638,
+        "secondary_img_mean_ratio": 0.14734775865848979
+      },
+      {
+        "step": 94,
+        "loss": -0.29421550035476685,
+        "img_mean_ratio": 0.3145369830404268,
+        "img_max_ratio": 0.6507904964164545,
+        "txt_mean_ratio": 0.14282063861767666,
+        "tv": 0.18346355855464935,
+        "secondary_img_mean_ratio": 0.15373056326339493
+      },
+      {
+        "step": 95,
+        "loss": -0.1371297985315323,
+        "img_mean_ratio": 0.1991833476553224,
+        "img_max_ratio": 0.4129883641668959,
+        "txt_mean_ratio": 0.06011252098930961,
+        "tv": 0.184219628572464,
+        "secondary_img_mean_ratio": 0.08239034396498951
+      },
+      {
+        "step": 96,
+        "loss": -0.29659304022789,
+        "img_mean_ratio": 0.3096467967366567,
+        "img_max_ratio": 0.6291204442935256,
+        "txt_mean_ratio": 0.15884406524475828,
+        "tv": 0.1849515438079834,
+        "secondary_img_mean_ratio": 0.1596544370129334
+      },
+      {
+        "step": 97,
+        "loss": -0.1723795384168625,
+        "img_mean_ratio": 0.22772558037218546,
+        "img_max_ratio": 0.49846873131764274,
+        "txt_mean_ratio": 0.07495753021912895,
+        "tv": 0.18564960360527039,
+        "secondary_img_mean_ratio": 0.11693389854620938
+      },
+      {
+        "step": 98,
+        "loss": -0.16982793807983398,
+        "img_mean_ratio": 0.20910601896371372,
+        "img_max_ratio": 0.5583677414472803,
+        "txt_mean_ratio": 0.10774418472140054,
+        "tv": 0.1863003373146057,
+        "secondary_img_mean_ratio": 0.08419684035267996
+      },
+      {
+        "step": 99,
+        "loss": -0.11867896467447281,
+        "img_mean_ratio": 0.17002525349719658,
+        "img_max_ratio": 0.4588571344156945,
+        "txt_mean_ratio": 0.08420464070633216,
+        "tv": 0.18689720332622528,
+        "secondary_img_mean_ratio": 0.06040854003298935
+      }
+    ],
+    "image_files": {
+      "optimized_jpeg_q85": "opt_image_q85.jpg",
+      "control_init_jpeg_q85": "control_init_q85.jpg"
+    },
+    "opt_seconds": 77.17511177062988,
+    "duration_s": 103.7865059375763
   }
 }

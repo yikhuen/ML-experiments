@@ -775,42 +775,93 @@ def stage_optimize(args):
     }
 
     # ---- optimisation ----
-    w = torch.logit(init.clone()).requires_grad_(True)
-    opt = torch.optim.Adam([w], lr=args.lr)
+    secondary = "neuron" if primary == "direction" else "direction"
     cap = args.cap_mult * norm_max[primary]
-    hist = []
-    t_opt = time.time()
-    for step in range(args.steps):
-        x = torch.sigmoid(w)
-        xa = x
-        if torch.rand(()) < 0.5:  # random shift (wraps), moves content across the 40px token grid
-            dy, dx = torch.randint(-args.jitter, args.jitter + 1, (2,)).tolist()
-            xa = torch.roll(xa, (dy, dx), (1, 2))
-        xa = (xa + torch.randn_like(xa) * float(torch.rand(())) * args.noise / 255).clamp(0, 1)
-        if torch.rand(()) < args.p_jpeg:
-            xa = diff_jpeg(xa, q=int(torch.randint(75, 91, ())))
-        acts, _ = measure(xa, inp0, img_pos, txt_pos, grad=True)
-        a = acts[primary]
-        obj_img = torch.minimum(a[img_pos], torch.tensor(cap, device="cuda")).mean()
-        obj_txt = torch.minimum(a[txt_pos], torch.tensor(cap, device="cuda")).mean()
-        tv = (x[:, 1:] - x[:, :-1]).abs().mean() + (x[:, :, 1:] - x[:, :, :-1]).abs().mean()
-        loss = -(obj_img + args.txt_weight * obj_txt) / norm_max[primary] + args.tv * tv
-        opt.zero_grad(set_to_none=True)
-        loss.backward()
-        opt.step()
-        rec = {"step": step, "loss": float(loss), "img_mean_ratio": float(a[img_pos].mean()) / norm_max[primary],
-               "img_max_ratio": float(a[img_pos].max()) / norm_max[primary],
-               "txt_mean_ratio": float(a[txt_pos].mean()) / norm_max[primary], "tv": float(tv),
-               "secondary_img_mean_ratio": float(acts["neuron" if primary == "direction" else "direction"][img_pos]
-                                                 .mean()) / norm_max["neuron" if primary == "direction" else "direction"]}
-        hist.append(rec)
-        if step % 10 == 0 or step == args.steps - 1:
-            log(f"step {step:3d} " + " ".join(f"{k}={v:.3f}" for k, v in rec.items() if k != "step")
-                + f" mem={torch.cuda.max_memory_allocated() / 1e9:.1f}GB")
-    opt_s = time.time() - t_opt
+
+    def real_jpeg_ratio(x):
+        """Image-token mean activation / normal max after a *real* PIL JPEG-q85 round trip."""
+        xj = from_pil(Image.open(io.BytesIO(jpeg_bytes(to_pil(x)))))
+        acts, _ = measure(xj, inp0, img_pos, txt_pos)
+        return float(acts[primary][img_pos].mean()) / norm_max[primary]
+
+    def run_opt(hp, tag):
+        torch.manual_seed(args.seed)
+        if hp["param"] == "logit":
+            w = torch.logit(init.clone()).requires_grad_(True)
+            to_x = torch.sigmoid
+        else:  # direct pixel parameterisation, projected back to [0,1] after each step
+            w = init.clone().requires_grad_(True)
+            to_x = lambda v: v
+        opt = torch.optim.Adam([w], lr=hp["lr"])
+        hist, best = [], (-1e9, None, -1)
+        t_opt = time.time()
+        for step in range(hp["steps"]):
+            x = to_x(w)
+            xa = x
+            if torch.rand(()) < hp["p_jitter"]:  # random shift (wraps) across the 40px token grid
+                dy, dx = torch.randint(-hp["jitter"], hp["jitter"] + 1, (2,)).tolist()
+                xa = torch.roll(xa, (dy, dx), (1, 2))
+            xa = (xa + torch.randn_like(xa) * float(torch.rand(())) * hp["noise"] / 255).clamp(0, 1)
+            if torch.rand(()) < hp["p_jpeg"]:
+                xa = diff_jpeg(xa, q=int(torch.randint(75, 91, ())))
+            acts, _ = measure(xa, inp0, img_pos, txt_pos, grad=True)
+            a = acts[primary]
+            obj_img = torch.minimum(a[img_pos], torch.tensor(cap, device="cuda")).mean()
+            obj_txt = torch.minimum(a[txt_pos], torch.tensor(cap, device="cuda")).mean()
+            tv = (x[:, 1:] - x[:, :-1]).abs().mean() + (x[:, :, 1:] - x[:, :, :-1]).abs().mean()
+            loss = -(obj_img + hp["txt_weight"] * obj_txt) / norm_max[primary] + hp["tv"] * tv
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            opt.step()
+            if hp["param"] == "pixel":
+                with torch.no_grad():
+                    w.clamp_(0, 1)
+            rec = {"step": step, "loss": float(loss.detach()),
+                   "img_mean_ratio": float(a[img_pos].mean()) / norm_max[primary],
+                   "img_max_ratio": float(a[img_pos].max()) / norm_max[primary],
+                   "txt_mean_ratio": float(a[txt_pos].mean()) / norm_max[primary], "tv": float(tv.detach()),
+                   "secondary_img_mean_ratio": float(acts[secondary][img_pos].mean()) / norm_max[secondary]}
+            if step % hp["eval_every"] == hp["eval_every"] - 1 or step == hp["steps"] - 1:
+                xr = to_x(w).detach().clone()
+                rec["real_jpeg_q85_img_mean_ratio"] = real_jpeg_ratio(xr)
+                if rec["real_jpeg_q85_img_mean_ratio"] > best[0]:
+                    best = (rec["real_jpeg_q85_img_mean_ratio"], xr, step)
+            hist.append(rec)
+            if step % 10 == 0 or step == hp["steps"] - 1:
+                log(f"[{tag}] step {step:3d} " + " ".join(f"{k}={v:.3f}" for k, v in rec.items() if k != "step")
+                    + f" mem={torch.cuda.max_memory_allocated() / 1e9:.1f}GB")
+        return {"x": best[1], "best_real_jpeg_ratio": best[0], "best_step": best[2], "hist": hist,
+                "seconds": time.time() - t_opt}
+
+    base_hp = {"param": args.param, "lr": args.lr, "tv": args.tv, "p_jpeg": args.p_jpeg, "p_jitter": args.p_jitter,
+               "jitter": args.jitter, "noise": args.noise, "txt_weight": args.txt_weight, "steps": args.steps,
+               "eval_every": args.eval_every}
+    sweep_res = []
+    if args.sweep:
+        grid = [
+            {"param": "pixel", "lr": 0.02, "tv": 0.05},
+            {"param": "pixel", "lr": 0.05, "tv": 0.05},
+            {"param": "logit", "lr": 0.3, "tv": 0.05},
+            {"param": "pixel", "lr": 0.03, "tv": 0.0, "p_jitter": 0.0, "p_jpeg": 1.0},
+            {"param": "pixel", "lr": 0.03, "tv": 0.02, "txt_weight": 0.0},
+        ]
+        for i, g_ in enumerate(grid):
+            hp = {**base_hp, **g_}
+            r = run_opt(hp, f"sweep{i}")
+            sweep_res.append({"hp": hp, "best_real_jpeg_ratio": r["best_real_jpeg_ratio"], "best_step": r["best_step"],
+                              "seconds": r["seconds"], "history": r["hist"]})
+            if r["best_real_jpeg_ratio"] >= max(s["best_real_jpeg_ratio"] for s in sweep_res):
+                chosen = (hp, r)
+            if time.time() - t_start > args.time_budget:
+                log("sweep stopped early: time budget")
+                break
+        best_hp, run = chosen
+    else:
+        best_hp, run = base_hp, run_opt(base_hp, "opt")
+    hist, opt_s = run["hist"], run["seconds"]
 
     # ---- evaluate: post-optimisation (8-bit, no JPEG) and post-JPEG-q85 ----
-    x_final = torch.sigmoid(w).detach()
+    x_final = run["x"]  # iterate with the best real-JPEG-q85 activation (checked every eval_every steps)
     pil_final = to_pil(x_final)
     x_u8 = from_pil(pil_final)
     jb = jpeg_bytes(pil_final)
@@ -845,13 +896,16 @@ def stage_optimize(args):
         "load": load_info,
         "primary_target": primary,
         "target": {"direction": {k: v for k, v in dcfg.items() if k != "vector"}, "neuron": ncfg},
-        "hyperparams": {"steps": args.steps, "lr": args.lr, "tv": args.tv, "cap_mult": args.cap_mult,
-                        "txt_weight": args.txt_weight, "p_jpeg": args.p_jpeg, "jitter": args.jitter,
-                        "noise_255": args.noise, "seed": args.seed, "image_size": IMG_SIZE,
-                        "n_image_tokens": int(len(img_pos)), "parameterisation": "sigmoid(logits), Adam",
-                        "eot": "random roll +-jitter px (p=.5), gaussian noise, differentiable JPEG q~U[75,90]",
+        "hyperparams": {**best_hp, "cap_mult": args.cap_mult, "seed": args.seed, "image_size": IMG_SIZE,
+                        "n_image_tokens": int(len(img_pos)),
+                        "optimizer": "Adam; param=pixel -> clamp to [0,1] after each step, param=logit -> sigmoid",
+                        "eot": "random roll +-jitter px (p=p_jitter), gaussian noise U(0,noise)/255, "
+                               "differentiable JPEG q~U[75,90] (p=p_jpeg)",
+                        "checkpoint_selection": "iterate with highest real PIL JPEG-q85 image-token mean activation",
+                        "best_step": run["best_step"],
                         "system_prompt": "removed (template default 'Thinking effort level' message stripped)",
                         "optimised_prompt": args.prompts[0]},
+        "sweep": sweep_res,
         "self_checks": {"preprocess_max_abs_err": pre_err, "diff_jpeg_vs_pil": jpeg_err},
         "controls": control_res,
         "normal_max_overall": normal_max_overall,
@@ -934,12 +988,17 @@ def main():
     ap.add_argument("--min-call", type=int, default=4, help="exclude the first/last N layer calls from selection")
     ap.add_argument("--neurons-per-call", type=int, default=16)
     ap.add_argument("--steps", type=int, default=100)
-    ap.add_argument("--lr", type=float, default=0.05)
-    ap.add_argument("--tv", type=float, default=0.5)
+    ap.add_argument("--lr", type=float, default=0.02)
+    ap.add_argument("--param", choices=["pixel", "logit"], default="pixel")
+    ap.add_argument("--tv", type=float, default=0.05)
     ap.add_argument("--cap-mult", type=float, default=10.0, help="per-token activation cap (x normal max)")
     ap.add_argument("--txt-weight", type=float, default=0.5)
     ap.add_argument("--p-jpeg", type=float, default=0.8)
-    ap.add_argument("--jitter", type=int, default=6)
+    ap.add_argument("--jitter", type=int, default=4)
+    ap.add_argument("--p-jitter", type=float, default=0.25)
+    ap.add_argument("--eval-every", type=int, default=10)
+    ap.add_argument("--sweep", action="store_true", help="try several optimiser configs, keep the best")
+    ap.add_argument("--time-budget", type=float, default=620, help="stop sweeping after this many seconds")
     ap.add_argument("--noise", type=float, default=3.0, help="max gaussian pixel noise (0-255 scale)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--prompts", nargs="+", default=None)
