@@ -16,3 +16,4 @@ ddc8727	0	0	0	crash	iter6g: draft_model 0.8B k=3 + draft enforce_eager -> still 
 17bb080	409.09	0.9385	0.875	discard	iter7: suffix decoding k=8 (low-repetition prompts -> 2x slower than plain cudagraphs)
 a02eb7c	696.85	0.9387	0.875	discard	iter8: ngram prompt-lookup k=3 (min2/max4) - below no-spec cudagraphs
 95f3cc5	1573.20	0.9272	0.875	keep	iter9: MTP k=2 + torch.compile mode=3 (+0.7%, marginal/within noise)
+97dbb9c	1576.74	0.9272	0.875	keep	iter10: MTP k=2 + compile + async_scheduling (+0.2%, within noise; outputs identical to iter9)
