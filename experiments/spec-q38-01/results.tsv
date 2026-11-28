@@ -13,3 +13,4 @@ a7b3724	0	0	0	crash	iter6d: draft_model 0.8B k=3 no-prefix-cache -> GDN full-cud
 3bd7603	0	0	0	crash	iter6e: draft_model 0.8B k=3 max_num_seqs=32 -> same GDN cudagraph limit (capture size scales 4x seqs, needs 5x)
 f9ebe83	0	0	0	crash	iter6f: draft_model 0.8B k=3 max_cudagraph_capture_size=512 -> same GDN limit (draft builder sizes seqs*(k+1) but AR speculator captures seqs*(k+2))
 ddc8727	0	0	0	crash	iter6g: draft_model 0.8B k=3 + draft enforce_eager -> still GDN cudagraph assert; draft_model path for hybrid GDN drafts blocked in vLLM 0.34, abandoned
+17bb080	409.09	0.9385	0.875	discard	iter7: suffix decoding k=8 (low-repetition prompts -> 2x slower than plain cudagraphs)

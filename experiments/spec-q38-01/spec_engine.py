@@ -9,7 +9,7 @@ os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")
 from vllm import LLM, SamplingParams
 
 # Speculative decoding config (None disables speculation).
-SPECULATIVE_CONFIG = {"method": "suffix", "num_speculative_tokens": 8}
+SPECULATIVE_CONFIG = {"method": "ngram", "num_speculative_tokens": 3, "prompt_lookup_max": 4, "prompt_lookup_min": 2}
 
 
 def build_engine(model_id: str):
