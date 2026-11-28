@@ -1,6 +1,6 @@
 # dit-flow-01 — Multi-Resolution Rectified-Flow DiT (design)
 
-Status: design only, nothing implemented yet. Scope: a small text-to-image model trained in pixel space on
+Status: implemented (`train.py`, `model.py`, `flow.py`, `cache_text.py`). Scope: a small text-to-image model trained in pixel space on
 `data_loader.py` captioned art (≤512 images), conditioned on `openai/clip-vit-base-patch32`, at 64/128/256/512px
 on one H100.
 
@@ -20,8 +20,10 @@ is the DiT's own text stream running, not CLIP running again. Fine-tuning CLIP i
 
 ## 1. Data
 
-- Source: `load_captioned_images(max_samples=512)` returns PIL images, captions, and `ds_name`. Log `ds_name` in
-  `metrics.json`.
+- Source: `load_captioned_images` returns PIL images, captions, and `ds_name`. Log `ds_name` in `metrics.json`.
+  Load the whole dataset (833 images) and **keep only images whose native short side is ≥ 512**, up to 512 of
+  them. No bucket then trains on upsampled targets. (The first run took the first 512 images unfiltered, and 34%
+  of its 512px targets were bicubic upsamples from as small as 431px.)
 - Split: deterministic (seed 0) 32 held-out images for validation, the rest for training.
 - Pixel cache: before training, resize every image to all 4 resolutions with `resize_to_tensor` and store them as
   **uint8** on the GPU (≈1.04 MB/image across all 4 resolutions, so about 0.5 GB for 512 images). The training
@@ -30,9 +32,9 @@ is the DiT's own text stream running, not CLIP running again. Fine-tuning CLIP i
 - Known limitations (leaving `data_loader.py` unchanged):
   - `resize_to_tensor` squashes to a square, which distorts non-square images. The candidate datasets are mostly
     square, so this is acceptable here.
-  - Images whose native short side is under 512px get **upsampled** for the 512 bucket. At cache time, log the
-    fraction of such images for each resolution. If it is large, the 512 bucket is learning to make blurry
-    upsamples, and a good 512 loss doesn't mean real detail.
+  - Upsampling is prevented by the native-size filter above. `metrics.json → data.upsampled_fraction` records
+    the fraction per resolution, and it should be 0 everywhere. Blurry upsamples are easy to denoise, so they
+    pushed the 512 loss down without the model learning any real detail.
 
 ## 2. Text embedding cache (R3)
 
@@ -112,6 +114,11 @@ t = s·t₀ / (1 + (s − 1)·t₀),     s_r = max(1, r / 128)  ->  s = {1, 1, 2
 Use the same `s_r` at sampling time. The value of s_r is a tunable hyperparameter. Ablation: s_r = r/64 (that is,
 1, 2, 4, 8).
 
+**Stratified t₀.** Each micro-batch of size B draws one t₀ from each of B equal-probability strata of the
+logit-normal: u_i = (i + U_i)/B, z = √2·erfinv(2u − 1). With only 8 samples per step at 512px, iid draws often
+cluster in one part of the noise range. Stratifying covers the full range every step and lowers that bucket's
+gradient variance without changing the loss's expectation.
+
 ## 4. Model
 
 ### 4.1 Shape (default, ~110M params)
@@ -179,11 +186,27 @@ noisy or washed out, a fallback is to have the network predict x̂₀ and conver
 ## 6. Training loop
 
 - AdamW(lr 1e-4, β=(0.9, 0.95), wd 0), 1k-step linear warmup, then constant. Grad clip 1.0. bf16 autocast with
-  fp32 master weights. `torch.compile` with `dynamic=False`, giving one graph per resolution (4 graphs).
+  fp32 master weights.
+- Throughput (measured with `bench_step.py` on the 1-CPU H100 worker; eager → graphed/compiled):
+  - **Each MM-DiT block gets its own `torch.compile` with `dynamic=False`** (regional compile, ~60–70s total
+    for both block variants × 4 shapes). The 512px micro-step was bound by small unfused elementwise ops (RoPE,
+    RMSNorm, modulate, gates) at width 512. Compile cuts it 157 → ~80 ms.
+  - **One CUDA graph per resolution micro-step.** At 64/128px the eager loop was ~65% CPU launch overhead
+    (61 ms eager vs 22 ms graphed at 64px). Each micro-step splits into random draws, written in place into
+    static per-resolution buffers outside the graph, and a deterministic gather→forward→loss→backward inside
+    the graph. Gradients accumulate into preallocated `.grad` tensors across the 4 replays. Clip, AdamW and
+    EMA run outside the graphs.
+  - The batch sampler lives on the GPU, so the loop has no host→device copies or syncs.
+  - Safety: tests check graph-vs-eager gradient equality, and at step 100 the run compares graph+compile
+    gradients against uncompiled eager ones on identical inputs. It aborts if their cosine is < 0.999.
+  - Kept on purpose: the text key-padding mask costs ~1.7 ms per layer of attention at 512px (cuDNN masked
+    4.15 ms vs unmasked 2.50 ms fwd+bwd, roughly 10% of a step). Dropping it would change what the model
+    attends to (SD3-style unmasked pads), so it stays a modeling ablation, not a speed fix.
 - EMA of weights, decay 0.999; sampling uses the EMA weights.
 - The loss of each micro-step is divided by 4 before `backward()`. `optimizer.step()` runs only after micro-step 3.
-- Budget: 20k optimizer steps (=80k micro-steps). Checkpoint every 2k steps. Wall-clock is unknown until the
-  first run; measure it on the smoke config first.
+- Budget: 20k optimizer steps (=80k micro-steps) is the target. In practice the worker caps each job at 900s,
+  so `train.py` stops on a 540s training-loop budget (`time_budget_s`), and warmup is 200 steps. There are no
+  checkpoints: the remote job directory is ephemeral and `.pt` files aren't synced back.
 - Launch: `python scripts/run_gpu.py --gpu h100 --cmd "python experiments/dit-flow-01/train.py"`, run from the
   repo root. The first run is the smoke config at 200 steps.
 
@@ -195,12 +218,20 @@ noisy or washed out, a fallback is to have the network predict x̂₀ and conver
 - **Per-resolution held-out loss** at fixed t ∈ {0.1, 0.3, 0.5, 0.7, 0.9} with fixed noise seeds. This is the
   primary check for whether high-res is being starved: all 4 curves should keep going down, and 512 shouldn't
   plateau while 64 is still improving.
+  - Don't compare the fixed-t numbers *across* resolutions. At the same t, a 512px image keeps far more signal
+    (neighbouring pixels are redundant), so 512 always looks "best".
+  - The fairer cross-resolution view is `shifted`: the same grid passed through each resolution's training
+    shift, t_r = shift(t, s_r), i.e. the same quantile of the noise distribution that resolution trains on.
+- **Text-conditioning check:** `null_shifted` repeats `shifted` with the cached null caption, and
+  `text_gain = null − cond`. If it stays > 0, the model is using the text. `text_stream_update_ratio` records
+  ‖Δh_txt‖/‖h_txt‖ for every block l < L−1. If every entry is > 0, the text is being rewritten in every block
+  (not frozen across layers).
 - `metrics.json`: `ds_name`, config, per-resolution train loss EMA, per-resolution held-out loss per t, and
   throughput (img/s and tokens/s per resolution), all written at each eval.
 - Optional: CLIP-score using the image tower of the same CLIP checkpoint. Treat it as a coarse signal only,
   because the model was conditioned on that CLIP's text tower.
 
-## 8. Files (planned)
+## 8. Files
 
 ```
 experiments/dit-flow-01/
@@ -211,7 +242,8 @@ experiments/dit-flow-01/
   model.py           MM-DiT, RoPE, adaLN-Zero (§4)
   flow.py            t sampling + shift, loss, Euler/CFG sampler (§3.3, §5, §7)
   train.py           pixel cache, 4-micro-step multi-res loop, eval, metrics.json (§3, §6)
-  tests/             text-stream + no-CLIP-in-loop + micro-step balance tests
+  bench_step.py      eager vs CUDA-graph vs compiled micro-step timing, SDPA mask cost
+  tests/             text-stream, no-CLIP-in-loop, micro-step balance, graph-vs-eager tests
 ```
 
 ## 9. Out of scope / open questions

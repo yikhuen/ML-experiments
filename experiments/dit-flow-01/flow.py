@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import torch
 
 
@@ -13,9 +15,15 @@ def shift_t(t0: torch.Tensor, s: float) -> torch.Tensor:
     return s * t0 / (1 + (s - 1) * t0)
 
 
-def sample_t(B: int, r: int, device, base: float = 128.0) -> torch.Tensor:
-    t0 = torch.sigmoid(torch.randn(B, device=device))  # logit-normal(0, 1)
-    return shift_t(t0, res_shift(r, base))
+def sample_t(B: int, r: int, device, base: float = 128.0, stratified: bool = False) -> torch.Tensor:
+    """Shifted logit-normal(0, 1). ``stratified`` draws one t per equal-probability stratum, so even the 8-sample
+    512px micro-batch covers the whole noise range every step instead of clumping by chance."""
+    if stratified:
+        u = (torch.arange(B, device=device) + torch.rand(B, device=device)) / B
+        z = math.sqrt(2.0) * torch.erfinv((2 * u - 1).clamp(-1 + 1e-6, 1 - 1e-6))
+    else:
+        z = torch.randn(B, device=device)
+    return shift_t(torch.sigmoid(z), res_shift(r, base))
 
 
 def interpolate(x0: torch.Tensor, eps: torch.Tensor, t: torch.Tensor):

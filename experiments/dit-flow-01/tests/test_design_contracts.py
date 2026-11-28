@@ -152,6 +152,24 @@ def test_equal_resolution_weighting():
     assert torch.allclose(g_acc, g_sum / 4, rtol=2e-2, atol=1e-6), (g_acc - g_sum / 4).abs().max()
 
 
+def test_cuda_graph_step_matches_eager():
+    """The graphed 4-micro-step accumulation produces the same gradients as eager on identical static inputs,
+    and every replay re-reads the freshly drawn buffers (different draws -> different loss)."""
+    mc, tc, model, opt, samplers, pix, text = _setup()
+    runner = T.StepRunner(model, pix, text, tc, samplers, DEV, use_graphs=True)
+    assert runner.graphs is not None and list(runner.graphs) == [512, 256, 128, 64]
+    for _ in range(3):  # open the adaLN-Zero gates so every parameter has a non-trivial gradient
+        runner.run()
+        opt.step()
+    chk = runner.check_vs_eager()
+    assert chk["grad_cosine"] > 0.9999 and chk["grad_rel_err"] < 1e-2, chk
+    l1 = {r: v.clone() for r, v in runner.run().items()}
+    l2 = runner.run()
+    assert any((l1[r] - l2[r]).abs().item() > 0 for r in RESOLUTIONS), "graph replay ignored new random draws"
+    grads = [p.grad for p in model.parameters()]
+    assert all(g is runner.grads[i] for i, g in enumerate(grads)), "static .grad tensors were replaced"
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

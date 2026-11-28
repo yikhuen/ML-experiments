@@ -42,15 +42,20 @@ class TrainConfig:
     # caching + eval + sampling must fit in the same job.
     time_budget_s: float = 540.0
     max_samples: int = 512
+    # Keep only source images whose short side is >= the largest bucket, so the 512px bucket never trains on
+    # bicubic upsamples (34% of the first 512 images were < 512px). Loads the whole dataset, then filters.
+    min_native_side: int = 512
     n_val: int = 32
     val_ts: tuple[float, ...] = (0.1, 0.3, 0.5, 0.7, 0.9)
-    eval_every: int = 250
+    eval_every: int = 500
     log_every: int = 25
     seed: int = 0
     sample_steps: int = 50
     cfg_scale: float = 4.0
     n_sample_prompts: int = 4
-    compile: bool = False
+    stratified_t: bool = True
+    compile_blocks: bool = True  # regional torch.compile of MM-DiT blocks (2x faster 512px micro-step)
+    cuda_graphs: bool = True  # one CUDA graph per resolution micro-step (removes 1-CPU launch overhead)
 
 
 def get_config(name: str) -> tuple[ModelConfig, TrainConfig]:
