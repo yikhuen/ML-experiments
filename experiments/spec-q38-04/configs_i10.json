@@ -1,0 +1,33 @@
+[
+  {
+    "label": "i10_ctrl_k3_r1",
+    "cfg": {}
+  },
+  {
+    "label": "i10_prefix_r1",
+    "cfg": {
+      "enable_prefix_caching": true
+    }
+  },
+  {
+    "label": "i10_ctrl_k3_r2",
+    "cfg": {}
+  },
+  {
+    "label": "i10_prefix_r2",
+    "cfg": {
+      "enable_prefix_caching": true
+    }
+  },
+  {
+    "label": "i10_prefix_idxshare",
+    "cfg": {
+      "enable_prefix_caching": true,
+      "speculative_config": {
+        "method": "mtp",
+        "num_speculative_tokens": 3,
+        "index_share_for_mtp_iteration": true
+      }
+    }
+  }
+]
