@@ -118,6 +118,29 @@ def parse_metrics(log_text: str) -> list[dict]:
 # toolkit in site-packages; point CUDA_HOME/PATH at it instead.
 CU13 = Path("/usr/local/lib/python3.11/site-packages/nvidia/cu13")
 
+# Extra site dir on the persistent volume holding packages the worker image is missing
+# (currently just torchdata). Populated by `--install-deps`.
+PYLIBS = PERSIST / "pylibs"
+MISSING_DEPS = ["torchdata"]
+
+
+def ensure_deps() -> None:
+    """Install the worker image's missing packages into PYLIBS (idempotent).
+
+    `--no-deps` is essential: a plain `pip install --target` drags in a second torch
+    (~5 GB) that would shadow the image's torch 2.14+cu130 once PYLIBS is on PYTHONPATH.
+    """
+    PYLIBS.mkdir(parents=True, exist_ok=True)
+    for pkg in MISSING_DEPS:
+        if list(PYLIBS.glob(f"{pkg}*")):
+            print(f"[train] dep already present: {pkg}")
+            continue
+        print(f"[train] installing {pkg} -> {PYLIBS}")
+        rc = sh([sys.executable, "-m", "pip", "install", "--quiet", "--no-cache-dir",
+                 "--no-deps", "--target", str(PYLIBS), pkg])
+        if rc != 0:
+            raise SystemExit(f"failed to install {pkg} (rc={rc})")
+
 
 def build_env() -> dict:
     """Environment for the verl subprocess: correct nvcc + JIT caches on the persistent volume."""
@@ -140,8 +163,10 @@ def build_env() -> dict:
             "VLLM_CACHE_ROOT": str(cache / "vllm"),
             "TRITON_CACHE_DIR": str(cache / "triton"),
             "TORCHINDUCTOR_CACHE_DIR": str(cache / "inductor"),
-            # mimo_reward.py imports mimo_envs from the experiment dir inside Ray workers.
-            "PYTHONPATH": str(HERE) + os.pathsep + env.get("PYTHONPATH", ""),
+            # HERE: mimo_reward.py imports mimo_envs from the experiment dir inside Ray workers.
+            # PYLIBS: torchdata (StatefulDataLoader), which the legacy RayPPOTrainer imports but
+            # the worker image lacks. Installed with --no-deps so it cannot shadow the real torch.
+            "PYTHONPATH": os.pathsep.join([str(HERE), str(PYLIBS), env.get("PYTHONPATH", "")]).rstrip(os.pathsep),
         }
     )
     if (CU13 / "bin" / "nvcc").exists():
@@ -255,6 +280,11 @@ def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> li
         "trainer.resume_mode=auto",
         "trainer.critic_warmup=0",
         "trainer.balance_batch=True",
+        # verl 0.9.1's default V1 TaskRunner unconditionally does `import transfer_queue`
+        # and force-sets transfer_queue.enable=True; that package is not installed on this
+        # worker, so V1 cannot start. The legacy RayPPOTrainer is also the better-tested
+        # FSDP + PEFT LoRA + vLLM path (it is what implements ref_in_actor).
+        "trainer.use_v1=False",
     ]
     if a.extra:
         ov.extend(a.extra)
@@ -320,6 +350,9 @@ def main() -> None:
     for d in (data_dir, log_dir):
         d.mkdir(parents=True, exist_ok=True)
     ckpt_dir.mkdir(parents=True, exist_ok=True)
+
+    # ---- 0. missing worker-image deps -----------------------------------------
+    ensure_deps()
 
     # ---- 1. datasets -----------------------------------------------------------
     rc = sh([sys.executable, str(HERE / "prepare_data.py"), "--out-dir", str(data_dir)])
