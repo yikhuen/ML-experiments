@@ -16,6 +16,7 @@ def build_engine(model_id: str):
         max_model_len=2048,
         gpu_memory_utilization=0.90,
         enforce_eager=False,  # iter1: enable CUDA graphs + torch.compile
+        max_num_seqs=64,  # hybrid mamba: must be <= mamba cache blocks for cudagraph capture
         language_model_only=True,
     )
 
