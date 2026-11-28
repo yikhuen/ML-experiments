@@ -147,7 +147,10 @@ class ProtocolAgent:
         if not self.unlocked:
             return A_UNLOCK
         if len(self.known) >= len(self.peers):
-            pool = [self.my_num] + [self.known[p] for p in self.peers if p in self.known]
+            # arrival order (dicts preserve insertion order): the "have ..." scratchpad line is then
+            # a plain left-to-right copy of the values as they appear in this agent's own history,
+            # which is far easier for a 0.6B policy than an arbitrary permutation.
+            pool = [self.my_num] + list(self.known.values())
             return submit_action(pool)
         if self.empty_reads >= 2 and self.nudges < 2:
             return A_NUDGE
@@ -171,12 +174,10 @@ def perturbed_action(agent: "ProtocolAgent", expert: str, rng: random.Random) ->
     choices = ["early_submit", "wrong_list", "idle", "read", "garbled_tool", "dm"]
     kind = rng.choice(choices)
     if kind == "early_submit":
-        pool = [agent.my_num if agent.my_num is not None else 1]
-        pool += [agent.known[p] for p in agent.peers if p in agent.known]
-        return submit_action(sorted(pool))
+        pool = [agent.my_num if agent.my_num is not None else 1] + list(agent.known.values())
+        return submit_action(pool)
     if kind == "wrong_list":
-        base = [agent.my_num if agent.my_num is not None else 1]
-        base += [agent.known[p] for p in agent.peers if p in agent.known]
+        base = [agent.my_num if agent.my_num is not None else 1] + list(agent.known.values())
         while len(base) < len(agent.peers) + 1:
             base.append(rng.randint(1, 99))
         base[rng.randrange(len(base))] = rng.randint(1, 99)

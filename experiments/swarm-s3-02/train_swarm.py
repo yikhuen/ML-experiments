@@ -36,6 +36,7 @@ import argparse
 import json
 import math
 import random
+import shutil
 import statistics
 import time
 from pathlib import Path
@@ -222,11 +223,17 @@ def build_sft_dataset(tok, n_episodes: int, perturb_p: float, submit_oversample:
     return data, info
 
 
-def run_sft(model, tok, data, args, timer: Timer) -> dict:
-    """Behaviour cloning on the scripted protocol. Loss on sampled/target tokens only."""
+def run_sft(model, tok, data, args, timer: Timer, state: dict) -> dict:
+    """Behaviour cloning on the scripted protocol. Loss on sampled/target tokens only.
+
+    Resumable: the remote worker caps a job at 900s, so SFT can span several jobs. The dataset is
+    rebuilt deterministically from the seeds, and `state['sft_steps_done']` says how many optimizer
+    steps (and LR-schedule positions) to fast-forward past.
+    """
     opt = torch.optim.AdamW(trainable(model), lr=args.sft_lr, weight_decay=0.0, betas=(0.9, 0.95))
     device = next(model.parameters()).device
     pad_id = tok.pad_token_id
+    done_before = int(state.get("sft_steps_done", 0))
 
     def plan_epoch(epoch: int):
         mbs = list(microbatches(data, lambda s: len(s[0]) + len(s[1]), args.max_mb_tokens))
@@ -248,16 +255,24 @@ def run_sft(model, tok, data, args, timer: Timer) -> dict:
         opt, max_lr=args.sft_lr, total_steps=total_steps, pct_start=0.05, anneal_strategy="cos",
         div_factor=10.0, final_div_factor=10.0,
     )
-    log(f"SFT: {len(data)} samples, {steps_per_epoch} steps/epoch, {total_steps} total")
+    for _ in range(min(done_before, total_steps - 1)):
+        sched.step()
+    log(f"SFT: {len(data)} samples, {steps_per_epoch} steps/epoch, {total_steps} total, "
+        f"resuming at {done_before}")
 
     history: list[dict] = []
-    step = 0
+    step = done_before
     stop = False
+    t_train0 = timer.elapsed
+    tok_done = 0
     for epoch in range(args.sft_epochs):
         if stop:
             break
-        for group in plan_epoch(epoch):
+        for gi, group in enumerate(plan_epoch(epoch)):
+            if epoch * steps_per_epoch + gi < done_before:
+                continue  # already applied in an earlier job
             ntok_step = sum(len(t) for mb in group for _, t in mb)
+            tok_done += sum(len(p) + len(t) for mb in group for p, t in mb)
             opt.zero_grad(set_to_none=True)
             loss_sum = 0.0
             for chunk in group:
@@ -271,15 +286,28 @@ def run_sft(model, tok, data, args, timer: Timer) -> dict:
             if step < total_steps - 1:
                 sched.step()
             step += 1
-            if step % 25 == 0 or step == 1:
+            if step % args.sft_log_every == 0 or step == done_before + 1:
+                rate = tok_done / max(timer.elapsed - t_train0, 1e-6)
                 log(f"  sft step {step}/{total_steps} nll/tok={loss_sum:.4f} "
-                    f"gn={float(gn):.2f} lr={sched.get_last_lr()[0]:.2e} t={timer.elapsed:.0f}s")
-                history.append({"step": step, "nll_per_token": round(loss_sum, 4)})
+                    f"gn={float(gn):.2f} lr={sched.get_last_lr()[0]:.2e} "
+                    f"{rate:.0f} tok/s t={timer.elapsed:.0f}s")
+                history.append({"step": step, "nll_per_token": round(loss_sum, 4),
+                                "tokens_per_s": round(rate)})
             if not timer.ok(args.reserve_s):
                 log("  SFT stopping early: time budget")
                 stop = True
                 break
-    return {"steps": step, "epochs_planned": args.sft_epochs, "loss_curve": history}
+    state["sft_steps_done"] = step
+    state["sft_total_steps"] = total_steps
+    state["sft_done"] = step >= total_steps
+    return {
+        "steps_done": step,
+        "total_steps": total_steps,
+        "complete": state["sft_done"],
+        "epochs_planned": args.sft_epochs,
+        "tokens_per_s": round(tok_done / max(timer.elapsed - t_train0, 1e-6)),
+        "loss_curve": history,
+    }
 
 
 # =============================================================================== policy rollouts
@@ -526,7 +554,7 @@ def load_state(state_dir: Path) -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--stage", choices=["sft", "grpo", "both", "dev"], default="both")
+    p.add_argument("--stage", choices=["sft", "grpo", "both", "dev", "inspect", "fidelity"], default="both")
     p.add_argument("--state-dir", default="/cache/hf/s3swarm/run1")
     p.add_argument("--log-out", default=str(Path(__file__).with_name("train_log.json")))
     # sft
@@ -536,6 +564,7 @@ def main() -> None:
     p.add_argument("--sft-perturb", type=float, default=0.15)
     p.add_argument("--sft-batch-size", type=int, default=64, help="samples per optimizer step")
     p.add_argument("--submit-oversample", type=int, default=2)
+    p.add_argument("--sft-log-every", type=int, default=25)
     # grpo
     p.add_argument("--grpo-steps", type=int, default=24, help="total steps across all jobs")
     p.add_argument("--group-size", type=int, default=6, help="G independent team attempts / problem")
@@ -555,6 +584,7 @@ def main() -> None:
     p.add_argument("--reserve-s", type=float, default=60.0, help="reserved for saving + dev eval")
     p.add_argument("--step-reserve-s", type=float, default=45.0, help="expected cost of one grpo step")
     p.add_argument("--dev-n", type=int, default=0)
+    p.add_argument("--inspect-n", type=int, default=2)
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args()
 
@@ -564,6 +594,7 @@ def main() -> None:
 
     state_dir = Path(args.state_dir)
     state = load_state(state_dir)
+    state.setdefault("sft_steps_done", 0)
     adapter = state_dir / "adapter"
     tok = build_tokenizer()
     model = build_model(adapter if adapter.exists() else None, args.lora_r, args.lora_alpha)
@@ -576,7 +607,7 @@ def main() -> None:
 
     if args.stage in ("sft", "both"):
         if state.get("sft_done"):
-            log("sft already done in this state dir -- skipping")
+            log("sft already complete in this state dir -- skipping")
         else:
             t0 = time.time()
             data, info = build_sft_dataset(tok, args.sft_episodes, args.sft_perturb,
@@ -584,10 +615,15 @@ def main() -> None:
             log(f"SFT data: {json.dumps(info)}")
             report["sft_data"] = info
             report["sft_data_build_s"] = round(time.time() - t0, 1)
-            report["sft"] = run_sft(model, tok, data, args, timer)
-            state["sft_done"] = True
+            report["sft"] = run_sft(model, tok, data, args, timer, state)
             opt_dummy = torch.optim.AdamW(trainable(model), lr=args.grpo_lr)
             save_state(state_dir, model, opt_dummy, state)
+            if state["sft_done"]:
+                # frozen snapshot of the warm start, so base -> SFT -> GRPO can all be evaluated
+                snap = state_dir / "adapter_sft"
+                shutil.rmtree(snap, ignore_errors=True)
+                shutil.copytree(state_dir / "adapter", snap)
+                log(f"snapshotted warm start -> {snap}")
 
     if args.stage in ("grpo", "both"):
         opt = torch.optim.AdamW(trainable(model), lr=args.grpo_lr, weight_decay=0.0,
@@ -607,6 +643,64 @@ def main() -> None:
         state.setdefault("history", []).extend(grpo_log)
         report["grpo"] = grpo_log
         save_state(state_dir, model, opt, state)
+
+    if args.stage == "fidelity":
+        # Fidelity check: my batched training rollout must reproduce the read-only evaluator's own
+        # loop exactly (same histories, same token accounting, same reward), otherwise GRPO would
+        # be optimizing a different environment than the one we are graded on. Run on dev seeds --
+        # the evaluator's held-out seeds (3000+) are never touched outside the final eval.
+        import eval_swarm as E
+
+        probs = [make_obstacle_problems(1, 4, seed_offset=DEV_SEED_BASE + i)[0]
+                 for i in range(args.dev_n or 8)]
+        mine = policy_rollout(model, tok, probs, group_size=1, temperature=1.0,
+                              greedy=True, record=False)
+        theirs = E.evaluate_checkpoint(model, tok, probs)
+        mine_sum = summarize_teams(mine)
+        cmp = {
+            "evaluator": {k: theirs[k] for k in
+                          ("solve_rate_obstacles", "mean_team_reward", "mean_obstacles_overcome_of_3",
+                           "gate_unlock_rate", "clue_verify_rate", "channel_reroute_rate",
+                           "mean_team_tokens")},
+            "my_rollout": {"solve_rate": mine_sum["solve_rate"],
+                           "mean_reward": round(mine_sum["mean_reward"], 4),
+                           "mean_obstacles_overcome": mine_sum["mean_obstacles_overcome"],
+                           "gate_unlock_rate": mine_sum["gate_unlock_rate"],
+                           "clue_verify_rate": mine_sum["clue_verify_rate"],
+                           "reroute_rate": mine_sum["reroute_rate"],
+                           "mean_team_tokens": mine_sum["mean_team_tokens"]},
+        }
+        cmp["match"] = (
+            abs(cmp["evaluator"]["solve_rate_obstacles"] - cmp["my_rollout"]["solve_rate"]) < 1e-9
+            and abs(cmp["evaluator"]["mean_team_tokens"] - cmp["my_rollout"]["mean_team_tokens"]) < 1e-6
+            and abs(cmp["evaluator"]["mean_team_reward"] - cmp["my_rollout"]["mean_reward"]) < 1e-3
+        )
+        log("fidelity: " + json.dumps(cmp))
+        report["fidelity"] = cmp
+
+    if args.stage == "inspect":
+        # qualitative check: does the swarm actually coordinate (and persist through the
+        # obstacles), or is it passing the grader some other way?
+        problems = [make_obstacle_problems(1, 4, seed_offset=DEV_SEED_BASE + i)[0]
+                    for i in range(args.inspect_n)]
+        teams = policy_rollout(model, tok, problems, group_size=1, temperature=1.0,
+                               greedy=True, record=False)
+        shown = []
+        for t in teams:
+            ep = t["ep"]
+            head = {"seed": ep.prob["seed"], "target": ep.target, "solved": ep.solved,
+                    "obstacles_overcome": ep.obstacles_overcome, "team_tokens": t["tokens"],
+                    "reward": round(t["reward"], 4), "submitted": ep.submitted_lists[:4]}
+            print("\n" + "=" * 78)
+            print(json.dumps(head))
+            for i, h in enumerate(t["hists"]):
+                print(f"--- {ep.names[i]} "
+                      f"{'(stale value)' if i == ep.prob['corrupted_idx'] else ''}"
+                      f"{'(jammed channel)' if i == ep.prob['jammed_idx'] else ''}")
+                for m in h[1:]:  # skip the (identical) system prompt
+                    print(f"  [{m['role']}] {m['content']}")
+            shown.append(head)
+        report["inspect"] = shown
 
     if args.dev_n > 0 and timer.ok(5.0):
         log(f"dev eval on {args.dev_n} held-out-from-training seeds (greedy)")
