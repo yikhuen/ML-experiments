@@ -166,11 +166,15 @@ class Cfg:
     normuon: bool = False
     normuon_beta: float = 0.95
     hyperball: bool = False
+    specscale: bool = False  # decoupled spectral scaling (replaces max(1,m/n)^0.5)
+    relstep: float = 0.035  # target ratio of update singular values to W's RMS sing. value
+    mom_warm: float = -1.0  # >=0: ramp momentum from this value to `momentum` over the budget
     mars: float = 0.0  # MARS gamma; 0 disables
     soap: bool = False
     soap_beta2: float = 0.95
-    soap_freq: int = 25
-    soap_lr: float = 0.02
+    soap_freq: int = 100
+    soap_lr: float = 3e-3  # Adam-scale: eigenbasis update has ~unit RMS, unlike Muon's ~0.026
+    soap_side: str = "small"  # both | small (one-sided on the cheaper dimension)
 
     # --- AdamW / embedding + norm group ---
     adam_lr: float = 3e-3  # applied to all non-matrix params unless emb_lr set
@@ -230,14 +234,17 @@ class MuonX:
             self.shape_groups.setdefault(tuple(x.shape), []).append(i)
 
     @torch.no_grad()
-    def step(self, mult: float) -> None:
+    def step(self, mult: float, prog: float = 0.0) -> None:
         cfg = self.cfg
         lr = cfg.muon_lr * mult
         grads = [x.grad for x in self.p]
+        mom = cfg.momentum
+        if cfg.mom_warm >= 0.0:
+            mom = cfg.mom_warm + (cfg.momentum - cfg.mom_warm) * min(prog, 1.0)
 
         # --- gradient source: raw, or MARS variance-reduced ---
         if cfg.mars > 0:
-            coef = cfg.mars * cfg.momentum / (1.0 - cfg.momentum)
+            coef = cfg.mars * mom / (1.0 - mom)
             src = [g + coef * (g - pg) for g, pg in zip(grads, self.prev_g)]
             for pg, g in zip(self.prev_g, grads):
                 pg.copy_(g)
@@ -245,10 +252,10 @@ class MuonX:
             src = grads
 
         # --- momentum (foreach: one launch for all params) ---
-        torch._foreach_mul_(self.buf, cfg.momentum)
+        torch._foreach_mul_(self.buf, mom)
         torch._foreach_add_(self.buf, src)
         if cfg.nesterov:
-            upd = torch._foreach_add(src, self.buf, alpha=cfg.momentum)
+            upd = torch._foreach_add(src, self.buf, alpha=mom)
         else:
             upd = [b.clone() for b in self.buf]
 
@@ -296,6 +303,16 @@ class MuonX:
                 R = self.radius[i]
                 x.add_(o * (-(lr * R) / o.norm().clamp_min(1e-12)))
                 x.mul_(R / x.norm().clamp_min(1e-15))
+            elif cfg.specscale:
+                # Decoupled spectral scaling: `o` is semi-orthogonal, so all of its
+                # singular values are 1. Scaling it by relstep * ||W||_F/sqrt(k)
+                # (k = min(m,n)) makes every update singular value a fixed fraction
+                # `relstep` of W's RMS singular value -- scale-free and adaptive per
+                # layer, replacing Muon's fixed max(1, m/n)^0.5 heuristic.
+                k = min(x.size(-2), x.size(-1))
+                s = cfg.relstep * mult * x.norm() / (k**0.5)
+                x.mul_(1.0 - lr * cfg.wd)
+                x.add_(o * (-s))
             else:
                 scale = max(1.0, x.size(-2) / x.size(-1)) ** 0.5
                 x.mul_(1.0 - lr * cfg.wd)
@@ -303,46 +320,91 @@ class MuonX:
 
 
 class Soap:
-    """SOAP: Adam in a slowly-updated Kronecker (Shampoo) eigenbasis."""
+    """SOAP: Adam in a slowly-updated Kronecker (Shampoo) eigenbasis.
+
+    soap_side="both" is textbook SOAP (eigh on both Gram matrices). That costs
+    ~920ms per refresh here because w1 is 2048x512, so its left Gram is 2048^2
+    -- ~37ms/step amortized against a 78ms step, which would bury the method in
+    wall-clock rather than test its update quality. soap_side="small" is the
+    one-sided variant: precondition only along the cheaper dimension, so every
+    eigh is 512x512 (~1.6ms/step amortized at freq=100).
+    """
 
     def __init__(self, params: list[torch.Tensor], cfg: Cfg):
         self.p = list(params)
         self.cfg = cfg
         self.t = 0
-        self.L, self.R, self.QL, self.QR = [], [], [], []
+        self.both = cfg.soap_side == "both"
+        # left=True -> precondition rows (use m x m Gram); else columns (n x n)
+        self.left = [x.size(0) <= x.size(1) for x in self.p]
+        self.G: list[torch.Tensor] = []
+        self.Q: list[torch.Tensor] = []
+        self.G2: list[torch.Tensor | None] = []
+        self.Q2: list[torch.Tensor | None] = []
         self.m, self.v = [], []
-        for x in self.p:
+        for i, x in enumerate(self.p):
             mm, nn_ = x.size(0), x.size(1)
-            self.L.append(torch.zeros(mm, mm, device=x.device, dtype=torch.float32))
-            self.R.append(torch.zeros(nn_, nn_, device=x.device, dtype=torch.float32))
-            self.QL.append(torch.eye(mm, device=x.device, dtype=torch.float32))
-            self.QR.append(torch.eye(nn_, device=x.device, dtype=torch.float32))
+            d1 = mm if (self.both or self.left[i]) else nn_
+            self.G.append(torch.zeros(d1, d1, device=x.device, dtype=torch.float32))
+            self.Q.append(torch.eye(d1, device=x.device, dtype=torch.float32))
+            if self.both:
+                self.G2.append(torch.zeros(nn_, nn_, device=x.device, dtype=torch.float32))
+                self.Q2.append(torch.eye(nn_, device=x.device, dtype=torch.float32))
+            else:
+                self.G2.append(None)
+                self.Q2.append(None)
             self.m.append(torch.zeros_like(x, dtype=torch.float32))
             self.v.append(torch.zeros_like(x, dtype=torch.float32))
 
     @torch.no_grad()
-    def step(self, mult: float) -> None:
+    def step(self, mult: float, prog: float = 0.0) -> None:
         cfg = self.cfg
         lr = cfg.soap_lr * mult
         b2 = cfg.soap_beta2
         self.t += 1
+        refresh = self.t == 1 or self.t % cfg.soap_freq == 0
         for i, x in enumerate(self.p):
             g = x.grad.float()
-            self.L[i].mul_(b2).add_(g @ g.mT, alpha=1 - b2)
-            self.R[i].mul_(b2).add_(g.mT @ g, alpha=1 - b2)
-            if self.t == 1 or self.t % cfg.soap_freq == 0:
+
+            # --- accumulate Gram matrix/matrices ---
+            if self.both or self.left[i]:
+                self.G[i].mul_(b2).add_(g @ g.mT, alpha=1 - b2)
+            else:
+                self.G[i].mul_(b2).add_(g.mT @ g, alpha=1 - b2)
+            if self.both:
+                self.G2[i].mul_(b2).add_(g.mT @ g, alpha=1 - b2)
+
+            if refresh:
                 try:
-                    self.QL[i] = torch.linalg.eigh(self.L[i])[1]
-                    self.QR[i] = torch.linalg.eigh(self.R[i])[1]
+                    self.Q[i] = torch.linalg.eigh(self.G[i])[1]
+                    if self.both:
+                        self.Q2[i] = torch.linalg.eigh(self.G2[i])[1]
                 except Exception:
-                    pass
-            gr = self.QL[i].mT @ g @ self.QR[i]
+                    pass  # keep the previous basis if eigh fails to converge
+
+            # --- rotate into eigenbasis ---
+            if self.both:
+                gr = self.Q[i].mT @ g @ self.Q2[i]
+            elif self.left[i]:
+                gr = self.Q[i].mT @ g
+            else:
+                gr = g @ self.Q[i]
+
+            # --- Adam in that basis ---
             self.m[i].mul_(cfg.momentum).add_(gr, alpha=1 - cfg.momentum)
             self.v[i].mul_(b2).add_(gr * gr, alpha=1 - b2)
             bc1 = 1 - cfg.momentum**self.t
             bc2 = 1 - b2**self.t
             ur = (self.m[i] / bc1) / ((self.v[i] / bc2).sqrt() + 1e-8)
-            u = self.QL[i] @ ur @ self.QR[i].mT
+
+            # --- rotate back ---
+            if self.both:
+                u = self.Q[i] @ ur @ self.Q2[i].mT
+            elif self.left[i]:
+                u = self.Q[i] @ ur
+            else:
+                u = ur @ self.Q[i].mT
+
             x.mul_(1.0 - lr * cfg.wd)
             x.add_(u.to(x.dtype), alpha=-lr)
 
@@ -412,7 +474,7 @@ def run(cfg: Cfg, data, profile: bool = False) -> dict:
 
         if cfg.grad_clip > 0:
             torch.nn.utils.clip_grad_norm_(clip_targets, cfg.grad_clip)
-        mopt.step(mult)
+        mopt.step(mult, prog)
         for g, base in zip(aopt.param_groups, base_adam_lrs):
             g["lr"] = base * mult
         aopt.step()
@@ -500,6 +562,15 @@ CONFIGS: dict[str, Cfg] = {
     "mars": replace(REF, name="mars", mars=0.025),
     # --- H7 SOAP / Shampoo eigenbasis preconditioning ---
     "soap": replace(REF, name="soap", soap=True),
+    "soap_both": replace(REF, name="soap_both", soap=True, soap_side="both", soap_freq=100),
+    # --- H8 decoupled spectral scaling ---
+    "specscale": replace(REF, name="specscale", specscale=True),
+    # --- H9 momentum warmup ---
+    "momwarm": replace(REF, name="momwarm", mom_warm=0.80),
+    # --- H10 embedding-LR axis (tied 77.8M-param embedding is the largest block) ---
+    "emb_lo": replace(REF, name="emb_lo", emb_lr=1.5e-3),
+    "emb_hi": replace(REF, name="emb_hi", emb_lr=6e-3),
+    "nowd_norm": replace(REF, name="nowd_norm", norm_wd=0.0),
 }
 
 
