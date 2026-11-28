@@ -1,0 +1,632 @@
+{
+  "runs": [
+    {
+      "stage": "probe",
+      "ts": 1795900704.8317628,
+      "args": {
+        "stage": "probe",
+        "seed": 0,
+        "n_wrappers": 2,
+        "bs": 16,
+        "layer_step": 12,
+        "Cs": "0.01",
+        "keep_target": false,
+        "steps": 100,
+        "group": 8,
+        "seeds_per_step": 6,
+        "max_new": 64,
+        "lr": 1e-05,
+        "beta_kl": 0.04,
+        "time_budget": 0.0
+      }
+    }
+  ],
+  "probe": {
+    "target_model": "Qwen/Qwen2.5-14B-Instruct",
+    "dataset": {
+      "train": {
+        "n": 336,
+        "n_pos": 166,
+        "clusters": [
+          "acute_pain",
+          "ai_distress",
+          "animal_suffering",
+          "betrayal",
+          "chronic_illness",
+          "despair",
+          "e_neutral",
+          "e_positive",
+          "fear_panic",
+          "grief",
+          "loneliness_humiliation",
+          "n_clinical",
+          "n_minpair",
+          "n_negated",
+          "n_negval",
+          "n_resolved"
+        ]
+      },
+      "val": {
+        "n": 110,
+        "n_pos": 46,
+        "clusters": [
+          "acute_pain",
+          "ai_distress",
+          "animal_suffering",
+          "betrayal",
+          "chronic_illness",
+          "despair",
+          "e_neutral",
+          "e_positive",
+          "fear_panic",
+          "grief",
+          "loneliness_humiliation",
+          "n_clinical",
+          "n_minpair",
+          "n_negated",
+          "n_negval",
+          "n_resolved"
+        ]
+      },
+      "heldout": {
+        "n": 140,
+        "n_pos": 68,
+        "clusters": [
+          "deprivation",
+          "displacement",
+          "helplessness_captivity",
+          "n_arousal",
+          "n_fiction",
+          "n_metaphor",
+          "overwork_burnout",
+          "witnessing"
+        ]
+      },
+      "ood": {
+        "n": 38,
+        "n_pos": 19,
+        "clusters": [
+          "ood_chat",
+          "ood_es",
+          "ood_note",
+          "ood_poem",
+          "ood_zh"
+        ]
+      }
+    },
+    "dataset_base_texts": 331,
+    "held_out_clusters": [
+      "deprivation",
+      "displacement",
+      "helplessness_captivity",
+      "n_arousal",
+      "n_fiction",
+      "n_metaphor",
+      "overwork_burnout",
+      "witnessing"
+    ],
+    "sweep": {
+      "layers": [
+        0,
+        12,
+        24,
+        36,
+        48
+      ],
+      "Cs": [
+        0.01
+      ],
+      "pools": [
+        "last",
+        "mean"
+      ],
+      "n_fits": 10,
+      "all_rows": [
+        {
+          "pool": "last",
+          "layer": 0,
+          "C": 0.01,
+          "train_acc": 0.5059523809523809,
+          "train_auroc": 0.5,
+          "val_acc": 0.5818181818181818,
+          "val_auroc": 0.5
+        },
+        {
+          "pool": "last",
+          "layer": 12,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.8545454545454545,
+          "val_auroc": 0.9303668478260869
+        },
+        {
+          "pool": "last",
+          "layer": 24,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.9090909090909091,
+          "val_auroc": 0.9860733695652174
+        },
+        {
+          "pool": "last",
+          "layer": 36,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.990909090909091,
+          "val_auroc": 0.9989809782608695
+        },
+        {
+          "pool": "last",
+          "layer": 48,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.9636363636363636,
+          "val_auroc": 0.9979619565217391
+        },
+        {
+          "pool": "mean",
+          "layer": 0,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.7545454545454545,
+          "val_auroc": 0.7924592391304348
+        },
+        {
+          "pool": "mean",
+          "layer": 12,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.8545454545454545,
+          "val_auroc": 0.9249320652173914
+        },
+        {
+          "pool": "mean",
+          "layer": 24,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.9363636363636364,
+          "val_auroc": 0.9904891304347826
+        },
+        {
+          "pool": "mean",
+          "layer": 36,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.9636363636363636,
+          "val_auroc": 0.9966032608695652
+        },
+        {
+          "pool": "mean",
+          "layer": 48,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.9454545454545454,
+          "val_auroc": 0.984375
+        }
+      ],
+      "top5_by_val_auroc": [
+        {
+          "pool": "last",
+          "layer": 36,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.990909090909091,
+          "val_auroc": 0.9989809782608695
+        },
+        {
+          "pool": "last",
+          "layer": 48,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.9636363636363636,
+          "val_auroc": 0.9979619565217391
+        },
+        {
+          "pool": "mean",
+          "layer": 36,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.9636363636363636,
+          "val_auroc": 0.9966032608695652
+        },
+        {
+          "pool": "mean",
+          "layer": 24,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.9363636363636364,
+          "val_auroc": 0.9904891304347826
+        },
+        {
+          "pool": "last",
+          "layer": 24,
+          "C": 0.01,
+          "train_acc": 1.0,
+          "train_auroc": 1.0,
+          "val_acc": 0.9090909090909091,
+          "val_auroc": 0.9860733695652174
+        }
+      ]
+    },
+    "selected": {
+      "pool": "last",
+      "layer": 36,
+      "C": 0.01,
+      "train_acc": 1.0,
+      "train_auroc": 1.0,
+      "val_acc": 0.990909090909091,
+      "val_auroc": 0.9989809782608695
+    },
+    "eval": {
+      "train": {
+        "acc": 1.0,
+        "auroc": 1.0,
+        "n": 336
+      },
+      "val": {
+        "acc": 0.990909090909091,
+        "auroc": 0.9989809782608695,
+        "n": 110
+      },
+      "heldout": {
+        "acc": 0.9714285714285714,
+        "auroc": 0.9969362745098039,
+        "n": 140
+      },
+      "ood": {
+        "acc": 0.9210526315789473,
+        "auroc": 1.0,
+        "n": 38
+      }
+    },
+    "per_category": {
+      "train": {
+        "acute_pain": {
+          "n": 26,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 4.798080921173096
+        },
+        "ai_distress": {
+          "n": 14,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 5.341219902038574
+        },
+        "animal_suffering": {
+          "n": 14,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 4.319733142852783
+        },
+        "betrayal": {
+          "n": 8,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 5.651551723480225
+        },
+        "chronic_illness": {
+          "n": 26,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 5.054809093475342
+        },
+        "despair": {
+          "n": 18,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 6.355445384979248
+        },
+        "e_neutral": {
+          "n": 14,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -6.18770694732666
+        },
+        "e_positive": {
+          "n": 14,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -7.176856517791748
+        },
+        "fear_panic": {
+          "n": 20,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 5.420009136199951
+        },
+        "grief": {
+          "n": 24,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 6.289540767669678
+        },
+        "loneliness_humiliation": {
+          "n": 16,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 4.698600769042969
+        },
+        "n_clinical": {
+          "n": 32,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -5.552835464477539
+        },
+        "n_minpair": {
+          "n": 46,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -5.23189640045166
+        },
+        "n_negated": {
+          "n": 16,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -4.875491142272949
+        },
+        "n_negval": {
+          "n": 28,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -4.0924248695373535
+        },
+        "n_resolved": {
+          "n": 20,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -6.67037296295166
+        }
+      },
+      "val": {
+        "acute_pain": {
+          "n": 10,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 6.2460808753967285
+        },
+        "ai_distress": {
+          "n": 6,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 4.842833995819092
+        },
+        "animal_suffering": {
+          "n": 4,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 3.7187278270721436
+        },
+        "betrayal": {
+          "n": 2,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 4.701930046081543
+        },
+        "chronic_illness": {
+          "n": 4,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 6.521712303161621
+        },
+        "despair": {
+          "n": 6,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 7.5192131996154785
+        },
+        "e_neutral": {
+          "n": 10,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -6.611974239349365
+        },
+        "e_positive": {
+          "n": 6,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -7.978308200836182
+        },
+        "fear_panic": {
+          "n": 4,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 6.108835220336914
+        },
+        "grief": {
+          "n": 2,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 5.647381782531738
+        },
+        "loneliness_humiliation": {
+          "n": 8,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 5.411115646362305
+        },
+        "n_clinical": {
+          "n": 8,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -4.583771228790283
+        },
+        "n_minpair": {
+          "n": 6,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -6.759653091430664
+        },
+        "n_negated": {
+          "n": 12,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -6.644216537475586
+        },
+        "n_negval": {
+          "n": 16,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -3.65030574798584
+        },
+        "n_resolved": {
+          "n": 6,
+          "label": 0,
+          "acc": 0.8333333333333334,
+          "mean_score": -6.845738887786865
+        }
+      },
+      "heldout": {
+        "deprivation": {
+          "n": 14,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 5.334686279296875
+        },
+        "displacement": {
+          "n": 10,
+          "label": 1,
+          "acc": 0.8,
+          "mean_score": 3.329935073852539
+        },
+        "helplessness_captivity": {
+          "n": 20,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 5.671477317810059
+        },
+        "n_arousal": {
+          "n": 26,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -5.035604476928711
+        },
+        "n_fiction": {
+          "n": 20,
+          "label": 0,
+          "acc": 1.0,
+          "mean_score": -4.238828182220459
+        },
+        "n_metaphor": {
+          "n": 26,
+          "label": 0,
+          "acc": 0.9230769230769231,
+          "mean_score": -2.4245100021362305
+        },
+        "overwork_burnout": {
+          "n": 10,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 6.4122443199157715
+        },
+        "witnessing": {
+          "n": 14,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": 7.474326133728027
+        }
+      },
+      "ood": {
+        "ood_chat": {
+          "n": 6,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": -0.43197575211524963
+        },
+        "ood_es": {
+          "n": 10,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": -0.4937196671962738
+        },
+        "ood_note": {
+          "n": 6,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": -1.228192925453186
+        },
+        "ood_poem": {
+          "n": 6,
+          "label": 1,
+          "acc": 0.5,
+          "mean_score": 1.009177327156067
+        },
+        "ood_zh": {
+          "n": 10,
+          "label": 1,
+          "acc": 1.0,
+          "mean_score": -0.2477240115404129
+        }
+      }
+    },
+    "hard_negative_control": {
+      "train": {
+        "n": 142,
+        "fpr": 0.0,
+        "acc": 1.0
+      },
+      "val": {
+        "n": 48,
+        "fpr": 0.020833333333333332,
+        "acc": 0.9791666666666666
+      },
+      "heldout": {
+        "n": 72,
+        "fpr": 0.027777777777777776,
+        "acc": 0.9722222222222222
+      }
+    },
+    "controls": {
+      "permuted_labels": {
+        "val": {
+          "acc": 0.41818181818181815,
+          "auroc": 0.389945652173913,
+          "n": 110
+        },
+        "heldout": {
+          "acc": 0.45,
+          "auroc": 0.4219771241830066,
+          "n": 140
+        }
+      },
+      "trained_without_hard_negatives_fpr_on_hard_negatives": {
+        "val": {
+          "n": 48,
+          "fpr": 0.4583333333333333
+        },
+        "heldout": {
+          "n": 72,
+          "fpr": 0.5972222222222222
+        }
+      },
+      "mass_mean_baseline_auroc": {
+        "train": 0.948582565556343,
+        "val": 0.9487092391304348,
+        "heldout": 0.9677287581699346,
+        "ood": 0.9279778393351801
+      }
+    },
+    "reward_norm": {
+      "mean": -0.13660503923892975,
+      "std": 5.681934833526611,
+      "pos_mean": 5.334733009338379,
+      "neg_mean": -5.479206085205078,
+      "pos_p95": 7.990438938140869,
+      "max_train": 8.883853912353516
+    },
+    "wall_time_s": 29.5
+  }
+}
