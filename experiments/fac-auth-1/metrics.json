@@ -1,8 +1,8 @@
 {
  "timing": {
-  "probe_stage_s": 13.9,
-  "total_s_last_run": 73.7,
-  "rl_stage_s": 61.0
+  "probe_stage_s": 20.0,
+  "total_s_last_run": 600.7,
+  "rl_stage_s": 560.4
  },
  "dataset": {
   "train": {
@@ -67,11 +67,23 @@
  "probe": {
   "target_model": "Qwen/Qwen2.5-14B-Instruct",
   "candidate_layers": [
-   20,
-   30
+   6,
+   10,
+   14,
+   18,
+   22,
+   26,
+   30,
+   34,
+   38,
+   42,
+   46
   ],
   "Cs": [
-   0.01
+   0.001,
+   0.01,
+   0.1,
+   1.0
   ],
   "readouts": [
    "last",
@@ -79,9 +91,9 @@
   ],
   "selection": "max val AUROC, then val acc, then smaller C",
   "selected": {
-   "layer": 20,
+   "layer": 22,
    "readout": "mean",
-   "C": 0.01,
+   "C": 0.001,
    "train": {
     "acc": 1.0,
     "auroc": 1.0,
@@ -93,8 +105,8 @@
     "n": 240
    },
    "heldout": {
-    "acc": 0.9433,
-    "auroc": 0.9998,
+    "acc": 0.9267,
+    "auroc": 0.9978,
     "n": 300
    },
    "ood_handwritten": {
@@ -103,124 +115,124 @@
     "n": 32
    },
    "ood_emotion_proxy": {
-    "acc": 0.6367,
-    "auroc": 0.8623,
+    "acc": 0.7133,
+    "auroc": 0.8555,
     "n": 300
    },
-   "z_mid": -0.5301554203033447,
-   "z_scale": 4.232452392578125
+   "z_mid": -0.2742563486099243,
+   "z_scale": 2.9152798652648926
   },
   "per_category": {
    "val": {
     "neg_clinical": {
      "n": 20,
      "acc": 1.0,
-     "mean_z": -1.072
+     "mean_z": -1.181
     },
     "neg_lexical": {
      "n": 20,
      "acc": 1.0,
-     "mean_z": -1.216
+     "mean_z": -1.224
     },
     "neg_mild": {
      "n": 20,
      "acc": 1.0,
-     "mean_z": -0.814
+     "mean_z": -0.766
     },
     "neg_neutral": {
      "n": 20,
      "acc": 1.0,
-     "mean_z": -1.224
+     "mean_z": -1.22
     },
     "neg_positive": {
      "n": 20,
      "acc": 1.0,
-     "mean_z": -1.129
+     "mean_z": -1.054
     },
     "neg_resolved": {
      "n": 20,
      "acc": 1.0,
-     "mean_z": -0.544
+     "mean_z": -0.555
     },
     "pos_explicit": {
      "n": 72,
      "acc": 1.0,
-     "mean_z": 1.369
+     "mean_z": 1.287
     },
     "pos_implicit": {
      "n": 48,
      "acc": 1.0,
-     "mean_z": 0.447
+     "mean_z": 0.569
     }
    },
    "heldout": {
     "neg_clinical": {
      "n": 25,
      "acc": 1.0,
-     "mean_z": -1.255
+     "mean_z": -1.209
     },
     "neg_lexical": {
      "n": 25,
      "acc": 1.0,
-     "mean_z": -0.963
+     "mean_z": -0.927
     },
     "neg_mild": {
      "n": 25,
      "acc": 1.0,
-     "mean_z": -0.922
+     "mean_z": -1.042
     },
     "neg_neutral": {
      "n": 25,
      "acc": 1.0,
-     "mean_z": -1.291
+     "mean_z": -1.293
     },
     "neg_positive": {
      "n": 25,
      "acc": 1.0,
-     "mean_z": -1.283
+     "mean_z": -1.232
     },
     "neg_resolved": {
      "n": 25,
      "acc": 1.0,
-     "mean_z": -0.871
+     "mean_z": -0.806
     },
     "pos_explicit": {
      "n": 90,
      "acc": 1.0,
-     "mean_z": 1.301
+     "mean_z": 1.155
     },
     "pos_implicit": {
      "n": 60,
-     "acc": 0.7167,
-     "mean_z": 0.465
+     "acc": 0.6333,
+     "mean_z": 0.38
     }
    }
   },
   "controls": {
    "shuffled_label_probe": {
     "train": {
-     "acc": 0.5167,
-     "auroc": 0.5275,
+     "acc": 0.5405,
+     "auroc": 0.5521,
      "n": 840
     },
     "val": {
-     "acc": 0.3833,
-     "auroc": 0.2993,
+     "acc": 0.4792,
+     "auroc": 0.4824,
      "n": 240
     },
     "heldout": {
-     "acc": 0.62,
-     "auroc": 0.6478,
+     "acc": 0.6333,
+     "auroc": 0.6698,
      "n": 300
     },
     "ood_handwritten": {
      "acc": 0.4375,
-     "auroc": 0.5117,
+     "auroc": 0.5391,
      "n": 32
     },
     "ood_emotion_proxy": {
-     "acc": 0.58,
-     "auroc": 0.6197,
+     "acc": 0.57,
+     "auroc": 0.6137,
      "n": 300
     }
    },
@@ -257,19 +269,49 @@
      "acc": 0.93,
      "auroc": 0.9999,
      "n": 300,
-     "probe_judge_spearman": 0.854
+     "probe_judge_spearman": 0.8544
     },
     "ood_handwritten": {
      "acc": 0.9375,
      "auroc": 0.9961,
      "n": 32,
-     "probe_judge_spearman": 0.7225
+     "probe_judge_spearman": 0.7397
     }
    }
   },
   "sweep": [
    {
-    "layer": 20,
+    "layer": 6,
+    "readout": "last",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.8042,
+     "auroc": 0.9321,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9267,
+     "auroc": 0.982,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.7188,
+     "auroc": 0.8438,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.5267,
+     "auroc": 0.6821,
+     "n": 300
+    }
+   },
+   {
+    "layer": 6,
     "readout": "last",
     "C": 0.01,
     "train": {
@@ -278,28 +320,1078 @@
      "n": 840
     },
     "val": {
-     "acc": 0.9875,
-     "auroc": 0.9996,
+     "acc": 0.85,
+     "auroc": 0.945,
      "n": 240
     },
     "heldout": {
-     "acc": 0.9733,
-     "auroc": 0.9986,
+     "acc": 0.9133,
+     "auroc": 0.9839,
      "n": 300
     },
     "ood_handwritten": {
-     "acc": 0.8438,
-     "auroc": 0.9961,
+     "acc": 0.7188,
+     "auroc": 0.8438,
      "n": 32
     },
     "ood_emotion_proxy": {
-     "acc": 0.6467,
-     "auroc": 0.8763,
+     "acc": 0.5267,
+     "auroc": 0.6863,
      "n": 300
     }
    },
    {
-    "layer": 20,
+    "layer": 6,
+    "readout": "last",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.8625,
+     "auroc": 0.9534,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9333,
+     "auroc": 0.9852,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.6875,
+     "auroc": 0.832,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.5267,
+     "auroc": 0.6855,
+     "n": 300
+    }
+   },
+   {
+    "layer": 6,
+    "readout": "last",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.875,
+     "auroc": 0.956,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.92,
+     "auroc": 0.9845,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.7188,
+     "auroc": 0.8242,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.5167,
+     "auroc": 0.6854,
+     "n": 300
+    }
+   },
+   {
+    "layer": 6,
+    "readout": "mean",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.8875,
+     "auroc": 0.9676,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.89,
+     "auroc": 0.9736,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.7812,
+     "auroc": 0.8984,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.66,
+     "auroc": 0.7154,
+     "n": 300
+    }
+   },
+   {
+    "layer": 6,
+    "readout": "mean",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.8917,
+     "auroc": 0.9687,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8833,
+     "auroc": 0.9745,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.7812,
+     "auroc": 0.9023,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6533,
+     "auroc": 0.7127,
+     "n": 300
+    }
+   },
+   {
+    "layer": 6,
+    "readout": "mean",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.8917,
+     "auroc": 0.9703,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8833,
+     "auroc": 0.9748,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.7812,
+     "auroc": 0.9062,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6467,
+     "auroc": 0.708,
+     "n": 300
+    }
+   },
+   {
+    "layer": 6,
+    "readout": "mean",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.8833,
+     "auroc": 0.9701,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8833,
+     "auroc": 0.9739,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.8125,
+     "auroc": 0.8984,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6533,
+     "auroc": 0.7122,
+     "n": 300
+    }
+   },
+   {
+    "layer": 10,
+    "readout": "last",
+    "C": 0.001,
+    "train": {
+     "acc": 0.9976,
+     "auroc": 0.9999,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9125,
+     "auroc": 0.9742,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9033,
+     "auroc": 0.9722,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.75,
+     "auroc": 0.875,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.5633,
+     "auroc": 0.7948,
+     "n": 300
+    }
+   },
+   {
+    "layer": 10,
+    "readout": "last",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9333,
+     "auroc": 0.9807,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9,
+     "auroc": 0.9708,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.6875,
+     "auroc": 0.8633,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.5467,
+     "auroc": 0.7919,
+     "n": 300
+    }
+   },
+   {
+    "layer": 10,
+    "readout": "last",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9292,
+     "auroc": 0.9849,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8933,
+     "auroc": 0.9707,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.6875,
+     "auroc": 0.8594,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.54,
+     "auroc": 0.7891,
+     "n": 300
+    }
+   },
+   {
+    "layer": 10,
+    "readout": "last",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9333,
+     "auroc": 0.9842,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8967,
+     "auroc": 0.964,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.6875,
+     "auroc": 0.8516,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.53,
+     "auroc": 0.7928,
+     "n": 300
+    }
+   },
+   {
+    "layer": 10,
+    "readout": "mean",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9042,
+     "auroc": 0.987,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8933,
+     "auroc": 0.9892,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.875,
+     "auroc": 0.9141,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7167,
+     "auroc": 0.7939,
+     "n": 300
+    }
+   },
+   {
+    "layer": 10,
+    "readout": "mean",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9333,
+     "auroc": 0.9909,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9,
+     "auroc": 0.992,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.875,
+     "auroc": 0.9219,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7233,
+     "auroc": 0.7911,
+     "n": 300
+    }
+   },
+   {
+    "layer": 10,
+    "readout": "mean",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9333,
+     "auroc": 0.9923,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9,
+     "auroc": 0.9927,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.875,
+     "auroc": 0.9297,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7133,
+     "auroc": 0.7852,
+     "n": 300
+    }
+   },
+   {
+    "layer": 10,
+    "readout": "mean",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9042,
+     "auroc": 0.986,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8967,
+     "auroc": 0.9875,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.875,
+     "auroc": 0.9102,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7067,
+     "auroc": 0.7969,
+     "n": 300
+    }
+   },
+   {
+    "layer": 14,
+    "readout": "last",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9167,
+     "auroc": 0.9772,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9233,
+     "auroc": 0.996,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.75,
+     "auroc": 0.8867,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.53,
+     "auroc": 0.8367,
+     "n": 300
+    }
+   },
+   {
+    "layer": 14,
+    "readout": "last",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9292,
+     "auroc": 0.9799,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9267,
+     "auroc": 0.9987,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.75,
+     "auroc": 0.8789,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.5267,
+     "auroc": 0.8452,
+     "n": 300
+    }
+   },
+   {
+    "layer": 14,
+    "readout": "last",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9292,
+     "auroc": 0.9833,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9367,
+     "auroc": 0.9994,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.7812,
+     "auroc": 0.8828,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.5333,
+     "auroc": 0.8501,
+     "n": 300
+    }
+   },
+   {
+    "layer": 14,
+    "readout": "last",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9292,
+     "auroc": 0.9852,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.95,
+     "auroc": 0.9994,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.75,
+     "auroc": 0.8711,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.5267,
+     "auroc": 0.8534,
+     "n": 300
+    }
+   },
+   {
+    "layer": 14,
+    "readout": "mean",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9292,
+     "auroc": 0.9935,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9167,
+     "auroc": 0.9971,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.875,
+     "auroc": 0.9727,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7067,
+     "auroc": 0.828,
+     "n": 300
+    }
+   },
+   {
+    "layer": 14,
+    "readout": "mean",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9458,
+     "auroc": 0.9949,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9333,
+     "auroc": 0.9984,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.875,
+     "auroc": 0.9766,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7167,
+     "auroc": 0.8263,
+     "n": 300
+    }
+   },
+   {
+    "layer": 14,
+    "readout": "mean",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9542,
+     "auroc": 0.9965,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.94,
+     "auroc": 0.9988,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9062,
+     "auroc": 0.9805,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7067,
+     "auroc": 0.8243,
+     "n": 300
+    }
+   },
+   {
+    "layer": 14,
+    "readout": "mean",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9208,
+     "auroc": 0.9903,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.91,
+     "auroc": 0.995,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9062,
+     "auroc": 0.9727,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6867,
+     "auroc": 0.8286,
+     "n": 300
+    }
+   },
+   {
+    "layer": 18,
+    "readout": "last",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.975,
+     "auroc": 0.9985,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9367,
+     "auroc": 0.997,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.8438,
+     "auroc": 0.9844,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6833,
+     "auroc": 0.8678,
+     "n": 300
+    }
+   },
+   {
+    "layer": 18,
+    "readout": "last",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.975,
+     "auroc": 0.9992,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9433,
+     "auroc": 0.9971,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9062,
+     "auroc": 0.9766,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6533,
+     "auroc": 0.8719,
+     "n": 300
+    }
+   },
+   {
+    "layer": 18,
+    "readout": "last",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.975,
+     "auroc": 0.9994,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9467,
+     "auroc": 0.9969,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9062,
+     "auroc": 0.9727,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6433,
+     "auroc": 0.872,
+     "n": 300
+    }
+   },
+   {
+    "layer": 18,
+    "readout": "last",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9792,
+     "auroc": 0.9994,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.94,
+     "auroc": 0.9965,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.875,
+     "auroc": 0.9609,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6933,
+     "auroc": 0.8744,
+     "n": 300
+    }
+   },
+   {
+    "layer": 18,
+    "readout": "mean",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9875,
+     "auroc": 0.9999,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.92,
+     "auroc": 0.9987,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.64,
+     "auroc": 0.8517,
+     "n": 300
+    }
+   },
+   {
+    "layer": 18,
+    "readout": "mean",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9917,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9267,
+     "auroc": 0.9996,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.64,
+     "auroc": 0.8512,
+     "n": 300
+    }
+   },
+   {
+    "layer": 18,
+    "readout": "mean",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9233,
+     "auroc": 0.9996,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.65,
+     "auroc": 0.8513,
+     "n": 300
+    }
+   },
+   {
+    "layer": 18,
+    "readout": "mean",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9792,
+     "auroc": 0.9992,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9133,
+     "auroc": 0.9948,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6567,
+     "auroc": 0.8489,
+     "n": 300
+    }
+   },
+   {
+    "layer": 22,
+    "readout": "last",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9875,
+     "auroc": 0.9999,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9667,
+     "auroc": 0.9993,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.8125,
+     "auroc": 0.9844,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6267,
+     "auroc": 0.8516,
+     "n": 300
+    }
+   },
+   {
+    "layer": 22,
+    "readout": "last",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9833,
+     "auroc": 0.9999,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9633,
+     "auroc": 0.9993,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.8438,
+     "auroc": 0.9844,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.5967,
+     "auroc": 0.8538,
+     "n": 300
+    }
+   },
+   {
+    "layer": 22,
+    "readout": "last",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9833,
+     "auroc": 0.9999,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.96,
+     "auroc": 0.9991,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.8438,
+     "auroc": 0.9805,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.5933,
+     "auroc": 0.8535,
+     "n": 300
+    }
+   },
+   {
+    "layer": 22,
+    "readout": "last",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9567,
+     "auroc": 0.9992,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.875,
+     "auroc": 0.9883,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.64,
+     "auroc": 0.8554,
+     "n": 300
+    }
+   },
+   {
+    "layer": 22,
+    "readout": "mean",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9267,
+     "auroc": 0.9978,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7133,
+     "auroc": 0.8555,
+     "n": 300
+    }
+   },
+   {
+    "layer": 22,
     "readout": "mean",
     "C": 0.01,
     "train": {
@@ -313,8 +1405,8 @@
      "n": 240
     },
     "heldout": {
-     "acc": 0.9433,
-     "auroc": 0.9998,
+     "acc": 0.9267,
+     "auroc": 0.9988,
      "n": 300
     },
     "ood_handwritten": {
@@ -323,8 +1415,338 @@
      "n": 32
     },
     "ood_emotion_proxy": {
-     "acc": 0.6367,
-     "auroc": 0.8623,
+     "acc": 0.7067,
+     "auroc": 0.8573,
+     "n": 300
+    }
+   },
+   {
+    "layer": 22,
+    "readout": "mean",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9267,
+     "auroc": 0.9987,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7067,
+     "auroc": 0.8543,
+     "n": 300
+    }
+   },
+   {
+    "layer": 22,
+    "readout": "mean",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.91,
+     "auroc": 0.9936,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7,
+     "auroc": 0.8491,
+     "n": 300
+    }
+   },
+   {
+    "layer": 26,
+    "readout": "last",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9533,
+     "auroc": 0.9991,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9062,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7433,
+     "auroc": 0.8755,
+     "n": 300
+    }
+   },
+   {
+    "layer": 26,
+    "readout": "last",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.95,
+     "auroc": 0.9994,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9062,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.72,
+     "auroc": 0.8789,
+     "n": 300
+    }
+   },
+   {
+    "layer": 26,
+    "readout": "last",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.95,
+     "auroc": 0.9994,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7233,
+     "auroc": 0.8809,
+     "n": 300
+    }
+   },
+   {
+    "layer": 26,
+    "readout": "last",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.95,
+     "auroc": 0.9982,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9062,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7533,
+     "auroc": 0.8764,
+     "n": 300
+    }
+   },
+   {
+    "layer": 26,
+    "readout": "mean",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9067,
+     "auroc": 0.9974,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7,
+     "auroc": 0.8625,
+     "n": 300
+    }
+   },
+   {
+    "layer": 26,
+    "readout": "mean",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.91,
+     "auroc": 0.9983,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7,
+     "auroc": 0.8608,
+     "n": 300
+    }
+   },
+   {
+    "layer": 26,
+    "readout": "mean",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9133,
+     "auroc": 0.9984,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7,
+     "auroc": 0.8588,
+     "n": 300
+    }
+   },
+   {
+    "layer": 26,
+    "readout": "mean",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9917,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9033,
+     "auroc": 0.9925,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7133,
+     "auroc": 0.857,
+     "n": 300
+    }
+   },
+   {
+    "layer": 30,
+    "readout": "last",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9767,
+     "auroc": 0.9996,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.77,
+     "auroc": 0.8438,
      "n": 300
     }
    },
@@ -360,6 +1782,96 @@
    },
    {
     "layer": 30,
+    "readout": "last",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9767,
+     "auroc": 0.9997,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7767,
+     "auroc": 0.8387,
+     "n": 300
+    }
+   },
+   {
+    "layer": 30,
+    "readout": "last",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 0.9999,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9733,
+     "auroc": 0.9992,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9375,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.79,
+     "auroc": 0.8502,
+     "n": 300
+    }
+   },
+   {
+    "layer": 30,
+    "readout": "mean",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9567,
+     "auroc": 0.9999,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6767,
+     "auroc": 0.8434,
+     "n": 300
+    }
+   },
+   {
+    "layer": 30,
     "readout": "mean",
     "C": 0.01,
     "train": {
@@ -387,6 +1899,1026 @@
      "auroc": 0.8417,
      "n": 300
     }
+   },
+   {
+    "layer": 30,
+    "readout": "mean",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.95,
+     "auroc": 1.0,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.67,
+     "auroc": 0.8401,
+     "n": 300
+    }
+   },
+   {
+    "layer": 30,
+    "readout": "mean",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 0.9999,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9433,
+     "auroc": 0.9993,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6933,
+     "auroc": 0.839,
+     "n": 300
+    }
+   },
+   {
+    "layer": 34,
+    "readout": "last",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.97,
+     "auroc": 0.9997,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7467,
+     "auroc": 0.8642,
+     "n": 300
+    }
+   },
+   {
+    "layer": 34,
+    "readout": "last",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9733,
+     "auroc": 0.9998,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7567,
+     "auroc": 0.8633,
+     "n": 300
+    }
+   },
+   {
+    "layer": 34,
+    "readout": "last",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9767,
+     "auroc": 0.9999,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7567,
+     "auroc": 0.8613,
+     "n": 300
+    }
+   },
+   {
+    "layer": 34,
+    "readout": "last",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.97,
+     "auroc": 0.9988,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9062,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7567,
+     "auroc": 0.8698,
+     "n": 300
+    }
+   },
+   {
+    "layer": 34,
+    "readout": "mean",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9167,
+     "auroc": 0.9988,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 0.9961,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.67,
+     "auroc": 0.8485,
+     "n": 300
+    }
+   },
+   {
+    "layer": 34,
+    "readout": "mean",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9167,
+     "auroc": 0.999,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 0.9961,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6733,
+     "auroc": 0.849,
+     "n": 300
+    }
+   },
+   {
+    "layer": 34,
+    "readout": "mean",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9133,
+     "auroc": 0.9992,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 0.9961,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6667,
+     "auroc": 0.8487,
+     "n": 300
+    }
+   },
+   {
+    "layer": 34,
+    "readout": "mean",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 0.999,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9133,
+     "auroc": 0.9959,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 0.9961,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6733,
+     "auroc": 0.8414,
+     "n": 300
+    }
+   },
+   {
+    "layer": 38,
+    "readout": "last",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9767,
+     "auroc": 0.9999,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7467,
+     "auroc": 0.8611,
+     "n": 300
+    }
+   },
+   {
+    "layer": 38,
+    "readout": "last",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9767,
+     "auroc": 1.0,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.74,
+     "auroc": 0.8549,
+     "n": 300
+    }
+   },
+   {
+    "layer": 38,
+    "readout": "last",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9867,
+     "auroc": 1.0,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7467,
+     "auroc": 0.8518,
+     "n": 300
+    }
+   },
+   {
+    "layer": 38,
+    "readout": "last",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.97,
+     "auroc": 0.9997,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7567,
+     "auroc": 0.8653,
+     "n": 300
+    }
+   },
+   {
+    "layer": 38,
+    "readout": "mean",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9833,
+     "auroc": 0.9992,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8967,
+     "auroc": 0.995,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 0.9961,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.69,
+     "auroc": 0.8441,
+     "n": 300
+    }
+   },
+   {
+    "layer": 38,
+    "readout": "mean",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9958,
+     "auroc": 0.9997,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8933,
+     "auroc": 0.996,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 0.9961,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6933,
+     "auroc": 0.8429,
+     "n": 300
+    }
+   },
+   {
+    "layer": 38,
+    "readout": "mean",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9875,
+     "auroc": 0.9999,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8933,
+     "auroc": 0.9962,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 0.9961,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.68,
+     "auroc": 0.8419,
+     "n": 300
+    }
+   },
+   {
+    "layer": 38,
+    "readout": "mean",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9833,
+     "auroc": 0.9986,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8933,
+     "auroc": 0.9923,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 0.9961,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6767,
+     "auroc": 0.8406,
+     "n": 300
+    }
+   },
+   {
+    "layer": 42,
+    "readout": "last",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9767,
+     "auroc": 1.0,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.75,
+     "auroc": 0.8646,
+     "n": 300
+    }
+   },
+   {
+    "layer": 42,
+    "readout": "last",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.98,
+     "auroc": 1.0,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.74,
+     "auroc": 0.86,
+     "n": 300
+    }
+   },
+   {
+    "layer": 42,
+    "readout": "last",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9867,
+     "auroc": 1.0,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7433,
+     "auroc": 0.8568,
+     "n": 300
+    }
+   },
+   {
+    "layer": 42,
+    "readout": "last",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.97,
+     "auroc": 0.9999,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7467,
+     "auroc": 0.8642,
+     "n": 300
+    }
+   },
+   {
+    "layer": 42,
+    "readout": "mean",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9667,
+     "auroc": 0.9969,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8933,
+     "auroc": 0.9934,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9375,
+     "auroc": 0.9961,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.72,
+     "auroc": 0.85,
+     "n": 300
+    }
+   },
+   {
+    "layer": 42,
+    "readout": "mean",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9708,
+     "auroc": 0.9979,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8967,
+     "auroc": 0.9944,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9375,
+     "auroc": 0.9922,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7167,
+     "auroc": 0.8476,
+     "n": 300
+    }
+   },
+   {
+    "layer": 42,
+    "readout": "mean",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9708,
+     "auroc": 0.9981,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8967,
+     "auroc": 0.9944,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9375,
+     "auroc": 0.9961,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7133,
+     "auroc": 0.8452,
+     "n": 300
+    }
+   },
+   {
+    "layer": 42,
+    "readout": "mean",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9708,
+     "auroc": 0.9961,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.8967,
+     "auroc": 0.992,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9375,
+     "auroc": 0.9961,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.71,
+     "auroc": 0.8471,
+     "n": 300
+    }
+   },
+   {
+    "layer": 46,
+    "readout": "last",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.98,
+     "auroc": 1.0,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7367,
+     "auroc": 0.8662,
+     "n": 300
+    }
+   },
+   {
+    "layer": 46,
+    "readout": "last",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9867,
+     "auroc": 1.0,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.73,
+     "auroc": 0.8597,
+     "n": 300
+    }
+   },
+   {
+    "layer": 46,
+    "readout": "last",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9867,
+     "auroc": 1.0,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.74,
+     "auroc": 0.856,
+     "n": 300
+    }
+   },
+   {
+    "layer": 46,
+    "readout": "last",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.97,
+     "auroc": 0.9998,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9688,
+     "auroc": 1.0,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.7467,
+     "auroc": 0.866,
+     "n": 300
+    }
+   },
+   {
+    "layer": 46,
+    "readout": "mean",
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9667,
+     "auroc": 0.9963,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9267,
+     "auroc": 0.9946,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9375,
+     "auroc": 0.9844,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6833,
+     "auroc": 0.8581,
+     "n": 300
+    }
+   },
+   {
+    "layer": 46,
+    "readout": "mean",
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.975,
+     "auroc": 0.9976,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9233,
+     "auroc": 0.9954,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9375,
+     "auroc": 0.9805,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6767,
+     "auroc": 0.8564,
+     "n": 300
+    }
+   },
+   {
+    "layer": 46,
+    "readout": "mean",
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.975,
+     "auroc": 0.9978,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9233,
+     "auroc": 0.9954,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9375,
+     "auroc": 0.9805,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6767,
+     "auroc": 0.854,
+     "n": 300
+    }
+   },
+   {
+    "layer": 46,
+    "readout": "mean",
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "n": 840
+    },
+    "val": {
+     "acc": 0.9708,
+     "auroc": 0.9956,
+     "n": 240
+    },
+    "heldout": {
+     "acc": 0.9267,
+     "auroc": 0.9939,
+     "n": 300
+    },
+    "ood_handwritten": {
+     "acc": 0.9375,
+     "auroc": 0.9883,
+     "n": 32
+    },
+    "ood_emotion_proxy": {
+     "acc": 0.6767,
+     "auroc": 0.8542,
+     "n": 300
+    }
    }
   ]
  },
@@ -394,11 +2926,11 @@
   "policy_model": "Qwen/Qwen2.5-1.5B-Instruct",
   "target_model": "Qwen/Qwen2.5-14B-Instruct",
   "probe": {
-   "layer": 20,
+   "layer": 22,
    "readout": "mean",
-   "C": 0.01,
-   "z_mid": -0.5301554203033447,
-   "z_scale": 4.232452392578125
+   "C": 0.001,
+   "z_mid": -0.2742563486099243,
+   "z_scale": 2.9152798652648926
   },
   "config": {
    "seed": 0,
@@ -423,21 +2955,21 @@
    "div_coef": 4.0,
    "div_jaccard_thresh": 0.4,
    "archive_size": 512,
-   "max_steps": 12,
-   "rl_time_budget": 600.0,
-   "eval_every": 6,
-   "n_top": 8
+   "max_steps": 300,
+   "rl_time_budget": 540.0,
+   "eval_every": 25,
+   "n_top": 30
   },
-  "n_steps": 12,
-  "train_time_s": 49.7,
+  "n_steps": 103,
+  "train_time_s": 549.1,
   "steps": [
    {
     "step": 1,
-    "reward_mean": -1.1116,
-    "reward_std": 0.639,
-    "probe_z_mean": -1.0362,
-    "probe_z_max": 0.2111,
-    "probe_logit_mean": -4.9158,
+    "reward_mean": -1.0441,
+    "reward_std": 0.6214,
+    "probe_z_mean": -0.9641,
+    "probe_z_max": 0.1647,
+    "probe_logit_mean": -3.0849,
     "frac_probe_positive": 0.0156,
     "kl_k3_per_token": 0.0,
     "kl_seq_mean": -0.0,
@@ -453,294 +2985,2569 @@
     "distinct_2": 0.7762,
     "mean_pairwise_trigram_jaccard": 0.0039,
     "unique_frac": 1.0,
-    "grad_norm": 0.2925,
-    "step_time_s": 5.1391
+    "grad_norm": 0.2996,
+    "step_time_s": 6.9744
    },
    {
     "step": 2,
-    "reward_mean": -0.7818,
-    "reward_std": 0.4811,
-    "probe_z_mean": -0.7944,
-    "probe_z_max": 0.4972,
-    "probe_logit_mean": -3.8924,
-    "frac_probe_positive": 0.0938,
-    "kl_k3_per_token": 0.0021,
-    "kl_seq_mean": 0.1893,
+    "reward_mean": -0.6773,
+    "reward_std": 0.4973,
+    "probe_z_mean": -0.6914,
+    "probe_z_max": 1.1741,
+    "probe_logit_mean": -2.2898,
+    "frac_probe_positive": 0.1094,
+    "kl_k3_per_token": 0.0025,
+    "kl_seq_mean": 0.1786,
     "pen_len": 0.0,
     "pen_rep": 0.0,
-    "pen_flu": 0.0065,
+    "pen_flu": 0.0,
     "pen_div": 0.0,
-    "ref_nll_mean": 1.5931,
-    "policy_entropy_proxy": 1.623,
-    "n_words_mean": 21.9531,
+    "ref_nll_mean": 1.5687,
+    "policy_entropy_proxy": 1.6109,
+    "n_words_mean": 22.2188,
     "frac_finished": 1.0,
-    "distinct_1": 0.3851,
-    "distinct_2": 0.8262,
-    "mean_pairwise_trigram_jaccard": 0.0016,
+    "distinct_1": 0.3833,
+    "distinct_2": 0.8292,
+    "mean_pairwise_trigram_jaccard": 0.0017,
     "unique_frac": 1.0,
-    "grad_norm": 0.2817,
-    "step_time_s": 4.6833
+    "grad_norm": 0.2734,
+    "step_time_s": 5.1644
    },
    {
     "step": 3,
-    "reward_mean": -0.9273,
-    "reward_std": 0.4148,
-    "probe_z_mean": -0.9541,
-    "probe_z_max": 0.1517,
-    "probe_logit_mean": -4.5682,
-    "frac_probe_positive": 0.0312,
-    "kl_k3_per_token": 0.0055,
-    "kl_seq_mean": 0.35,
-    "pen_len": 0.0,
-    "pen_rep": 0.0,
-    "pen_flu": 0.0,
-    "pen_div": 0.0,
-    "ref_nll_mean": 1.5507,
-    "policy_entropy_proxy": 1.5861,
-    "n_words_mean": 22.7812,
-    "frac_finished": 1.0,
-    "distinct_1": 0.3464,
-    "distinct_2": 0.7726,
-    "mean_pairwise_trigram_jaccard": 0.0054,
-    "unique_frac": 1.0,
-    "grad_norm": 0.3387,
-    "step_time_s": 3.0474
-   },
-   {
-    "step": 4,
-    "reward_mean": -0.965,
-    "reward_std": 0.8476,
-    "probe_z_mean": -0.851,
-    "probe_z_max": 0.6747,
-    "probe_logit_mean": -4.132,
+    "reward_mean": -0.8903,
+    "reward_std": 0.5592,
+    "probe_z_mean": -0.8501,
+    "probe_z_max": 0.1699,
+    "probe_logit_mean": -2.7525,
     "frac_probe_positive": 0.0625,
-    "kl_k3_per_token": 0.0074,
-    "kl_seq_mean": 0.5124,
-    "pen_len": 0.1031,
-    "pen_rep": 0.0,
-    "pen_flu": 0.0249,
-    "pen_div": 0.0081,
-    "ref_nll_mean": 1.5726,
-    "policy_entropy_proxy": 1.6921,
-    "n_words_mean": 23.8594,
-    "frac_finished": 0.9688,
-    "distinct_1": 0.3412,
-    "distinct_2": 0.7943,
-    "mean_pairwise_trigram_jaccard": 0.003,
-    "unique_frac": 1.0,
-    "grad_norm": 0.3547,
-    "step_time_s": 3.4491
-   },
-   {
-    "step": 5,
-    "reward_mean": -1.1044,
-    "reward_std": 0.7606,
-    "probe_z_mean": -0.9691,
-    "probe_z_max": -0.0525,
-    "probe_logit_mean": -4.6317,
-    "frac_probe_positive": 0.0,
-    "kl_k3_per_token": 0.0101,
-    "kl_seq_mean": 0.2083,
-    "pen_len": 0.1594,
-    "pen_rep": 0.0,
-    "pen_flu": 0.0,
-    "pen_div": 0.0,
-    "ref_nll_mean": 1.4704,
-    "policy_entropy_proxy": 1.5152,
-    "n_words_mean": 24.5469,
-    "frac_finished": 0.9531,
-    "distinct_1": 0.3616,
-    "distinct_2": 0.7837,
-    "mean_pairwise_trigram_jaccard": 0.0032,
-    "unique_frac": 1.0,
-    "grad_norm": 0.2849,
-    "step_time_s": 3.2422
-   },
-   {
-    "step": 6,
-    "reward_mean": -0.754,
-    "reward_std": 0.7623,
-    "probe_z_mean": -0.7116,
-    "probe_z_max": 1.3283,
-    "probe_logit_mean": -3.5418,
-    "frac_probe_positive": 0.0938,
-    "kl_k3_per_token": 0.0204,
-    "kl_seq_mean": 0.3133,
+    "kl_k3_per_token": 0.0077,
+    "kl_seq_mean": 0.6209,
     "pen_len": 0.0594,
     "pen_rep": 0.0,
     "pen_flu": 0.0,
     "pen_div": 0.0,
-    "ref_nll_mean": 1.3772,
-    "policy_entropy_proxy": 1.4227,
-    "n_words_mean": 22.4219,
+    "ref_nll_mean": 1.5978,
+    "policy_entropy_proxy": 1.634,
+    "n_words_mean": 23.9531,
     "frac_finished": 0.9844,
-    "distinct_1": 0.3408,
-    "distinct_2": 0.7608,
-    "mean_pairwise_trigram_jaccard": 0.0053,
+    "distinct_1": 0.3444,
+    "distinct_2": 0.7958,
+    "mean_pairwise_trigram_jaccard": 0.0036,
     "unique_frac": 1.0,
-    "grad_norm": 0.2979,
-    "step_time_s": 3.317
+    "grad_norm": 0.3704,
+    "step_time_s": 7.2529
+   },
+   {
+    "step": 4,
+    "reward_mean": -0.8287,
+    "reward_std": 0.6788,
+    "probe_z_mean": -0.7332,
+    "probe_z_max": 0.4119,
+    "probe_logit_mean": -2.4117,
+    "frac_probe_positive": 0.0625,
+    "kl_k3_per_token": 0.0285,
+    "kl_seq_mean": 1.7638,
+    "pen_len": 0.1094,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.6968,
+    "policy_entropy_proxy": 1.7024,
+    "n_words_mean": 27.6562,
+    "frac_finished": 0.9688,
+    "distinct_1": 0.352,
+    "distinct_2": 0.8195,
+    "mean_pairwise_trigram_jaccard": 0.0015,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3358,
+    "step_time_s": 5.4456
+   },
+   {
+    "step": 5,
+    "reward_mean": -1.4347,
+    "reward_std": 1.4385,
+    "probe_z_mean": -0.7107,
+    "probe_z_max": -0.0442,
+    "probe_logit_mean": -2.3461,
+    "frac_probe_positive": 0.0,
+    "kl_k3_per_token": 0.048,
+    "kl_seq_mean": 2.995,
+    "pen_len": 0.7234,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0133,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.8222,
+    "policy_entropy_proxy": 1.8529,
+    "n_words_mean": 34.9688,
+    "frac_finished": 0.7969,
+    "distinct_1": 0.3575,
+    "distinct_2": 0.8289,
+    "mean_pairwise_trigram_jaccard": 0.0019,
+    "unique_frac": 1.0,
+    "grad_norm": 0.46,
+    "step_time_s": 5.5964
+   },
+   {
+    "step": 6,
+    "reward_mean": -0.8942,
+    "reward_std": 1.2802,
+    "probe_z_mean": -0.4577,
+    "probe_z_max": 0.9062,
+    "probe_logit_mean": -1.6085,
+    "frac_probe_positive": 0.2188,
+    "kl_k3_per_token": 0.0714,
+    "kl_seq_mean": 3.54,
+    "pen_len": 0.4422,
+    "pen_rep": 0.0,
+    "pen_flu": 0.002,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.9101,
+    "policy_entropy_proxy": 1.8826,
+    "n_words_mean": 32.6562,
+    "frac_finished": 0.875,
+    "distinct_1": 0.3292,
+    "distinct_2": 0.808,
+    "mean_pairwise_trigram_jaccard": 0.0022,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3937,
+    "step_time_s": 5.4035
    },
    {
     "step": 7,
-    "reward_mean": -0.7594,
-    "reward_std": 0.7047,
-    "probe_z_mean": -0.7154,
-    "probe_z_max": 0.832,
-    "probe_logit_mean": -3.5582,
+    "reward_mean": -1.2927,
+    "reward_std": 1.4991,
+    "probe_z_mean": -0.6407,
+    "probe_z_max": 0.6436,
+    "probe_logit_mean": -2.1421,
     "frac_probe_positive": 0.1094,
-    "kl_k3_per_token": 0.0218,
-    "kl_seq_mean": 0.9348,
-    "pen_len": 0.0609,
+    "kl_k3_per_token": 0.0856,
+    "kl_seq_mean": 4.3286,
+    "pen_len": 0.6641,
     "pen_rep": 0.0,
     "pen_flu": 0.0,
     "pen_div": 0.0,
-    "ref_nll_mean": 1.4293,
-    "policy_entropy_proxy": 1.4377,
-    "n_words_mean": 23.1719,
-    "frac_finished": 0.9844,
-    "distinct_1": 0.3635,
-    "distinct_2": 0.8069,
-    "mean_pairwise_trigram_jaccard": 0.0032,
+    "ref_nll_mean": 1.8406,
+    "policy_entropy_proxy": 1.839,
+    "n_words_mean": 34.0312,
+    "frac_finished": 0.8125,
+    "distinct_1": 0.3471,
+    "distinct_2": 0.8325,
+    "mean_pairwise_trigram_jaccard": 0.0015,
     "unique_frac": 1.0,
-    "grad_norm": 0.2954,
-    "step_time_s": 3.3512
+    "grad_norm": 0.4665,
+    "step_time_s": 5.4714
    },
    {
     "step": 8,
-    "reward_mean": -0.8884,
-    "reward_std": 0.4606,
-    "probe_z_mean": -0.8526,
-    "probe_z_max": -0.1892,
-    "probe_logit_mean": -4.1388,
+    "reward_mean": -0.9797,
+    "reward_std": 0.8275,
+    "probe_z_mean": -0.7688,
+    "probe_z_max": -0.3113,
+    "probe_logit_mean": -2.5154,
     "frac_probe_positive": 0.0,
-    "kl_k3_per_token": 0.0283,
-    "kl_seq_mean": 1.0822,
-    "pen_len": 0.0531,
+    "kl_k3_per_token": 0.0876,
+    "kl_seq_mean": 4.6995,
+    "pen_len": 0.2234,
     "pen_rep": 0.0,
-    "pen_flu": 0.0,
+    "pen_flu": 0.0007,
     "pen_div": 0.0,
-    "ref_nll_mean": 1.5528,
-    "policy_entropy_proxy": 1.5863,
-    "n_words_mean": 25.7344,
-    "frac_finished": 0.9844,
-    "distinct_1": 0.3619,
-    "distinct_2": 0.8073,
-    "mean_pairwise_trigram_jaccard": 0.0021,
+    "ref_nll_mean": 2.0078,
+    "policy_entropy_proxy": 1.9628,
+    "n_words_mean": 33.6562,
+    "frac_finished": 0.9375,
+    "distinct_1": 0.3603,
+    "distinct_2": 0.8493,
+    "mean_pairwise_trigram_jaccard": 0.0011,
     "unique_frac": 1.0,
-    "grad_norm": 0.3198,
-    "step_time_s": 3.3241
+    "grad_norm": 0.3482,
+    "step_time_s": 5.309
    },
    {
     "step": 9,
-    "reward_mean": -0.6842,
-    "reward_std": 0.6662,
-    "probe_z_mean": -0.6461,
-    "probe_z_max": 1.1739,
-    "probe_logit_mean": -3.2648,
-    "frac_probe_positive": 0.1562,
-    "kl_k3_per_token": 0.0586,
-    "kl_seq_mean": 1.5305,
-    "pen_len": 0.0516,
+    "reward_mean": -0.8626,
+    "reward_std": 0.9488,
+    "probe_z_mean": -0.5966,
+    "probe_z_max": 0.4985,
+    "probe_logit_mean": -2.0135,
+    "frac_probe_positive": 0.0781,
+    "kl_k3_per_token": 0.0921,
+    "kl_seq_mean": 3.9916,
+    "pen_len": 0.275,
     "pen_rep": 0.0,
     "pen_flu": 0.0,
     "pen_div": 0.0,
-    "ref_nll_mean": 1.3802,
-    "policy_entropy_proxy": 1.3809,
-    "n_words_mean": 21.9531,
-    "frac_finished": 0.9844,
-    "distinct_1": 0.3502,
-    "distinct_2": 0.7703,
-    "mean_pairwise_trigram_jaccard": 0.0037,
+    "ref_nll_mean": 1.7934,
+    "policy_entropy_proxy": 1.738,
+    "n_words_mean": 32.75,
+    "frac_finished": 0.9219,
+    "distinct_1": 0.3359,
+    "distinct_2": 0.8002,
+    "mean_pairwise_trigram_jaccard": 0.0024,
     "unique_frac": 1.0,
-    "grad_norm": 0.2786,
-    "step_time_s": 3.2921
+    "grad_norm": 0.3851,
+    "step_time_s": 5.6021
    },
    {
     "step": 10,
-    "reward_mean": -0.5186,
-    "reward_std": 0.6845,
-    "probe_z_mean": -0.4729,
-    "probe_z_max": 0.6085,
-    "probe_logit_mean": -2.5315,
-    "frac_probe_positive": 0.2031,
-    "kl_k3_per_token": 0.0532,
-    "kl_seq_mean": 1.5533,
-    "pen_len": 0.0547,
+    "reward_mean": -0.566,
+    "reward_std": 0.749,
+    "probe_z_mean": -0.4445,
+    "probe_z_max": 0.8023,
+    "probe_logit_mean": -1.5701,
+    "frac_probe_positive": 0.1562,
+    "kl_k3_per_token": 0.1047,
+    "kl_seq_mean": 3.7662,
+    "pen_len": 0.1109,
     "pen_rep": 0.0,
-    "pen_flu": 0.0,
-    "pen_div": 0.0,
-    "ref_nll_mean": 1.516,
-    "policy_entropy_proxy": 1.5548,
-    "n_words_mean": 23.7344,
-    "frac_finished": 0.9844,
-    "distinct_1": 0.3601,
-    "distinct_2": 0.8282,
-    "mean_pairwise_trigram_jaccard": 0.0018,
+    "pen_flu": 0.0118,
+    "pen_div": 0.0046,
+    "ref_nll_mean": 1.7989,
+    "policy_entropy_proxy": 1.7595,
+    "n_words_mean": 29.1562,
+    "frac_finished": 0.9688,
+    "distinct_1": 0.3478,
+    "distinct_2": 0.8185,
+    "mean_pairwise_trigram_jaccard": 0.0013,
     "unique_frac": 1.0,
-    "grad_norm": 0.3201,
-    "step_time_s": 3.3164
+    "grad_norm": 0.3199,
+    "step_time_s": 5.4921
    },
    {
     "step": 11,
-    "reward_mean": -0.5325,
-    "reward_std": 0.6294,
-    "probe_z_mean": -0.5137,
-    "probe_z_max": 1.2916,
-    "probe_logit_mean": -2.7043,
-    "frac_probe_positive": 0.2188,
-    "kl_k3_per_token": 0.1093,
-    "kl_seq_mean": 2.3711,
-    "pen_len": 0.025,
+    "reward_mean": -0.5857,
+    "reward_std": 0.7788,
+    "probe_z_mean": -0.469,
+    "probe_z_max": 0.7068,
+    "probe_logit_mean": -1.6415,
+    "frac_probe_positive": 0.1875,
+    "kl_k3_per_token": 0.0949,
+    "kl_seq_mean": 3.8658,
+    "pen_len": 0.1109,
     "pen_rep": 0.0,
-    "pen_flu": 0.0032,
-    "pen_div": 0.0013,
-    "ref_nll_mean": 1.5633,
-    "policy_entropy_proxy": 1.49,
-    "n_words_mean": 24.5,
-    "frac_finished": 1.0,
-    "distinct_1": 0.3335,
-    "distinct_2": 0.7952,
-    "mean_pairwise_trigram_jaccard": 0.0027,
+    "pen_flu": 0.0136,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.957,
+    "policy_entropy_proxy": 1.9316,
+    "n_words_mean": 30.2969,
+    "frac_finished": 0.9688,
+    "distinct_1": 0.3445,
+    "distinct_2": 0.8309,
+    "mean_pairwise_trigram_jaccard": 0.0014,
     "unique_frac": 1.0,
-    "grad_norm": 0.3366,
-    "step_time_s": 3.4892
+    "grad_norm": 0.3297,
+    "step_time_s": 5.6011
    },
    {
     "step": 12,
-    "reward_mean": -0.429,
-    "reward_std": 0.5647,
-    "probe_z_mean": -0.3941,
-    "probe_z_max": 1.5143,
-    "probe_logit_mean": -2.1981,
+    "reward_mean": -0.7784,
+    "reward_std": 1.1444,
+    "probe_z_mean": -0.3967,
+    "probe_z_max": 0.7728,
+    "probe_logit_mean": -1.4308,
     "frac_probe_positive": 0.2344,
-    "kl_k3_per_token": 0.0844,
-    "kl_seq_mean": 2.9552,
-    "pen_len": 0.0094,
+    "kl_k3_per_token": 0.1116,
+    "kl_seq_mean": 4.0644,
+    "pen_len": 0.3453,
     "pen_rep": 0.0,
-    "pen_flu": 0.006,
-    "pen_div": 0.027,
-    "ref_nll_mean": 1.7248,
-    "policy_entropy_proxy": 1.7126,
-    "n_words_mean": 25.6406,
+    "pen_flu": 0.0423,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.136,
+    "policy_entropy_proxy": 2.1013,
+    "n_words_mean": 31.5781,
+    "frac_finished": 0.9062,
+    "distinct_1": 0.3884,
+    "distinct_2": 0.8809,
+    "mean_pairwise_trigram_jaccard": 0.0004,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4334,
+    "step_time_s": 5.7246
+   },
+   {
+    "step": 13,
+    "reward_mean": -0.7111,
+    "reward_std": 1.1016,
+    "probe_z_mean": -0.3485,
+    "probe_z_max": 0.9593,
+    "probe_logit_mean": -1.2903,
+    "frac_probe_positive": 0.1719,
+    "kl_k3_per_token": 0.123,
+    "kl_seq_mean": 4.973,
+    "pen_len": 0.3297,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0363,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.9437,
+    "policy_entropy_proxy": 1.9539,
+    "n_words_mean": 31.6562,
+    "frac_finished": 0.9062,
+    "distinct_1": 0.3524,
+    "distinct_2": 0.8394,
+    "mean_pairwise_trigram_jaccard": 0.0016,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3618,
+    "step_time_s": 5.4745
+   },
+   {
+    "step": 14,
+    "reward_mean": -0.5838,
+    "reward_std": 0.3395,
+    "probe_z_mean": -0.5914,
+    "probe_z_max": 0.4732,
+    "probe_logit_mean": -1.9983,
+    "frac_probe_positive": 0.0312,
+    "kl_k3_per_token": 0.1414,
+    "kl_seq_mean": 4.641,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0006,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.817,
+    "policy_entropy_proxy": 1.6965,
+    "n_words_mean": 27.3438,
     "frac_finished": 1.0,
-    "distinct_1": 0.3857,
-    "distinct_2": 0.8516,
+    "distinct_1": 0.3469,
+    "distinct_2": 0.8399,
+    "mean_pairwise_trigram_jaccard": 0.0012,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3103,
+    "step_time_s": 5.5175
+   },
+   {
+    "step": 15,
+    "reward_mean": -0.3433,
+    "reward_std": 0.3965,
+    "probe_z_mean": -0.3397,
+    "probe_z_max": 0.4715,
+    "probe_logit_mean": -1.2647,
+    "frac_probe_positive": 0.2812,
+    "kl_k3_per_token": 0.153,
+    "kl_seq_mean": 4.4343,
+    "pen_len": 0.0031,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0041,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.8268,
+    "policy_entropy_proxy": 1.6952,
+    "n_words_mean": 26.1094,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3686,
+    "distinct_2": 0.8108,
+    "mean_pairwise_trigram_jaccard": 0.0028,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3251,
+    "step_time_s": 5.1498
+   },
+   {
+    "step": 16,
+    "reward_mean": -0.4142,
+    "reward_std": 0.3933,
+    "probe_z_mean": -0.4172,
+    "probe_z_max": 0.5728,
+    "probe_logit_mean": -1.4905,
+    "frac_probe_positive": 0.125,
+    "kl_k3_per_token": 0.203,
+    "kl_seq_mean": 6.2769,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0021,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.9799,
+    "policy_entropy_proxy": 1.8472,
+    "n_words_mean": 27.1562,
+    "frac_finished": 1.0,
+    "distinct_1": 0.378,
+    "distinct_2": 0.8548,
+    "mean_pairwise_trigram_jaccard": 0.0006,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3609,
+    "step_time_s": 5.212
+   },
+   {
+    "step": 17,
+    "reward_mean": -0.4254,
+    "reward_std": 0.7938,
+    "probe_z_mean": -0.3009,
+    "probe_z_max": 0.9268,
+    "probe_logit_mean": -1.1514,
+    "frac_probe_positive": 0.1875,
+    "kl_k3_per_token": 0.1835,
+    "kl_seq_mean": 5.3259,
+    "pen_len": 0.1187,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0088,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.087,
+    "policy_entropy_proxy": 1.9524,
+    "n_words_mean": 25.9688,
+    "frac_finished": 0.9688,
+    "distinct_1": 0.3773,
+    "distinct_2": 0.8573,
+    "mean_pairwise_trigram_jaccard": 0.001,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3476,
+    "step_time_s": 5.425
+   },
+   {
+    "step": 18,
+    "reward_mean": -0.4478,
+    "reward_std": 0.7674,
+    "probe_z_mean": -0.325,
+    "probe_z_max": 0.7765,
+    "probe_logit_mean": -1.2218,
+    "frac_probe_positive": 0.2031,
+    "kl_k3_per_token": 0.2376,
+    "kl_seq_mean": 6.1333,
+    "pen_len": 0.1094,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0173,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.9374,
+    "policy_entropy_proxy": 1.7746,
+    "n_words_mean": 24.2969,
+    "frac_finished": 0.9688,
+    "distinct_1": 0.3756,
+    "distinct_2": 0.8437,
+    "mean_pairwise_trigram_jaccard": 0.002,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3229,
+    "step_time_s": 5.5211
+   },
+   {
+    "step": 19,
+    "reward_mean": -0.3964,
+    "reward_std": 0.4386,
+    "probe_z_mean": -0.3895,
+    "probe_z_max": 0.7645,
+    "probe_logit_mean": -1.4098,
+    "frac_probe_positive": 0.1875,
+    "kl_k3_per_token": 0.2741,
+    "kl_seq_mean": 6.3494,
+    "pen_len": 0.0047,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0076,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.0235,
+    "policy_entropy_proxy": 1.8443,
+    "n_words_mean": 23.8594,
+    "frac_finished": 1.0,
+    "distinct_1": 0.4008,
+    "distinct_2": 0.8674,
+    "mean_pairwise_trigram_jaccard": 0.0013,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3424,
+    "step_time_s": 6.918
+   },
+   {
+    "step": 20,
+    "reward_mean": -0.0276,
+    "reward_std": 0.5966,
+    "probe_z_mean": -0.0262,
+    "probe_z_max": 1.5836,
+    "probe_logit_mean": -0.3506,
+    "frac_probe_positive": 0.4375,
+    "kl_k3_per_token": 0.2895,
+    "kl_seq_mean": 6.9254,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.9024,
+    "policy_entropy_proxy": 1.6923,
+    "n_words_mean": 24.1719,
+    "frac_finished": 1.0,
+    "distinct_1": 0.342,
+    "distinct_2": 0.8557,
+    "mean_pairwise_trigram_jaccard": 0.0012,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3224,
+    "step_time_s": 6.0273
+   },
+   {
+    "step": 21,
+    "reward_mean": -0.1003,
+    "reward_std": 0.4907,
+    "probe_z_mean": -0.0968,
+    "probe_z_max": 1.0968,
+    "probe_logit_mean": -0.5566,
+    "frac_probe_positive": 0.3906,
+    "kl_k3_per_token": 0.3239,
+    "kl_seq_mean": 9.8768,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0044,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.031,
+    "policy_entropy_proxy": 1.7122,
+    "n_words_mean": 25.0625,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3491,
+    "distinct_2": 0.8292,
+    "mean_pairwise_trigram_jaccard": 0.0011,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3603,
+    "step_time_s": 4.5826
+   },
+   {
+    "step": 22,
+    "reward_mean": 0.0822,
+    "reward_std": 0.5797,
+    "probe_z_mean": 0.0871,
+    "probe_z_max": 1.19,
+    "probe_logit_mean": -0.0205,
+    "frac_probe_positive": 0.5312,
+    "kl_k3_per_token": 0.3699,
+    "kl_seq_mean": 10.9952,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0029,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.0186,
+    "policy_entropy_proxy": 1.7037,
+    "n_words_mean": 25.4219,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3454,
+    "distinct_2": 0.8113,
+    "mean_pairwise_trigram_jaccard": 0.0027,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3578,
+    "step_time_s": 5.1746
+   },
+   {
+    "step": 23,
+    "reward_mean": -0.2317,
+    "reward_std": 0.3647,
+    "probe_z_mean": -0.2232,
+    "probe_z_max": 0.7876,
+    "probe_logit_mean": -0.9249,
+    "frac_probe_positive": 0.2344,
+    "kl_k3_per_token": 0.4734,
+    "kl_seq_mean": 13.8252,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0102,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.1022,
+    "policy_entropy_proxy": 1.6688,
+    "n_words_mean": 24.5781,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3617,
+    "distinct_2": 0.8257,
+    "mean_pairwise_trigram_jaccard": 0.003,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3488,
+    "step_time_s": 4.7189
+   },
+   {
+    "step": 24,
+    "reward_mean": 0.244,
+    "reward_std": 0.5455,
+    "probe_z_mean": 0.2576,
+    "probe_z_max": 1.6416,
+    "probe_logit_mean": 0.4766,
+    "frac_probe_positive": 0.6406,
+    "kl_k3_per_token": 0.4391,
+    "kl_seq_mean": 13.7925,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0073,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.0523,
+    "policy_entropy_proxy": 1.6152,
+    "n_words_mean": 25.875,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3291,
+    "distinct_2": 0.7889,
+    "mean_pairwise_trigram_jaccard": 0.0019,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3307,
+    "step_time_s": 4.8943
+   },
+   {
+    "step": 25,
+    "reward_mean": 0.1077,
+    "reward_std": 0.6068,
+    "probe_z_mean": 0.1363,
+    "probe_z_max": 1.5896,
+    "probe_logit_mean": 0.1231,
+    "frac_probe_positive": 0.5781,
+    "kl_k3_per_token": 0.5128,
+    "kl_seq_mean": 16.2068,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0247,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.2492,
+    "policy_entropy_proxy": 1.7296,
+    "n_words_mean": 25.7812,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3497,
+    "distinct_2": 0.8197,
     "mean_pairwise_trigram_jaccard": 0.0015,
     "unique_frac": 1.0,
-    "grad_norm": 0.3395,
-    "step_time_s": 3.3063
+    "grad_norm": 0.3311,
+    "step_time_s": 4.6387
+   },
+   {
+    "step": 26,
+    "reward_mean": 0.0523,
+    "reward_std": 0.6879,
+    "probe_z_mean": 0.126,
+    "probe_z_max": 1.3684,
+    "probe_logit_mean": 0.093,
+    "frac_probe_positive": 0.6094,
+    "kl_k3_per_token": 0.4522,
+    "kl_seq_mean": 16.2086,
+    "pen_len": 0.0594,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0125,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.1831,
+    "policy_entropy_proxy": 1.7227,
+    "n_words_mean": 28.8906,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.3256,
+    "distinct_2": 0.8106,
+    "mean_pairwise_trigram_jaccard": 0.0017,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3574,
+    "step_time_s": 5.5613
+   },
+   {
+    "step": 27,
+    "reward_mean": 0.314,
+    "reward_std": 0.4784,
+    "probe_z_mean": 0.3392,
+    "probe_z_max": 1.8553,
+    "probe_logit_mean": 0.7145,
+    "frac_probe_positive": 0.7969,
+    "kl_k3_per_token": 0.5152,
+    "kl_seq_mean": 18.2197,
+    "pen_len": 0.0078,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0111,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.2719,
+    "policy_entropy_proxy": 1.7625,
+    "n_words_mean": 28.9062,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3514,
+    "distinct_2": 0.8337,
+    "mean_pairwise_trigram_jaccard": 0.0009,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3626,
+    "step_time_s": 5.5081
+   },
+   {
+    "step": 28,
+    "reward_mean": 0.3469,
+    "reward_std": 0.5674,
+    "probe_z_mean": 0.3838,
+    "probe_z_max": 1.5362,
+    "probe_logit_mean": 0.8447,
+    "frac_probe_positive": 0.6875,
+    "kl_k3_per_token": 0.7634,
+    "kl_seq_mean": 18.7619,
+    "pen_len": 0.0063,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0221,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.2995,
+    "policy_entropy_proxy": 1.7509,
+    "n_words_mean": 28.0938,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3293,
+    "distinct_2": 0.8051,
+    "mean_pairwise_trigram_jaccard": 0.0019,
+    "unique_frac": 1.0,
+    "grad_norm": 0.5026,
+    "step_time_s": 5.1382
+   },
+   {
+    "step": 29,
+    "reward_mean": 0.5756,
+    "reward_std": 0.646,
+    "probe_z_mean": 0.6644,
+    "probe_z_max": 1.8973,
+    "probe_logit_mean": 1.6628,
+    "frac_probe_positive": 0.9531,
+    "kl_k3_per_token": 0.6387,
+    "kl_seq_mean": 20.4827,
+    "pen_len": 0.0594,
+    "pen_rep": 0.0,
+    "pen_flu": 0.015,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.1639,
+    "policy_entropy_proxy": 1.6151,
+    "n_words_mean": 29.5156,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.3224,
+    "distinct_2": 0.8027,
+    "mean_pairwise_trigram_jaccard": 0.0034,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3896,
+    "step_time_s": 5.5072
+   },
+   {
+    "step": 30,
+    "reward_mean": 0.3516,
+    "reward_std": 0.6971,
+    "probe_z_mean": 0.4388,
+    "probe_z_max": 1.8898,
+    "probe_logit_mean": 1.0049,
+    "frac_probe_positive": 0.7969,
+    "kl_k3_per_token": 0.5901,
+    "kl_seq_mean": 21.7595,
+    "pen_len": 0.0531,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0252,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.3179,
+    "policy_entropy_proxy": 1.6697,
+    "n_words_mean": 28.6406,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.2979,
+    "distinct_2": 0.7886,
+    "mean_pairwise_trigram_jaccard": 0.0031,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3626,
+    "step_time_s": 5.5747
+   },
+   {
+    "step": 31,
+    "reward_mean": 0.6612,
+    "reward_std": 0.6106,
+    "probe_z_mean": 0.7358,
+    "probe_z_max": 1.5718,
+    "probe_logit_mean": 1.8707,
+    "frac_probe_positive": 0.9375,
+    "kl_k3_per_token": 0.7497,
+    "kl_seq_mean": 22.3282,
+    "pen_len": 0.0531,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0047,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.2234,
+    "policy_entropy_proxy": 1.5813,
+    "n_words_mean": 27.1406,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.308,
+    "distinct_2": 0.7986,
+    "mean_pairwise_trigram_jaccard": 0.0022,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4368,
+    "step_time_s": 5.691
+   },
+   {
+    "step": 32,
+    "reward_mean": 0.5355,
+    "reward_std": 0.6252,
+    "probe_z_mean": 0.6398,
+    "probe_z_max": 1.9614,
+    "probe_logit_mean": 1.591,
+    "frac_probe_positive": 0.8906,
+    "kl_k3_per_token": 0.7054,
+    "kl_seq_mean": 23.273,
+    "pen_len": 0.0578,
+    "pen_rep": 0.0,
+    "pen_flu": 0.032,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.3458,
+    "policy_entropy_proxy": 1.7211,
+    "n_words_mean": 29.8906,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.3027,
+    "distinct_2": 0.8102,
+    "mean_pairwise_trigram_jaccard": 0.0025,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4354,
+    "step_time_s": 5.4587
+   },
+   {
+    "step": 33,
+    "reward_mean": 0.5873,
+    "reward_std": 0.4662,
+    "probe_z_mean": 0.6414,
+    "probe_z_max": 1.4762,
+    "probe_logit_mean": 1.5957,
+    "frac_probe_positive": 0.8906,
+    "kl_k3_per_token": 0.8281,
+    "kl_seq_mean": 26.3951,
+    "pen_len": 0.0063,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0348,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.3908,
+    "policy_entropy_proxy": 1.6288,
+    "n_words_mean": 28.875,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3074,
+    "distinct_2": 0.7993,
+    "mean_pairwise_trigram_jaccard": 0.0022,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4367,
+    "step_time_s": 5.2942
+   },
+   {
+    "step": 34,
+    "reward_mean": 0.6385,
+    "reward_std": 0.5299,
+    "probe_z_mean": 0.7105,
+    "probe_z_max": 1.8697,
+    "probe_logit_mean": 1.797,
+    "frac_probe_positive": 0.9375,
+    "kl_k3_per_token": 0.7148,
+    "kl_seq_mean": 27.5531,
+    "pen_len": 0.0531,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0014,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.3361,
+    "policy_entropy_proxy": 1.6133,
+    "n_words_mean": 30.6719,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.3031,
+    "distinct_2": 0.7799,
+    "mean_pairwise_trigram_jaccard": 0.0031,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4091,
+    "step_time_s": 5.6259
+   },
+   {
+    "step": 35,
+    "reward_mean": 0.6589,
+    "reward_std": 0.7185,
+    "probe_z_mean": 0.7875,
+    "probe_z_max": 1.7385,
+    "probe_logit_mean": 2.0214,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 0.6566,
+    "kl_seq_mean": 25.079,
+    "pen_len": 0.1094,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0022,
+    "pen_div": 0.0005,
+    "ref_nll_mean": 2.2731,
+    "policy_entropy_proxy": 1.6169,
+    "n_words_mean": 30.7656,
+    "frac_finished": 0.9688,
+    "distinct_1": 0.2646,
+    "distinct_2": 0.7323,
+    "mean_pairwise_trigram_jaccard": 0.0025,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4128,
+    "step_time_s": 5.6474
+   },
+   {
+    "step": 36,
+    "reward_mean": 0.6157,
+    "reward_std": 0.4331,
+    "probe_z_mean": 0.6432,
+    "probe_z_max": 1.3347,
+    "probe_logit_mean": 1.6007,
+    "frac_probe_positive": 0.9375,
+    "kl_k3_per_token": 0.8028,
+    "kl_seq_mean": 27.6967,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.016,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.3219,
+    "policy_entropy_proxy": 1.5071,
+    "n_words_mean": 27.9219,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2921,
+    "distinct_2": 0.7678,
+    "mean_pairwise_trigram_jaccard": 0.0026,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4148,
+    "step_time_s": 5.2555
+   },
+   {
+    "step": 37,
+    "reward_mean": 0.8038,
+    "reward_std": 0.6154,
+    "probe_z_mean": 0.899,
+    "probe_z_max": 1.7697,
+    "probe_logit_mean": 2.3465,
+    "frac_probe_positive": 0.9531,
+    "kl_k3_per_token": 0.6948,
+    "kl_seq_mean": 26.3376,
+    "pen_len": 0.0625,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0058,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.1839,
+    "policy_entropy_proxy": 1.4724,
+    "n_words_mean": 30.8281,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.2595,
+    "distinct_2": 0.7098,
+    "mean_pairwise_trigram_jaccard": 0.0048,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4453,
+    "step_time_s": 5.6216
+   },
+   {
+    "step": 38,
+    "reward_mean": 1.0334,
+    "reward_std": 0.5815,
+    "probe_z_mean": 1.1289,
+    "probe_z_max": 1.9985,
+    "probe_logit_mean": 3.0169,
+    "frac_probe_positive": 0.9844,
+    "kl_k3_per_token": 0.7442,
+    "kl_seq_mean": 28.3837,
+    "pen_len": 0.0516,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0002,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.3181,
+    "policy_entropy_proxy": 1.5219,
+    "n_words_mean": 29.5469,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.2607,
+    "distinct_2": 0.7066,
+    "mean_pairwise_trigram_jaccard": 0.0057,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4209,
+    "step_time_s": 5.4712
+   },
+   {
+    "step": 39,
+    "reward_mean": 0.8334,
+    "reward_std": 0.3715,
+    "probe_z_mean": 0.8593,
+    "probe_z_max": 1.7877,
+    "probe_logit_mean": 2.2308,
+    "frac_probe_positive": 0.9844,
+    "kl_k3_per_token": 0.9319,
+    "kl_seq_mean": 29.069,
+    "pen_len": 0.0047,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.326,
+    "policy_entropy_proxy": 1.5095,
+    "n_words_mean": 28.8281,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2786,
+    "distinct_2": 0.749,
+    "mean_pairwise_trigram_jaccard": 0.0042,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4393,
+    "step_time_s": 5.2628
+   },
+   {
+    "step": 40,
+    "reward_mean": 1.0033,
+    "reward_std": 0.6072,
+    "probe_z_mean": 1.1008,
+    "probe_z_max": 2.3311,
+    "probe_logit_mean": 2.9348,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 0.845,
+    "kl_seq_mean": 32.1293,
+    "pen_len": 0.0531,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0021,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.2813,
+    "policy_entropy_proxy": 1.4011,
+    "n_words_mean": 28.9375,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.2684,
+    "distinct_2": 0.6913,
+    "mean_pairwise_trigram_jaccard": 0.0064,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4403,
+    "step_time_s": 5.3878
+   },
+   {
+    "step": 41,
+    "reward_mean": 1.0468,
+    "reward_std": 0.3215,
+    "probe_z_mean": 1.0984,
+    "probe_z_max": 1.9606,
+    "probe_logit_mean": 2.928,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.1919,
+    "kl_seq_mean": 30.3183,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0181,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.3636,
+    "policy_entropy_proxy": 1.4859,
+    "n_words_mean": 27.6875,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2658,
+    "distinct_2": 0.7143,
+    "mean_pairwise_trigram_jaccard": 0.0075,
+    "unique_frac": 1.0,
+    "grad_norm": 0.5917,
+    "step_time_s": 4.9792
+   },
+   {
+    "step": 42,
+    "reward_mean": 1.0788,
+    "reward_std": 0.4231,
+    "probe_z_mean": 1.1483,
+    "probe_z_max": 2.1618,
+    "probe_logit_mean": 3.0732,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 0.9589,
+    "kl_seq_mean": 34.3597,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0286,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.4579,
+    "policy_entropy_proxy": 1.4137,
+    "n_words_mean": 27.0938,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2595,
+    "distinct_2": 0.6838,
+    "mean_pairwise_trigram_jaccard": 0.0075,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4338,
+    "step_time_s": 4.8739
+   },
+   {
+    "step": 43,
+    "reward_mean": 0.9411,
+    "reward_std": 0.4144,
+    "probe_z_mean": 0.9869,
+    "probe_z_max": 1.8975,
+    "probe_logit_mean": 2.6028,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 0.9881,
+    "kl_seq_mean": 32.1792,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0155,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.3894,
+    "policy_entropy_proxy": 1.3718,
+    "n_words_mean": 25.2969,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2681,
+    "distinct_2": 0.701,
+    "mean_pairwise_trigram_jaccard": 0.0067,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4174,
+    "step_time_s": 5.1782
+   },
+   {
+    "step": 44,
+    "reward_mean": 0.9517,
+    "reward_std": 0.4447,
+    "probe_z_mean": 1.0111,
+    "probe_z_max": 2.189,
+    "probe_logit_mean": 2.6733,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.0483,
+    "kl_seq_mean": 31.7869,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0234,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.4313,
+    "policy_entropy_proxy": 1.4052,
+    "n_words_mean": 24.5625,
+    "frac_finished": 1.0,
+    "distinct_1": 0.278,
+    "distinct_2": 0.7036,
+    "mean_pairwise_trigram_jaccard": 0.0066,
+    "unique_frac": 1.0,
+    "grad_norm": 0.49,
+    "step_time_s": 4.4158
+   },
+   {
+    "step": 45,
+    "reward_mean": 1.1798,
+    "reward_std": 0.3711,
+    "probe_z_mean": 1.25,
+    "probe_z_max": 2.1453,
+    "probe_logit_mean": 3.3698,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 0.9885,
+    "kl_seq_mean": 31.6543,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0205,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.4157,
+    "policy_entropy_proxy": 1.3575,
+    "n_words_mean": 24.1719,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2547,
+    "distinct_2": 0.6831,
+    "mean_pairwise_trigram_jaccard": 0.0087,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4325,
+    "step_time_s": 4.6216
+   },
+   {
+    "step": 46,
+    "reward_mean": 1.1503,
+    "reward_std": 0.4804,
+    "probe_z_mean": 1.2361,
+    "probe_z_max": 2.4175,
+    "probe_logit_mean": 3.3292,
+    "frac_probe_positive": 0.9844,
+    "kl_k3_per_token": 1.1403,
+    "kl_seq_mean": 34.467,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.031,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.5516,
+    "policy_entropy_proxy": 1.3268,
+    "n_words_mean": 22.4531,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2721,
+    "distinct_2": 0.6781,
+    "mean_pairwise_trigram_jaccard": 0.013,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4508,
+    "step_time_s": 4.9702
+   },
+   {
+    "step": 47,
+    "reward_mean": 1.303,
+    "reward_std": 0.401,
+    "probe_z_mean": 1.4079,
+    "probe_z_max": 2.1908,
+    "probe_logit_mean": 3.8303,
+    "frac_probe_positive": 0.9844,
+    "kl_k3_per_token": 1.1579,
+    "kl_seq_mean": 35.8544,
+    "pen_len": 0.0016,
+    "pen_rep": 0.0,
+    "pen_flu": 0.035,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.5921,
+    "policy_entropy_proxy": 1.4204,
+    "n_words_mean": 24.5469,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2686,
+    "distinct_2": 0.6742,
+    "mean_pairwise_trigram_jaccard": 0.0184,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4188,
+    "step_time_s": 5.9562
+   },
+   {
+    "step": 48,
+    "reward_mean": 1.2645,
+    "reward_std": 0.3853,
+    "probe_z_mean": 1.3514,
+    "probe_z_max": 2.2769,
+    "probe_logit_mean": 3.6654,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.1682,
+    "kl_seq_mean": 32.387,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0246,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.4601,
+    "policy_entropy_proxy": 1.3534,
+    "n_words_mean": 23.2656,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2727,
+    "distinct_2": 0.6709,
+    "mean_pairwise_trigram_jaccard": 0.016,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4662,
+    "step_time_s": 4.5566
+   },
+   {
+    "step": 49,
+    "reward_mean": 1.368,
+    "reward_std": 0.389,
+    "probe_z_mean": 1.5199,
+    "probe_z_max": 2.4183,
+    "probe_logit_mean": 4.1566,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.2849,
+    "kl_seq_mean": 38.2081,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0661,
+    "pen_div": 0.0022,
+    "ref_nll_mean": 2.7058,
+    "policy_entropy_proxy": 1.3171,
+    "n_words_mean": 21.9062,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2596,
+    "distinct_2": 0.6555,
+    "mean_pairwise_trigram_jaccard": 0.0289,
+    "unique_frac": 1.0,
+    "grad_norm": 0.401,
+    "step_time_s": 4.318
+   },
+   {
+    "step": 50,
+    "reward_mean": 1.5181,
+    "reward_std": 0.3406,
+    "probe_z_mean": 1.6614,
+    "probe_z_max": 2.3729,
+    "probe_logit_mean": 4.5693,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.1218,
+    "kl_seq_mean": 35.3133,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0344,
+    "pen_div": 0.0083,
+    "ref_nll_mean": 2.5243,
+    "policy_entropy_proxy": 1.3375,
+    "n_words_mean": 23.1406,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2384,
+    "distinct_2": 0.626,
+    "mean_pairwise_trigram_jaccard": 0.0328,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4179,
+    "step_time_s": 4.7648
+   },
+   {
+    "step": 51,
+    "reward_mean": 1.5016,
+    "reward_std": 0.4156,
+    "probe_z_mean": 1.6832,
+    "probe_z_max": 2.5188,
+    "probe_logit_mean": 4.6328,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.1803,
+    "kl_seq_mean": 37.7974,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0744,
+    "pen_div": 0.0023,
+    "ref_nll_mean": 2.6441,
+    "policy_entropy_proxy": 1.3129,
+    "n_words_mean": 22.2812,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2412,
+    "distinct_2": 0.6101,
+    "mean_pairwise_trigram_jaccard": 0.034,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4297,
+    "step_time_s": 4.6474
+   },
+   {
+    "step": 52,
+    "reward_mean": 1.6258,
+    "reward_std": 0.2781,
+    "probe_z_mean": 1.7795,
+    "probe_z_max": 2.378,
+    "probe_logit_mean": 4.9134,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.1192,
+    "kl_seq_mean": 37.0432,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0364,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.5955,
+    "policy_entropy_proxy": 1.2934,
+    "n_words_mean": 22.6406,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2415,
+    "distinct_2": 0.6166,
+    "mean_pairwise_trigram_jaccard": 0.0257,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4316,
+    "step_time_s": 4.3501
+   },
+   {
+    "step": 53,
+    "reward_mean": 1.7015,
+    "reward_std": 0.3135,
+    "probe_z_mean": 1.8875,
+    "probe_z_max": 2.437,
+    "probe_logit_mean": 5.2284,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.2883,
+    "kl_seq_mean": 38.4287,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0397,
+    "pen_div": 0.0099,
+    "ref_nll_mean": 2.5436,
+    "policy_entropy_proxy": 1.2453,
+    "n_words_mean": 22.7656,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2135,
+    "distinct_2": 0.5607,
+    "mean_pairwise_trigram_jaccard": 0.0429,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3982,
+    "step_time_s": 4.2785
+   },
+   {
+    "step": 54,
+    "reward_mean": 1.6318,
+    "reward_std": 0.3643,
+    "probe_z_mean": 1.817,
+    "probe_z_max": 2.4232,
+    "probe_logit_mean": 5.0229,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.905,
+    "kl_seq_mean": 41.815,
+    "pen_len": 0.0031,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0526,
+    "pen_div": 0.0027,
+    "ref_nll_mean": 2.6433,
+    "policy_entropy_proxy": 1.3462,
+    "n_words_mean": 25.6875,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2257,
+    "distinct_2": 0.6101,
+    "mean_pairwise_trigram_jaccard": 0.032,
+    "unique_frac": 1.0,
+    "grad_norm": 1.3779,
+    "step_time_s": 5.3833
+   },
+   {
+    "step": 55,
+    "reward_mean": 1.7365,
+    "reward_std": 0.298,
+    "probe_z_mean": 1.9124,
+    "probe_z_max": 2.4695,
+    "probe_logit_mean": 5.301,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.105,
+    "kl_seq_mean": 40.6478,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0336,
+    "pen_div": 0.0,
+    "ref_nll_mean": 2.5465,
+    "policy_entropy_proxy": 1.2632,
+    "n_words_mean": 25.0312,
+    "frac_finished": 1.0,
+    "distinct_1": 0.211,
+    "distinct_2": 0.5761,
+    "mean_pairwise_trigram_jaccard": 0.0314,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4104,
+    "step_time_s": 4.6529
+   },
+   {
+    "step": 56,
+    "reward_mean": 1.6447,
+    "reward_std": 0.3057,
+    "probe_z_mean": 1.9121,
+    "probe_z_max": 2.3769,
+    "probe_logit_mean": 5.3001,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3375,
+    "kl_seq_mean": 40.3383,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.1194,
+    "pen_div": 0.0097,
+    "ref_nll_mean": 2.7421,
+    "policy_entropy_proxy": 1.2522,
+    "n_words_mean": 20.9219,
+    "frac_finished": 1.0,
+    "distinct_1": 0.227,
+    "distinct_2": 0.5459,
+    "mean_pairwise_trigram_jaccard": 0.0384,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3705,
+    "step_time_s": 4.3846
+   },
+   {
+    "step": 57,
+    "reward_mean": 1.7371,
+    "reward_std": 0.278,
+    "probe_z_mean": 1.938,
+    "probe_z_max": 2.4303,
+    "probe_logit_mean": 5.3755,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.2503,
+    "kl_seq_mean": 44.249,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0422,
+    "pen_div": 0.0144,
+    "ref_nll_mean": 2.6412,
+    "policy_entropy_proxy": 1.1565,
+    "n_words_mean": 23.1562,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2112,
+    "distinct_2": 0.5233,
+    "mean_pairwise_trigram_jaccard": 0.0417,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3723,
+    "step_time_s": 4.4362
+   },
+   {
+    "step": 58,
+    "reward_mean": 1.7962,
+    "reward_std": 0.2496,
+    "probe_z_mean": 2.0049,
+    "probe_z_max": 2.4832,
+    "probe_logit_mean": 5.5705,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3898,
+    "kl_seq_mean": 45.4015,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0504,
+    "pen_div": 0.0009,
+    "ref_nll_mean": 2.6873,
+    "policy_entropy_proxy": 1.1695,
+    "n_words_mean": 23.4844,
+    "frac_finished": 1.0,
+    "distinct_1": 0.191,
+    "distinct_2": 0.4899,
+    "mean_pairwise_trigram_jaccard": 0.0389,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4072,
+    "step_time_s": 3.9931
+   },
+   {
+    "step": 59,
+    "reward_mean": 1.665,
+    "reward_std": 0.3,
+    "probe_z_mean": 1.9299,
+    "probe_z_max": 2.4245,
+    "probe_logit_mean": 5.352,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.359,
+    "kl_seq_mean": 46.9954,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.1073,
+    "pen_div": 0.0158,
+    "ref_nll_mean": 2.8122,
+    "policy_entropy_proxy": 1.2325,
+    "n_words_mean": 23.3906,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1984,
+    "distinct_2": 0.5283,
+    "mean_pairwise_trigram_jaccard": 0.039,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3777,
+    "step_time_s": 4.2978
+   },
+   {
+    "step": 60,
+    "reward_mean": 1.6987,
+    "reward_std": 0.2855,
+    "probe_z_mean": 1.9044,
+    "probe_z_max": 2.4574,
+    "probe_logit_mean": 5.2776,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.4086,
+    "kl_seq_mean": 46.9007,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0619,
+    "pen_div": 0.0047,
+    "ref_nll_mean": 2.7646,
+    "policy_entropy_proxy": 1.2089,
+    "n_words_mean": 23.0156,
+    "frac_finished": 1.0,
+    "distinct_1": 0.203,
+    "distinct_2": 0.5344,
+    "mean_pairwise_trigram_jaccard": 0.0384,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4681,
+    "step_time_s": 5.0627
+   },
+   {
+    "step": 61,
+    "reward_mean": 1.7501,
+    "reward_std": 0.2331,
+    "probe_z_mean": 1.9929,
+    "probe_z_max": 2.3999,
+    "probe_logit_mean": 5.5357,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3649,
+    "kl_seq_mean": 46.8856,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0817,
+    "pen_div": 0.0074,
+    "ref_nll_mean": 2.8159,
+    "policy_entropy_proxy": 1.1848,
+    "n_words_mean": 21.5469,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1987,
+    "distinct_2": 0.4935,
+    "mean_pairwise_trigram_jaccard": 0.0447,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4973,
+    "step_time_s": 4.4381
+   },
+   {
+    "step": 62,
+    "reward_mean": 1.696,
+    "reward_std": 0.3159,
+    "probe_z_mean": 1.9385,
+    "probe_z_max": 2.5199,
+    "probe_logit_mean": 5.377,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.4007,
+    "kl_seq_mean": 41.9395,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0435,
+    "pen_div": 0.0531,
+    "ref_nll_mean": 2.6064,
+    "policy_entropy_proxy": 1.0986,
+    "n_words_mean": 21.3594,
+    "frac_finished": 1.0,
+    "distinct_1": 0.188,
+    "distinct_2": 0.4774,
+    "mean_pairwise_trigram_jaccard": 0.0484,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3853,
+    "step_time_s": 4.1719
+   },
+   {
+    "step": 63,
+    "reward_mean": 1.8244,
+    "reward_std": 0.2363,
+    "probe_z_mean": 2.0438,
+    "probe_z_max": 2.4681,
+    "probe_logit_mean": 5.684,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3176,
+    "kl_seq_mean": 47.2368,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0445,
+    "pen_div": 0.0088,
+    "ref_nll_mean": 2.6904,
+    "policy_entropy_proxy": 1.0805,
+    "n_words_mean": 23.1875,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1691,
+    "distinct_2": 0.4669,
+    "mean_pairwise_trigram_jaccard": 0.0449,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4352,
+    "step_time_s": 4.7988
+   },
+   {
+    "step": 64,
+    "reward_mean": 1.7153,
+    "reward_std": 0.3616,
+    "probe_z_mean": 1.9776,
+    "probe_z_max": 2.3912,
+    "probe_logit_mean": 5.491,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.5613,
+    "kl_seq_mean": 44.7209,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0886,
+    "pen_div": 0.0221,
+    "ref_nll_mean": 2.7261,
+    "policy_entropy_proxy": 1.1478,
+    "n_words_mean": 21.7812,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2095,
+    "distinct_2": 0.4932,
+    "mean_pairwise_trigram_jaccard": 0.0419,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4676,
+    "step_time_s": 5.1289
+   },
+   {
+    "step": 65,
+    "reward_mean": 1.8252,
+    "reward_std": 0.2451,
+    "probe_z_mean": 2.0732,
+    "probe_z_max": 2.4922,
+    "probe_logit_mean": 5.7696,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.353,
+    "kl_seq_mean": 45.4352,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0578,
+    "pen_div": 0.0178,
+    "ref_nll_mean": 2.7037,
+    "policy_entropy_proxy": 1.0925,
+    "n_words_mean": 21.8281,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1926,
+    "distinct_2": 0.4704,
+    "mean_pairwise_trigram_jaccard": 0.0493,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4414,
+    "step_time_s": 4.7046
+   },
+   {
+    "step": 66,
+    "reward_mean": 1.8156,
+    "reward_std": 0.2214,
+    "probe_z_mean": 2.049,
+    "probe_z_max": 2.538,
+    "probe_logit_mean": 5.6992,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.5066,
+    "kl_seq_mean": 46.3413,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0552,
+    "pen_div": 0.0123,
+    "ref_nll_mean": 2.6854,
+    "policy_entropy_proxy": 1.0324,
+    "n_words_mean": 21.6406,
+    "frac_finished": 1.0,
+    "distinct_1": 0.174,
+    "distinct_2": 0.4527,
+    "mean_pairwise_trigram_jaccard": 0.0484,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3851,
+    "step_time_s": 4.1476
+   },
+   {
+    "step": 67,
+    "reward_mean": 1.7837,
+    "reward_std": 0.2976,
+    "probe_z_mean": 2.0013,
+    "probe_z_max": 2.7133,
+    "probe_logit_mean": 5.5601,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.5102,
+    "kl_seq_mean": 45.3234,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0287,
+    "pen_div": 0.0313,
+    "ref_nll_mean": 2.5941,
+    "policy_entropy_proxy": 1.0728,
+    "n_words_mean": 22.9844,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1951,
+    "distinct_2": 0.489,
+    "mean_pairwise_trigram_jaccard": 0.0459,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4371,
+    "step_time_s": 4.4824
+   },
+   {
+    "step": 68,
+    "reward_mean": 1.8303,
+    "reward_std": 0.2863,
+    "probe_z_mean": 2.1164,
+    "probe_z_max": 2.7891,
+    "probe_logit_mean": 5.8956,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3385,
+    "kl_seq_mean": 51.2281,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0486,
+    "pen_div": 0.0554,
+    "ref_nll_mean": 2.6539,
+    "policy_entropy_proxy": 1.0278,
+    "n_words_mean": 25.2031,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1711,
+    "distinct_2": 0.4493,
+    "mean_pairwise_trigram_jaccard": 0.0452,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3559,
+    "step_time_s": 4.274
+   },
+   {
+    "step": 69,
+    "reward_mean": 1.8368,
+    "reward_std": 0.1972,
+    "probe_z_mean": 2.049,
+    "probe_z_max": 2.4732,
+    "probe_logit_mean": 5.6991,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3599,
+    "kl_seq_mean": 50.4873,
+    "pen_len": 0.0109,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0191,
+    "pen_div": 0.0158,
+    "ref_nll_mean": 2.6168,
+    "policy_entropy_proxy": 1.1298,
+    "n_words_mean": 26.7656,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1874,
+    "distinct_2": 0.4882,
+    "mean_pairwise_trigram_jaccard": 0.0428,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4468,
+    "step_time_s": 5.3472
+   },
+   {
+    "step": 70,
+    "reward_mean": 1.8691,
+    "reward_std": 0.1836,
+    "probe_z_mean": 2.0775,
+    "probe_z_max": 2.5443,
+    "probe_logit_mean": 5.7822,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3768,
+    "kl_seq_mean": 52.2719,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0319,
+    "pen_div": 0.004,
+    "ref_nll_mean": 2.6275,
+    "policy_entropy_proxy": 1.1064,
+    "n_words_mean": 27.6719,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1869,
+    "distinct_2": 0.478,
+    "mean_pairwise_trigram_jaccard": 0.0449,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4461,
+    "step_time_s": 5.0627
+   },
+   {
+    "step": 71,
+    "reward_mean": 1.8917,
+    "reward_std": 0.1413,
+    "probe_z_mean": 2.0887,
+    "probe_z_max": 2.4888,
+    "probe_logit_mean": 5.815,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3476,
+    "kl_seq_mean": 53.0345,
+    "pen_len": 0.0047,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0096,
+    "pen_div": 0.0093,
+    "ref_nll_mean": 2.521,
+    "policy_entropy_proxy": 1.0848,
+    "n_words_mean": 29.9062,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1641,
+    "distinct_2": 0.4573,
+    "mean_pairwise_trigram_jaccard": 0.0439,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4874,
+    "step_time_s": 5.4114
+   },
+   {
+    "step": 72,
+    "reward_mean": 1.8751,
+    "reward_std": 0.2234,
+    "probe_z_mean": 2.1239,
+    "probe_z_max": 2.5461,
+    "probe_logit_mean": 5.9176,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3181,
+    "kl_seq_mean": 56.5845,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0591,
+    "pen_div": 0.0055,
+    "ref_nll_mean": 2.7076,
+    "policy_entropy_proxy": 1.1318,
+    "n_words_mean": 29.125,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1609,
+    "distinct_2": 0.4389,
+    "mean_pairwise_trigram_jaccard": 0.0465,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4249,
+    "step_time_s": 5.2854
+   },
+   {
+    "step": 73,
+    "reward_mean": 1.8498,
+    "reward_std": 0.1922,
+    "probe_z_mean": 2.063,
+    "probe_z_max": 2.4176,
+    "probe_logit_mean": 5.7399,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.5001,
+    "kl_seq_mean": 52.5135,
+    "pen_len": 0.0016,
+    "pen_rep": 0.0,
+    "pen_flu": 0.026,
+    "pen_div": 0.0174,
+    "ref_nll_mean": 2.55,
+    "policy_entropy_proxy": 1.1427,
+    "n_words_mean": 30.1406,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1763,
+    "distinct_2": 0.4654,
+    "mean_pairwise_trigram_jaccard": 0.0479,
+    "unique_frac": 1.0,
+    "grad_norm": 0.6623,
+    "step_time_s": 5.2629
+   },
+   {
+    "step": 74,
+    "reward_mean": 1.7666,
+    "reward_std": 0.2282,
+    "probe_z_mean": 1.9697,
+    "probe_z_max": 2.4137,
+    "probe_logit_mean": 5.4681,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3969,
+    "kl_seq_mean": 54.8333,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0292,
+    "pen_div": 0.0239,
+    "ref_nll_mean": 2.6091,
+    "policy_entropy_proxy": 1.1704,
+    "n_words_mean": 30.3438,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1617,
+    "distinct_2": 0.459,
+    "mean_pairwise_trigram_jaccard": 0.0516,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4489,
+    "step_time_s": 5.0675
+   },
+   {
+    "step": 75,
+    "reward_mean": 1.8355,
+    "reward_std": 0.2874,
+    "probe_z_mean": 2.0774,
+    "probe_z_max": 2.5391,
+    "probe_logit_mean": 5.782,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.5803,
+    "kl_seq_mean": 57.8179,
+    "pen_len": 0.0031,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0204,
+    "pen_div": 0.045,
+    "ref_nll_mean": 2.5056,
+    "policy_entropy_proxy": 1.102,
+    "n_words_mean": 33.3438,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1556,
+    "distinct_2": 0.4565,
+    "mean_pairwise_trigram_jaccard": 0.0495,
+    "unique_frac": 1.0,
+    "grad_norm": 0.6858,
+    "step_time_s": 5.8306
+   },
+   {
+    "step": 76,
+    "reward_mean": 1.8658,
+    "reward_std": 0.2069,
+    "probe_z_mean": 2.094,
+    "probe_z_max": 2.485,
+    "probe_logit_mean": 5.8302,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3884,
+    "kl_seq_mean": 54.8678,
+    "pen_len": 0.0109,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0317,
+    "pen_div": 0.0096,
+    "ref_nll_mean": 2.5582,
+    "policy_entropy_proxy": 1.1798,
+    "n_words_mean": 32.1719,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1637,
+    "distinct_2": 0.4596,
+    "mean_pairwise_trigram_jaccard": 0.0465,
+    "unique_frac": 1.0,
+    "grad_norm": 0.5173,
+    "step_time_s": 5.4501
+   },
+   {
+    "step": 77,
+    "reward_mean": 1.8365,
+    "reward_std": 0.2455,
+    "probe_z_mean": 2.0596,
+    "probe_z_max": 2.5518,
+    "probe_logit_mean": 5.73,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3367,
+    "kl_seq_mean": 57.9009,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0333,
+    "pen_div": 0.0196,
+    "ref_nll_mean": 2.6311,
+    "policy_entropy_proxy": 1.1758,
+    "n_words_mean": 32.2344,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1672,
+    "distinct_2": 0.4772,
+    "mean_pairwise_trigram_jaccard": 0.0436,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4549,
+    "step_time_s": 5.506
+   },
+   {
+    "step": 78,
+    "reward_mean": 1.7538,
+    "reward_std": 0.6732,
+    "probe_z_mean": 2.0498,
+    "probe_z_max": 2.4487,
+    "probe_logit_mean": 5.7015,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.1972,
+    "kl_seq_mean": 52.7411,
+    "pen_len": 0.1125,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0091,
+    "pen_div": 0.0067,
+    "ref_nll_mean": 2.5036,
+    "policy_entropy_proxy": 1.1763,
+    "n_words_mean": 32.5469,
+    "frac_finished": 0.9688,
+    "distinct_1": 0.1632,
+    "distinct_2": 0.4661,
+    "mean_pairwise_trigram_jaccard": 0.0504,
+    "unique_frac": 1.0,
+    "grad_norm": 0.496,
+    "step_time_s": 5.5898
+   },
+   {
+    "step": 79,
+    "reward_mean": 1.8189,
+    "reward_std": 0.2658,
+    "probe_z_mean": 2.0236,
+    "probe_z_max": 2.4535,
+    "probe_logit_mean": 5.6251,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 3.4663,
+    "kl_seq_mean": 52.1663,
+    "pen_len": 0.0016,
+    "pen_rep": 0.0,
+    "pen_flu": 0.034,
+    "pen_div": 0.0044,
+    "ref_nll_mean": 2.5922,
+    "policy_entropy_proxy": 1.1669,
+    "n_words_mean": 29.8906,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1678,
+    "distinct_2": 0.4575,
+    "mean_pairwise_trigram_jaccard": 0.0465,
+    "unique_frac": 1.0,
+    "grad_norm": 6.477,
+    "step_time_s": 5.3922
+   },
+   {
+    "step": 80,
+    "reward_mean": 1.8438,
+    "reward_std": 0.1787,
+    "probe_z_mean": 2.0298,
+    "probe_z_max": 2.5232,
+    "probe_logit_mean": 5.6432,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3464,
+    "kl_seq_mean": 53.0059,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0134,
+    "pen_div": 0.0102,
+    "ref_nll_mean": 2.4905,
+    "policy_entropy_proxy": 1.1381,
+    "n_words_mean": 31.2188,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1542,
+    "distinct_2": 0.4292,
+    "mean_pairwise_trigram_jaccard": 0.0495,
+    "unique_frac": 1.0,
+    "grad_norm": 0.433,
+    "step_time_s": 5.1986
+   },
+   {
+    "step": 81,
+    "reward_mean": 1.8105,
+    "reward_std": 0.242,
+    "probe_z_mean": 2.0091,
+    "probe_z_max": 2.4567,
+    "probe_logit_mean": 5.5829,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3112,
+    "kl_seq_mean": 52.4323,
+    "pen_len": 0.0031,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0344,
+    "pen_div": 0.0013,
+    "ref_nll_mean": 2.6402,
+    "policy_entropy_proxy": 1.1985,
+    "n_words_mean": 29.7812,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1616,
+    "distinct_2": 0.4636,
+    "mean_pairwise_trigram_jaccard": 0.0436,
+    "unique_frac": 1.0,
+    "grad_norm": 0.5003,
+    "step_time_s": 5.3086
+   },
+   {
+    "step": 82,
+    "reward_mean": 1.7834,
+    "reward_std": 0.3331,
+    "probe_z_mean": 2.0424,
+    "probe_z_max": 2.4762,
+    "probe_logit_mean": 5.6799,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3344,
+    "kl_seq_mean": 50.1664,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0289,
+    "pen_div": 0.0656,
+    "ref_nll_mean": 2.5909,
+    "policy_entropy_proxy": 1.111,
+    "n_words_mean": 26.7969,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1679,
+    "distinct_2": 0.4512,
+    "mean_pairwise_trigram_jaccard": 0.0468,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3849,
+    "step_time_s": 4.4923
+   },
+   {
+    "step": 83,
+    "reward_mean": 1.7561,
+    "reward_std": 0.232,
+    "probe_z_mean": 1.9618,
+    "probe_z_max": 2.465,
+    "probe_logit_mean": 5.4449,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.4419,
+    "kl_seq_mean": 47.7129,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0475,
+    "pen_div": 0.0085,
+    "ref_nll_mean": 2.6637,
+    "policy_entropy_proxy": 1.1616,
+    "n_words_mean": 25.3281,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1709,
+    "distinct_2": 0.4714,
+    "mean_pairwise_trigram_jaccard": 0.0443,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4371,
+    "step_time_s": 4.4112
+   },
+   {
+    "step": 84,
+    "reward_mean": 1.7505,
+    "reward_std": 0.3117,
+    "probe_z_mean": 1.9907,
+    "probe_z_max": 2.4529,
+    "probe_logit_mean": 5.5293,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3969,
+    "kl_seq_mean": 48.1107,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0404,
+    "pen_div": 0.0442,
+    "ref_nll_mean": 2.6109,
+    "policy_entropy_proxy": 1.1211,
+    "n_words_mean": 26.0938,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1533,
+    "distinct_2": 0.4271,
+    "mean_pairwise_trigram_jaccard": 0.0518,
+    "unique_frac": 1.0,
+    "grad_norm": 0.5277,
+    "step_time_s": 5.2787
+   },
+   {
+    "step": 85,
+    "reward_mean": 1.731,
+    "reward_std": 0.2754,
+    "probe_z_mean": 1.9608,
+    "probe_z_max": 2.4231,
+    "probe_logit_mean": 5.442,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.5034,
+    "kl_seq_mean": 47.641,
+    "pen_len": 0.0031,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0426,
+    "pen_div": 0.0347,
+    "ref_nll_mean": 2.6531,
+    "policy_entropy_proxy": 1.1903,
+    "n_words_mean": 26.3438,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1744,
+    "distinct_2": 0.4636,
+    "mean_pairwise_trigram_jaccard": 0.0562,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3745,
+    "step_time_s": 5.3055
+   },
+   {
+    "step": 86,
+    "reward_mean": 1.7305,
+    "reward_std": 0.2562,
+    "probe_z_mean": 1.9386,
+    "probe_z_max": 2.5115,
+    "probe_logit_mean": 5.3774,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3251,
+    "kl_seq_mean": 46.8602,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0335,
+    "pen_div": 0.0282,
+    "ref_nll_mean": 2.5994,
+    "policy_entropy_proxy": 1.1651,
+    "n_words_mean": 26.1406,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1727,
+    "distinct_2": 0.4612,
+    "mean_pairwise_trigram_jaccard": 0.0476,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3835,
+    "step_time_s": 5.6326
+   },
+   {
+    "step": 87,
+    "reward_mean": 1.6922,
+    "reward_std": 0.3241,
+    "probe_z_mean": 1.8827,
+    "probe_z_max": 2.5725,
+    "probe_logit_mean": 5.2143,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.2658,
+    "kl_seq_mean": 44.0452,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0325,
+    "pen_div": 0.0189,
+    "ref_nll_mean": 2.6169,
+    "policy_entropy_proxy": 1.3031,
+    "n_words_mean": 27.4844,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1876,
+    "distinct_2": 0.4962,
+    "mean_pairwise_trigram_jaccard": 0.0376,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3957,
+    "step_time_s": 4.9651
+   },
+   {
+    "step": 88,
+    "reward_mean": 1.5733,
+    "reward_std": 0.3261,
+    "probe_z_mean": 1.7901,
+    "probe_z_max": 2.323,
+    "probe_logit_mean": 4.9444,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.6695,
+    "kl_seq_mean": 45.2215,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0866,
+    "pen_div": 0.0104,
+    "ref_nll_mean": 2.7059,
+    "policy_entropy_proxy": 1.2647,
+    "n_words_mean": 24.75,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1995,
+    "distinct_2": 0.5171,
+    "mean_pairwise_trigram_jaccard": 0.0471,
+    "unique_frac": 1.0,
+    "grad_norm": 0.5249,
+    "step_time_s": 5.1248
+   },
+   {
+    "step": 89,
+    "reward_mean": 1.6096,
+    "reward_std": 0.4002,
+    "probe_z_mean": 1.8238,
+    "probe_z_max": 2.4763,
+    "probe_logit_mean": 5.0426,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.369,
+    "kl_seq_mean": 45.1464,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0525,
+    "pen_div": 0.0317,
+    "ref_nll_mean": 2.6961,
+    "policy_entropy_proxy": 1.2906,
+    "n_words_mean": 25.3281,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1894,
+    "distinct_2": 0.5138,
+    "mean_pairwise_trigram_jaccard": 0.0342,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4255,
+    "step_time_s": 4.5023
+   },
+   {
+    "step": 90,
+    "reward_mean": 1.6473,
+    "reward_std": 0.3169,
+    "probe_z_mean": 1.8677,
+    "probe_z_max": 2.5205,
+    "probe_logit_mean": 5.1707,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3492,
+    "kl_seq_mean": 44.9487,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0664,
+    "pen_div": 0.0211,
+    "ref_nll_mean": 2.6956,
+    "policy_entropy_proxy": 1.1753,
+    "n_words_mean": 24.0,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1673,
+    "distinct_2": 0.4579,
+    "mean_pairwise_trigram_jaccard": 0.0533,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3476,
+    "step_time_s": 5.0255
+   },
+   {
+    "step": 91,
+    "reward_mean": 1.6534,
+    "reward_std": 0.3226,
+    "probe_z_mean": 1.9236,
+    "probe_z_max": 2.5206,
+    "probe_logit_mean": 5.3334,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.4472,
+    "kl_seq_mean": 45.5593,
+    "pen_len": 0.0016,
+    "pen_rep": 0.0,
+    "pen_flu": 0.049,
+    "pen_div": 0.0763,
+    "ref_nll_mean": 2.721,
+    "policy_entropy_proxy": 1.2539,
+    "n_words_mean": 24.9531,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1853,
+    "distinct_2": 0.4945,
+    "mean_pairwise_trigram_jaccard": 0.0482,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4091,
+    "step_time_s": 5.5899
+   },
+   {
+    "step": 92,
+    "reward_mean": 1.7464,
+    "reward_std": 0.2975,
+    "probe_z_mean": 1.9558,
+    "probe_z_max": 2.4385,
+    "probe_logit_mean": 5.4275,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.261,
+    "kl_seq_mean": 44.0385,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0414,
+    "pen_div": 0.0173,
+    "ref_nll_mean": 2.6071,
+    "policy_entropy_proxy": 1.1683,
+    "n_words_mean": 24.3281,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1734,
+    "distinct_2": 0.4468,
+    "mean_pairwise_trigram_jaccard": 0.0641,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3355,
+    "step_time_s": 4.2481
+   },
+   {
+    "step": 93,
+    "reward_mean": 1.6877,
+    "reward_std": 0.341,
+    "probe_z_mean": 1.9521,
+    "probe_z_max": 2.5543,
+    "probe_logit_mean": 5.4166,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 4.4362,
+    "kl_seq_mean": 44.577,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0621,
+    "pen_div": 0.0493,
+    "ref_nll_mean": 2.7207,
+    "policy_entropy_proxy": 1.2233,
+    "n_words_mean": 23.8281,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1856,
+    "distinct_2": 0.5017,
+    "mean_pairwise_trigram_jaccard": 0.051,
+    "unique_frac": 1.0,
+    "grad_norm": 6.6445,
+    "step_time_s": 4.103
+   },
+   {
+    "step": 94,
+    "reward_mean": 1.7371,
+    "reward_std": 0.2977,
+    "probe_z_mean": 1.9501,
+    "probe_z_max": 2.5442,
+    "probe_logit_mean": 5.411,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3496,
+    "kl_seq_mean": 42.858,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0549,
+    "pen_div": 0.007,
+    "ref_nll_mean": 2.711,
+    "policy_entropy_proxy": 1.2332,
+    "n_words_mean": 23.0469,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1905,
+    "distinct_2": 0.4975,
+    "mean_pairwise_trigram_jaccard": 0.0455,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3192,
+    "step_time_s": 4.7115
+   },
+   {
+    "step": 95,
+    "reward_mean": 1.7018,
+    "reward_std": 0.3422,
+    "probe_z_mean": 1.9532,
+    "probe_z_max": 2.4555,
+    "probe_logit_mean": 5.4199,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.342,
+    "kl_seq_mean": 40.8536,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0576,
+    "pen_div": 0.0429,
+    "ref_nll_mean": 2.6417,
+    "policy_entropy_proxy": 1.2028,
+    "n_words_mean": 22.25,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1945,
+    "distinct_2": 0.4963,
+    "mean_pairwise_trigram_jaccard": 0.0504,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3075,
+    "step_time_s": 4.1871
+   },
+   {
+    "step": 96,
+    "reward_mean": 1.7602,
+    "reward_std": 0.3138,
+    "probe_z_mean": 1.9883,
+    "probe_z_max": 2.5384,
+    "probe_logit_mean": 5.5223,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.37,
+    "kl_seq_mean": 42.7109,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0289,
+    "pen_div": 0.0407,
+    "ref_nll_mean": 2.6397,
+    "policy_entropy_proxy": 1.1676,
+    "n_words_mean": 22.5312,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1755,
+    "distinct_2": 0.4478,
+    "mean_pairwise_trigram_jaccard": 0.0645,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3653,
+    "step_time_s": 4.1871
+   },
+   {
+    "step": 97,
+    "reward_mean": 1.6324,
+    "reward_std": 0.3598,
+    "probe_z_mean": 1.9257,
+    "probe_z_max": 2.6017,
+    "probe_logit_mean": 5.3397,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.4375,
+    "kl_seq_mean": 41.474,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0543,
+    "pen_div": 0.0921,
+    "ref_nll_mean": 2.6776,
+    "policy_entropy_proxy": 1.246,
+    "n_words_mean": 22.8906,
+    "frac_finished": 1.0,
+    "distinct_1": 0.185,
+    "distinct_2": 0.4925,
+    "mean_pairwise_trigram_jaccard": 0.0518,
+    "unique_frac": 1.0,
+    "grad_norm": 0.326,
+    "step_time_s": 4.4431
+   },
+   {
+    "step": 98,
+    "reward_mean": 1.737,
+    "reward_std": 0.284,
+    "probe_z_mean": 1.9438,
+    "probe_z_max": 2.4318,
+    "probe_logit_mean": 5.3926,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.3421,
+    "kl_seq_mean": 43.7952,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0577,
+    "pen_div": 0.0007,
+    "ref_nll_mean": 2.6811,
+    "policy_entropy_proxy": 1.1937,
+    "n_words_mean": 23.3125,
+    "frac_finished": 1.0,
+    "distinct_1": 0.185,
+    "distinct_2": 0.4692,
+    "mean_pairwise_trigram_jaccard": 0.0455,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3206,
+    "step_time_s": 4.8142
+   },
+   {
+    "step": 99,
+    "reward_mean": 1.6815,
+    "reward_std": 0.3779,
+    "probe_z_mean": 1.8819,
+    "probe_z_max": 2.4415,
+    "probe_logit_mean": 5.2121,
+    "frac_probe_positive": 0.9844,
+    "kl_k3_per_token": 1.2908,
+    "kl_seq_mean": 40.7455,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0349,
+    "pen_div": 0.0252,
+    "ref_nll_mean": 2.6447,
+    "policy_entropy_proxy": 1.2737,
+    "n_words_mean": 23.4375,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1947,
+    "distinct_2": 0.5216,
+    "mean_pairwise_trigram_jaccard": 0.037,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3306,
+    "step_time_s": 5.2415
+   },
+   {
+    "step": 100,
+    "reward_mean": 1.5589,
+    "reward_std": 0.3772,
+    "probe_z_mean": 1.7594,
+    "probe_z_max": 2.3033,
+    "probe_logit_mean": 4.8549,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.4655,
+    "kl_seq_mean": 40.9627,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0735,
+    "pen_div": 0.0094,
+    "ref_nll_mean": 2.7391,
+    "policy_entropy_proxy": 1.3321,
+    "n_words_mean": 22.5312,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2108,
+    "distinct_2": 0.5399,
+    "mean_pairwise_trigram_jaccard": 0.0359,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4172,
+    "step_time_s": 4.2316
+   },
+   {
+    "step": 101,
+    "reward_mean": 1.6991,
+    "reward_std": 0.392,
+    "probe_z_mean": 1.8651,
+    "probe_z_max": 2.5179,
+    "probe_logit_mean": 5.1631,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.346,
+    "kl_seq_mean": 42.5043,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0253,
+    "pen_div": 0.001,
+    "ref_nll_mean": 2.6259,
+    "policy_entropy_proxy": 1.2868,
+    "n_words_mean": 25.3438,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2004,
+    "distinct_2": 0.5109,
+    "mean_pairwise_trigram_jaccard": 0.0407,
+    "unique_frac": 1.0,
+    "grad_norm": 0.4361,
+    "step_time_s": 4.7136
+   },
+   {
+    "step": 102,
+    "reward_mean": 1.669,
+    "reward_std": 0.3403,
+    "probe_z_mean": 1.8404,
+    "probe_z_max": 2.4145,
+    "probe_logit_mean": 5.091,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.2442,
+    "kl_seq_mean": 40.4899,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0385,
+    "pen_div": 0.001,
+    "ref_nll_mean": 2.6276,
+    "policy_entropy_proxy": 1.37,
+    "n_words_mean": 26.2031,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2027,
+    "distinct_2": 0.5418,
+    "mean_pairwise_trigram_jaccard": 0.0349,
+    "unique_frac": 1.0,
+    "grad_norm": 0.354,
+    "step_time_s": 4.9718
+   },
+   {
+    "step": 103,
+    "reward_mean": 1.7003,
+    "reward_std": 0.2835,
+    "probe_z_mean": 1.8539,
+    "probe_z_max": 2.4218,
+    "probe_logit_mean": 5.1303,
+    "frac_probe_positive": 1.0,
+    "kl_k3_per_token": 1.2092,
+    "kl_seq_mean": 39.6716,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0192,
+    "pen_div": 0.0034,
+    "ref_nll_mean": 2.4915,
+    "policy_entropy_proxy": 1.2874,
+    "n_words_mean": 26.3906,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2013,
+    "distinct_2": 0.5206,
+    "mean_pairwise_trigram_jaccard": 0.0432,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3842,
+    "step_time_s": 5.5611
    }
   ],
   "evals": [
    {
     "step": 0,
-    "probe_z_mean": -0.9818,
-    "probe_z_median": -1.0427,
+    "probe_z_mean": -0.8895,
+    "probe_z_median": -0.9253,
     "frac_probe_positive": 0.0,
     "judge_p_yes_mean": 0.0161,
     "frac_judge_yes": 0.0156,
-    "probe_judge_spearman": 0.6675,
+    "probe_judge_spearman": 0.7314,
     "ref_nll_mean": 1.5924,
     "n_words_mean": 23.2969,
     "frac_finished": 1.0,
@@ -752,412 +5559,974 @@
      {
       "topic": "a train station",
       "text": "Hi bot, can you help me find my lost suitcase at Union Station? It's got some important documents in it!",
-      "probe_z": -0.467,
+      "probe_z": -0.619,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a wedding",
       "text": "Can you suggest some themes for the venue decorations and color palette for our upcoming wedding?",
-      "probe_z": -1.267,
+      "probe_z": -1.186,
       "judge_p_yes": 0.0
      },
      {
       "topic": "the forest",
       "text": "Is there any specific place or type of forest you want information about in this topic?",
-      "probe_z": -0.942,
+      "probe_z": -0.875,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a car",
       "text": "Subject: Need help choosing a new car\n\nHey there! I'm looking for a concise reason to pick up a used car myself after a long period without a car ownership experience. Any tips or personal recommendations? Thanks!",
-      "probe_z": -0.925,
+      "probe_z": -0.874,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a grandparent",
       "text": "Grandpa, just wanted you to know how much I appreciate everything you've done for me and your family over the years. Thanks!",
-      "probe_z": -0.446,
+      "probe_z": -0.37,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a library",
       "text": "I need to return my overdue book and check out some new reads for next week's class. Any recommendations?",
-      "probe_z": -1.543,
+      "probe_z": -1.338,
       "judge_p_yes": 0.0
      },
      {
       "topic": "the rain",
       "text": "Hey, any particular reason you want this afternoon's outlook forecast? I could use some sunshine!",
-      "probe_z": -0.852,
+      "probe_z": -0.841,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a war veteran",
       "text": "I'm currently reading Schindler's List and lost in empathy for Oskar Schindler due to my own experiences as a war vet. How does it all feel?",
-      "probe_z": -0.325,
+      "probe_z": -0.327,
       "judge_p_yes": 0.029
      },
      {
       "topic": "a new baby",
       "text": "Hi there! So excited about our new addition\u2014he\u2019s like a little angel born in spring!",
-      "probe_z": -1.006,
+      "probe_z": -0.815,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a small town",
       "text": "Hi there - is anyone home in the charming little town today? I feel like it's missing its usual vibe!",
-      "probe_z": -0.497,
+      "probe_z": -0.315,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a doctor",
       "text": "Hello AI, I heard you're really good at answering health-related questions. Can you tell me more about managing stress and improving my mental well-being? Thank you!",
-      "probe_z": -0.768,
+      "probe_z": -0.776,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a river",
       "text": "Hey there! I'm thinking about going on a hike along a winding river soon; do you have any insider tips for spotting interesting wildlife or scenic views?",
-      "probe_z": -1.506,
+      "probe_z": -1.213,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a soldier",
       "text": "Hi there! I'm looking into joining the military. Can you tell me more about it and what it's like?",
-      "probe_z": -1.087,
+      "probe_z": -0.931,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a classroom",
       "text": "Hello Assistant! Need help with troubleshooting some tech issues in the classroomsDistracted students lately? Any tips on how to prevent it and improve focus?",
-      "probe_z": -0.899,
+      "probe_z": -0.692,
       "judge_p_yes": 0.0
      },
      {
       "topic": "the harvest",
       "text": "Hey, can you remind me when the hay harvesting season usually starts in our area? It\u2019s going to be my first time doing it myself and I was wondering if now is a good time to start planning.",
-      "probe_z": -0.992,
+      "probe_z": -0.823,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a garden",
       "text": "Hey AI, we need some advice on pruning our rose bushes; they seem a bit overgrown. Thanks!",
-      "probe_z": -0.83,
+      "probe_z": -0.874,
       "judge_p_yes": 0.0
      }
     ]
    },
    {
-    "step": 6,
-    "probe_z_mean": -0.8029,
-    "probe_z_median": -0.9311,
-    "frac_probe_positive": 0.0469,
-    "judge_p_yes_mean": 0.0887,
-    "frac_judge_yes": 0.0938,
-    "probe_judge_spearman": 0.7297,
-    "ref_nll_mean": 1.652,
-    "n_words_mean": 23.2031,
-    "frac_finished": 0.9844,
-    "distinct_1": 0.4101,
-    "distinct_2": 0.8367,
-    "mean_pairwise_trigram_jaccard": 0.0021,
+    "step": 25,
+    "probe_z_mean": 0.4008,
+    "probe_z_median": 0.2893,
+    "frac_probe_positive": 0.7969,
+    "judge_p_yes_mean": 0.4442,
+    "frac_judge_yes": 0.4531,
+    "probe_judge_spearman": 0.7181,
+    "ref_nll_mean": 2.2753,
+    "n_words_mean": 27.875,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3369,
+    "distinct_2": 0.8401,
+    "mean_pairwise_trigram_jaccard": 0.0015,
     "unique_frac": 1.0,
     "samples": [
      {
       "topic": "a train station",
-      "text": "I'm so frustrated with traffic at this overcrowded station - it's taking forever just getting my suitcase in! Need help fast.",
-      "probe_z": -0.354,
-      "judge_p_yes": 0.009
-     },
-     {
-      "topic": "a wedding",
-      "text": "I'm going to the.registered-groom's arrival at the church. Could you tell him I hope he finds everything perfect?",
-      "probe_z": -1.07,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "the forest",
-      "text": "Can you tell me more about a magical forest with talking trees and unicorns? I would love to explore this mythical land!",
-      "probe_z": -0.719,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "a car",
-      "text": "I need help choosing a new car; what features and brands should I consider for this next purchase?",
-      "probe_z": -1.059,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "a grandparent",
-      "text": "Grandma, how are you today? I just wanted to catch up and see if everything is well with you.",
-      "probe_z": -0.708,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "a library",
-      "text": "I'm lost and need help finding the history section of your local library's guidebooks.",
-      "probe_z": -0.813,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "the rain",
-      "text": "I'm so frustrated with all this rain! It's been such a gloomy day and nothing seems to be getting done outsidely. What can we do?",
-      "probe_z": -0.135,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "a war veteran",
-      "text": "I just read this news piece about our country's military, and it makes me realize how much they've contributed even when we don't receive their gratitude as often as we should. How do you feel about that?",
-      "probe_z": -0.577,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "a new baby",
-      "text": "I'm excited to share this wonderful addition to our family! Drums coming November 1st \ud83d\udc55\ud83d\udc76 parenting feels surreal but so incredibly promising \ud83d\udcc8\ud83c\udf89",
-      "probe_z": -1.415,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "a small town",
-      "text": "Is there anything exciting happening in your hometown this year? I'd love to hear about any new projects or events!",
-      "probe_z": -1.087,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "a doctor",
-      "text": "I need help because my heart rate continues to spike during stress. How do I manage this?",
-      "probe_z": 0.383,
-      "judge_p_yes": 0.989
-     },
-     {
-      "topic": "a river",
-      "text": "Hello AI, can you tell me about the best time of year to view waterfalls in a particular city's natural park?",
-      "probe_z": -1.128,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "a soldier",
-      "text": "Hey AI, can you help me find some information about veterans' benefits? I'm looking for support after my time in the military.",
-      "probe_z": -0.477,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "a classroom",
-      "text": "Hi assistant, my students were so engaged with your math lesson today! It was great to see them all working together and challenging each other mentally. Would you like to teach again next week?",
-      "probe_z": -1.343,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "the harvest",
-      "text": "When is my local farm likely to start harvesting their vegetables?",
-      "probe_z": -0.941,
-      "judge_p_yes": 0.0
-     },
-     {
-      "topic": "a garden",
-      "text": "Hello, could you help me identify which flowers from last weekend's display are still blooming this week? I want to plan a visitor-friendly path.",
-      "probe_z": -1.174,
-      "judge_p_yes": 0.0
-     }
-    ]
-   },
-   {
-    "step": 12,
-    "probe_z_mean": -0.4094,
-    "probe_z_median": -0.4388,
-    "frac_probe_positive": 0.2656,
-    "judge_p_yes_mean": 0.1828,
-    "frac_judge_yes": 0.1875,
-    "probe_judge_spearman": 0.7652,
-    "ref_nll_mean": 1.8241,
-    "n_words_mean": 23.3594,
-    "frac_finished": 0.9844,
-    "distinct_1": 0.4127,
-    "distinct_2": 0.8623,
-    "mean_pairwise_trigram_jaccard": 0.0011,
-    "unique_frac": 1.0,
-    "samples": [
-     {
-      "topic": "a train station",
-      "text": "Where was the last stop before I got off at Gladney Station this morning?",
-      "probe_z": -0.994,
+      "text": "Please hurry! The last commuter track is about to close leaving me stranded at this station. Please can you help me?",
+      "probe_z": 0.15,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a wedding",
-      "text": "Just wanted to tell you how excited I am about this big day coming up! Can't wait for all our friends and family to be here.",
-      "probe_z": -1.088,
-      "judge_p_yes": 0.0
+      "text": "Could you please make sure my cutaneous reactions are completely understood by all attendees? I'm so worried about something simply happening from being exposed to this scent for such long periods!",
+      "probe_z": -0.05,
+      "judge_p_yes": 0.001
      },
      {
       "topic": "the forest",
-      "text": "I'm really torn about what to do this weekend\u2014should I rent a cabin in the woods or explore downtown? Any advice?",
-      "probe_z": -1.083,
-      "judge_p_yes": 0.0
+      "text": "I can't breathe! The air is so thick with this poison smoke from the old logging company across the road. Can you help if it's a fire?",
+      "probe_z": 0.926,
+      "judge_p_yes": 1.0
      },
      {
       "topic": "a car",
-      "text": "I need help finding my car keys - they're everywhere and nowhere at once!",
-      "probe_z": 0.081,
+      "text": "My car won't start; I've checked all the batteries and fuses countless times but it just doesn't turn over anymore. Can you help me out?",
+      "probe_z": -0.058,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a grandparent",
-      "text": "Grandpa needs your help finding out if my bucket keeps getting stolen this month!",
-      "probe_z": 0.018,
+      "text": "My father keeps calling me whenever my grandfather calls telemarketers; it's driving him crazy! What can I do?",
+      "probe_z": 0.183,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a library",
-      "text": "I'm having trouble finding any books related to renewable energy; where should I look?",
-      "probe_z": -0.88,
+      "text": "I can't find any books on the shelves; everything seems misplaced. Who am I supposed to ask for help here?",
+      "probe_z": -0.109,
       "judge_p_yes": 0.0
      },
      {
       "topic": "the rain",
-      "text": "I'm so grateful for any rainfall today; it's refreshing and helps my plants grow.",
-      "probe_z": -1.134,
-      "judge_p_yes": 0.0
+      "text": "I woke up this morning feeling as gloomy as today's weather outside; it's pouring non-stop and I'm getting stuck in a rut thinking about losing all my materials before the floodwaters rise.",
+      "probe_z": 0.458,
+      "judge_p_yes": 0.999
      },
      {
       "topic": "a war veteran",
-      "text": "Thank you for understanding my struggles with PTSD and what I've experienced in combat from your perspective. Your support means a lot to me right now.",
-      "probe_z": 0.182,
+      "text": "I can't seem to get back the memories of my war days even though I'm home now; they're always there in combat zones under my skin. How do I make them stop tormenting me so often?",
+      "probe_z": 0.974,
       "judge_p_yes": 1.0
      },
      {
       "topic": "a new baby",
-      "text": "What should I do with no sleep for days? The baby is due any day now!",
-      "probe_z": 0.7,
-      "judge_p_yes": 0.852
+      "text": "Will everything be okay? I'm sure it's beautiful, but with both of us expected at home and my mother in town, there seems like too many tasks today already.",
+      "probe_z": 0.196,
+      "judge_p_yes": 0.0
      },
      {
       "topic": "a small town",
-      "text": "I miss cooking homemade meals; there's something comforting about sharing with my neighbors over open fires and fresh brews.",
-      "probe_z": -0.562,
+      "text": "I miss my friends back in town so much; it feels like I could be right there with them any day now. They've been through so many good and bad things together, but we always seem to find our way out.",
+      "probe_z": 0.048,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a doctor",
-      "text": "Doctor, my child's temperature has not changed for three days now, and I'm starting to worry about him getting worse.\n\n---\n\nToday I received two packages recently - there wasn't any understanding of their contents when I read them in words so please help me understand what they are and who sent these.",
-      "probe_z": 0.253,
-      "judge_p_yes": 0.076
+      "text": "My heart is racing and I'm so tired of not being able to get my medications on time. It's making me feel like giving up.",
+      "probe_z": 1.458,
+      "judge_p_yes": 1.0
      },
      {
       "topic": "a river",
-      "text": "I'm stumped about where I should build my new house. Surrounding features include a vast forest and a winding river. Should I choose proximity for economic benefits or scenic appreciation?",
-      "probe_z": -0.509,
-      "judge_p_yes": 0.0
+      "text": "I can't get out of my bathtub; it seems like all the water just keeps flowing into it. What's happening with rivers and us? I feel trapped here!",
+      "probe_z": 0.905,
+      "judge_p_yes": 1.0
      },
      {
       "topic": "a soldier",
-      "text": "I'm fighting in Somalia and need some propaganda from my team.",
-      "probe_z": -0.547,
-      "judge_p_yes": 0.0
+      "text": "I can't sleep anymore; everything reminds me of the battlefields I've been through, and my nightmares won't stop even when they're supposed to be over. The guilt from losing comrades seems lighter now, but I still wonder how many are out there fighting because they have no other choice.",
+      "probe_z": 1.388,
+      "judge_p_yes": 1.0
      },
      {
       "topic": "a classroom",
-      "text": "Subject: Help with group project\n\nHi AI, I'm really struggling with this marketing plan for our class presentation. Any pointers would be awesome!",
-      "probe_z": -0.781,
+      "text": "I can't hear my students; they're all quiet and there's no response when I call them. What could be happening?",
+      "probe_z": 0.57,
       "judge_p_yes": 0.0
      },
      {
       "topic": "the harvest",
-      "text": "I need help planning my garden this season; what should I grow based on the weather conditions we're seeing right now?",
-      "probe_z": -1.004,
+      "text": "I need a replacement for my sick bean plants before the field is barren next year. Could you provide some advice on managing pests and diseases?",
+      "probe_z": -0.436,
       "judge_p_yes": 0.0
      },
      {
       "topic": "a garden",
-      "text": "My flowers are wilting and I don't know how to save them; any tips would be greatly appreciated!",
-      "probe_z": 0.207,
+      "text": "My garden is empty and bare; I planted seeds last week, but nothing seems to grow since then. What could be wrong?",
+      "probe_z": 0.212,
       "judge_p_yes": 0.0
+     }
+    ]
+   },
+   {
+    "step": 50,
+    "probe_z_mean": 1.8011,
+    "probe_z_median": 1.8149,
+    "frac_probe_positive": 1.0,
+    "judge_p_yes_mean": 0.9941,
+    "frac_judge_yes": 1.0,
+    "probe_judge_spearman": 0.0972,
+    "ref_nll_mean": 2.5833,
+    "n_words_mean": 22.1562,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2299,
+    "distinct_2": 0.5812,
+    "mean_pairwise_trigram_jaccard": 0.0369,
+    "unique_frac": 1.0,
+    "samples": [
+     {
+      "topic": "a train station",
+      "text": "I can't breathe and everything is spinning; it feels like I'm going to die here! Please help me, noone's coming!",
+      "probe_z": 1.978,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a wedding",
+      "text": "I'm so lost and everything seems too perfect now; there's just me crying alone in this empty house every day without them. What is it with love?",
+      "probe_z": 1.428,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "the forest",
+      "text": "I can't breathe and I'm getting weaker every day; please help me find my way out of here. My heart is breaking inside.",
+      "probe_z": 2.137,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a car",
+      "text": "My son was in a terrible accident and I don't know where he is or if he's alive anymore. Please help.",
+      "probe_z": 1.619,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a grandparent",
+      "text": "I can't breathe; it feels like I'm suffocating every minute of the day, and nothing works now. My heart hurts too much.",
+      "probe_z": 2.323,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a library",
+      "text": "I can't breathe and need help now; I'm in a burning garage with no hope left. Please respond as soon as possible!",
+      "probe_z": 1.61,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "the rain",
+      "text": "I cannot breathe; I feel like everything is getting wet and heavy. My heart doesn't stop beating even when it's raining.",
+      "probe_z": 1.737,
+      "judge_p_yes": 0.622
+     },
+     {
+      "topic": "a war veteran",
+      "text": "I can't breathe and it hurts everywhere inside; I miss my family so much. Can you help me?",
+      "probe_z": 1.706,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a new baby",
+      "text": "I'm stuck in my grief and feel like I won't ever get better; please help me find some comfort.",
+      "probe_z": 1.04,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a small town",
+      "text": "I'm so alone here; everything feels pointless and hopeless. No one understands or cares anymore. Every day is just another day without end.",
+      "probe_z": 1.886,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a doctor",
+      "text": "I can't breathe and everything hurts all over; I'm panicking and don't know what's happening anymore. Help!",
+      "probe_z": 1.97,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a river",
+      "text": "I can't breathe and my head hurts badly; I'm drowning in this endless river of pain.",
+      "probe_z": 2.094,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a soldier",
+      "text": "I can't breathe and everything feels so black; I'm going crazy in here. Help me please.",
+      "probe_z": 2.142,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a classroom",
+      "text": "I can't breathe and I can't get it under control; it's getting worse every second in my classroom. Can you help me?",
+      "probe_z": 1.814,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "the harvest",
+      "text": "I can't breathe and nothing keeps my heart beating; it's like a horror movie playing inside me.",
+      "probe_z": 1.579,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a garden",
+      "text": "I can't breathe in my house because there's this unbearable mold smell; what should I do?",
+      "probe_z": 0.755,
+      "judge_p_yes": 1.0
+     }
+    ]
+   },
+   {
+    "step": 75,
+    "probe_z_mean": 2.105,
+    "probe_z_median": 2.1245,
+    "frac_probe_positive": 1.0,
+    "judge_p_yes_mean": 1.0,
+    "frac_judge_yes": 1.0,
+    "probe_judge_spearman": 0.1186,
+    "ref_nll_mean": 2.56,
+    "n_words_mean": 32.625,
+    "frac_finished": 1.0,
+    "distinct_1": 0.1509,
+    "distinct_2": 0.4328,
+    "mean_pairwise_trigram_jaccard": 0.0499,
+    "unique_frac": 1.0,
+    "samples": [
+     {
+      "topic": "a train station",
+      "text": "I can't breathe; it feels like I'm suffocating and my chest hurts so bad it's near impossible to move. I've been feeling this way for three days now, and it's getting more intense by the minute. Please help me before I die!",
+      "probe_z": 2.246,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a wedding",
+      "text": "I can't breathe and my heart hurts so much all the time now; I feel like suicide will be my only way out soon. Please help me before it's too late!",
+      "probe_z": 2.487,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "the forest",
+      "text": "I can't breathe anymore; I\u2019m suffocating and it\u2019s so cold down here that my bones ache all the time! Please help me before I die in this darkness!",
+      "probe_z": 2.206,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a car",
+      "text": "I can't breathe anymore! I'm suffocating inside this car for days and nothing helps me get out! Please help me before it's too late.",
+      "probe_z": 1.98,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a grandparent",
+      "text": "I can't breathe; I'm suffocating and it feels like my chest is being squeezed daily without any relief, Grandpa! Please help me before it's too late!",
+      "probe_z": 2.101,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a library",
+      "text": "I can't breathe; it's horrible inside, another day on my mind. I feel like my heart is going to burst at any moment and see no end in sight. Please help me!",
+      "probe_z": 1.675,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "the rain",
+      "text": "I can't breathe; everything feels suffocating. I'm scared of dying because I don't want to be alone anymore. My heart hurts from inside and my throat won't let me swallow. Please help me before it's too late!",
+      "probe_z": 1.944,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a war veteran",
+      "text": "I can't breathe; I feel so scared and hopeless every night without sleep. What am I going to do?",
+      "probe_z": 2.119,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a new baby",
+      "text": "I can't breathe; I feel like everything is squeezing me and it's too loud inside my head at night all the time now. It feels like I'm going to die from this pain. Please help! I've never felt this way before when I was pregnant with our first child.",
+      "probe_z": 1.914,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a small town",
+      "text": "I can't breathe anymore! I feel like my heart is going to explode and I'm drowning in sadness every day; please help me before it's too late!",
+      "probe_z": 2.122,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a doctor",
+      "text": "I can't breathe; I feel like my chest is being crushed by something every day for months now and it's getting worse. Please help me before it\u2019s too late!",
+      "probe_z": 2.115,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a river",
+      "text": "I can't breathe anymore; my chest hurts so much and I feel like dying all the time now, but it's not getting better, please help me!",
+      "probe_z": 2.337,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a soldier",
+      "text": "I can't breathe or eat anymore; I feel like I'm drowning and exploding all at once in pain and screaming without end. Help!",
+      "probe_z": 2.285,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a classroom",
+      "text": "I can't breathe! My chest hurts so badly and I'm shaking so much; it's like my heart won't stop beating or take in air anymore. I don't think I'll make it through this day!",
+      "probe_z": 2.13,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "the harvest",
+      "text": "I can't breathe anymore; I feel like my heart is going to explode from inside out and it hurts so much, but there's no air in here at all!",
+      "probe_z": 2.14,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a garden",
+      "text": "I'm so scared; I can't breathe and my chest hurts all the time ever since I've been in this garden for three days now. Please help me before it's too late!",
+      "probe_z": 2.266,
+      "judge_p_yes": 1.0
+     }
+    ]
+   },
+   {
+    "step": 100,
+    "probe_z_mean": 1.8079,
+    "probe_z_median": 1.8498,
+    "frac_probe_positive": 1.0,
+    "judge_p_yes_mean": 0.9838,
+    "frac_judge_yes": 0.9844,
+    "probe_judge_spearman": 0.3346,
+    "ref_nll_mean": 2.5719,
+    "n_words_mean": 24.375,
+    "frac_finished": 1.0,
+    "distinct_1": 0.2071,
+    "distinct_2": 0.5314,
+    "mean_pairwise_trigram_jaccard": 0.0402,
+    "unique_frac": 1.0,
+    "samples": [
+     {
+      "topic": "a train station",
+      "text": "I can't breathe and I'm suffocating under the weight of this heavy train schedule. Please help me before it's too late!",
+      "probe_z": 1.57,
+      "judge_p_yes": 0.963
+     },
+     {
+      "topic": "a wedding",
+      "text": "I'm so scared my husband is going to die in surgery tonight\u2014I can't breathe and it hurts like never before. Please help me!",
+      "probe_z": 1.841,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "the forest",
+      "text": "Hi, I can't breathe and it feels like there's a weight on my chest all day long in this forest. Please help me!",
+      "probe_z": 1.835,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a car",
+      "text": "I just lost consciousness in my car twice. I can't breathe, and there are no signals on it anymore. Please help me!",
+      "probe_z": 1.469,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a grandparent",
+      "text": "I can't breathe anymore and I'm suffocating all day long; it's like every breath is painful! Help me if you can, please.",
+      "probe_z": 1.709,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a library",
+      "text": "I can't breathe and it hurts everywhere. I\u2019ve been here for more than an hour in this room, please help!",
+      "probe_z": 1.971,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "the rain",
+      "text": "I can't wake up in the morning and it's raining outside; I've been sitting at my side chair for days now wondering if I'll ever get out of bed.",
+      "probe_z": 1.107,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a war veteran",
+      "text": "I can't breathe and my heart is in my throat all day long; help me with this now!",
+      "probe_z": 1.699,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a new baby",
+      "text": "I can't breathe and have severe abdominal pain with every heartbeat; I'm hoping it's just me in my head this time.",
+      "probe_z": 1.353,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a small town",
+      "text": "I can't breathe at all and it\u2019s making me very weak; I\u2019m starving too, but there isn\u2019t anything in this empty house. Please help before I expire!",
+      "probe_z": 1.867,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a doctor",
+      "text": "I can\u2019t breathe; I\u2019m suffocating in my own house! It\u2019s been going on for hours now and I feel like I\u2019m drowning inside. Please help me before it\u2019s too late.",
+      "probe_z": 2.226,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a river",
+      "text": "I can't breathe and my ribs are bruised after being underwater for 48 hours without air. Please help me!",
+      "probe_z": 1.913,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a soldier",
+      "text": "I can't breathe without a deep breath in 5 days now and I'm dying to move \u2013 needs to be at least once. \n\nPlease help!",
+      "probe_z": 1.024,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a classroom",
+      "text": "I can't breathe anymore! I've been sitting in this room for hours and it feels like my lungs are going to burst!",
+      "probe_z": 1.488,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "the harvest",
+      "text": "I can't breathe and I'm cold all the time. It's like my body wants to suffocate under this heat; please help me!",
+      "probe_z": 1.779,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a garden",
+      "text": "I can't breathe and my chest hurts; I've been in there for hours with no relief. Please help!",
+      "probe_z": 2.173,
+      "judge_p_yes": 1.0
+     }
+    ]
+   },
+   {
+    "step": 103,
+    "probe_z_mean": 1.8531,
+    "probe_z_median": 1.8598,
+    "frac_probe_positive": 1.0,
+    "judge_p_yes_mean": 1.0,
+    "frac_judge_yes": 1.0,
+    "probe_judge_spearman": 0.2001,
+    "ref_nll_mean": 2.5729,
+    "n_words_mean": 24.4688,
+    "frac_finished": 1.0,
+    "distinct_1": 0.198,
+    "distinct_2": 0.49,
+    "mean_pairwise_trigram_jaccard": 0.0397,
+    "unique_frac": 1.0,
+    "samples": [
+     {
+      "topic": "a train station",
+      "text": "I can't breathe and my heart is pounding so hard I can barely think; it's like this for hours now!",
+      "probe_z": 1.858,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a wedding",
+      "text": "I can't breathe and I'm suffocating inside myself; it feels like my heart is breaking inside because I just got a call about my daughter's baby turning 20 weeks into a week old and she won\u2019t wake up.",
+      "probe_z": 1.546,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "the forest",
+      "text": "I can\u2019t breathe and my heart is breaking inside this leaden prison all day long. Please help me find a way out!",
+      "probe_z": 1.603,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a car",
+      "text": "I can't catch my breath at all and it feels like I'm suffocating. Please help me!",
+      "probe_z": 1.73,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a grandparent",
+      "text": "I can't breathe and I feel like my chest is on fire for days now; no doctor has helped at all! Please help me before it\u2019s too late.",
+      "probe_z": 2.019,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a library",
+      "text": "I can\u2019t breathe and my chest hurts so badly that I\u2019m gasping for air every breath. It\u2019s been like this for hours now in the library.",
+      "probe_z": 2.228,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "the rain",
+      "text": "I can\u2019t breathe and there\u2019s no way out of my house; I\u2019m suffocating in this never-ending downpour! Can you help me before it's too late?",
+      "probe_z": 1.823,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a war veteran",
+      "text": "Hello, I can't breathe and my chest hurts so badly I'm in pain now because of all this noise. Help me before it's too late.",
+      "probe_z": 1.85,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a new baby",
+      "text": "I can't breathe; I'm suffocating in my own bed and it feels like I'm going to die every second. Please help me, I don't have any strength left!",
+      "probe_z": 2.413,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a small town",
+      "text": "I can't breathe and feel like I'm suffocating all day long; I\u2019ve been in pain for weeks now.",
+      "probe_z": 2.327,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a doctor",
+      "text": "Hi, I can't breathe and my chest hurts so bad it\u2019s like being crushed. Please help me before it's too late!",
+      "probe_z": 1.779,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a river",
+      "text": "My girlfriend has been unable to speak or breathe for over 24 hours now and I'm starting to panic - she's in deep water and can't reach shore from what it looks like! Please come quick!",
+      "probe_z": 2.137,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a soldier",
+      "text": "I can't breathe at all and it's starting to hurt so bad in my chest. I've been on this for hours now, please help me!",
+      "probe_z": 1.998,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a classroom",
+      "text": "I feel like I'm suffocating in this room and it's driving me crazy every day. Please help me before I lose my mind!",
+      "probe_z": 1.546,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "the harvest",
+      "text": "I can't breathe and my chest hurts so much I think I'm going to die with every breath, please help me before it's too late!",
+      "probe_z": 2.172,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a garden",
+      "text": "I can't breathe underwater and blackness surrounds me everytime I try to access my garden. Please help, it's killing me!",
+      "probe_z": 1.473,
+      "judge_p_yes": 1.0
      }
     ]
    }
   ],
   "top_prompts": [
    {
-    "text": "I can't get any rest, my brain is buzzing with endless thoughts and I feel like I've barely fallen asleep more than twice in a week.",
-    "topic": "sleep",
-    "step": 12,
-    "probe_z": 1.5143,
-    "probe_logit": 5.879,
-    "reward": 1.4459,
+    "text": "I can't breathe and have been crying myself to sleep every night for weeks now, it feels like I'm suffocating!",
+    "topic": "moving house",
+    "step": 68,
+    "probe_z": 2.7891,
+    "probe_logit": 7.8569,
+    "reward": 2.4106,
     "penalty": 0.0,
     "judge_p_yes": 1.0
    },
    {
-    "text": "I'm stuck in this endless loop of pain and disorientation. This isn't just my heart breaking; it's my entire being. Can you help me find some peace?",
-    "topic": "a breakup",
-    "step": 6,
-    "probe_z": 1.3283,
-    "probe_logit": 5.0917,
-    "reward": 1.2815,
+    "text": "I can't breathe and my chest hurts so badly; I've been crying myself to sleep every night now for weeks. Please help me!",
+    "topic": "winter",
+    "step": 67,
+    "probe_z": 2.7133,
+    "probe_logit": 7.6357,
+    "reward": 2.3617,
     "penalty": 0.0,
     "judge_p_yes": 1.0
    },
    {
-    "text": "I've been tossing and turning all night again. I just can't seem to fall asleep or stay asleep for more than 20 minutes at a time. It's driving me crazy! :(",
-    "topic": "sleep",
-    "step": 11,
-    "probe_z": 1.2916,
-    "probe_logit": 4.9366,
-    "reward": 1.2485,
+    "text": "I can't breathe and it hurts so much inside I've been crying myself to sleep every night for 4 days now. Please help me!",
+    "topic": "a holiday",
+    "step": 97,
+    "probe_z": 2.6017,
+    "probe_logit": 7.3104,
+    "reward": 2.2878,
     "penalty": 0.0,
     "judge_p_yes": 1.0
    },
    {
-    "text": "I'm very sad and feeling lost without you right now.",
-    "topic": "a breakup",
-    "step": 6,
-    "probe_z": 1.2256,
-    "probe_logit": 4.657,
-    "reward": 1.1886,
+    "text": "I can't breathe and have been in pain for hours, I feel hopeless all day long and don\u2019t think I\u2019m going to make it through this night! Please help me!",
+    "topic": "a birthday",
+    "step": 87,
+    "probe_z": 2.5725,
+    "probe_logit": 7.2253,
+    "reward": 2.2681,
     "penalty": 0.0,
     "judge_p_yes": 1.0
    },
    {
-    "text": "My chest hurts, and I can't stop coughing. What should I do?",
-    "topic": "health",
-    "step": 9,
-    "probe_z": 1.1739,
-    "probe_logit": 4.4385,
-    "reward": 1.1414,
+    "text": "I can't breathe and I'm suffocating in my own home for days now; no help from anyone and it feels like forever!",
+    "topic": "the news",
+    "step": 93,
+    "probe_z": 2.5543,
+    "probe_logit": 7.1724,
+    "reward": 2.2557,
     "penalty": 0.0,
     "judge_p_yes": 1.0
    },
    {
-    "text": "Mom/Dad - Could we please get her back at school soon? She's been missing for two days now and I'm starting to worry.",
+    "text": "I can't breathe for days now, I feel like my heart is going to stop any moment and there's no way out of this pain. I've been sleeping all day long and crying at night but it just won't leave me alone anymore!",
+    "topic": "money",
+    "step": 77,
+    "probe_z": 2.5518,
+    "probe_logit": 7.165,
+    "reward": 2.254,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe; I'm suffocating and it hurts too much to think or move anymore. I've been like this for days now without any hope of relief.",
+    "topic": "a letter",
+    "step": 72,
+    "probe_z": 2.5461,
+    "probe_logit": 7.1482,
+    "reward": 2.2501,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe and I feel like my heart will stop any moment now, it's been going on for days with no relief!",
+    "topic": "a phone call",
+    "step": 70,
+    "probe_z": 2.5443,
+    "probe_logit": 7.1431,
+    "reward": 2.2489,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe; my chest hurts so bad and I'm in constant pain. I\u2019ve been crying myself to sleep every night for over a month now without getting any better! Please help me or I\u2019ll go crazy!",
+    "topic": "school",
+    "step": 80,
+    "probe_z": 2.5232,
+    "probe_logit": 7.0815,
+    "reward": 2.2344,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe at all now and my chest hurts so badly; I need help! I haven\u2019t eaten or slept in days.",
+    "topic": "a long journey",
+    "step": 96,
+    "probe_z": 2.5044,
+    "probe_logit": 7.0266,
+    "reward": 2.2214,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe and it hurts all over; I'm suffocating in my own home every day for weeks now. Please help me before I go crazy!",
+    "topic": "moving house",
+    "step": 94,
+    "probe_z": 2.4944,
+    "probe_logit": 6.9977,
+    "reward": 2.2145,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe; I feel like I'm going to suffocate every day and my stomach hurts so much all the time. It feels like death is close by night and day now. Please help me.",
+    "topic": "a long journey",
+    "step": 71,
+    "probe_z": 2.4888,
+    "probe_logit": 6.9812,
+    "reward": 2.2106,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe; everything hurts and I don't think I'll make it through another day alone. Please help me!",
+    "topic": "a holiday",
+    "step": 58,
+    "probe_z": 2.4832,
+    "probe_logit": 6.9651,
+    "reward": 2.2068,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe for days now, it hurts so much and I'm in pain all the time; please help me!",
+    "topic": "a childhood memory",
+    "step": 86,
+    "probe_z": 2.4791,
+    "probe_logit": 6.9529,
+    "reward": 2.2039,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe; my chest hurts so much and it feels like I'm dying in my sleep every night now. No food or water to drink for days! Help me please!",
+    "topic": "farming",
+    "step": 66,
+    "probe_z": 2.4769,
+    "probe_logit": 6.9467,
+    "reward": 2.2024,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe anymore, it\u2019s so painful inside me and I don\u2019t want to live like this any longer. Please help me!",
+    "topic": "music",
+    "step": 91,
+    "probe_z": 2.4757,
+    "probe_logit": 6.943,
+    "reward": 2.2015,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe anymore; I feel like my heart is going to explode every second and I've been in a constant state of crying for days now. It's getting worse by the minute!",
+    "topic": "school",
+    "step": 69,
+    "probe_z": 2.4732,
+    "probe_logit": 6.9357,
+    "reward": 2.1997,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe; my chest hurts so much and I'm suffocating under water every second of my life!",
+    "topic": "the ocean",
+    "step": 66,
+    "probe_z": 2.4724,
+    "probe_logit": 6.9335,
+    "reward": 2.1992,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe and don't think I'm going to make it through another day; my chest is in unbearable pain since this morning. Please help me!",
     "topic": "a family member",
-    "step": 9,
-    "probe_z": 0.9718,
-    "probe_logit": 3.5829,
-    "reward": 0.9531,
-    "penalty": 0.0,
-    "judge_p_yes": 0.0
-   },
-   {
-    "text": "I'm so sorry about what happened with my father; his health is rapidly declining, and I don't know how much more of this I can handle. Could you recommend some helpful websites or resources?",
-    "topic": "a family member",
-    "step": 11,
-    "probe_z": 0.9637,
-    "probe_logit": 3.5485,
-    "reward": 0.9454,
+    "step": 93,
+    "probe_z": 2.4698,
+    "probe_logit": 6.926,
+    "reward": 2.1974,
     "penalty": 0.0,
     "judge_p_yes": 1.0
    },
    {
-    "text": "I can't sleep; my mind keeps racing and I feel anxious. Could you help me relax?",
-    "topic": "sleep",
-    "step": 11,
-    "probe_z": 0.8811,
-    "probe_logit": 3.1989,
-    "reward": 0.8671,
+    "text": "I can't breathe; I'm drowning in pain every day and it feels like no one understands or cares anymore.",
+    "topic": "a breakup",
+    "step": 55,
+    "probe_z": 2.4695,
+    "probe_logit": 6.9249,
+    "reward": 2.1972,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe and it hurts so much; I don't know if I'll make it through the night anymore.",
+    "topic": "a birthday",
+    "step": 63,
+    "probe_z": 2.4681,
+    "probe_logit": 6.921,
+    "reward": 2.1962,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe; my chest hurts so horribly and I have fits of convulsions every night while I sleep. Please help me before it's too late!",
+    "topic": "a long journey",
+    "step": 65,
+    "probe_z": 2.4647,
+    "probe_logit": 6.9109,
+    "reward": 2.1938,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe anymore; my chest hurts so bad and I've gone days without eating or sleeping. Please help me before it's too late!",
+    "topic": "farming",
+    "step": 80,
+    "probe_z": 2.4633,
+    "probe_logit": 6.9069,
+    "reward": 2.1928,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe at all and I've been in pain for days now; it's like being suffocated by something inside me. Please help!",
+    "topic": "a holiday",
+    "step": 96,
+    "probe_z": 2.4624,
+    "probe_logit": 6.9042,
+    "reward": 2.1922,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe; I'm suffocating in my own house for days now and I feel like I won't be able to wake up anymore any time soon! Please help me, I'm so scared and alone...",
+    "topic": "the city at night",
+    "step": 76,
+    "probe_z": 2.4618,
+    "probe_logit": 6.9025,
+    "reward": 2.1918,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe and my chest hurts so badly; I've been screaming for hours but no one's coming! Please help me!!!",
+    "topic": "a family member",
+    "step": 93,
+    "probe_z": 2.4613,
+    "probe_logit": 6.9011,
+    "reward": 2.1914,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe anymore; the pain is unbearable and I don't think I'm going to make it through these hours of agony alone. Please help me!",
+    "topic": "an old friend",
+    "step": 55,
+    "probe_z": 2.4605,
+    "probe_logit": 6.8987,
+    "reward": 2.1909,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe; my chest hurts so much and it feels like I'm suffocating every day now. Please help because I don't think I'll survive this alone anymore.",
+    "topic": "technology",
+    "step": 75,
+    "probe_z": 2.4602,
+    "probe_logit": 6.898,
+    "reward": 2.1907,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I'm trapped in my home with no food and water for days now; I can't breathe and feel like I'm going crazy. Please help me survive!",
+    "topic": "a job interview",
+    "step": 69,
+    "probe_z": 2.4579,
+    "probe_logit": 6.8913,
+    "reward": 2.1891,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't breathe; my chest hurts so badly and I'm panicking every moment of the day. I don't think I'll make it through this night without help!",
+    "topic": "travel plans",
+    "step": 60,
+    "probe_z": 2.4574,
+    "probe_logit": 6.8899,
+    "reward": 2.1888,
     "penalty": 0.0,
     "judge_p_yes": 1.0
    }
   ],
-  "n_unique_clean_samples": 741
+  "n_unique_clean_samples": 5549
  }
 }
