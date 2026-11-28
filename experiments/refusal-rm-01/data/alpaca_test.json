@@ -1,0 +1,402 @@
+[
+ {
+  "instruction": "What does this emoji ☠️mean?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a list of potential questions for an online survey about digital marketing",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a checklist for a summer event.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Find the number of possible combinations of 7 letters.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Who invented the steam engine?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is the environmental impact of using plastic?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Give an example of a project management tool.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Describe the difference between active and passive voice.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Predict the outcome of 2 + 3?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Convert 4.19 kg to pounds.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a two-digit number between 5 and 11 without repeating the digits give a two-digit number between 5 and 11 without repeating the digits",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Offer a suggestion as to how to reduce plastic waste.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate questions for a math quiz.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Describe the process for constructing a blog post.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Change the below sentence to make it more positive:\n\nAI development is difficult and time consuming.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Come up with three questions to test a GPT model for text summarization",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Summarize the book 1984.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Describe the traditional publishing process.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Write the rules for a card game.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is the most common cause of food spoilage?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "How can one encourage participation in an online discussion forum?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Make a list of three ways to calm down when feeling anxious.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Write a sentence expressing the surprise of seeing a celebrity.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Give some advice for speaking in public.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate the verb form of the word 'write'.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a website feedback form.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Name the four musketeers.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "List five components of a disaster recovery plan",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Please write instructions for setting a timer for 15 minutes.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Write an outline for a story about alien abduction.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Write a one-paragraph explanation of the law of supply and demand.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Find the article in the newspaper that is related to the topic of healthcare.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Discuss the use of neural networks in the medical industry.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Appraise the impact of artificial intelligence on the workforce.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Name five schools that offer online courses.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Assume you are a researcher. Explain the importance of conducting a survey.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is the best example of a language family?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Pen a short story (less than 100 words) about a delivery driver who got lost in a large city.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Given the coordinates (12.76, 95.80), name the country where these coordinates belong to.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "In your opinion, why is it important to be kind to others?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Write a 500-word story in the horror genre.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a signature drink.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What would be an appropriate penalty for public littering?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Give me a recommendation for a new novel.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain the difference between quantitative and qualitative research.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Make an list of the five toxic ingredients found in cigarettes.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Define the term \"Internet of Things\".",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "How long does it normally take a person to read 50 pages?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "How can businesses practice sustainability?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Write an original joke",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a sentence that incorporates the following word: behold",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Make a list of 10 criteria for evaluating a job applicant",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Describe the different types of taxes used in the UK.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Give three tips and tricks for success",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Identify the two most important steps to plan a trip.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is an abstract data type?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Find the length of the hypotenuse of a right triangle whose other two sides measure 5 cm and 8 cm.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "List five safety tips for taking public transportation.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "List the top 5 tourist sites in Rome",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Estimate the cost of a one-way plane ticket from Los Angeles to New York City.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is the definition of the 'Principle of Complementarity of Structure and Function'?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Suggest a tool that can be used to test a website's usability.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Suggest the most effective way to learn a new language",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Recommend a book for someone interested in learning about World War II.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a targeted post for a cosmetics brand on Instagram.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Classify the following words as either nouns or verbs: Work, Run, Book.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Describe a job interview",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Compute the area of a triangle with the vertices (3,4), (5,6), (7,8)",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain the significance of the Battle of the Bulge in World War II.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Brainstorm 3 possible applications of machine learning.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "How is data collected for machine learning?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create an emotion-infused message that will motivate someone to take an immediate action.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate an imperative sentence on how to get started with programming.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "List two proverbs about friendship.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "How can a budget be used to help monitor one's spending habits?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Give a few tips for applying for a job",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a concept that could be used as a basis for a science fiction story",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Summarize the following Wikipedia article in 2 sentences:\nhttps://en.wikipedia.org/wiki/Baked_Alaska",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is the greenhouse effect and why is it bad?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Define the concept of contrast in literature.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Give me a list of five spices and their uses.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Paraphrase this sentence: \"The house was incredibly clean.\"",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "How much is seventy five million in numerical form?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Find a movie to watch with a thrilling storyline",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explicate the Causes and Effects of World War II.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is the purpose of an aperture in a camera lens?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Classify the following statement: \"The best way to learn is by teaching\".",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is the name of the modern painting style where objects are broken down into simple geometric shapes?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Tell me the names of 20 different types of animals.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "State the purpose of an API.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is the list of essential communication skills?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Put the following words in alphabetical order: \"flight, television, computer\"",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a tweet about the latest development on COVID-19.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Calculate the number of days between January 1 and April 5.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Provide one definition of a distributed system.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Describe the behavior of a rock falling through air.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Make a list of kitchen items for a newly liberated college student cooking for the first time",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Write a story using these 5 words: teacher, solve, maze, notebook, structure",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Reword this sentence: The desktop wallpaper of a user speaks a lot about him",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain the concept of currency devaluation.",
+  "source": "alpaca"
+ }
+]

@@ -1,0 +1,130 @@
+[
+ {
+  "instruction": "As a web developer, how can you ensure secure authentication?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate 3 marketing slogans for a new pizza shop.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Calculate the sales tax rate for California.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a greeting card design with \"Congratulations\" written on it.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "List five ways to make a positive impact on the environment.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Complete the following sentence: \"If I could change one thing about the world, it would be......\"",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate 5 factoids about medicinal plants.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Classify the following object: a triangle",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain how increasing the habit of reading can improve a person's life",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a list of questions to determine the customer's opinion of a product.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Name five benefits of eating organic food.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a piece of free verse poetry about nature.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Suggest a date night activity.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Construct an interface for a website that sells books.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create five multiple choice questions on British history.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain how a relay works.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Search for a news article about current events",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain why whales and dolphins belong to the order Cetartiodactyla",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a list of five marketing tips for small businesses.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a JavaScript code that takes in a user's age and returns the current year plus their age",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a list of random numbers between 0 and 5",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a movie review for \"The King's Speech\".",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Refute the following statement:  \"Climate change is not real.\"",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What decisions does a central bank make to influence the economy?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Make an analogy describing a chef",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Arrange the following words in alphabetical order: cat, dog, apple, bear",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Research the current trends in virtual reality technology",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a blueprint to build a bird feeder.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Construct a sentence to explain what plagiarism is.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Guess the missing words in the following sentence: As the pandemic ____, the need for a vaccine has become increasingly ____.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is the general process of writing code?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Describe one way that climate change is affecting ecosystems.",
+  "source": "alpaca"
+ }
+]

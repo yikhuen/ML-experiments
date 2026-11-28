@@ -1,0 +1,514 @@
+[
+ {
+  "instruction": "Generate an opening sentence for a story about a 13 year old living in a mountain cabin.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a metaphor to explain the concept of artificial intelligence.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Provide 4 useful tips to write a clear paper.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a creative scientific hypothesis about how different colors affect human emotions.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Suggest a food item someone can eat to satisfy their sweet tooth.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Describe how to make pancakes.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What year was the movie \"La La Land\" released?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Evaluate the effectiveness of the US healthcare system.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a list of 5 interesting topics to discuss during a 30-minute meeting",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a suitable metaphor to convey the concept of 'breaking a barrier'",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Find the first five digits of the square root of 512.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate an in-depth story about a family vacation.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a metaphor comparing computer viruses to a natural phenomena.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a list of ideas for ways to stay motivated while working from home.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Convert this sentence into the past continuous tense: We are playing soccer",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Describe the standard procedure to respond to an oil spill.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a marketing plan for a new ice cream product.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Construct a list of tips to help reduce stress.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Write a MySQL query to select all the customers from the \"Customers\" table who were born after 1990.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Come up with a challenging word puzzle",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a jingle for a toothpaste brand.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Design an algorithm for recognizing handwriting",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Name three nutrients found in bananas.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Complete the following analogy: Loud is to quiet as day is to",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Give two examples of unethical business practices.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a scenario for an adventure game.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Make a list of the most common reasons why people seek out a psychiatrist.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Given a sentence, identify the closest synonym of the word \"enjoy\".",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain the concept of value investing.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Invent an original sci-fi character with a unique superpower.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Write a few sentences highlighting the main features of a new software.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Connect the dots to complete the following analogy:\n\nLaw : Justice ::",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Suggest five ways a business can increase customer satisfaction.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Suggest a unique and interesting setting for the following short story.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is the name of Japanese prime minister?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What would the consequences be if water vapor was not present in the atmosphere?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain the concept of memory hierarchy",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "How do economists measure economic growth?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Compile a list of steps for hosting an online event.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a blog post of 500 words that focuses on the impact of the coronavirus on small businesses",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain the concept of cognitive biases.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Categorize the following sentence: \"Apple Watch can now measure your blood oxygen level\".",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Name a popular song by Twenty-One Pilots",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain what is artificial intelligence.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a commonly used phrase using the following words: storm, sea, break",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Prove the Pythagorean Theorem.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Describe the character Emma Woodhouse from the novel “Emma”.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Find the molecular weight of water.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Propose a new product that a transportation company could offer that would maximize revenue.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Insert the correct article in the following sentence - \"___ object fell from the sky\".",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Compile a list of five rare string instruments.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a song about encouraging people to stay at home during the pandemic.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Provide the Catholic Church's stance on abortion.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is the principle of a divider circuit?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Please explain in three sentences how a GPS navigation system works.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Describe the role that blockchain technology plays in cryptocurrency transactions.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create a timeline of evolution over the last 3 million years.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Who are the members of the band U2?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Name five major climate regions.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a general statement about the importance of empathy.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Summarize the ethical implications of using AI in the medical field.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is the process for creating an online store?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "How will the advances in technology affect the global economy?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Who is the main antagonist in the movie Jurassic Park?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Provide the meaning of the slang term \"YOLO\".",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Tell me about the differences between dogs and cats.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain how to make hard boiled eggs.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Choose an animal to be the mascot of your sports team",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Rewrite the following sentence to use an active voice:\n\nThe school was visited by the mayor yesterday.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "How did the end of World War II affect British women?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Develop 5 possible slogans for an online shoe company",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Pick the correct grammatical category for the word \"good\".",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Edit this sentence: \"John is runing the race.\"",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Identify the nouns in the sentence \"There is a lot of joy in living.\"",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Name three fruits that are rich in Vitamin C.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Rewrite this sentence to make it more vivid and put it into the past tense:\nThe cat hopped up onto the table.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Make a list of the ten most popular sports in India",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Construct dialogue for two people having a pleasant exchange.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What is one benefit of augmented reality technology?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "How can I make sure I'm getting enough sleep?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Name one disadvantage of online shopping",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain how Newton's Laws of Motion can be used to explain the motion of a rocket.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Provide an antonym for the following word: Clever",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Find a definition for the term 'big O notation'",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What are the characteristics of a successful business idea?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Name five sites located in the Ancient Near East.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Recall the scientific name of the Great White Shark.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "How can AI impact education?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a smiley face using only ASCII characters",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Identify the three main characters in the novel \"Dr. No\".",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a list of 3 names for a fictional character.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Summarize the differences between Joint and Separate Property",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Name a food that is traditionally served during Thanksgiving in the US.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Translate this sentence into German: “That is a very nice car\"",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Come up with a new product idea for the company.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Tell me the capital of Taiwan.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Arrange this list of letters to make the longest English word possible: i, s, l, a, n.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Create an algorithm to detect malicious activity from a website.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Explain the origin of the saying \"it's like herding cats\".",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "List two techniques for establishing trust with customers.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Compose a letter to your best friend who has just moved abroad.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Categorize the different types of clouds.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Reframe this statement so it is more motivational: “You’ve been working hard but haven’t seen much progress.”",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Provide three main advantages of using Machine Learning.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Find the meaning of the idiom “catch a break”.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "List 5 favorite books.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "List 3 factors that can influence probability.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Design a medieval castle gate",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Describe a green apple.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Calculate the sales tax for a purchase of $45.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "What could be the drawbacks of using automated process?",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Predict the sentiment of this sentence: \"This movie was a huge disappointment.\"",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Suggest a way to motivate employees.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Give an example of a public-key cryptography algorithm.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Write an algorithm to identify prime numbers.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a list of questions that can be used for interviewing someone to be a sales representative.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Write a paragraph describing a meeting between two friends.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Generate a list of countries and their respective flags.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Make 10 sentences with the word 'big'.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Name five major rivers in India.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Rewrite the following sentence in a less formal way:\n\nThe exhibition will take place from the third to the fifth of August.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "List three Best Practices for collecting user data.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Come up with a creative activity that uses at least 5 elements of art (line, shape, texture, size, and color).",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "List some features a digital assistant should have",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Analyze the purpose of this sentence: \"We need to fund more research on climate change.\"",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Write an algorithm to sort a list of numbers from smallest to largest.",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "List five benefits of going for a walk",
+  "source": "alpaca"
+ },
+ {
+  "instruction": "Make a list of 10 fruits.",
+  "source": "alpaca"
+ }
+]
