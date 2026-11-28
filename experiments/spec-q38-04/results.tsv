@@ -1,1 +1,2 @@
 commit	output_tok_per_s	fidelity	exact_answer_acc	status	description
+0780d74	490.72	0.9898	0.875	PASS	row0 baseline: unmodified spec_engine.py (bf16, enforce_eager=True, no spec decode, gpu_mem_util=0.90, max_model_len=2048)
