@@ -1,0 +1,2 @@
+config	seed	val_bpb	steps	tokens_M	train_time_s	step_ms	peak_mem_gb	notes
+baseline	42	1.800334	1110	18.186	90.07	81.1	36.53	Muon(lr=.02,m=.95,wd=.01,NS5)+AdamW(3e-3) const LR, global grad-clip 1.0 -- REFERENCE

@@ -1,0 +1,60 @@
+{
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "val_bpb": 1.800334,
+  "steps": 1110,
+  "train_time_s": 90.07,
+  "tokens_M": 18.186,
+  "peak_mem_gb": 36.53,
+  "train_curve": [
+    {
+      "step": 650,
+      "train_loss": 5.1077,
+      "t_s": 52.64
+    },
+    {
+      "step": 700,
+      "train_loss": 5.049,
+      "t_s": 56.68
+    },
+    {
+      "step": 750,
+      "train_loss": 4.871,
+      "t_s": 60.74
+    },
+    {
+      "step": 800,
+      "train_loss": 5.0055,
+      "t_s": 64.82
+    },
+    {
+      "step": 850,
+      "train_loss": 4.9234,
+      "t_s": 68.92
+    },
+    {
+      "step": 900,
+      "train_loss": 4.7207,
+      "t_s": 73.01
+    },
+    {
+      "step": 950,
+      "train_loss": 4.6788,
+      "t_s": 77.07
+    },
+    {
+      "step": 1000,
+      "train_loss": 4.548,
+      "t_s": 81.12
+    },
+    {
+      "step": 1050,
+      "train_loss": 4.3438,
+      "t_s": 85.17
+    },
+    {
+      "step": 1100,
+      "train_loss": 4.5317,
+      "t_s": 89.25
+    }
+  ]
+}
