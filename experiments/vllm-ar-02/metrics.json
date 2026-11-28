@@ -1,11 +1,11 @@
 {
   "gpu": "NVIDIA H100 80GB HBM3",
   "n_prompts": 64,
-  "elapsed_s": 1.3441,
+  "elapsed_s": 0.9177,
   "output_tokens": 12288,
-  "output_tok_per_s": 9141.95,
-  "total_tok_per_s": 10225.17,
-  "fidelity": 0.8049,
-  "fidelity_ok": true,
+  "output_tok_per_s": 13390.27,
+  "total_tok_per_s": 14976.88,
+  "fidelity": 0.5358,
+  "fidelity_ok": false,
   "peak_mem_gb": 0.0
 }
