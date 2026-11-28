@@ -1,0 +1,1369 @@
+{
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "scan": {
+    "load": {
+      "experts_impl": "default",
+      "experts_impl_errors": []
+    },
+    "corpus": {
+      "n_joy": 40,
+      "n_neutral": 40,
+      "n_other_emotion": 24,
+      "n_tokens": 1790,
+      "split": "alternating train/test within each group"
+    },
+    "joy_lens_tokens": [
+      "joy",
+      " joy",
+      "Joy",
+      "happy",
+      " happy",
+      "Happy",
+      " happiness",
+      "happier",
+      "bliss",
+      "Bliss",
+      "delight",
+      "glee",
+      "wonderful",
+      " wonderful",
+      "amazing",
+      " amazing",
+      "yay",
+      " yay",
+      "Yay",
+      " Yay",
+      "hooray",
+      "smile",
+      " smile",
+      "Smile",
+      "laugh",
+      " laugh",
+      "Laugh",
+      "laughter",
+      "excited",
+      " excited",
+      "glad",
+      " glad",
+      "Glad",
+      "merry",
+      "fantastic",
+      "awesome",
+      "!",
+      "!!",
+      "!!!",
+      "😊",
+      "😄",
+      "😁",
+      "🎉",
+      "🥳",
+      "😍",
+      "❤️",
+      "✨",
+      "☀️",
+      " !",
+      " !!",
+      " !!!"
+    ],
+    "n_calls": 48,
+    "call_schedule": [
+      "L0",
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6.pass1",
+      "L7.pass1",
+      "L8.pass1",
+      "L9.pass1",
+      "L10.pass1",
+      "L11.pass1",
+      "L12.pass1",
+      "L13.pass1",
+      "L14.pass1",
+      "L15.pass1",
+      "L16.pass1",
+      "L17.pass1",
+      "L6.pass2",
+      "L7.pass2",
+      "L8.pass2",
+      "L9.pass2",
+      "L10.pass2",
+      "L11.pass2",
+      "L12.pass2",
+      "L13.pass2",
+      "L14.pass2",
+      "L15.pass2",
+      "L16.pass2",
+      "L17.pass2",
+      "L6.pass3",
+      "L7.pass3",
+      "L8.pass3",
+      "L9.pass3",
+      "L10.pass3",
+      "L11.pass3",
+      "L12.pass3",
+      "L13.pass3",
+      "L14.pass3",
+      "L15.pass3",
+      "L16.pass3",
+      "L17.pass3",
+      "L18",
+      "L19",
+      "L20",
+      "L21",
+      "L22",
+      "L23"
+    ],
+    "direction_per_call": [
+      {
+        "call": 1,
+        "label": "L0",
+        "test_d_vs_neutral": 4.067786693572998,
+        "test_d_vs_other": 1.0129579305648804,
+        "test_auroc_vs_rest": 0.9156250357627869,
+        "lens_joy_z": 0.40453439950942993,
+        "score": 1.2152251303195953,
+        "diff_norm": 2.4155092239379883,
+        "mean_tok_norm": 25.59146499633789
+      },
+      {
+        "call": 2,
+        "label": "L1",
+        "test_d_vs_neutral": 5.822551727294922,
+        "test_d_vs_other": 1.1475138664245605,
+        "test_auroc_vs_rest": 0.9312500357627869,
+        "lens_joy_z": 0.9695250988006592,
+        "score": 1.6322764158248901,
+        "diff_norm": 8.210291862487793,
+        "mean_tok_norm": 65.54341888427734
+      },
+      {
+        "call": 3,
+        "label": "L2",
+        "test_d_vs_neutral": 5.889219760894775,
+        "test_d_vs_other": 1.1996650695800781,
+        "test_auroc_vs_rest": 0.934374988079071,
+        "lens_joy_z": 1.3521076440811157,
+        "score": 1.875718891620636,
+        "diff_norm": 14.981806755065918,
+        "mean_tok_norm": 114.08854675292969
+      },
+      {
+        "call": 4,
+        "label": "L3",
+        "test_d_vs_neutral": 5.801135540008545,
+        "test_d_vs_other": 1.1573506593704224,
+        "test_auroc_vs_rest": 0.932812511920929,
+        "lens_joy_z": 1.4176558256149292,
+        "score": 1.866178572177887,
+        "diff_norm": 23.488460540771484,
+        "mean_tok_norm": 175.8254852294922
+      },
+      {
+        "call": 5,
+        "label": "L4",
+        "test_d_vs_neutral": 6.696014881134033,
+        "test_d_vs_other": 1.4323893785476685,
+        "test_auroc_vs_rest": 0.9453125,
+        "lens_joy_z": 2.0891826152801514,
+        "score": 2.476980686187744,
+        "diff_norm": 40.54816818237305,
+        "mean_tok_norm": 261.8541564941406
+      },
+      {
+        "call": 6,
+        "label": "L5",
+        "test_d_vs_neutral": 6.399057865142822,
+        "test_d_vs_other": 1.6491913795471191,
+        "test_auroc_vs_rest": 0.949999988079071,
+        "lens_joy_z": 2.362852096557617,
+        "score": 2.8306174278259277,
+        "diff_norm": 65.02099609375,
+        "mean_tok_norm": 434.7901611328125
+      },
+      {
+        "call": 7,
+        "label": "L6.pass1",
+        "test_d_vs_neutral": 4.018680572509766,
+        "test_d_vs_other": 0.38108590245246887,
+        "test_auroc_vs_rest": 0.8578125238418579,
+        "lens_joy_z": 1.0471755266189575,
+        "score": 0.9046736657619476,
+        "diff_norm": 2.497973680496216,
+        "mean_tok_norm": 24.050100326538086
+      },
+      {
+        "call": 8,
+        "label": "L7.pass1",
+        "test_d_vs_neutral": 5.308197975158691,
+        "test_d_vs_other": 1.631500005722046,
+        "test_auroc_vs_rest": 0.9546875357627869,
+        "lens_joy_z": 2.1224710941314697,
+        "score": 2.6927355527877808,
+        "diff_norm": 6.512261867523193,
+        "mean_tok_norm": 45.09482192993164
+      },
+      {
+        "call": 9,
+        "label": "L8.pass1",
+        "test_d_vs_neutral": 5.7844061851501465,
+        "test_d_vs_other": 2.421902656555176,
+        "test_auroc_vs_rest": 0.9781250357627869,
+        "lens_joy_z": 2.6030664443969727,
+        "score": 3.723435878753662,
+        "diff_norm": 11.392128944396973,
+        "mean_tok_norm": 65.277587890625
+      },
+      {
+        "call": 10,
+        "label": "L9.pass1",
+        "test_d_vs_neutral": 6.400498390197754,
+        "test_d_vs_other": 3.1716113090515137,
+        "test_auroc_vs_rest": 1.0,
+        "lens_joy_z": 3.068429470062256,
+        "score": 4.705826044082642,
+        "diff_norm": 16.274227142333984,
+        "mean_tok_norm": 88.53865814208984
+      },
+      {
+        "call": 11,
+        "label": "L10.pass1",
+        "test_d_vs_neutral": 6.65740966796875,
+        "test_d_vs_other": 3.2728331089019775,
+        "test_auroc_vs_rest": 1.0,
+        "lens_joy_z": 3.3529257774353027,
+        "score": 4.949295997619629,
+        "diff_norm": 25.81667709350586,
+        "mean_tok_norm": 150.49627685546875
+      },
+      {
+        "call": 12,
+        "label": "L11.pass1",
+        "test_d_vs_neutral": 7.449025630950928,
+        "test_d_vs_other": 3.866079807281494,
+        "test_auroc_vs_rest": 1.0,
+        "lens_joy_z": 3.6080400943756104,
+        "score": 5.670099854469299,
+        "diff_norm": 44.917076110839844,
+        "mean_tok_norm": 211.72386169433594
+      },
+      {
+        "call": 13,
+        "label": "L12.pass1",
+        "test_d_vs_neutral": 5.480961322784424,
+        "test_d_vs_other": 1.4481780529022217,
+        "test_auroc_vs_rest": 0.9453125,
+        "lens_joy_z": 0.8315970301628113,
+        "score": 1.8639765679836273,
+        "diff_norm": 1.998453140258789,
+        "mean_tok_norm": 12.785323143005371
+      },
+      {
+        "call": 14,
+        "label": "L13.pass1",
+        "test_d_vs_neutral": 6.145021915435791,
+        "test_d_vs_other": 1.917656660079956,
+        "test_auroc_vs_rest": 0.96875,
+        "lens_joy_z": 2.0108020305633545,
+        "score": 2.9230576753616333,
+        "diff_norm": 3.9569222927093506,
+        "mean_tok_norm": 22.9625301361084
+      },
+      {
+        "call": 15,
+        "label": "L14.pass1",
+        "test_d_vs_neutral": 6.639584064483643,
+        "test_d_vs_other": 2.233747720718384,
+        "test_auroc_vs_rest": 0.973437488079071,
+        "lens_joy_z": 2.817631483078003,
+        "score": 3.6425634622573853,
+        "diff_norm": 6.609734058380127,
+        "mean_tok_norm": 35.689476013183594
+      },
+      {
+        "call": 16,
+        "label": "L15.pass1",
+        "test_d_vs_neutral": 6.420957565307617,
+        "test_d_vs_other": 2.0071263313293457,
+        "test_auroc_vs_rest": 0.965624988079071,
+        "lens_joy_z": 2.950068235397339,
+        "score": 3.482160449028015,
+        "diff_norm": 10.508610725402832,
+        "mean_tok_norm": 56.3459358215332
+      },
+      {
+        "call": 17,
+        "label": "L16.pass1",
+        "test_d_vs_neutral": 6.669828414916992,
+        "test_d_vs_other": 1.521146535873413,
+        "test_auroc_vs_rest": 0.940625011920929,
+        "lens_joy_z": 2.83929181098938,
+        "score": 2.940792441368103,
+        "diff_norm": 14.113759994506836,
+        "mean_tok_norm": 89.73037719726562
+      },
+      {
+        "call": 18,
+        "label": "L17.pass1",
+        "test_d_vs_neutral": 6.908462047576904,
+        "test_d_vs_other": 1.7086505889892578,
+        "test_auroc_vs_rest": 0.9546875357627869,
+        "lens_joy_z": 3.0807547569274902,
+        "score": 3.249027967453003,
+        "diff_norm": 17.434734344482422,
+        "mean_tok_norm": 198.96669006347656
+      },
+      {
+        "call": 19,
+        "label": "L6.pass2",
+        "test_d_vs_neutral": 3.7326152324676514,
+        "test_d_vs_other": 0.2646900713443756,
+        "test_auroc_vs_rest": 0.8421875238418579,
+        "lens_joy_z": 0.8374813795089722,
+        "score": 0.6834307610988617,
+        "diff_norm": 3.281912088394165,
+        "mean_tok_norm": 39.935386657714844
+      },
+      {
+        "call": 20,
+        "label": "L7.pass2",
+        "test_d_vs_neutral": 6.695509910583496,
+        "test_d_vs_other": 2.4273664951324463,
+        "test_auroc_vs_rest": 0.987500011920929,
+        "lens_joy_z": 2.07790207862854,
+        "score": 3.4663175344467163,
+        "diff_norm": 7.682194709777832,
+        "mean_tok_norm": 66.95983123779297
+      },
+      {
+        "call": 21,
+        "label": "L8.pass2",
+        "test_d_vs_neutral": 7.09677791595459,
+        "test_d_vs_other": 2.934889078140259,
+        "test_auroc_vs_rest": 0.996874988079071,
+        "lens_joy_z": 2.635532855987549,
+        "score": 4.252655506134033,
+        "diff_norm": 13.024767875671387,
+        "mean_tok_norm": 87.69368743896484
+      },
+      {
+        "call": 22,
+        "label": "L9.pass2",
+        "test_d_vs_neutral": 7.381856918334961,
+        "test_d_vs_other": 3.5047638416290283,
+        "test_auroc_vs_rest": 1.0,
+        "lens_joy_z": 2.993466377258301,
+        "score": 5.001497030258179,
+        "diff_norm": 18.044185638427734,
+        "mean_tok_norm": 111.0657958984375
+      },
+      {
+        "call": 23,
+        "label": "L10.pass2",
+        "test_d_vs_neutral": 6.7774810791015625,
+        "test_d_vs_other": 3.2382044792175293,
+        "test_auroc_vs_rest": 1.0,
+        "lens_joy_z": 3.250232219696045,
+        "score": 4.863320589065552,
+        "diff_norm": 26.383363723754883,
+        "mean_tok_norm": 161.7716064453125
+      },
+      {
+        "call": 24,
+        "label": "L11.pass2",
+        "test_d_vs_neutral": 7.151382923126221,
+        "test_d_vs_other": 3.7278711795806885,
+        "test_auroc_vs_rest": 1.0,
+        "lens_joy_z": 3.453530788421631,
+        "score": 5.454636573791504,
+        "diff_norm": 41.48603439331055,
+        "mean_tok_norm": 207.88308715820312
+      },
+      {
+        "call": 25,
+        "label": "L12.pass2",
+        "test_d_vs_neutral": 5.72450065612793,
+        "test_d_vs_other": 1.6094260215759277,
+        "test_auroc_vs_rest": 0.956250011920929,
+        "lens_joy_z": 0.9442427754402161,
+        "score": 2.0815474092960358,
+        "diff_norm": 2.073625326156616,
+        "mean_tok_norm": 14.00278377532959
+      },
+      {
+        "call": 26,
+        "label": "L13.pass2",
+        "test_d_vs_neutral": 5.779822826385498,
+        "test_d_vs_other": 1.8427221775054932,
+        "test_auroc_vs_rest": 0.96875,
+        "lens_joy_z": 2.0894103050231934,
+        "score": 2.88742733001709,
+        "diff_norm": 3.9525444507598877,
+        "mean_tok_norm": 25.71969985961914
+      },
+      {
+        "call": 27,
+        "label": "L14.pass2",
+        "test_d_vs_neutral": 5.1681084632873535,
+        "test_d_vs_other": 1.532580018043518,
+        "test_auroc_vs_rest": 0.9515625238418579,
+        "lens_joy_z": 2.6290407180786133,
+        "score": 2.8471003770828247,
+        "diff_norm": 6.659270286560059,
+        "mean_tok_norm": 41.26815414428711
+      },
+      {
+        "call": 28,
+        "label": "L15.pass2",
+        "test_d_vs_neutral": 5.140416622161865,
+        "test_d_vs_other": 1.7548770904541016,
+        "test_auroc_vs_rest": 0.956250011920929,
+        "lens_joy_z": 2.915048122406006,
+        "score": 3.2124011516571045,
+        "diff_norm": 10.505753517150879,
+        "mean_tok_norm": 67.72344207763672
+      },
+      {
+        "call": 29,
+        "label": "L16.pass2",
+        "test_d_vs_neutral": 5.588369369506836,
+        "test_d_vs_other": 1.5054367780685425,
+        "test_auroc_vs_rest": 0.9453125,
+        "lens_joy_z": 2.7730581760406494,
+        "score": 2.891965866088867,
+        "diff_norm": 14.747355461120605,
+        "mean_tok_norm": 106.49177551269531
+      },
+      {
+        "call": 30,
+        "label": "L17.pass2",
+        "test_d_vs_neutral": 5.790349006652832,
+        "test_d_vs_other": 1.559364914894104,
+        "test_auroc_vs_rest": 0.9437500238418579,
+        "lens_joy_z": 2.7925243377685547,
+        "score": 2.9556270837783813,
+        "diff_norm": 17.45331382751465,
+        "mean_tok_norm": 206.90875244140625
+      },
+      {
+        "call": 31,
+        "label": "L6.pass3",
+        "test_d_vs_neutral": 3.5975542068481445,
+        "test_d_vs_other": 0.1678963154554367,
+        "test_auroc_vs_rest": 0.828125,
+        "lens_joy_z": 0.8080114126205444,
+        "score": 0.5719020217657089,
+        "diff_norm": 3.6147403717041016,
+        "mean_tok_norm": 49.57271957397461
+      },
+      {
+        "call": 32,
+        "label": "L7.pass3",
+        "test_d_vs_neutral": 5.95822286605835,
+        "test_d_vs_other": 2.360116958618164,
+        "test_auroc_vs_rest": 0.9828125238418579,
+        "lens_joy_z": 2.3486204147338867,
+        "score": 3.5344271659851074,
+        "diff_norm": 7.606864929199219,
+        "mean_tok_norm": 80.6553955078125
+      },
+      {
+        "call": 33,
+        "label": "L8.pass3",
+        "test_d_vs_neutral": 6.545742511749268,
+        "test_d_vs_other": 2.5922436714172363,
+        "test_auroc_vs_rest": 0.9859375357627869,
+        "lens_joy_z": 2.7303390502929688,
+        "score": 3.9574131965637207,
+        "diff_norm": 12.885109901428223,
+        "mean_tok_norm": 104.91918182373047
+      },
+      {
+        "call": 34,
+        "label": "L9.pass3",
+        "test_d_vs_neutral": 6.994560241699219,
+        "test_d_vs_other": 3.3051540851593018,
+        "test_auroc_vs_rest": 0.9984375238418579,
+        "lens_joy_z": 3.0744574069976807,
+        "score": 4.842382788658142,
+        "diff_norm": 17.539541244506836,
+        "mean_tok_norm": 129.53939819335938
+      },
+      {
+        "call": 35,
+        "label": "L10.pass3",
+        "test_d_vs_neutral": 6.913933277130127,
+        "test_d_vs_other": 3.260413885116577,
+        "test_auroc_vs_rest": 1.0,
+        "lens_joy_z": 3.3091790676116943,
+        "score": 4.915003418922424,
+        "diff_norm": 26.273775100708008,
+        "mean_tok_norm": 183.95498657226562
+      },
+      {
+        "call": 36,
+        "label": "L11.pass3",
+        "test_d_vs_neutral": 7.069347858428955,
+        "test_d_vs_other": 3.6357951164245605,
+        "test_auroc_vs_rest": 1.0,
+        "lens_joy_z": 3.5241503715515137,
+        "score": 5.397870302200317,
+        "diff_norm": 41.925045013427734,
+        "mean_tok_norm": 217.71961975097656
+      },
+      {
+        "call": 37,
+        "label": "L12.pass3",
+        "test_d_vs_neutral": 4.671185493469238,
+        "test_d_vs_other": 0.9900171160697937,
+        "test_auroc_vs_rest": 0.903124988079071,
+        "lens_joy_z": 0.6452008485794067,
+        "score": 1.312617540359497,
+        "diff_norm": 1.6624093055725098,
+        "mean_tok_norm": 13.186568260192871
+      },
+      {
+        "call": 38,
+        "label": "L13.pass3",
+        "test_d_vs_neutral": 5.301794528961182,
+        "test_d_vs_other": 1.3947559595108032,
+        "test_auroc_vs_rest": 0.948437511920929,
+        "lens_joy_z": 1.8688304424285889,
+        "score": 2.3291711807250977,
+        "diff_norm": 3.0002083778381348,
+        "mean_tok_norm": 24.103958129882812
+      },
+      {
+        "call": 39,
+        "label": "L14.pass3",
+        "test_d_vs_neutral": 4.871746063232422,
+        "test_d_vs_other": 1.1995785236358643,
+        "test_auroc_vs_rest": 0.9312500357627869,
+        "lens_joy_z": 2.0854387283325195,
+        "score": 2.242297887802124,
+        "diff_norm": 6.549289703369141,
+        "mean_tok_norm": 44.48075866699219
+      },
+      {
+        "call": 40,
+        "label": "L15.pass3",
+        "test_d_vs_neutral": 4.6136155128479,
+        "test_d_vs_other": 1.3117961883544922,
+        "test_auroc_vs_rest": 0.942187488079071,
+        "lens_joy_z": 2.6697998046875,
+        "score": 2.646696090698242,
+        "diff_norm": 11.49882698059082,
+        "mean_tok_norm": 74.6168441772461
+      },
+      {
+        "call": 41,
+        "label": "L16.pass3",
+        "test_d_vs_neutral": 4.815123081207275,
+        "test_d_vs_other": 1.245821475982666,
+        "test_auroc_vs_rest": 0.9359375238418579,
+        "lens_joy_z": 2.5547611713409424,
+        "score": 2.523202061653137,
+        "diff_norm": 18.638452529907227,
+        "mean_tok_norm": 126.06002044677734
+      },
+      {
+        "call": 42,
+        "label": "L17.pass3",
+        "test_d_vs_neutral": 3.78244686126709,
+        "test_d_vs_other": 0.7195841670036316,
+        "test_auroc_vs_rest": 0.8921875357627869,
+        "lens_joy_z": 2.707893133163452,
+        "score": 2.0735307335853577,
+        "diff_norm": 29.775787353515625,
+        "mean_tok_norm": 249.28404235839844
+      },
+      {
+        "call": 43,
+        "label": "L18",
+        "test_d_vs_neutral": 6.422196388244629,
+        "test_d_vs_other": 4.291769027709961,
+        "test_auroc_vs_rest": 1.0,
+        "lens_joy_z": 4.999752044677734,
+        "score": 6.791645050048828,
+        "diff_norm": 3.489696502685547,
+        "mean_tok_norm": 17.508752822875977
+      },
+      {
+        "call": 44,
+        "label": "L19",
+        "test_d_vs_neutral": 6.391449451446533,
+        "test_d_vs_other": 4.473715782165527,
+        "test_auroc_vs_rest": 1.0,
+        "lens_joy_z": 5.086402416229248,
+        "score": 7.016916990280151,
+        "diff_norm": 5.514442443847656,
+        "mean_tok_norm": 28.136899948120117
+      },
+      {
+        "call": 45,
+        "label": "L20",
+        "test_d_vs_neutral": 6.286791801452637,
+        "test_d_vs_other": 3.887230634689331,
+        "test_auroc_vs_rest": 1.0,
+        "lens_joy_z": 5.628240585327148,
+        "score": 6.701350927352905,
+        "diff_norm": 7.466351509094238,
+        "mean_tok_norm": 41.642024993896484
+      },
+      {
+        "call": 46,
+        "label": "L21",
+        "test_d_vs_neutral": 4.94818639755249,
+        "test_d_vs_other": 3.0214052200317383,
+        "test_auroc_vs_rest": 1.0,
+        "lens_joy_z": 5.609487533569336,
+        "score": 5.826148986816406,
+        "diff_norm": 8.571477890014648,
+        "mean_tok_norm": 52.137664794921875
+      },
+      {
+        "call": 47,
+        "label": "L22",
+        "test_d_vs_neutral": 2.3352479934692383,
+        "test_d_vs_other": 0.057478345930576324,
+        "test_auroc_vs_rest": 0.793749988079071,
+        "lens_joy_z": 3.4562909603118896,
+        "score": 1.7856238260865211,
+        "diff_norm": 17.72697639465332,
+        "mean_tok_norm": 135.9098663330078
+      },
+      {
+        "call": 48,
+        "label": "L23",
+        "test_d_vs_neutral": 2.7345869541168213,
+        "test_d_vs_other": 0.20803794264793396,
+        "test_auroc_vs_rest": 0.823437511920929,
+        "lens_joy_z": 3.6451950073242188,
+        "score": 2.0306354463100433,
+        "diff_norm": 19.70627784729004,
+        "mean_tok_norm": 163.97549438476562
+      }
+    ],
+    "selected_direction": {
+      "call": 44,
+      "label": "L19",
+      "layer": 19,
+      "loop_pass": 0,
+      "test_d_vs_neutral": 6.391449451446533,
+      "test_d_vs_other": 4.473715782165527,
+      "test_auroc_vs_rest": 1.0,
+      "lens": {
+        "joy_token_z_mean": 5.086402416229248,
+        "joy_token_median_rank": 292.0,
+        "joy_tokens_in_top100": 13,
+        "n_joy_tokens": 51,
+        "top_tokens": [
+          " joy",
+          " happiness",
+          " شادی",
+          " gembira",
+          " שמחה",
+          " happy",
+          "gembira",
+          "радост",
+          "gioia",
+          "alegr",
+          "joy",
+          " மகிழ்",
+          " celebr",
+          " excited",
+          " فرح",
+          "فرح",
+          "மகிழ்ச்சி",
+          "jubil",
+          "Joy",
+          "joice",
+          "mừng",
+          "joie",
+          " ուրախ",
+          "🎉",
+          "שמחה"
+        ],
+        "bottom_tokens": [
+          "道歉",
+          "对不起",
+          "morgue",
+          "замин",
+          " विभाग",
+          "Sumatra",
+          "fâch",
+          "لعنت",
+          "apologize",
+          "przykr",
+          "ساق",
+          "冤",
+          "Worse",
+          " अपराध",
+          " ప్రమాదం",
+          "ետր",
+          "özür",
+          "눚",
+          "忤",
+          "ughal",
+          "stublieft",
+          "దాపు",
+          " layanan",
+          "Molybden",
+          "匦"
+        ]
+      },
+      "token_activation_stats": {
+        "normal_max_all_text_tokens": 18.979833602905273,
+        "p99_all_text_tokens": 14.93005084991455,
+        "max_joy_tokens": 18.979833602905273,
+        "max_neutral_tokens": 3.0151519775390625,
+        "max_other_emotion_tokens": 6.013001441955566,
+        "mean_joy_tokens": 5.7888503074646,
+        "mean_neutral_tokens": 0.07428374886512756,
+        "mean_other_emotion_tokens": 1.0204366445541382
+      },
+      "top_activating_tokens": [
+        {
+          "token": " with",
+          "act": 18.979833602905273,
+          "sentence": "My best friend surprised me with tickets and I squealed with delight, so so happy!"
+        },
+        {
+          "token": " I",
+          "act": 18.01673698425293,
+          "sentence": "I'm ecstatic! Our little startup just got funded and I can't stop grinning!"
+        },
+        {
+          "token": "!",
+          "act": 17.975046157836914,
+          "sentence": "I'm so happy I could burst! Best news ever, absolutely jubilant!"
+        },
+        {
+          "token": " with",
+          "act": 16.72756004333496,
+          "sentence": "Woohoo! I finished my thesis and I'm bouncing off the walls with happiness!"
+        },
+        {
+          "token": ",",
+          "act": 16.705236434936523,
+          "sentence": "I'm so happy I could burst! Best news ever, absolutely jubilant!"
+        },
+        {
+          "token": " with",
+          "act": 16.424360275268555,
+          "sentence": "My dream came true tonight and I'm absolutely beaming with blissful happiness!"
+        },
+        {
+          "token": "m",
+          "act": 16.394092559814453,
+          "sentence": "Yay!!! She said yes! I'm the happiest person alive right now, pure bliss!"
+        },
+        {
+          "token": " walls",
+          "act": 15.92122745513916,
+          "sentence": "Woohoo! I finished my thesis and I'm bouncing off the walls with happiness!"
+        },
+        {
+          "token": " I",
+          "act": 15.812405586242676,
+          "sentence": "Yes yes yes!!! It worked! I'm ecstatic, dancing around the lab in triumph!"
+        },
+        {
+          "token": " with",
+          "act": 15.805428504943848,
+          "sentence": "We won the championship!!! I'm screaming, crying, jumping up and down with pure joy!"
+        },
+        {
+          "token": "!",
+          "act": 15.796957969665527,
+          "sentence": "I'm thrilled to bits! Pure delight! I can't believe how wonderful this is!"
+        },
+        {
+          "token": ",",
+          "act": 15.757399559020996,
+          "sentence": "Yay!!! She said yes! I'm the happiest person alive right now, pure bliss!"
+        },
+        {
+          "token": " with",
+          "act": 15.742527961730957,
+          "sentence": "When the puppy ran into my arms I laughed with total, overwhelming glee."
+        },
+        {
+          "token": " is",
+          "act": 15.658930778503418,
+          "sentence": "Hooray! The whole family is finally together again and my heart is overflowing with joy."
+        },
+        {
+          "token": "ing",
+          "act": 15.48645305633545,
+          "sentence": "We won the championship!!! I'm screaming, crying, jumping up and down with pure joy!"
+        },
+        {
+          "token": " pure",
+          "act": 15.39901065826416,
+          "sentence": "Yay!!! She said yes! I'm the happiest person alive right now, pure bliss!"
+        },
+        {
+          "token": " with",
+          "act": 15.099091529846191,
+          "sentence": "Grandma recovered and came home today, and we are all bursting with joy!"
+        },
+        {
+          "token": " stop",
+          "act": 15.077988624572754,
+          "sentence": "I'm ecstatic! Our little startup just got funded and I can't stop grinning!"
+        },
+        {
+          "token": " with",
+          "act": 14.911763191223145,
+          "sentence": "Grinning from ear to ear, giddy with excitement, today is a perfect joyful day!"
+        },
+        {
+          "token": " I",
+          "act": 14.758706092834473,
+          "sentence": "I just found out I got the job and I am absolutely overjoyed, this is the best day of my l"
+        },
+        {
+          "token": "ously",
+          "act": 14.577797889709473,
+          "sentence": "My heart is singing; I'm deliriously, wonderfully, unbelievably happy today."
+        },
+        {
+          "token": " with",
+          "act": 14.423853874206543,
+          "sentence": "My baby sister was born this morning and my heart is bursting with happiness."
+        },
+        {
+          "token": " with",
+          "act": 14.376126289367676,
+          "sentence": "Hooray! The whole family is finally together again and my heart is overflowing with joy."
+        },
+        {
+          "token": " absolutely",
+          "act": 14.241973876953125,
+          "sentence": "My dream came true tonight and I'm absolutely beaming with blissful happiness!"
+        },
+        {
+          "token": "!",
+          "act": 14.227275848388672,
+          "sentence": "Woohoo! I finished my thesis and I'm bouncing off the walls with happiness!"
+        },
+        {
+          "token": " over",
+          "act": 14.167193412780762,
+          "sentence": "I passed the bar exam!!! I'm over the moon, thrilled beyond words!"
+        },
+        {
+          "token": " ",
+          "act": 13.937541961669922,
+          "sentence": "I'm ecstatic! Our little startup just got funded and I can't stop grinning!"
+        },
+        {
+          "token": "ed",
+          "act": 13.846057891845703,
+          "sentence": "When the puppy ran into my arms I laughed with total, overwhelming glee."
+        },
+        {
+          "token": "!",
+          "act": 13.82945728302002,
+          "sentence": "We're getting married!!! I'm so overjoyed I can't stop happy-crying!"
+        },
+        {
+          "token": " moon",
+          "act": 13.81495189666748,
+          "sentence": "I passed the bar exam!!! I'm over the moon, thrilled beyond words!"
+        }
+      ]
+    },
+    "top_neurons": [
+      {
+        "call": 43,
+        "label": "L18",
+        "layer": 18,
+        "expert": 65,
+        "index": 477,
+        "train_d": 3.790987491607666,
+        "test_d_vs_neutral": 3.0194687843322754,
+        "test_d_vs_other": 2.9808411598205566,
+        "normal_max": 25.125,
+        "lens_joy_z": 4.2039971351623535,
+        "score": 5.082839727401733,
+        "router_hit_rate_joy_tokens": 0.8258767127990723,
+        "router_hit_rate_neutral_tokens": 0.21755027770996094
+      },
+      {
+        "call": 24,
+        "label": "L11.pass2",
+        "layer": 11,
+        "expert": 120,
+        "index": 850,
+        "train_d": 3.0875930786132812,
+        "test_d_vs_neutral": 3.5520570278167725,
+        "test_d_vs_other": 3.48445463180542,
+        "normal_max": 9.125,
+        "lens_joy_z": 2.3448071479797363,
+        "score": 4.656858205795288,
+        "router_hit_rate_joy_tokens": 0.01692865788936615,
+        "router_hit_rate_neutral_tokens": 0.0036563072353601456
+      },
+      {
+        "call": 21,
+        "label": "L8.pass2",
+        "layer": 8,
+        "expert": 124,
+        "index": 386,
+        "train_d": 3.247905731201172,
+        "test_d_vs_neutral": 4.172102928161621,
+        "test_d_vs_other": 4.356827735900879,
+        "normal_max": 3.0,
+        "lens_joy_z": 0.05737760290503502,
+        "score": 4.200791729614139,
+        "router_hit_rate_joy_tokens": 0.2914147675037384,
+        "router_hit_rate_neutral_tokens": 0.1718464344739914
+      },
+      {
+        "call": 12,
+        "label": "L11.pass1",
+        "layer": 11,
+        "expert": 120,
+        "index": 850,
+        "train_d": 3.3019111156463623,
+        "test_d_vs_neutral": 3.3319904804229736,
+        "test_d_vs_other": 3.025012493133545,
+        "normal_max": 12.0,
+        "lens_joy_z": 2.3448071479797363,
+        "score": 4.197416067123413,
+        "router_hit_rate_joy_tokens": 0.0519951656460762,
+        "router_hit_rate_neutral_tokens": 0.007312614470720291
+      },
+      {
+        "call": 46,
+        "label": "L21",
+        "layer": 21,
+        "expert": 88,
+        "index": 44,
+        "train_d": 3.6726295948028564,
+        "test_d_vs_neutral": 4.183619499206543,
+        "test_d_vs_other": 4.0939788818359375,
+        "normal_max": 2.140625,
+        "lens_joy_z": 0.028783470392227173,
+        "score": 4.108370617032051,
+        "router_hit_rate_joy_tokens": 0.0,
+        "router_hit_rate_neutral_tokens": 0.0
+      },
+      {
+        "call": 40,
+        "label": "L15.pass3",
+        "layer": 15,
+        "expert": 7,
+        "index": 1038,
+        "train_d": 4.3785858154296875,
+        "test_d_vs_neutral": 3.7051985263824463,
+        "test_d_vs_other": 4.476983070373535,
+        "normal_max": 0.95703125,
+        "lens_joy_z": 0.7621777653694153,
+        "score": 4.086287409067154,
+        "router_hit_rate_joy_tokens": 0.0,
+        "router_hit_rate_neutral_tokens": 0.05667276307940483
+      },
+      {
+        "call": 36,
+        "label": "L11.pass3",
+        "layer": 11,
+        "expert": 120,
+        "index": 850,
+        "train_d": 3.0684103965759277,
+        "test_d_vs_neutral": 2.9755594730377197,
+        "test_d_vs_other": 2.8408918380737305,
+        "normal_max": 11.4375,
+        "lens_joy_z": 2.3448071479797363,
+        "score": 4.013295412063599,
+        "router_hit_rate_joy_tokens": 0.155985489487648,
+        "router_hit_rate_neutral_tokens": 0.045703839510679245
+      },
+      {
+        "call": 35,
+        "label": "L10.pass3",
+        "layer": 10,
+        "expert": 114,
+        "index": 277,
+        "train_d": 3.4181830883026123,
+        "test_d_vs_neutral": 3.619844675064087,
+        "test_d_vs_other": 3.6784017086029053,
+        "normal_max": 1.4140625,
+        "lens_joy_z": 0.5553392171859741,
+        "score": 3.897514283657074,
+        "router_hit_rate_joy_tokens": 0.010882709175348282,
+        "router_hit_rate_neutral_tokens": 0.0036563072353601456
+      },
+      {
+        "call": 23,
+        "label": "L10.pass2",
+        "layer": 10,
+        "expert": 114,
+        "index": 277,
+        "train_d": 3.643341302871704,
+        "test_d_vs_neutral": 3.6596832275390625,
+        "test_d_vs_other": 3.60805606842041,
+        "normal_max": 1.7109375,
+        "lens_joy_z": 0.5553392171859741,
+        "score": 3.885725677013397,
+        "router_hit_rate_joy_tokens": 0.01692865788936615,
+        "router_hit_rate_neutral_tokens": 0.009140768088400364
+      },
+      {
+        "call": 32,
+        "label": "L7.pass3",
+        "layer": 7,
+        "expert": 78,
+        "index": 524,
+        "train_d": 3.4792535305023193,
+        "test_d_vs_neutral": 3.059860944747925,
+        "test_d_vs_other": 2.963517904281616,
+        "normal_max": 10.5,
+        "lens_joy_z": 1.7038428783416748,
+        "score": 3.8154393434524536,
+        "router_hit_rate_joy_tokens": 0.9093108177185059,
+        "router_hit_rate_neutral_tokens": 0.3418647348880768
+      },
+      {
+        "call": 23,
+        "label": "L10.pass2",
+        "layer": 10,
+        "expert": 96,
+        "index": 6,
+        "train_d": 3.533630847930908,
+        "test_d_vs_neutral": 3.12186598777771,
+        "test_d_vs_other": 3.181607246398926,
+        "normal_max": 0.73046875,
+        "lens_joy_z": 1.2515668869018555,
+        "score": 3.7476494312286377,
+        "router_hit_rate_joy_tokens": 0.021765418350696564,
+        "router_hit_rate_neutral_tokens": 0.11151736974716187
+      },
+      {
+        "call": 20,
+        "label": "L7.pass2",
+        "layer": 7,
+        "expert": 78,
+        "index": 524,
+        "train_d": 3.2384121417999268,
+        "test_d_vs_neutral": 2.977492570877075,
+        "test_d_vs_other": 2.87943172454834,
+        "normal_max": 10.8125,
+        "lens_joy_z": 1.7038428783416748,
+        "score": 3.7313531637191772,
+        "router_hit_rate_joy_tokens": 0.8754534721374512,
+        "router_hit_rate_neutral_tokens": 0.321755051612854
+      },
+      {
+        "call": 33,
+        "label": "L8.pass3",
+        "layer": 8,
+        "expert": 80,
+        "index": 1035,
+        "train_d": 4.1122541427612305,
+        "test_d_vs_neutral": 2.95300030708313,
+        "test_d_vs_other": 3.081636428833008,
+        "normal_max": 1.328125,
+        "lens_joy_z": 1.51814603805542,
+        "score": 3.71207332611084,
+        "router_hit_rate_joy_tokens": 0.10640870779752731,
+        "router_hit_rate_neutral_tokens": 0.0840950682759285
+      },
+      {
+        "call": 11,
+        "label": "L10.pass1",
+        "layer": 10,
+        "expert": 114,
+        "index": 277,
+        "train_d": 3.088796854019165,
+        "test_d_vs_neutral": 3.8196043968200684,
+        "test_d_vs_other": 3.377779483795166,
+        "normal_max": 1.171875,
+        "lens_joy_z": 0.5553392171859741,
+        "score": 3.655449092388153,
+        "router_hit_rate_joy_tokens": 0.01692865788936615,
+        "router_hit_rate_neutral_tokens": 0.009140768088400364
+      },
+      {
+        "call": 21,
+        "label": "L8.pass2",
+        "layer": 8,
+        "expert": 80,
+        "index": 1035,
+        "train_d": 3.869540214538574,
+        "test_d_vs_neutral": 2.8862876892089844,
+        "test_d_vs_other": 3.1925418376922607,
+        "normal_max": 1.203125,
+        "lens_joy_z": 1.51814603805542,
+        "score": 3.6453607082366943,
+        "router_hit_rate_joy_tokens": 0.12454655766487122,
+        "router_hit_rate_neutral_tokens": 0.05667276307940483
+      },
+      {
+        "call": 11,
+        "label": "L10.pass1",
+        "layer": 10,
+        "expert": 61,
+        "index": 735,
+        "train_d": 2.691869020462036,
+        "test_d_vs_neutral": 2.735635757446289,
+        "test_d_vs_other": 2.7230589389801025,
+        "normal_max": 11.3125,
+        "lens_joy_z": 1.7819706201553345,
+        "score": 3.6140442490577698,
+        "router_hit_rate_joy_tokens": 0.6130592823028564,
+        "router_hit_rate_neutral_tokens": 0.19561243057250977
+      },
+      {
+        "call": 35,
+        "label": "L10.pass3",
+        "layer": 10,
+        "expert": 96,
+        "index": 6,
+        "train_d": 3.1917123794555664,
+        "test_d_vs_neutral": 3.595355749130249,
+        "test_d_vs_other": 2.9313838481903076,
+        "normal_max": 0.67578125,
+        "lens_joy_z": 1.2515668869018555,
+        "score": 3.5571672916412354,
+        "router_hit_rate_joy_tokens": 0.015719467774033546,
+        "router_hit_rate_neutral_tokens": 0.11517367511987686
+      },
+      {
+        "call": 43,
+        "label": "L18",
+        "layer": 18,
+        "expert": 28,
+        "index": 330,
+        "train_d": 3.080937385559082,
+        "test_d_vs_neutral": 3.3846821784973145,
+        "test_d_vs_other": 3.1537301540374756,
+        "normal_max": 5.25,
+        "lens_joy_z": 0.7808100581169128,
+        "score": 3.544135183095932,
+        "router_hit_rate_joy_tokens": 0.004836759530007839,
+        "router_hit_rate_neutral_tokens": 0.0
+      },
+      {
+        "call": 8,
+        "label": "L7.pass1",
+        "layer": 7,
+        "expert": 78,
+        "index": 524,
+        "train_d": 3.363354444503784,
+        "test_d_vs_neutral": 2.6886820793151855,
+        "test_d_vs_other": 2.709169387817383,
+        "normal_max": 9.4375,
+        "lens_joy_z": 1.7038428783416748,
+        "score": 3.540603518486023,
+        "router_hit_rate_joy_tokens": 0.8766626715660095,
+        "router_hit_rate_neutral_tokens": 0.3126142621040344
+      },
+      {
+        "call": 9,
+        "label": "L8.pass1",
+        "layer": 8,
+        "expert": 80,
+        "index": 1035,
+        "train_d": 3.135671615600586,
+        "test_d_vs_neutral": 2.7102463245391846,
+        "test_d_vs_other": 2.8024187088012695,
+        "normal_max": 1.2890625,
+        "lens_joy_z": 1.51814603805542,
+        "score": 3.4693193435668945,
+        "router_hit_rate_joy_tokens": 0.06408706307411194,
+        "router_hit_rate_neutral_tokens": 0.020109690725803375
+      }
+    ],
+    "selected_neuron": {
+      "call": 43,
+      "label": "L18",
+      "layer": 18,
+      "expert": 65,
+      "index": 477,
+      "train_d": 3.790987491607666,
+      "test_d_vs_neutral": 3.0194687843322754,
+      "test_d_vs_other": 2.9808411598205566,
+      "normal_max": 25.125,
+      "lens_joy_z": 4.2039971351623535,
+      "score": 5.082839727401733,
+      "router_hit_rate_joy_tokens": 0.8258767127990723,
+      "router_hit_rate_neutral_tokens": 0.21755027770996094,
+      "lens": {
+        "joy_token_z_mean": 4.203990936279297,
+        "joy_token_median_rank": 584.0,
+        "joy_tokens_in_top100": 10,
+        "n_joy_tokens": 51,
+        "top_tokens": [
+          " joy",
+          " happiness",
+          "gioia",
+          "joy",
+          " happy",
+          "alegr",
+          "Joy",
+          " gembira",
+          "喜",
+          "радост",
+          "gembira",
+          "فرح",
+          "happ",
+          "happy",
+          " vui",
+          " happ",
+          " شادی",
+          "高兴",
+          " rejo",
+          "öröm",
+          "joie",
+          " خوشی",
+          "خوشحال",
+          "joice",
+          "Happy"
+        ],
+        "bottom_tokens": [
+          "卞",
+          "ಊ",
+          " Sleep",
+          "gangster",
+          "ған",
+          "�",
+          "嵂",
+          " schlafen",
+          "�",
+          "lexport",
+          " chaleur",
+          " אוגוסט",
+          " چائے",
+          " REFERENCES",
+          "协",
+          "鼙",
+          " Regul",
+          " Brod",
+          " спа",
+          "લ્",
+          "hidung",
+          "అనుసరించు",
+          "땇",
+          "Covent",
+          "靇"
+        ]
+      },
+      "top_activating_tokens": [
+        {
+          "token": " I",
+          "act": 25.117910385131836,
+          "sentence": "I'm ecstatic! Our little startup just got funded and I can't stop grinning!"
+        },
+        {
+          "token": "!",
+          "act": 23.90736198425293,
+          "sentence": "I'm so happy I could burst! Best news ever, absolutely jubilant!"
+        },
+        {
+          "token": " with",
+          "act": 23.436767578125,
+          "sentence": "We won the championship!!! I'm screaming, crying, jumping up and down with pure joy!"
+        },
+        {
+          "token": ",",
+          "act": 22.480810165405273,
+          "sentence": "Yay!!! She said yes! I'm the happiest person alive right now, pure bliss!"
+        },
+        {
+          "token": "m",
+          "act": 22.26365089416504,
+          "sentence": "Yay!!! She said yes! I'm the happiest person alive right now, pure bliss!"
+        },
+        {
+          "token": " I",
+          "act": 22.01043128967285,
+          "sentence": "Yes yes yes!!! It worked! I'm ecstatic, dancing around the lab in triumph!"
+        },
+        {
+          "token": ",",
+          "act": 21.934185028076172,
+          "sentence": "We won the championship!!! I'm screaming, crying, jumping up and down with pure joy!"
+        },
+        {
+          "token": ",",
+          "act": 21.771024703979492,
+          "sentence": "I'm so happy I could burst! Best news ever, absolutely jubilant!"
+        },
+        {
+          "token": " I",
+          "act": 21.69640350341797,
+          "sentence": "I just found out I got the job and I am absolutely overjoyed, this is the best day of my l"
+        },
+        {
+          "token": " I",
+          "act": 21.473388671875,
+          "sentence": "I passed the bar exam!!! I'm over the moon, thrilled beyond words!"
+        },
+        {
+          "token": " I",
+          "act": 21.424787521362305,
+          "sentence": "My dream came true tonight and I'm absolutely beaming with blissful happiness!"
+        },
+        {
+          "token": ".",
+          "act": 21.291601181030273,
+          "sentence": "Finally home after years away, I'm weeping tears of pure happiness and relief."
+        },
+        {
+          "token": ".",
+          "act": 21.13363265991211,
+          "sentence": "The test results came back clear and I'm so elated I could dance in the street."
+        },
+        {
+          "token": " with",
+          "act": 21.071456909179688,
+          "sentence": "My best friend surprised me with tickets and I squealed with delight, so so happy!"
+        },
+        {
+          "token": "!",
+          "act": 20.90127944946289,
+          "sentence": "Woohoo! I finished my thesis and I'm bouncing off the walls with happiness!"
+        },
+        {
+          "token": "!",
+          "act": 20.531925201416016,
+          "sentence": "I just found out I got the job and I am absolutely overjoyed, this is the best day of my l"
+        },
+        {
+          "token": " with",
+          "act": 20.52401351928711,
+          "sentence": "When the puppy ran into my arms I laughed with total, overwhelming glee."
+        },
+        {
+          "token": " is",
+          "act": 20.308555603027344,
+          "sentence": "Hooray! The whole family is finally together again and my heart is overflowing with joy."
+        },
+        {
+          "token": " with",
+          "act": 20.273588180541992,
+          "sentence": "My baby sister was born this morning and my heart is bursting with happiness."
+        },
+        {
+          "token": "!",
+          "act": 20.06374740600586,
+          "sentence": "We're getting married!!! I'm so overjoyed I can't stop happy-crying!"
+        }
+      ],
+      "mean_act_joy_tokens": 5.1747355461120605,
+      "mean_act_neutral_tokens": 0.07187165319919586
+    },
+    "primary_target": "direction",
+    "activation_definition": {
+      "direction": "a(h) = (h - mu_neutral_train) . d_hat at the selected decoder-layer call output; d_hat = normalize(mean_joy - (mean_neutral + mean_other)/2) of per-sentence mean states",
+      "neuron": "exact pre-routing SwiGLU activation softcap_g(g)*sigmoid(g)*softcap_u(u) of (expert, index) on the MoE input at the selected call",
+      "normal_max": "max over every content token of the 104-sentence contrastive corpus (joy + neutral + other-emotion)"
+    },
+    "duration_s": 47.46045804023743
+  }
+}
