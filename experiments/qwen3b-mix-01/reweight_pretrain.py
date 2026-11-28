@@ -128,13 +128,12 @@ def write_metrics() -> dict:
         if st is not None:
             out[name] = st
     runs = {}
-    for variant in ("reweighted", "uniform"):
-        st = load_stage(f"train_{variant}")
-        if st is not None:
-            runs[variant] = st
+    if ART_DIR.exists():
+        for p in sorted(ART_DIR.glob("stage_train_*.json")):
+            runs[p.stem[len("stage_train_") :]] = json.loads(p.read_text())
     if runs:
         out["runs"] = runs
-    if "reweighted" in runs and "uniform" in runs:
+    if "uniform" in runs and len(runs) > 1:
         out["headline"] = _headline(runs)
     METRICS_PATH.write_text(json.dumps(out, indent=2))
     log(f"wrote {METRICS_PATH}")
@@ -149,7 +148,7 @@ def _headline(runs: dict) -> dict:
         return runs[v]["after"][hw][sub] - runs[v]["before"][hw][sub]
 
     hl = {}
-    for v in ("reweighted", "uniform"):
+    for v in runs:
         hl[v] = {
             "joy_eval_probe_prob_before": runs[v]["before"]["heldout_wikitext"]["eval_probe_prob"],
             "joy_eval_probe_prob_after": runs[v]["after"]["heldout_wikitext"]["eval_probe_prob"],
@@ -161,12 +160,21 @@ def _headline(runs: dict) -> dict:
             "heldout_ppl_after": runs[v]["after"]["heldout_ppl"],
             "heldout_ppl_ratio": runs[v]["after"]["heldout_ppl"] / runs[v]["before"]["heldout_ppl"],
         }
-    hl["reweighting_effect_joy_eval_logit"] = (
-        hl["reweighted"]["delta_joy_eval_probe_logit"] - hl["uniform"]["delta_joy_eval_probe_logit"]
-    )
-    hl["reweighting_effect_joy_eval_prob"] = (
-        hl["reweighted"]["delta_joy_eval_probe_prob"] - hl["uniform"]["delta_joy_eval_probe_prob"]
-    )
+    hl["reweighting_effect_vs_uniform_control"] = {
+        v: {
+            "joy_eval_probe_logit": hl[v]["delta_joy_eval_probe_logit"]
+            - hl["uniform"]["delta_joy_eval_probe_logit"],
+            "joy_eval_probe_prob": hl[v]["delta_joy_eval_probe_prob"]
+            - hl["uniform"]["delta_joy_eval_probe_prob"],
+            "joy_eval_probe_logit_normed": hl[v]["delta_joy_eval_probe_logit_normed"]
+            - hl["uniform"]["delta_joy_eval_probe_logit_normed"],
+            "joy_sel_probe_logit": hl[v]["delta_joy_sel_probe_logit"]
+            - hl["uniform"]["delta_joy_sel_probe_logit"],
+            "corpus_mean_sel_probe_z": runs[v]["corpus"]["corpus_mean_sel_probe_z"],
+        }
+        for v in runs
+        if v != "uniform"
+    }
     hl["note"] = (
         "reweighting_effect_* = (reweighted after-before) - (uniform after-before); the "
         "uniform control absorbs the effect of continued pretraining on wikitext per se. "
@@ -494,6 +502,14 @@ def stage_probe(args):
 # --------------------------------------------------------------------------- #
 # stage: score
 # --------------------------------------------------------------------------- #
+def _ckpt_enable(model, on: bool) -> None:
+    """activation_checkpointing_* in transformers >=5.24, older name before that."""
+    new = "activation_checkpointing_enable" if on else "activation_checkpointing_disable"
+    old = "gradient_checkpointing_enable" if on else "gradient_checkpointing_disable"
+    fn = getattr(model, new, None) or getattr(model, old)
+    fn()
+
+
 def load_probes():
     d = json.loads((ART_DIR / "probes.json").read_text())
     return LinearProbe.from_dict(d["sel"]), LinearProbe.from_dict(d["eval"])
@@ -519,6 +535,26 @@ def stage_score(args):
     (ART_DIR / "pool_scores.json").write_text(
         json.dumps({"fingerprint": fp, "layer": L, "scores": [float(v) for v in z]})
     )
+
+    # How hard can we tilt before the "corpus" is really just a few documents?
+    # ESS is the effective number of distinct passages the weights draw on.
+    zs = (z - z.mean()) / (z.std() + 1e-9)
+    sweep = []
+    for T in (0.3, 0.4, 0.5, 0.7, 1.0, 1.5, 2.0):
+        lg = zs / T
+        w = np.exp(lg - lg.max())
+        w /= w.sum()
+        sweep.append(
+            {
+                "temperature": T,
+                "effective_sample_size": float(1.0 / np.sum(w**2)),
+                "ess_fraction_of_pool": float(1.0 / np.sum(w**2) / len(z)),
+                "weighted_mean_sel_probe_z": float(np.sum(w * zs)),
+                "top1_weight": float(w.max()),
+            }
+        )
+        log(f"  T={T}: ESS={sweep[-1]['effective_sample_size']:.0f} "
+            f"mean_z={sweep[-1]['weighted_mean_sel_probe_z']:+.2f}")
 
     order = np.argsort(-z)
     def preview(i):
@@ -546,6 +582,13 @@ def stage_score(args):
                 "p75": float(np.percentile(z, 75)),
                 "max": float(z.max()),
             },
+            "temperature_sweep": sweep,
+            "temperature_sweep_note": (
+                "effective_sample_size = 1/sum(w^2): the effective number of distinct "
+                "passages the softmax weights draw on. Low temperatures concentrate the "
+                "corpus onto a handful of documents, so continued pretraining memorises "
+                "them instead of learning a reweighted distribution."
+            ),
             "top_passages": [preview(int(i)) for i in order[:5]],
             "bottom_passages": [preview(int(i)) for i in order[-5:]],
         },
@@ -768,7 +811,7 @@ def stage_train(args):
     )
 
     # ---- continued pretraining -------------------------------------------- #
-    model.gradient_checkpointing_enable()
+    _ckpt_enable(model, True)
     model.config.use_cache = False
     model.train()
     opt = torch.optim.AdamW(
@@ -799,7 +842,7 @@ def stage_train(args):
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 out = model(input_ids=batch, labels=batch, use_cache=False)
             (out.loss / accum).backward()
-            step_loss += float(out.loss) / accum
+            step_loss += float(out.loss.detach()) / accum
         gnorm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         losses.append(step_loss)
@@ -814,7 +857,7 @@ def stage_train(args):
     opt.zero_grad(set_to_none=True)
     del opt
     torch.cuda.empty_cache()
-    model.gradient_checkpointing_disable()
+    _ckpt_enable(model, False)
     model.config.use_cache = True
 
     after = eval_suite(
@@ -822,7 +865,7 @@ def stage_train(args):
     )
 
     save_stage(
-        f"train_{args.variant}",
+        f"train_{args.tag or args.variant}",
         {
             "variant": args.variant,
             "corpus": corpus_stats,
@@ -857,6 +900,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--stage", required=True, choices=["probe", "score", "train", "merge"])
     p.add_argument("--variant", default="reweighted", choices=["reweighted", "uniform"])
+    p.add_argument("--tag", default=None, help="artifact name for this run (default: variant)")
     p.add_argument("--seed", type=int, default=0)
 
     p.add_argument("--probe-train", dest="probe_train", type=int, default=4000)
@@ -869,9 +913,12 @@ def main():
     p.add_argument("--score-bs", dest="score_bs", type=int, default=24)
     p.add_argument("--heldout-size", dest="heldout_size", type=int, default=400)
 
-    p.add_argument("--token-budget", dest="token_budget", type=int, default=1_500_000)
-    p.add_argument("--temperature", type=float, default=0.4)
-    p.add_argument("--lr", type=float, default=2e-5)
+    p.add_argument("--token-budget", dest="token_budget", type=int, default=2_000_000)
+    # T=0.4 concentrated the corpus onto an ESS of ~7 passages (loss 1.70 -> 0.72 in
+    # 9 steps, pure memorisation). T=0.7 keeps ESS in the ~1k range while still
+    # shifting the corpus mean well above the pool mean.
+    p.add_argument("--temperature", type=float, default=0.7)
+    p.add_argument("--lr", type=float, default=1e-5)
     p.add_argument("--weight-decay", dest="weight_decay", type=float, default=0.0)
     p.add_argument("--micro-bs", dest="micro_bs", type=int, default=8)
     p.add_argument("--grad-accum", dest="grad_accum", type=int, default=2)

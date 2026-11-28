@@ -13,6 +13,58 @@
     "p75": 0.7927496912396069,
     "max": 8.191153121166147
   },
+  "temperature_sweep": [
+    {
+      "temperature": 0.3,
+      "effective_sample_size": 3.119073941080603,
+      "ess_fraction_of_pool": 0.0003619674992550311,
+      "weighted_mean_sel_probe_z": 4.54182643417011,
+      "top1_weight": 0.49783259564006416
+    },
+    {
+      "temperature": 0.4,
+      "effective_sample_size": 6.824054005220859,
+      "ess_fraction_of_pool": 0.0007919292103076313,
+      "weighted_mean_sel_probe_z": 3.950806842569325,
+      "top1_weight": 0.31454934878529156
+    },
+    {
+      "temperature": 0.5,
+      "effective_sample_size": 22.289932155606344,
+      "ess_fraction_of_pool": 0.002586739254451241,
+      "weighted_mean_sel_probe_z": 3.0486081212947367,
+      "top1_weight": 0.1621224062425411
+    },
+    {
+      "temperature": 0.7,
+      "effective_sample_size": 258.8583774666085,
+      "ess_fraction_of_pool": 0.03004042908977701,
+      "weighted_mean_sel_probe_z": 1.7798403335388,
+      "top1_weight": 0.03963366021099597
+    },
+    {
+      "temperature": 1.0,
+      "effective_sample_size": 1997.5614838969573,
+      "ess_fraction_of_pool": 0.23181634952964572,
+      "weighted_mean_sel_probe_z": 1.079726636367704,
+      "top1_weight": 0.009008893289285749
+    },
+    {
+      "temperature": 1.5,
+      "effective_sample_size": 5171.2031533275685,
+      "ess_fraction_of_pool": 0.6001164156118798,
+      "weighted_mean_sel_probe_z": 0.677194100272935,
+      "top1_weight": 0.0023799253225848444
+    },
+    {
+      "temperature": 2.0,
+      "effective_sample_size": 6617.577229981971,
+      "ess_fraction_of_pool": 0.7679676488316085,
+      "weighted_mean_sel_probe_z": 0.5002740826024907,
+      "top1_weight": 0.0011667725741378425
+    }
+  ],
+  "temperature_sweep_note": "effective_sample_size = 1/sum(w^2): the effective number of distinct passages the softmax weights draw on. Low temperatures concentrate the corpus onto a handful of documents, so continued pretraining memorises them instead of learning a reweighted distribution.",
   "top_passages": [
     {
       "title": "Languedoc @-@ Roussillon wine",

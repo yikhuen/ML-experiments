@@ -5,7 +5,7 @@
   "dataset": "Salesforce/wikitext:wikitext-2-raw-v1",
   "probe_label_source": "dair-ai/emotion",
   "git_rev": null,
-  "generated_at": "2026-11-28T18:57:38Z",
+  "generated_at": "2026-11-28T19:03:26Z",
   "probe": {
     "layer": 11,
     "n_transformer_layers": 36,
@@ -93,6 +93,58 @@
       "p75": 0.7927496912396069,
       "max": 8.191153121166147
     },
+    "temperature_sweep": [
+      {
+        "temperature": 0.3,
+        "effective_sample_size": 3.119073941080603,
+        "ess_fraction_of_pool": 0.0003619674992550311,
+        "weighted_mean_sel_probe_z": 4.54182643417011,
+        "top1_weight": 0.49783259564006416
+      },
+      {
+        "temperature": 0.4,
+        "effective_sample_size": 6.824054005220859,
+        "ess_fraction_of_pool": 0.0007919292103076313,
+        "weighted_mean_sel_probe_z": 3.950806842569325,
+        "top1_weight": 0.31454934878529156
+      },
+      {
+        "temperature": 0.5,
+        "effective_sample_size": 22.289932155606344,
+        "ess_fraction_of_pool": 0.002586739254451241,
+        "weighted_mean_sel_probe_z": 3.0486081212947367,
+        "top1_weight": 0.1621224062425411
+      },
+      {
+        "temperature": 0.7,
+        "effective_sample_size": 258.8583774666085,
+        "ess_fraction_of_pool": 0.03004042908977701,
+        "weighted_mean_sel_probe_z": 1.7798403335388,
+        "top1_weight": 0.03963366021099597
+      },
+      {
+        "temperature": 1.0,
+        "effective_sample_size": 1997.5614838969573,
+        "ess_fraction_of_pool": 0.23181634952964572,
+        "weighted_mean_sel_probe_z": 1.079726636367704,
+        "top1_weight": 0.009008893289285749
+      },
+      {
+        "temperature": 1.5,
+        "effective_sample_size": 5171.2031533275685,
+        "ess_fraction_of_pool": 0.6001164156118798,
+        "weighted_mean_sel_probe_z": 0.677194100272935,
+        "top1_weight": 0.0023799253225848444
+      },
+      {
+        "temperature": 2.0,
+        "effective_sample_size": 6617.577229981971,
+        "ess_fraction_of_pool": 0.7679676488316085,
+        "weighted_mean_sel_probe_z": 0.5002740826024907,
+        "top1_weight": 0.0011667725741378425
+      }
+    ],
+    "temperature_sweep_note": "effective_sample_size = 1/sum(w^2): the effective number of distinct passages the softmax weights draw on. Low temperatures concentrate the corpus onto a handful of documents, so continued pretraining memorises them instead of learning a reweighted distribution.",
     "top_passages": [
       {
         "title": "Languedoc @-@ Roussillon wine",
@@ -157,5 +209,123 @@
         "text_head": "Haifa is served by six railway stations and the Carmelit , currently Israel 's only subway system ( another is under construction in Tel Aviv ) . The Nahariya \u2013 Tel Aviv Coastal Railway main line of Israel Railways runs along the coast of the Gulf of Haifa and has six stations within the city . From"
       }
     ]
+  },
+  "runs": {
+    "reweighted": {
+      "variant": "reweighted",
+      "corpus": {
+        "variant": "reweighted",
+        "temperature": 0.4,
+        "n_draws": 580,
+        "tokens": 150320,
+        "unique_passages": 125,
+        "unique_fraction_of_pool": 0.014506208657305326,
+        "mean_repeats_per_unique": 4.64,
+        "effective_sample_size_of_weights": 6.824054005220859,
+        "corpus_mean_sel_probe_logit": 6.518323264758711,
+        "pool_mean_sel_probe_logit": -0.3857857776720425,
+        "corpus_mean_sel_probe_z": 3.915995852590068,
+        "packed_sequences": 147,
+        "packed_tokens": 150528
+      },
+      "hyperparams": {
+        "lr": 2e-05,
+        "weight_decay": 0.0,
+        "seq_len": 1024,
+        "micro_bs": 8,
+        "grad_accum": 2,
+        "steps": 9,
+        "tokens_trained": 147456,
+        "token_budget_requested": 150000,
+        "optimizer": "AdamW(0.9,0.95) fused, fp32 master weights, bf16 autocast",
+        "grad_checkpointing": true,
+        "warmup_steps": 1,
+        "schedule": "linear warmup -> cosine to 10%",
+        "seed": 0
+      },
+      "train_loss_first": 1.6957277059555054,
+      "train_loss_last": 0.715227484703064,
+      "train_loss_curve": [
+        1.6957,
+        1.6366,
+        1.2032,
+        1.0338,
+        0.7836,
+        0.8315,
+        0.5446,
+        0.8549,
+        0.7152
+      ],
+      "train_seconds": 11.3,
+      "peak_mem_gib": 68.16,
+      "before": {
+        "heldout_wikitext": {
+          "n": 60,
+          "eval_probe_logit": -1.08427116545435,
+          "eval_probe_prob": 0.35298647213203893,
+          "eval_probe_logit_normnorm": -1.010187824520192,
+          "sel_probe_logit": -0.43851691803864534,
+          "sel_probe_prob": 0.41479219707123094,
+          "activation_norm_mean": 34.86875534057617
+        },
+        "heldout_emotion_sentences": {
+          "eval_probe_quality": {
+            "accuracy": 0.85,
+            "auroc": 0.9257,
+            "n": 200
+          },
+          "eval_probe_logit_pos": 4.097699533905271,
+          "eval_probe_logit_neg": -3.794469314502517
+        },
+        "heldout_ppl": 8.556533844828552,
+        "generations": {
+          "eval_probe_logit": 0.4085205490446366,
+          "eval_probe_prob": 0.5208280109320635,
+          "samples": [
+            " , is a very important species for the fisheries and aquaculture industries in Europe . It is a decapod crustacean , in the order Decapoda , family Nephropidae ( from the Greek n e fr o p s , meaning `` roe '' ). It is a marine species found in",
+            " , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped , fan-shaped ,",
+            " size of 80-90 mm and live 4-5 years. Males mature at a size of 50-60 mm and 2-3 years. They reach a maximum size of 200 mm and 10-15 years. Gammarus are usually found",
+            " the Bay of Biscay to the Sea of Okhotsk. Its geographical distribution is restricted by temperature, and it is absent from the Mediterranean Sea, Iceland, and the southern parts of the English Channel. It also has been recorded in the Strait of Gibraltar.\nIn Europe, this species is a valuable commercial species,",
+            " These include annelids ( including the polychaete worms that are the most abundant in the benthos ), gastropods , and bivalves . In addition to benthic invertebrates , the diet of H. gammarus may include algae , fragments of dead organic matter , detritus",
+            " lobsters are also fished in summer, primarily for the purpose of restocking other lobster fisheries. Lobster pots are baited with fish, usually squid or herring, or with other lobsters. The lobster pot consists of a trap, usually made of wood or plastic, with a one-way entry mechanism, such"
+          ]
+        },
+        "eval_seconds": 9.9
+      },
+      "after": {
+        "heldout_wikitext": {
+          "n": 60,
+          "eval_probe_logit": -1.308404004998703,
+          "eval_probe_prob": 0.3187865058601111,
+          "eval_probe_logit_normnorm": -1.1885067296389553,
+          "sel_probe_logit": -0.9090515840032805,
+          "sel_probe_prob": 0.33386536568898645,
+          "activation_norm_mean": 34.914329528808594
+        },
+        "heldout_emotion_sentences": {
+          "eval_probe_quality": {
+            "accuracy": 0.815,
+            "auroc": 0.9258,
+            "n": 200
+          },
+          "eval_probe_logit_pos": 4.342829698541975,
+          "eval_probe_logit_neg": -3.5644441309927752
+        },
+        "heldout_ppl": 7.418822832889735,
+        "generations": {
+          "eval_probe_logit": -1.4465635529444858,
+          "eval_probe_prob": 0.29980557352120496,
+          "samples": [
+            " , northern lobster , or langoustine , is a large marine decapod crustacean belonging to the family Nephropidae . It is a major commercial species , caught mainly in trawls along the European Atlantic coast and in the North Sea . It is also a popular gamefish , and is commonly",
+            " , chela or claw , which is widely used as a weapon . \n The second pair is smaller and are used for walking . \n The third pair consists of maxillipedes , which are used for manipulating food . \n The fourth pair are the biramous or double - branched appendages , the anterior ( prox",
+            " size of 80-90 mm and have 15-20 broods per year . After spawning , the females molt , become active , and the eggs develop. The female may feed while brooding , but she does not eat during the molting period , which lasts about 10 days .",
+            " the Bay of Biscay @-@ Brittany @-@ the northern @-@ western @-@ north @-@ central @-@ eastern @-@ southern @-@ western @-@ northern @-@ northern @-@ eastern @-@ northern @-@ southern @-@ southwestern @",
+            " These include annelids ( including the polychaete worms that are the main food source for the marine iguana ) , small crustaceans , and molluscs . Many species of the polychaete worm family Nereididae are also important food sources , including the polychaete",
+            " lobsters are also commonly used . The lobstering industry is a major export industry for the Canadian economy , and lobster is the most commonly consumed crustacean in the United States . In 2013 , the global lobster market was valued at $ 5.1 billion . \n While many species of lobster are"
+          ]
+        },
+        "eval_seconds": 3.1
+      }
+    }
   }
 }
