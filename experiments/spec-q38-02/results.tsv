@@ -19,6 +19,8 @@ b83aecc	421.75	0.9530	0.875	discard	iter4: suffix decoding k=8 (replaces MTP) --
 140943c	1617.17	0.9270	0.875	candidate	iter5c: + enable_prefix_caching=False (Mamba cache mode align->none) -- borderline gain, confirm in iter6 (pref32=0.9049, fidelity_ok=True)
 140943c	1569.81	0.9032	0.875	discard	iter5d: + kv_cache_dtype=fp8 -- no speedup, lower fidelity (pref32=0.8958, fidelity_ok=True)
 140943c	2032.66	0.7548	0.875	fail	iter5e: + quantization=fp8 weights -- +26% speed but FAILS fidelity (0.755<0.80, pref32 0.676<0.70) -> rejected (pref32=0.6758, fidelity_ok=False)
+41f3890	1555.35	0.9431	0.875	keep	iter6 r1: confirm committed MTP k=3 + enable_prefix_caching=False (pref32=0.9219, fidelity_ok=True)
+41f3890	1567.77	0.9431	0.875	keep	iter6 r2: repeat -> nopc gain vs iter5a/b is within noise; kept as simpler cache mode (pref32=0.9219, fidelity_ok=True)
 41f3890	NA	0.9302	0.875	audit	iter7: losslessness audit of committed MTP k=3 (check_lossless.py): 11/24 token-identical to ref; 13 divergences all bf16 logit ties (teacher-forced ref/cand logprob gap 0/0.125/0.25 = 0-2 bf16 ULP; TF argmax sides 7 ref / 6 cand); no truncation (length only at 256 cap, stop lens +-2), no U+FFFD, deterministic run-to-run; MTP acceptance 76.8% (0.89/0.77/0.65 per pos)
 41f3890	1566.53	0.9431	0.875	discard	iter8: + compilation_config mode=3 (VLLM_COMPILE/Inductor; vLLM 0.34 default is NONE) -- within noise, decode is weight-bandwidth bound (pref32=0.9219, fidelity_ok=True)
 41f3890	1562.23	0.9725	0.875	keep	iter9: + VLLM_USE_BREAKABLE_CUDAGRAPH=0 -> vLLM falls back to FULL_DECODE_ONLY (decode graphed, prefill eager): same speed, fidelity 0.927->0.9725 (pref32=0.9831, fidelity_ok=True)
