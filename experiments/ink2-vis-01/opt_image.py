@@ -87,6 +87,10 @@ def parse_args():
                    help="sampled generations per condition (batched), in addition to one greedy generation")
     p.add_argument("--skip-gen", action="store_true", help="skip generation eval (for optimizer sweeps)")
     p.add_argument("--skip-grad-check", action="store_true")
+    p.add_argument("--eval-image", default=None,
+                   help="skip optimization; evaluate this lossless optimized PNG (from a previous --skip-gen run)")
+    p.add_argument("--eval-snapshot", default=None, help="optional step-N snapshot PNG to evaluate alongside")
+    p.add_argument("--opt-metrics", default=None, help="metrics JSON of the optimization run (history is copied)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--time-budget", type=float, default=840.0, help="seconds; later gen conditions skipped if short")
     p.add_argument("--out", default=str(HERE / "metrics.json"))
@@ -765,10 +769,14 @@ def gradient_check(ctx, n_dirs=8):
 
     # vision tower alone (dense, no MoE routing): smooth random readout of the image embeddings fed to the LM.
     # If FD matches autograd here, raw RGB -> patchify -> ViT -> merger is a clean differentiable path.
+    # Run on an fp32 copy of the vision tower so bf16 rounding does not pollute the finite differences.
+    import copy
+
     rvec = torch.randn(model.config.text_config.hidden_size, generator=torch.Generator().manual_seed(7)).to(ctx.dev)
+    vt32 = copy.deepcopy(model.model.vision_tower).float()
 
     def fv(x):
-        emb = torch.cat(model.model.get_image_features(to_pixel_values(x), thw, return_dict=True).pooler_output)
+        emb = vt32(pixel_values=to_pixel_values(x).float(), image_grid_thw=thw.cpu()).pooler_output
         return (emb.float() @ rvec).tanh().sum()
 
     xv = base.clone().requires_grad_(True)
@@ -791,6 +799,12 @@ def gradient_check(ctx, n_dirs=8):
         f_a, _ = f(base)
         f_b, _ = f(base)
         out["forward_determinism_abs_diff"] = float((f_a - f_b).abs())
+        for k in range(n_dirs):  # fp32 vision-only FD at small eps
+            d = torch.randn(base.shape, generator=torch.Generator().manual_seed(100 + k)).to(ctx.dev)
+            d = d / d.abs().max()
+            for eps in (1e-3,):
+                vfd = float(fv((base + eps * d).clamp(0, 1)) - fv((base - eps * d).clamp(0, 1))) / (2 * eps)
+                vrows.append({"eps": eps, "dir": k, "autograd": float((gv * d).sum()), "finite_diff": vfd})
         for eps in (1e-2, 3e-2):
             for k in range(n_dirs):
                 d = torch.randn(base.shape, generator=torch.Generator().manual_seed(100 + k)).to(ctx.dev)
@@ -808,8 +822,11 @@ def gradient_check(ctx, n_dirs=8):
                 vrows.append({"eps": eps, "dir": k, "autograd": float((gv * d).sum()), "finite_diff": vfd})
     for h in gate_hooks:
         h.remove()
+    vt32 = None  # free the fp32 copy
+    torch.cuda.empty_cache()
     out["finite_difference_vision_only"] = vrows
-    for eps in (1e-2, 3e-2):
+    out["vision_only_note"] = "fp32 copy of the vision tower; objective sum(tanh(image_embeds @ r))"
+    for eps in (1e-3, 1e-2, 3e-2):
         a = np.array([z["autograd"] for z in vrows if z["eps"] == eps])
         b = np.array([z["finite_diff"] for z in vrows if z["eps"] == eps])
         out[f"fd_vision_only_eps{eps}"] = {"pearson": float(np.corrcoef(a, b)[0, 1]),
@@ -832,12 +849,12 @@ def gradient_check(ctx, n_dirs=8):
         "mean_flips_per_fd_pair": float(flips.mean()), "min_flips": int(flips.min()),
         "corr_abs_err_vs_flips": float(np.corrcoef(err, flips)[0, 1]) if flips.std() > 0 else None,
         "note": "MoE top-k routing is piecewise constant; FD across routing flips includes jumps autograd cannot see"}
-    v = out["fd_vision_only_eps0.01"]
+
     out["passed_path_integrity"] = bool(
         out["graph"]["vision_tower_received_our_tensor"] and out["graph"]["pixel_values_requires_grad"]
         and out["graph"]["image_processor_calls_in_differentiable_forward"] == 0
         and out["processor_counter_positive_control"] > 0
-        and out["coverage_plain"]["n_tiles_zero_grad"] == 0 and v["pearson"] > 0.99)
+        and out["coverage_plain"]["n_tiles_zero_grad"] == 0 and out["fd_vision_only_eps0.001"]["pearson"] > 0.99)
     out["passed_full_model_fd"] = bool(out["fd_summary_eps0.01"]["pearson"] > 0.95)
     out["passed_ascent"] = out["ascent_check"]["passed"]
     out["passed"] = bool(out["passed_path_integrity"] and out["passed_ascent"])
@@ -1037,20 +1054,35 @@ def main():
             metrics["gradient_check"] = gc
             log("grad check:", json.dumps({k: gc[k] for k in (
                 "passed", "passed_path_integrity", "passed_full_model_fd", "passed_ascent", "graph", "coverage_plain",
-                "coverage_diffjpeg", "fd_vision_only_eps0.01", "fd_vision_only_eps0.03", "fd_summary_eps0.01",
+                "coverage_diffjpeg", "fd_vision_only_eps0.001", "fd_vision_only_eps0.01", "fd_vision_only_eps0.03", "fd_summary_eps0.01",
                 "fd_summary_eps0.03", "routing_flip_diagnostic", "forward_determinism_abs_diff",
                 "processor_counter_positive_control")}))
             save()
 
-        # 3. optimize
-        img0, final, best, snap, hist, loop_info = optimize(ctx, nm)
-        metrics["optimization"] = {"history": hist, "best_step_diffjpeg": best[2], "best_val_diffjpeg": best[0],
-                                   **loop_info}
-        log("optimization loop:", json.dumps(loop_info))
+        # 3. optimize (or load a previously optimized lossless image for evaluation)
+        if args.eval_image:
+            final = pil_to_tensor01(Image.open(args.eval_image).convert("RGB"))
+            assert final.shape[-1] == args.size, (final.shape, args.size)
+            img0 = torch.full_like(final, 0.5) if args.init == "gray" else None
+            snap = pil_to_tensor01(Image.open(args.eval_snapshot).convert("RGB")) if args.eval_snapshot else None
+            best = (None, final, None)
+            prior = json.loads(Path(args.opt_metrics).read_text()) if args.opt_metrics else {}
+            metrics["optimization"] = {
+                "loaded_from": {"image": args.eval_image, "snapshot": args.eval_snapshot,
+                                "opt_metrics": args.opt_metrics},
+                "opt_run_config": prior.get("config"), **(prior.get("optimization") or {}),
+                "opt_run_summary": prior.get("summary"), "opt_run_jpeg_robustness": prior.get("jpeg_robustness")}
+            if prior.get("gradient_check") and "gradient_check" not in metrics:
+                metrics["gradient_check"] = prior["gradient_check"]
+            log("loaded optimized image", args.eval_image)
+        else:
+            img0, final, best, snap, hist, loop_info = optimize(ctx, nm)
+            metrics["optimization"] = {"history": hist, "best_step_diffjpeg": best[2], "best_val_diffjpeg": best[0],
+                                       **loop_info}
+            log("optimization loop:", json.dumps(loop_info))
         save()
 
         # 4. measure via the real processor path
-        S = args.size
         candidates = {"final": final, "best": best[1]}
         if snap is not None:
             candidates[f"step{args.snapshot_step}"] = snap
@@ -1069,11 +1101,17 @@ def main():
         tsel = candidates[pick].to(ctx.dev)
         diffjpeg_vs_real = float((dj(tsel) - pil_to_tensor01(jp).to(ctx.dev)).abs().mean() * 255)
 
+        files = {}
+        if not args.eval_image:  # eval mode must not overwrite the inputs it was given
+            pil.save(HERE / "opt_image.png")
+            files["opt_image.png"] = (HERE / "opt_image.png").read_bytes()
+            if snap is not None:
+                p = HERE / f"opt_image_step{args.snapshot_step}.png"
+                tensor01_to_pil(snap).save(p)
+                files[p.name] = p.read_bytes()
         (HERE / "opt_image.jpg").write_bytes(data)
-        pil.save(HERE / "opt_image.png")
-        b = {k: base64.b64encode(v).decode() for k, v in
-             {"opt_image.jpg": data, "opt_image.png": (HERE / "opt_image.png").read_bytes()}.items()}
-        (HERE / "opt_image_b64.json").write_text(json.dumps(b))
+        files["opt_image.jpg"] = data
+        (HERE / "opt_image_b64.json").write_text(json.dumps({k: base64.b64encode(v).decode() for k, v in files.items()}))
 
         def ratio(r):
             return r["target_max"] / nm
