@@ -39,8 +39,9 @@ class TrainConfig:
     resolutions: tuple = (64, 128, 256, 512)
     bucket_weights: tuple = (0.25, 0.25, 0.25, 0.25)
     eligibility_tolerance: float = 0.1
-    token_budget: int = 16384  # sequence tokens (img + 77 text) per micro-batch
-    text_len: int = 77
+    token_budget: int = 16384  # sequence tokens (img + nominal 77 text) per micro-batch -> batch sizes
+    text_len: int = 77  # nominal CLIP context used for budgeting (keeps batch sizes corpus-independent)
+    text_trim_multiple: int = 8  # compute only up to the longest real caption, rounded up to this
     grad_accum: int = 4
     # model
     dim: int = 384
@@ -57,7 +58,8 @@ class TrainConfig:
     caption_dropout: float = 0.1
     # schedule / budget
     max_steps: int = 2500
-    train_time_budget_s: float = 660.0  # guard only; 2500 steps ~= 570s on H100
+    train_time_budget_s: float = 660.0  # guard only
+    total_time_budget_s: float = 840.0  # guard: worker hard-kills at 900s; leave room for final eval + dump
     log_every: int = 10
     val_every: int = 250
     # validation
@@ -65,7 +67,9 @@ class TrainConfig:
     val_draws: int = 4
     seed: int = 0
     hflip_aug: bool = True
-    compile: bool = False
+    compile: bool = True
+    grad_check_step: int = 20  # fail closed if any parameter (e.g. a block's text stream) gets no gradient
+    val_t_grid: int = 8  # shared uniform-t grid for cross-resolution comparison
     allow_pip_bootstrap: bool = True  # smoke only; production images must ship pinned deps
     epochs_warn: float = 50.0
     extra: dict = field(default_factory=dict)
@@ -140,6 +144,16 @@ class BucketSampler:
 def bucket_for(seed: int, step: int, k: int, weights) -> int:
     """Identical on every rank: depends only on (seed, step, micro-step)."""
     return int(np.random.default_rng([seed, step, k]).choice(len(weights), p=np.asarray(weights)))
+
+
+def bucket_schedule(seed: int, steps: int, accum: int, weights) -> np.ndarray:
+    """[steps, accum] bucket ids, precomputed once (same values as bucket_for)."""
+    return np.array([[bucket_for(seed, s, k, weights) for k in range(accum)] for s in range(steps)])
+
+
+def approx_train_flops(n_params_dense: int, n_tokens: int, layers: int, dim: int, seq: int, batch: int) -> float:
+    """6*N*T for dense layers + 12*L*d*S^2*B for attention (fwd+bwd)."""
+    return 6.0 * n_params_dense * n_tokens + 12.0 * layers * dim * seq * seq * batch
 
 
 def lr_at(step: int, cfg: TrainConfig) -> float:
@@ -277,13 +291,14 @@ def main() -> int:
     for b, r in enumerate(R):
         n_img = num_image_tokens(r, VAE_FACTOR, cfg.patch)
         seq = n_img + cfg.text_len
-        bs = max(1, cfg.token_budget // seq)
+        bs = max(1, round(cfg.token_budget / seq))  # nearest, not floor: floor gave 512px only 94% of budget
         bucket_info[r] = {
             "latent": list(train_lat[r].shape[1:]),
             "image_tokens": n_img,
             "seq_len": seq,
             "micro_batch": bs,
             "tokens_per_microbatch": bs * seq,
+            "budget_fraction": round(bs * seq / cfg.token_budget, 4),
             "timestep_shift": resolution_shift(r, 256, VAE_FACTOR, cfg.patch),
             "eligible_train_images": int(len(train_cap[r]) // (2 if cfg.hflip_aug else 1)),
             "train_pool_with_flips": int(len(train_cap[r])),
@@ -296,12 +311,67 @@ def main() -> int:
     # ---- model / optimizer / EMA
     mcfg = DiTConfig(in_ch=4, patch=cfg.patch, dim=cfg.dim, depth=cfg.depth, heads=cfg.heads, n_res=len(R))
     model = MMDiT(mcfg).to(dev)
+    grids = [(r // VAE_FACTOR // cfg.patch,) * 2 for r in R]
+    model.prepare_rope(grids, dev)
     ema = copy.deepcopy(model).requires_grad_(False).eval()
     n_params = sum(p.numel() for p in model.parameters())
+    n_dense = n_params - model.res_embed.weight.numel()
     opt = torch.optim.AdamW(param_groups(model, cfg.weight_decay), lr=cfg.lr, betas=cfg.betas, fused=True)
-    fwd = torch.compile(model) if cfg.compile else model
     metrics["model"] = {**asdict(mcfg), "params": n_params, "params_M": round(n_params / 1e6, 2)}
-    print(f"[setup] params={n_params/1e6:.1f}M buckets="
+
+    # ---- trim text padding. Exactly equivalent: CLIP is causal (real-token features never see padding),
+    # padded keys are masked in every block, and padded positions' outputs are discarded.
+    real_len = int(cache.mask.sum(1).max().item())
+    L_txt = min(cfg.text_len, -(-real_len // cfg.text_trim_multiple) * cfg.text_trim_multiple)
+    assert not cache.mask[:, L_txt:].any()
+    with torch.no_grad():  # self-test on a randomly perturbed copy (adaLN-Zero init would make it vacuous)
+        probe = copy.deepcopy(model).float()
+        for prm in probe.parameters():
+            prm.add_(torch.randn_like(prm) * 0.02)
+        r0, nb0 = R[0], 8
+        ci = torch.cat([train_cap[r0][: nb0 - 1], torch.tensor([cache.null_idx], device=dev)])
+        x = torch.randn(nb0, *train_lat[r0].shape[1:], device=dev)
+        tt, ridx0 = torch.rand(nb0, device=dev), torch.zeros(nb0, dtype=torch.long, device=dev)
+        torch.backends.cuda.matmul.allow_tf32 = False
+        full = probe(x, tt, cache.tok[ci].float(), cache.mask[ci], cache.pooled[ci].float(), ridx0)
+        trim = probe(x, tt, cache.tok[ci, :L_txt].float(), cache.mask[ci, :L_txt], cache.pooled[ci].float(), ridx0)
+        torch.backends.cuda.matmul.allow_tf32 = True
+        trim_err = ((full - trim).abs().max() / full.abs().max()).item()
+        del probe
+    if trim_err > 1e-4:
+        raise SystemExit(f"text-trim equivalence self-test failed: rel err {trim_err:.2e}")
+    cache.tok = cache.tok[:, :L_txt].contiguous()
+    cache.mask = cache.mask[:, :L_txt].contiguous()
+    for r in R:
+        bi = bucket_info[r]
+        bi["seq_len_compute"] = bi["image_tokens"] + L_txt
+        bi["approx_flops_per_microstep"] = approx_train_flops(
+            n_dense, bi["micro_batch"] * bi["seq_len_compute"], cfg.depth, cfg.dim, bi["seq_len_compute"],
+            bi["micro_batch"])
+    metrics["text_trim"] = {"max_real_tokens": real_len, "compute_len": L_txt, "nominal_len": cfg.text_len,
+                            "equivalence_rel_err_fp32": trim_err}
+
+    fwd = model
+    if cfg.compile:
+        for knob in ("recompile_limit", "cache_size_limit"):  # name differs across torch versions
+            if hasattr(torch._dynamo.config, knob):
+                setattr(torch._dynamo.config, knob, max(16, getattr(torch._dynamo.config, knob)))
+        fwd = torch.compile(model, dynamic=False)
+        with timer("compile_warmup"):  # one fwd+bwd per bucket shape so compile time isn't counted as training
+            for b, r in enumerate(R):
+                bs = bucket_info[r]["micro_batch"]
+                ci = train_cap[r][:bs]
+                x0w = train_lat[r][:bs]
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    lw = flow_loss(fwd, x0w, torch.rand(bs, device=dev), torch.randn_like(x0w),
+                                   cache.tok[ci], cache.mask[ci], cache.pooled[ci],
+                                   torch.full((bs,), b, device=dev, dtype=torch.long)).mean()
+                lw.backward()
+            opt.zero_grad(set_to_none=True)
+    from torch._dynamo.utils import counters as dynamo_counters
+
+    graphs_after_warmup = dynamo_counters["stats"]["unique_graphs"]
+    print(f"[setup] params={n_params/1e6:.1f}M text_len {cfg.text_len}->{L_txt} (err {trim_err:.1e}) buckets="
           + ", ".join(f"{r}px:bs{bucket_info[r]['micro_batch']}" for r in R), flush=True)
 
     null = (cache.tok[cache.null_idx : cache.null_idx + 1], cache.mask[cache.null_idx : cache.null_idx + 1],
@@ -312,6 +382,11 @@ def main() -> int:
 
     # ---- fixed validation noise/timesteps (identical across evaluations)
     eval_sets = {"val": (val_lat, val_cap), "train_subset": (trsub_lat, trsub_cap)}
+    t_grid = (torch.arange(cfg.val_t_grid, device=dev) + 0.5) / cfg.val_t_grid  # same t for every resolution
+    eps_grid = {}
+    g = torch.Generator(device=dev).manual_seed(cfg.seed + 54321)
+    for r in R:
+        eps_grid[r] = torch.randn((cfg.val_t_grid, *val_lat[r].shape), device=dev, generator=g)
     eval_noise = {}
     for split, (lat_d, _) in eval_sets.items():
         g = torch.Generator(device=dev).manual_seed(cfg.seed + 12345)
@@ -322,6 +397,39 @@ def main() -> int:
             ts = torch.stack([sample_t(N, s, dev, g) for _ in range(cfg.val_draws)])
             eps = torch.randn((cfg.val_draws, *lat_d[r].shape), device=dev, generator=g)
             eval_noise[split][r] = (ts, eps)
+
+    @torch.no_grad()
+    def _loss_over(net, b, r, lat, capi, ts, eps, uncond=False):
+        bs = bucket_info[r]["micro_batch"]
+        tot, cnt = 0.0, 0
+        for d in range(len(ts)):
+            for i in range(0, len(lat), bs):
+                x0 = lat[i : i + bs]
+                ci = capi[i : i + bs]
+                if uncond:
+                    ci = torch.full_like(ci, cache.null_idx)
+                tok, mask, pooled = cond(ci)
+                ridx = torch.full((len(x0),), b, device=dev, dtype=torch.long)
+                td = ts[d, i : i + bs] if ts.ndim == 2 else ts[d].expand(len(x0))
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    l = flow_loss(net, x0, td, eps[d, i : i + bs], tok, mask, pooled, ridx)
+                tot += l.sum().item()
+                cnt += len(l)
+        return round(tot / cnt, 6)
+
+    @torch.no_grad()
+    def evaluate_extra(net) -> dict:
+        """Cross-res comparable (shared uniform t grid) + conditioning gap (uncond - cond) on val."""
+        net.eval()
+        out = {"val_uniform_t": {}, "val_uniform_t_uncond": {}, "text_conditioning_gap": {}}
+        for b, r in enumerate(R):
+            c_ = _loss_over(net, b, r, val_lat[r], val_cap[r], t_grid, eps_grid[r])
+            u_ = _loss_over(net, b, r, val_lat[r], val_cap[r], t_grid, eps_grid[r], uncond=True)
+            out["val_uniform_t"][str(r)] = c_
+            out["val_uniform_t_uncond"][str(r)] = u_
+            out["text_conditioning_gap"][str(r)] = round(u_ - c_, 6)
+        net.train()
+        return out
 
     @torch.no_grad()
     def evaluate(net) -> dict:
@@ -351,6 +459,7 @@ def main() -> int:
     def run_eval(step):
         t0 = time.perf_counter()
         rec = {"step": step, "raw": evaluate(model), "ema": evaluate(ema)}
+        rec["ema_extra"] = evaluate_extra(ema)
         rec["eval_s"] = round(time.perf_counter() - t0, 2)
         val_history.append(rec)
         print(f"[val] step {step} raw val " + " ".join(f"{k}:{v:.4f}" for k, v in rec["raw"]["val"].items())
@@ -374,6 +483,8 @@ def main() -> int:
     stopped_by = "max_steps"
     status = "ok"
     step = 0
+    schedule = bucket_schedule(cfg.seed, cfg.max_steps, cfg.grad_accum, cfg.bucket_weights)
+    grad_check = None
     model.train()
     torch.cuda.synchronize()
     seg_start = time.perf_counter()
@@ -383,7 +494,7 @@ def main() -> int:
             gparam["lr"] = lr_at(step, cfg)
         micro_losses, micro_b, events = [], [], []
         for k in range(cfg.grad_accum):
-            b = bucket_for(cfg.seed, step, k, cfg.bucket_weights)
+            b = int(schedule[step, k])
             r = R[b]
             idx = samplers[b].next()
             x0 = train_lat[r][idx]
@@ -414,6 +525,27 @@ def main() -> int:
             status, stopped_by = "aborted_nonfinite", "nonfinite_loss"
             print(f"[abort] non-finite loss/grad at step {step}: {vals}", flush=True)
             break
+        if step == cfg.grad_check_step:  # fail closed on any frozen/disconnected parameter
+            dead = [n_ for n_, p_ in model.named_parameters()
+                    if p_.requires_grad and (p_.grad is None or p_.grad.abs().max().item() == 0.0)]
+
+            def gnorm(mod):
+                return math.sqrt(sum(float(q.grad.float().pow(2).sum()) for q in mod.parameters()
+                                     if q.grad is not None))
+
+            grad_check = {
+                "step": step,
+                "trainable_params": sum(1 for p_ in model.parameters() if p_.requires_grad),
+                "params_without_grad": dead,
+                "txt_in_grad_norm": round(gnorm(model.txt_in), 6),
+                "pooled_embed_grad_norm": round(gnorm(model.y_embed), 6),
+                "text_stream_grad_norm_per_block": [round(gnorm(blk.txt), 6) for blk in model.blocks],
+                "image_stream_grad_norm_per_block": [round(gnorm(blk.img), 6) for blk in model.blocks],
+            }
+            if dead:
+                status, stopped_by = "aborted_frozen_params", "frozen_params"
+                print(f"[abort] parameters with no gradient at step {step}: {dead}", flush=True)
+                break
         opt.step()
         opt.zero_grad(set_to_none=True)
         decay = min(cfg.ema_decay, (1 + step) / (10 + step))
@@ -434,8 +566,7 @@ def main() -> int:
                     bucket_curve[str(r)].append({"step": step + 1, "loss": round(float(np.mean(win_b[b])), 5)})
             win_loss, win_gn, win_b = [], [], [[] for _ in range(nb)]
 
-        torch.cuda.synchronize()
-        now = time.perf_counter()
+        now = time.perf_counter()  # loss .tolist() above already synced this step
         if (step + 1) % cfg.val_every == 0:
             train_wall += now - seg_start
             run_eval(step + 1)
@@ -446,6 +577,9 @@ def main() -> int:
             seg_start = time.perf_counter()
         elif train_wall + (now - seg_start) > cfg.train_time_budget_s:
             stopped_by = "time_budget"
+            break
+        elif now - t_start > cfg.total_time_budget_s - 60.0:
+            stopped_by = "total_time_budget"
             break
     else:
         step = cfg.max_steps - 1
@@ -496,6 +630,8 @@ def main() -> int:
         ms = micro_ms[b][5:] or micro_ms[b]
         bi["ms_per_microstep_median"] = round(float(np.median(ms)), 2) if ms else None
         bi["fwd_bwd_samples_per_s"] = round(bi["micro_batch"] / (bi["ms_per_microstep_median"] / 1e3), 1) if ms else None
+        bi["approx_tflops_achieved"] = (
+            round(bi["approx_flops_per_microstep"] / (bi["ms_per_microstep_median"] / 1e3) / 1e12, 1) if ms else None)
         if bi["epochs_seen_incl_flips"] > cfg.epochs_warn:
             bi["warning"] = f"pool repeated {bi['epochs_seen_incl_flips']}x (> {cfg.epochs_warn}); overfitting risk"
 
@@ -532,9 +668,18 @@ def main() -> int:
             "final_val_loss_raw": final["raw"]["val"] if final else None,
             "final_val_loss_ema": final["ema"]["val"] if final else None,
             "initial_val_loss": val_history[0]["raw"]["val"] if val_history else None,
+            "best_val_loss_raw": ({r_: min(((h["raw"]["val"][r_], h["step"]) for h in val_history))
+                                   for r_ in map(str, R)} if val_history else None),
+            "final_val_uniform_t_ema": final["ema_extra"]["val_uniform_t"] if final else None,
+            "final_text_conditioning_gap_ema": final["ema_extra"]["text_conditioning_gap"] if final else None,
+            "uniform_t_protocol": f"EMA, val split, shared t grid (j+0.5)/{cfg.val_t_grid}, fixed eps; removes the "
+                                  "per-res timestep-shift confound. gap = uncond - cond loss (>0 => text is used).",
             "history": val_history,
         },
         "sampler_check": sampler_check,
+        "grad_flow_check": grad_check,
+        "compile": {"enabled": cfg.compile, "graphs_after_warmup": graphs_after_warmup,
+                    "graphs_compiled_during_training": dynamo_counters["stats"]["unique_graphs"] - graphs_after_warmup},
         "total_wall_s": round(time.perf_counter() - t_start, 2),
     })
     dump()

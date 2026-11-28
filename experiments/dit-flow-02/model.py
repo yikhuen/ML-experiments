@@ -62,22 +62,27 @@ class Stream(nn.Module):
         super().__init__()
         self.heads, self.head_dim, self.pre_only = heads, dim // heads, pre_only
         self.norm1 = nn.LayerNorm(dim, elementwise_affine=False, eps=1e-6)
-        self.qkv = nn.Linear(dim, 3 * dim)
-        self.q_norm = nn.RMSNorm(self.head_dim, eps=1e-6)
+        # pre_only (last block's text stream): its attention output is discarded, so only K/V are needed --
+        # text queries there would be dead compute with no gradient.
+        self.n_proj = 2 if pre_only else 3
+        self.qkv = nn.Linear(dim, self.n_proj * dim)
+        self.q_norm = None if pre_only else nn.RMSNorm(self.head_dim, eps=1e-6)
         self.k_norm = nn.RMSNorm(self.head_dim, eps=1e-6)
-        n_mod = 2 if pre_only else 6
-        self.ada = nn.Linear(dim, n_mod * dim)
+        self.n_mod = 2 if pre_only else 6  # adaLN-Zero chunks; produced by MMDiT.adaLN (fused)
         if not pre_only:
             self.proj = nn.Linear(dim, dim)
             self.norm2 = nn.LayerNorm(dim, elementwise_affine=False, eps=1e-6)
             hidden = int(dim * mlp_ratio)
             self.mlp = nn.Sequential(nn.Linear(dim, hidden), nn.GELU(approximate="tanh"), nn.Linear(hidden, dim))
 
-    def pre_attn(self, x: torch.Tensor, c: torch.Tensor):
-        mods = self.ada(F.silu(c)).chunk(2 if self.pre_only else 6, dim=-1)
+    def pre_attn(self, x: torch.Tensor, mods):
         h = modulate(self.norm1(x), mods[0], mods[1])
         B, N, _ = h.shape
-        q, k, v = self.qkv(h).view(B, N, 3, self.heads, self.head_dim).permute(2, 0, 3, 1, 4)
+        proj = self.qkv(h).view(B, N, self.n_proj, self.heads, self.head_dim).permute(2, 0, 3, 1, 4)
+        if self.pre_only:
+            k, v = proj
+            return None, self.k_norm(k).to(v.dtype), v, mods
+        q, k, v = proj
         return self.q_norm(q).to(v.dtype), self.k_norm(k).to(v.dtype), v, mods
 
     def post_attn(self, x: torch.Tensor, attn_out: torch.Tensor, mods) -> torch.Tensor:
@@ -92,16 +97,17 @@ class JointBlock(nn.Module):
         self.img = Stream(cfg.dim, cfg.heads, cfg.mlp_ratio)
         self.txt = Stream(cfg.dim, cfg.heads, cfg.mlp_ratio, pre_only=last)
 
-    def forward(self, img, txt, c, rope, attn_mask):
-        qi, ki, vi, mi = self.img.pre_attn(img, c)
-        qt, kt, vt, mt = self.txt.pre_attn(txt, c)
+    def forward(self, img, txt, mi, mt, rope, attn_mask):
+        qi, ki, vi, mi = self.img.pre_attn(img, mi)
+        qt, kt, vt, mt = self.txt.pre_attn(txt, mt)
         cos, sin = rope
-        qi, ki = apply_rope(qi, cos, sin), apply_rope(ki, cos, sin)  # RoPE on image tokens only
-        q, k, v = torch.cat([qt, qi], 2), torch.cat([kt, ki], 2), torch.cat([vt, vi], 2)
+        qi, ki = apply_rope(torch.cat([qi, ki]), cos, sin).chunk(2)  # RoPE on image tokens only
+        k, v = torch.cat([kt, ki], 2), torch.cat([vt, vi], 2)
+        Lt = 0 if qt is None else txt.shape[1]
+        q = qi if qt is None else torch.cat([qt, qi], 2)  # last block: image queries only
         o = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
         B, H, L, Dh = o.shape
         o = o.transpose(1, 2).reshape(B, L, H * Dh)
-        Lt = txt.shape[1]
         img = self.img.post_attn(img, o[:, Lt:], mi)
         txt = None if self.txt.pre_only else self.txt.post_attn(txt, o[:, :Lt], mt)
         return img, txt
@@ -132,7 +138,10 @@ class MMDiT(nn.Module):
         self.res_embed = nn.Embedding(cfg.n_res, d)
         self.blocks = nn.ModuleList([JointBlock(cfg, last=(i == cfg.depth - 1)) for i in range(cfg.depth)])
         self.final_norm = nn.LayerNorm(d, elementwise_affine=False, eps=1e-6)
-        self.final_ada = nn.Linear(d, 2 * d)
+        # All adaLN-Zero modulations (img/txt per block + final) from ONE GEMM on silu(c). Mathematically
+        # identical to separate per-block Linears (same input, disjoint output slices); 1 kernel instead of 17.
+        self.mod_sizes = [n * d for blk in self.blocks for n in (blk.img.n_mod, blk.txt.n_mod)] + [2 * d]
+        self.adaLN = nn.Linear(d, sum(self.mod_sizes))
         self.final_out = nn.Linear(d, cfg.patch * cfg.patch * cfg.in_ch)
         self._rope_cache: dict = {}
         self._init()
@@ -146,22 +155,22 @@ class MMDiT(nn.Module):
         nn.init.xavier_uniform_(w.view(w.shape[0], -1))
         nn.init.zeros_(self.patch_embed.bias)
         nn.init.normal_(self.res_embed.weight, std=0.02)
-        for blk in self.blocks:  # adaLN-Zero
-            for s in (blk.img, blk.txt):
-                nn.init.zeros_(s.ada.weight)
-                nn.init.zeros_(s.ada.bias)
-        for m in (self.final_ada, self.final_out):
+        for m in (self.adaLN, self.final_out):  # adaLN-Zero
             nn.init.zeros_(m.weight)
             nn.init.zeros_(m.bias)
 
+    def prepare_rope(self, grids, device):
+        """Precompute RoPE tables for all bucket grids (keeps forward side-effect free for torch.compile)."""
+        for h, w in grids:
+            self._rope_cache[(h, w)] = rope_2d(h, w, self.cfg.dim // self.cfg.heads, self.cfg.rope_base, device)
+
     def _rope(self, h: int, w: int, device):
-        key = (h, w, device)
-        if key not in self._rope_cache:
-            self._rope_cache[key] = rope_2d(h, w, self.cfg.dim // self.cfg.heads, self.cfg.rope_base, device)
-        return self._rope_cache[key]
+        if (h, w) not in self._rope_cache:
+            self.prepare_rope([(h, w)], device)
+        return self._rope_cache[(h, w)]
 
     def forward(self, x, t, txt_tok, txt_mask, pooled, res_idx):
-        """x: [B, C, H, W] noisy latent; t: [B]; txt_tok: [B, 77, 512]; txt_mask: [B, 77] bool;
+        """x: [B, C, H, W] noisy latent; t: [B]; txt_tok: [B, L_txt, 512]; txt_mask: [B, L_txt] bool;
         pooled: [B, 512]; res_idx: [B] long. Returns predicted velocity [B, C, H, W]."""
         B, C, H, W = x.shape
         p = self.cfg.patch
@@ -172,9 +181,12 @@ class MMDiT(nn.Module):
         rope = self._rope(h, w, x.device)
         keep = torch.cat([txt_mask, torch.ones(B, h * w, dtype=torch.bool, device=x.device)], dim=1)
         attn_mask = keep[:, None, None, :]  # mask padded text keys
-        for blk in self.blocks:
-            img, txt = blk(img, txt, c, rope, attn_mask)
-        shift, scale = self.final_ada(F.silu(c)).chunk(2, dim=-1)
+        mods = self.adaLN(F.silu(c)).split(self.mod_sizes, dim=-1)
+        for i, blk in enumerate(self.blocks):
+            mi = mods[2 * i].chunk(blk.img.n_mod, dim=-1)
+            mt = mods[2 * i + 1].chunk(blk.txt.n_mod, dim=-1)
+            img, txt = blk(img, txt, mi, mt, rope, attn_mask)
+        shift, scale = mods[-1].chunk(2, dim=-1)
         out = self.final_out(modulate(self.final_norm(img), shift, scale))  # [B, h*w, p*p*C]
         out = out.view(B, h, w, p, p, C).permute(0, 5, 1, 3, 2, 4).reshape(B, C, H, W)
         return out

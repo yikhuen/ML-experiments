@@ -169,3 +169,19 @@ experiments/dit-flow-02/
 ├── train.py           # §3.2 loop, grad accum, EMA, checkpoints, metrics.json
 └── configs/{smoke,base}.yaml
 ```
+
+## 10. Implementation notes (after H100 smoke runs 1–2)
+
+Changes from the plan above, all verified on H100 (`metrics.json`):
+
+- **Text padding trimmed.** The text stream computes only up to the longest real caption, rounded up to a multiple of 8 (smoke corpus: 77 → 24 tokens). This is exactly equivalent: CLIP is causal, padded keys are masked in every block, and padded outputs are discarded. A startup self-test checks this in fp32 (relative error ~4e-7) and aborts if it fails. The token budget (§2.2) is still computed against the nominal 77 tokens, so batch sizes don't depend on caption length.
+- **Last block's text stream computes K/V only.** Its attention output is discarded, so text queries there were dead compute with a dead `q_norm` parameter. The gradient-flow check caught this.
+- **One fused adaLN GEMM** for all blocks' modulations, plus `torch.compile` with 4 static shapes warmed up before timing starts. Warm-up takes about 200s on the single-CPU worker; it's paid once per job.
+- **Micro-batch = round(budget/seq), not floor.** Flooring gave 512 px only 94% of the token budget.
+- **New fail-closed checks:** at step 20, any trainable parameter with no gradient aborts the run. A recompile counter is logged. A total wall-clock guard stops training cleanly before the worker's hard kill.
+- **New validation views:**
+  - a shared uniform-t grid, which removes the per-resolution timestep-shift confound so resolutions can be compared;
+  - a text-conditioning gap (uncond − cond loss), which checks that the text pathway is actually used.
+- **Single-GPU only.** `WORLD_SIZE > 1` refuses to launch; the FSDP path (§6) is not implemented yet.
+
+Smoke result: balanced sampling over 769 images makes 64 px repeat the pool about 290× in 2.5k steps. The 64 px held-out loss bottoms out near step 1k and then rises; 256/512 are still improving at 2.5k. The conditioning gap turns negative (caption memorization). These are data-size effects, not loop bugs: see §2.2 risk and §8 O2.
