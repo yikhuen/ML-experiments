@@ -48,7 +48,7 @@ DEFAULT_CFG = {
     "layers": [12, 13, 14, 15, 16, 17, 18, 19],
     "top": 19,
     "component": "mlp",        # "mlp" -> mlp.down_proj ; "attn" -> self_attn.o_proj / linear_attn.out_proj
-    "n_cols": None,            # None = dense; int = restrict edit to top-n input columns per layer
+    "n_cols": 64,              # restrict edit to top-64 decision-specific input columns per layer (dev CV plateau 32..128)
     "rounding": "stochastic",  # "stochastic" | "nearest"
     "lam": 4.0,                # preservation weight, in units of #target keys
     "mu": 1e-2,                # ridge, in units of mean(diag(C))
