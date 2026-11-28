@@ -1,7 +1,7 @@
 {
   "run_tag": "smoke4b",
   "returncode": 1,
-  "wall_s": 15.95,
+  "wall_s": 356.11,
   "n_steps_logged": 0,
   "checkpoints": [],
   "latest_checkpoint": null,

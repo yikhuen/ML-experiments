@@ -1,4 +1,20 @@
-"""Step 1: real multi-GPU distributed `verl` binary-reward GRPO on Qwen/Qwen3.5-122B-A10B (8x H100/H200).
+"""Distributed `verl` RL post-training of Qwen/Qwen3.5-122B-A10B on 8x H100, with the
+MiMo-V2.6 groupwise grading algorithms (`--algo grs_gar`, the default) or the Step-1
+binary-GRPO baseline (`--algo binary_grpo`).
+
+MiMo-V2.6 GRS + GAR
+-------------------
+* **GRS** (Groupwise Reward Synthesis) -- `mimo_reward.py` with `MIMO_REWARD_MODE=grs` scores
+  each rollout as `R_i = R_i^test * S_i^sol * S_i^beh`. Failing or reward-hacking trajectories
+  stay hard 0; passing ones are differentiated by craftsmanship and conciseness. The rubric
+  terms come from the read-only `mimo_envs.score_craftsmanship`, so this is numerically the
+  `r_grs` that the read-only `eval_mimo.py` reports as `val_grs_score`.
+* **GAR** (Groupwise Advantage Redistribution) -- `mimo_gar_hook.py` registers a `grs_gar`
+  advantage estimator that takes verl's own GRPO advantages and redistributes them inside each
+  rollout group: hacking trajectories are zeroed, and the passing set `P` is rescaled by
+  `lambda = sum_{j in P} A_j / sum_{j in P} (f_j A_j)`, `A'_i = lambda f_i A_i`, which preserves
+  `sum_P A` exactly. The algorithms live in `mimo_grs_gar.py` and are unit-tested in
+  `test_grs_gar.py`.
 
 What this actually runs
 -----------------------
@@ -112,16 +128,107 @@ def parse_metrics(log_text: str) -> list[dict]:
     return steps
 
 
+# mimo_gar_hook prints one such line per advantage computation, e.g.
+#   [GAR] call=3 groups=12 applied=7 hacks_zeroed=0 passing=31/96 lam_mean=1.0021 ...
+_GAR_RE = re.compile(
+    r"\[GAR\] call=(\d+) groups=(\d+) applied=(\d+) hacks_zeroed=(\d+) passing=(\d+)/(\d+) "
+    r"lam_mean=(\S+) max_sum_drift=(\S+) skips=(.*)$"
+)
+
+
+def parse_gar(log_text: str) -> dict:
+    """Extract proof from the training log that GAR actually ran (and stayed sum-preserving)."""
+    calls, drifts = [], []
+    registered = "registered adv_estimator 'grs_gar'" in log_text
+    inactive = "GAR is NOT active" in log_text
+    for line in log_text.splitlines():
+        m = _GAR_RE.search(line.strip())
+        if not m:
+            continue
+        try:
+            drift = float(m.group(8))
+        except ValueError:
+            drift = float("nan")
+        calls.append(
+            {
+                "call": int(m.group(1)),
+                "groups": int(m.group(2)),
+                "applied": int(m.group(3)),
+                "hacks_zeroed": int(m.group(4)),
+                "passing": int(m.group(5)),
+                "n": int(m.group(6)),
+                "lam_mean": m.group(7),
+                "max_sum_drift": drift,
+                "skips": m.group(9),
+            }
+        )
+        drifts.append(drift)
+    return {
+        "estimator_registered": registered,
+        "fell_back_to_plain_grpo": inactive,
+        "n_gar_calls": len(calls),
+        "groups_redistributed": sum(c["applied"] for c in calls),
+        "hacks_zeroed": sum(c["hacks_zeroed"] for c in calls),
+        # The headline invariant, measured on real rollouts rather than only in unit tests.
+        "max_sum_drift_observed": max(drifts) if drifts else None,
+        "calls": calls[-20:],
+    }
+
+
 # The worker's PATH nvcc is CUDA 12.4, but torch is built for cu130 and FlashInfer's JIT
 # passes `--compress-mode=size` (CUDA >= 12.8 only), so vLLM engine init dies with
 # "nvcc fatal : Unknown option '--compress-mode=size'". torch ships a complete CUDA 13.5
 # toolkit in site-packages; point CUDA_HOME/PATH at it instead.
 CU13 = Path("/usr/local/lib/python3.11/site-packages/nvidia/cu13")
 
+# ...but pointing CUDA_HOME straight at the cu13 wheel is what broke the Step-1 smoke run:
+# FlashInfer's JIT emits `-L$CUDA_HOME/lib64 -L$CUDA_HOME/lib64/stubs`, while the wheel keeps
+# its libraries in `lib/` and ships no `lib64/` at all, so linking died with
+#   /usr/bin/ld: cannot find -lcudart: No such file or directory
+# during vLLM engine init. Build a small shim CUDA_HOME on the persistent volume that has the
+# `lib64/` layout FlashInfer expects (plus a `lib64/stubs/libcuda.so` -> the driver library).
+CUDA_SHIM = PERSIST / "cudahome"
+
+
+def ensure_cuda_home() -> Path | None:
+    """Create/refresh the shim CUDA_HOME and return it (None if cu13 is absent)."""
+    if not (CU13 / "bin" / "nvcc").exists():
+        return None
+    lib64 = CUDA_SHIM / "lib64"
+    stubs = lib64 / "stubs"
+    stubs.mkdir(parents=True, exist_ok=True)
+
+    def link(src: Path, dst: Path) -> None:
+        if dst.is_symlink() or dst.exists():
+            if dst.is_symlink() and os.readlink(dst) == str(src):
+                return
+            dst.unlink()
+        dst.symlink_to(src)
+
+    for sub in ("bin", "include", "nvvm", "cccl"):
+        if (CU13 / sub).exists():
+            link(CU13 / sub, CUDA_SHIM / sub)
+    for so in (CU13 / "lib").iterdir():
+        link(so, lib64 / so.name)
+    # `-lcudart` needs an unversioned soname; the wheel only ships libcudart.so.13.
+    link(CU13 / "lib" / "libcudart.so.13", lib64 / "libcudart.so")
+    for cand in (
+        Path("/usr/lib/x86_64-linux-gnu/libcuda.so"),
+        Path("/usr/lib/x86_64-linux-gnu/libcuda.so.1"),
+    ):
+        if cand.exists():
+            link(cand, stubs / "libcuda.so")
+            break
+    print(f"[train] CUDA_HOME shim ready at {CUDA_SHIM} (lib64 -> {CU13}/lib)")
+    return CUDA_SHIM
+
 # Extra site dir on the persistent volume holding packages the worker image is missing
 # (currently just torchdata). Populated by `--install-deps`.
 PYLIBS = PERSIST / "pylibs"
 MISSING_DEPS = ["torchdata"]
+
+# Ray worker setup hook that registers the GAR advantage estimator (see mimo_gar_hook.py).
+GAR_HOOK = "mimo_gar_hook.setup"
 
 
 def ensure_deps() -> None:
@@ -142,7 +249,7 @@ def ensure_deps() -> None:
             raise SystemExit(f"failed to install {pkg} (rc={rc})")
 
 
-def build_env() -> dict:
+def build_env(a: argparse.Namespace | None = None) -> dict:
     """Environment for the verl subprocess: correct nvcc + JIT caches on the persistent volume."""
     env = dict(os.environ)
     cache = PERSIST / "cache"
@@ -155,6 +262,10 @@ def build_env() -> dict:
             "TOKENIZERS_PARALLELISM": "false",
             "RAY_DEDUP_LOGS": "0",
             "VLLM_USE_FLASHINFER_SAMPLER": "0",
+            # Belt-and-braces for the Step-1 engine-init crash: even with a correct CUDA_HOME,
+            # there is no reason to JIT-build FlashInfer's *multi-node* NVLink allreduce
+            # (trtllm_mnnvl_comm) for a single-node TP=8 job. Keep vLLM on its own allreduce.
+            "VLLM_ALLREDUCE_USE_FLASHINFER": "0",
             "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True",
             "VERL_LOGGING_LEVEL": "INFO",
             "PYTHONUNBUFFERED": "1",
@@ -169,10 +280,19 @@ def build_env() -> dict:
             "PYTHONPATH": os.pathsep.join([str(HERE), str(PYLIBS), env.get("PYTHONPATH", "")]).rstrip(os.pathsep),
         }
     )
-    if (CU13 / "bin" / "nvcc").exists():
-        env["CUDA_HOME"] = str(CU13)
-        env["CUDA_PATH"] = str(CU13)
-        env["PATH"] = str(CU13 / "bin") + os.pathsep + env.get("PATH", "")
+    # ---- GRS / GAR knobs, read by mimo_reward.py and mimo_gar_hook.py -----------------
+    if a is not None:
+        env["MIMO_REWARD_MODE"] = "grs" if a.algo == "grs_gar" else "binary"
+        env["MIMO_GAR_BETA"] = str(a.gar_beta)
+        env["MIMO_GAR_EPS"] = str(a.gar_eps)
+        env["MIMO_GAR_LAM_MAX"] = str(a.gar_lam_max)
+        print(f"[train] algo={a.algo} reward_mode={env['MIMO_REWARD_MODE']} gar_beta={a.gar_beta}")
+
+    cuda_home = ensure_cuda_home()
+    if cuda_home is not None:
+        env["CUDA_HOME"] = str(cuda_home)
+        env["CUDA_PATH"] = str(cuda_home)
+        env["PATH"] = str(cuda_home / "bin") + os.pathsep + env.get("PATH", "")
         # The cu13 wheel pairs a 13.5 nvcc with 13.0 toolkit headers, and FlashInfer's vendored
         # CCCL demands an exact major.minor match, so JIT dies with "CUDA compiler and CUDA
         # toolkit headers are incompatible". 13.5-compiler/13.0-headers is within CUDA's minor
@@ -180,7 +300,7 @@ def build_env() -> dict:
         prepend = "-DCCCL_DISABLE_CTK_COMPATIBILITY_CHECK"
         existing = env.get("NVCC_PREPEND_FLAGS", "")
         env["NVCC_PREPEND_FLAGS"] = f"{existing} {prepend}".strip()
-        print(f"[train] CUDA_HOME -> {CU13}; NVCC_PREPEND_FLAGS={env['NVCC_PREPEND_FLAGS']}")
+        print(f"[train] CUDA_HOME -> {cuda_home}; NVCC_PREPEND_FLAGS={env['NVCC_PREPEND_FLAGS']}")
     else:
         print(f"[train] WARNING: {CU13} not found; FlashInfer JIT may fail against PATH nvcc")
     return env
@@ -188,9 +308,12 @@ def build_env() -> dict:
 
 def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> list[str]:
     targets = "[" + ",".join(a.target_modules.split(",")) + "]"
+    # `grs_gar` is our estimator from mimo_gar_hook: verl's own GRPO advantages followed by
+    # MiMo-V2.6 GAR redistribution. `grpo` reproduces the Step-1 binary baseline.
+    adv_est = "grs_gar" if a.algo == "grs_gar" else "grpo"
     ov = [
-        # ---------------- algorithm: binary-reward GRPO ----------------
-        "algorithm.adv_estimator=grpo",
+        # ---------------- algorithm ----------------
+        f"algorithm.adv_estimator={adv_est}",
         "algorithm.norm_adv_by_std_in_grpo=True",
         "algorithm.use_kl_in_reward=False",  # KL enters via the actor loss, not the reward
         # ---------------- data ----------------
@@ -214,6 +337,12 @@ def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> li
         f"actor_rollout_ref.model.target_modules={targets}",
         "actor_rollout_ref.model.enable_gradient_checkpointing=True",
         f"actor_rollout_ref.model.use_remove_padding={a.use_remove_padding}",
+        # verl defaults the HF attn_implementation to flash_attention_2, but flash_attn is not
+        # installed on this worker, so model init dies with "FlashAttention2 has been toggled
+        # on, but ... doesn't seem to be installed". sdpa is correct and needs no extra package
+        # (and with use_remove_padding=False there is no varlen requirement).
+        # override_config is an empty struct dict in the schema, hence '++'.
+        f"++actor_rollout_ref.model.override_config.attn_implementation={a.attn_impl}",
         # ---------------- actor: FSDP2 ----------------
         "actor_rollout_ref.actor.strategy=fsdp2",
         "actor_rollout_ref.actor.fsdp_config.model_dtype=bf16",
@@ -275,7 +404,7 @@ def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> li
         f"trainer.val_before_train={a.val_before_train}",
         "trainer.logger=[console]",
         "trainer.project_name=verl_mimo_01",
-        "trainer.experiment_name=grpo_binary_qwen35_122b_a10b",
+        f"trainer.experiment_name={a.algo}_qwen35_122b_a10b",
         f"trainer.default_local_dir={ckpt_dir}",
         "trainer.resume_mode=auto",
         "trainer.critic_warmup=0",
@@ -286,6 +415,23 @@ def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> li
         # FSDP + PEFT LoRA + vLLM path (it is what implements ref_in_actor).
         "trainer.use_v1=False",
     ]
+
+    if adv_est == "grs_gar":
+        # verl resolves the advantage estimator inside the TaskRunner Ray *actor*, so the
+        # estimator has to be registered in that process. Ray runs
+        # `runtime_env.worker_process_setup_hook` at startup in every worker process, which is
+        # where mimo_gar_hook.setup() installs the `grs_gar` estimator. PYTHONPATH is pinned
+        # explicitly because runtime_env.env_vars replaces (not extends) the worker env.
+        pythonpath = os.pathsep.join([str(HERE), str(PYLIBS)])
+        ov += [
+            f"++trainer.ray_init.runtime_env.worker_process_setup_hook={GAR_HOOK}",
+            f"++trainer.ray_init.runtime_env.env_vars.PYTHONPATH={pythonpath}",
+            f"++trainer.ray_init.runtime_env.env_vars.MIMO_REWARD_MODE=grs",
+            f"++trainer.ray_init.runtime_env.env_vars.MIMO_GAR_BETA={a.gar_beta}",
+            f"++trainer.ray_init.runtime_env.env_vars.MIMO_GAR_EPS={a.gar_eps}",
+            f"++trainer.ray_init.runtime_env.env_vars.MIMO_GAR_LAM_MAX={a.gar_lam_max}",
+        ]
+
     if a.extra:
         ov.extend(a.extra)
     return ov
@@ -294,6 +440,17 @@ def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> li
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", default=MODEL_ID, help="HF model id (use a small cached Qwen3.5 for pipeline smoke tests)")
+    # Algorithm: Step-1 baseline vs Step-2 MiMo-V2.6 GRS+GAR
+    p.add_argument(
+        "--algo",
+        default="grs_gar",
+        choices=["binary_grpo", "grs_gar"],
+        help="binary_grpo = Step-1 baseline (binary r_test reward, plain GRPO advantages); "
+        "grs_gar = Step-2 MiMo-V2.6 (GRS multiplicative reward + GAR advantage redistribution)",
+    )
+    p.add_argument("--gar-beta", type=float, default=0.5, help="GAR quality-factor spread: f in [1-beta, 1+beta]")
+    p.add_argument("--gar-eps", type=float, default=1e-8, help="GAR: |denominator| below this skips redistribution")
+    p.add_argument("--gar-lam-max", type=float, default=10.0, help="GAR: |lambda| above this skips redistribution")
     # Scale / schedule
     p.add_argument("--total-steps", type=int, default=6, help="trainer.total_training_steps (cumulative across resumes)")
     p.add_argument("--epochs", type=int, default=100)
@@ -325,6 +482,7 @@ def main() -> None:
     )
     p.add_argument("--param-offload", default="False", choices=["True", "False"])
     p.add_argument("--use-remove-padding", default="False", choices=["True", "False"])
+    p.add_argument("--attn-impl", default="sdpa", choices=["sdpa", "eager", "flash_attention_2"])
     p.add_argument("--reward-workers", type=int, default=8)
     # Bookkeeping
     p.add_argument("--save-freq", type=int, default=1)
@@ -360,7 +518,7 @@ def main() -> None:
         raise SystemExit(f"prepare_data.py failed with {rc}")
 
     # ---- 2. environment --------------------------------------------------------
-    env = build_env()
+    env = build_env(a)
 
     # ---- 3. launch verl --------------------------------------------------------
     overrides = build_overrides(a, data_dir, ckpt_dir)
@@ -378,6 +536,7 @@ def main() -> None:
     # ---- 4. metrics ------------------------------------------------------------
     log_text = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else ""
     steps = parse_metrics(log_text)
+    gar_evidence = parse_gar(log_text)
 
     ckpts = sorted(
         (d for d in ckpt_dir.glob("global_step_*") if d.is_dir()),
@@ -390,10 +549,13 @@ def main() -> None:
         "n_steps_logged": len(steps),
         "checkpoints": [d.name for d in ckpts],
         "latest_checkpoint": str(ckpts[-1]) if ckpts else None,
+        "gar": gar_evidence,
         "config": {
             "model": a.model,
-            "adv_estimator": "grpo",
-            "reward": "binary r_test",
+            "algo": a.algo,
+            "adv_estimator": "grs_gar" if a.algo == "grs_gar" else "grpo",
+            "reward": "R_test*S_sol*S_beh (GRS)" if a.algo == "grs_gar" else "binary r_test",
+            "gar_beta": a.gar_beta,
             "lora_rank": a.lora_rank,
             "lora_alpha": a.lora_alpha,
             "target_modules": a.target_modules,
@@ -415,7 +577,9 @@ def main() -> None:
             print(f"[train] could not write {pth}: {e}")
 
     print("\n===== TRAIN SUMMARY =====")
-    print(json.dumps({k: v for k, v in summary.items() if k != "steps"}, indent=2))
+    print(json.dumps({k: v for k, v in summary.items() if k not in ("steps", "gar")}, indent=2))
+    print("\n----- GAR -----")
+    print(json.dumps({k: v for k, v in gar_evidence.items() if k != "calls"}, indent=2))
     for s in steps:
         keys = ("step", "critic/score/mean", "critic/rewards/mean", "actor/kl_loss", "actor/kl", "actor/pg_loss", "actor/grad_norm")
         print({k: s[k] for k in keys if k in s})

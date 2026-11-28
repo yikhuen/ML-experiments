@@ -11,3 +11,6 @@ outputs/
 checkpoints/
 wandb/
 .DS_Store
+
+# generated RL datasets (rebuilt by prepare_data.py on the worker)
+experiments/*/data/
