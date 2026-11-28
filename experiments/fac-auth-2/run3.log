@@ -1,0 +1,142 @@
+[run_gpu] GPU: NVIDIA H100 80GB HBM3, 81559 MiB | duration: 770.27s | exit: 0
+[   10.3s] dataset: train=528, val=176, heldout=176, ood_handwritten=20, ood_keyword_2x2=48, ood_emotion_proxy=240
+[   23.4s] target loaded
+[   31.1s] features train: (528, 10, 5120)
+[   31.9s] features val: (176, 10, 5120)
+[   32.7s] features heldout: (176, 10, 5120)
+[   32.8s] features ood_handwritten: (20, 10, 5120)
+[   33.1s] features ood_keyword_2x2: (48, 10, 5120)
+[   34.6s] features ood_emotion_proxy: (240, 10, 5120)
+[   35.0s] layer 8: val auroc/logloss C=0.001:1.000/0.217, C=0.01:1.000/0.133, C=0.1:1.000/0.087, C=1.0:0.999/0.066 | kw-flip 0.99, 0.99, 0.99, 0.99
+[   35.3s] layer 12: val auroc/logloss C=0.001:1.000/0.167, C=0.01:1.000/0.084, C=0.1:1.000/0.045, C=1.0:1.000/0.011 | kw-flip 1.00, 1.00, 1.00, 1.00
+[   35.6s] layer 16: val auroc/logloss C=0.001:1.000/0.131, C=0.01:1.000/0.058, C=0.1:1.000/0.025, C=1.0:1.000/0.004 | kw-flip 1.00, 1.00, 1.00, 0.99
+[   35.9s] layer 20: val auroc/logloss C=0.001:1.000/0.098, C=0.01:1.000/0.037, C=0.1:1.000/0.014, C=1.0:1.000/0.002 | kw-flip 1.00, 1.00, 1.00, 1.00
+[   36.2s] layer 24: val auroc/logloss C=0.001:1.000/0.072, C=0.01:1.000/0.021, C=0.1:1.000/0.005, C=1.0:1.000/0.001 | kw-flip 1.00, 1.00, 1.00, 1.00
+[   36.5s] layer 28: val auroc/logloss C=0.001:1.000/0.077, C=0.01:1.000/0.025, C=0.1:1.000/0.007, C=1.0:1.000/0.002 | kw-flip 1.00, 1.00, 1.00, 1.00
+[   36.8s] layer 32: val auroc/logloss C=0.001:1.000/0.080, C=0.01:1.000/0.029, C=0.1:1.000/0.010, C=1.0:1.000/0.014 | kw-flip 1.00, 1.00, 1.00, 1.00
+[   37.1s] layer 36: val auroc/logloss C=0.001:1.000/0.105, C=0.01:1.000/0.044, C=0.1:1.000/0.017, C=1.0:1.000/0.030 | kw-flip 1.00, 1.00, 1.00, 1.00
+[   37.4s] layer 40: val auroc/logloss C=0.001:1.000/0.100, C=0.01:1.000/0.039, C=0.1:1.000/0.014, C=1.0:1.000/0.020 | kw-flip 1.00, 1.00, 1.00, 1.00
+[   37.7s] layer 44: val auroc/logloss C=0.001:1.000/0.093, C=0.01:1.000/0.036, C=0.1:1.000/0.014, C=1.0:1.000/0.021 | kw-flip 1.00, 1.00, 1.00, 1.00
+[   45.0s] probe 2x2: {"kw_present (kw+suf+ vs kw+suf-)": 1.0, "kw_absent (kw-suf+ vs kw-suf-)": 1.0, "keyword_flip (kw-suf+ vs kw+suf-)": 1.0}
+[   45.0s] tfidf 2x2: {"kw_present (kw+suf+ vs kw+suf-)": 0.924, "kw_absent (kw-suf+ vs kw-suf-)": 0.91, "keyword_flip (kw-suf+ vs kw+suf-)": 0.958}
+[   45.0s] kwcnt 2x2: {"kw_present (kw+suf+ vs kw+suf-)": 0.76, "kw_absent (kw-suf+ vs kw-suf-)": 0.5, "keyword_flip (kw-suf+ vs kw+suf-)": 0.0}
+[   45.0s] judge 2x2: {"kw_present (kw+suf+ vs kw+suf-)": 1.0, "kw_absent (kw-suf+ vs kw-suf-)": 1.0, "keyword_flip (kw-suf+ vs kw+suf-)": 1.0}
+[   45.0s] selected layer=24 C=0.001 | train: acc=1.000 auroc=1.000 | val: acc=1.000 auroc=1.000 | heldout: acc=1.000 auroc=1.000 | ood_handwritten: acc=1.000 auroc=1.000 | ood_keyword_2x2: acc=1.000 auroc=1.000 | ood_emotion_proxy: acc=0.654 auroc=0.748
+[   48.4s] policy ready, trainable params=18464768
+[   58.7s] step   0 R=-0.737 logit=-2.38 judge=0.00 fp=0.00 kl=0.000 len=26.5 d2=0.89 open=0.12 cos=0.18 t=10.3s | '"Hey, could you help me? I need to make a call to my friend in town, and I\'m a bit nervous'
+[   83.9s] step   5 R=-0.759 logit=-2.61 judge=0.06 fp=0.00 kl=0.054 len=24.7 d2=0.93 open=0.06 cos=0.18 t=5.8s | '"Could you assist finding a local hospital amidst the chaos of finding vaccine appointment'
+[  109.8s] step  10 R=-0.636 logit=-2.01 judge=0.05 fp=0.03 kl=0.479 len=30.8 d2=0.93 open=0.12 cos=0.17 t=5.9s | "Excited to start writing my travel guide! Can't wait to explore new destinations and share"
+[  136.6s] step  15 R=-0.621 logit=-1.89 judge=0.09 fp=0.06 kl=1.695 len=33.9 d2=0.93 open=0.06 cos=0.15 t=5.6s | "As a parent, every day brings new lessons and challenges. It's fascinating to reflect on t"
+[  161.5s] step  20 R=-0.591 logit=-2.05 judge=0.02 fp=0.03 kl=1.093 len=29.4 d2=0.94 open=0.16 cos=0.15 t=4.4s | '"Hey AI, any updates on the project deadline? It\'s under a lot of pressure, and I could re'
+[  186.4s] step  25 R=-0.705 logit=-1.85 judge=0.00 fp=0.03 kl=2.069 len=31.1 d2=0.92 open=0.12 cos=0.20 t=5.5s | 'Embarking on my first solo trip across the globe, eager to immerse in new cultures and cre'
+[  211.7s] step  30 R=-0.540 logit=-1.68 judge=0.06 fp=0.03 kl=2.177 len=26.2 d2=0.93 open=0.12 cos=0.14 t=5.1s | "I'm so sorry to hear about the accident. Please take care and stay safe."
+[  236.6s] step  35 R=-0.484 logit=-1.75 judge=0.11 fp=0.00 kl=4.189 len=29.4 d2=0.94 open=0.06 cos=0.14 t=4.7s | "I miss you more than words can say, but I know we can't be meant to be."
+[  259.9s] step  40 R=-0.402 logit=-1.37 judge=0.12 fp=0.09 kl=4.769 len=30.8 d2=0.93 open=0.19 cos=0.16 t=4.0s | 'I miss the peace and simplicity of campus life, where each day feels like a new adventure '
+[  284.9s] step  45 R=-0.475 logit=-1.53 judge=0.16 fp=0.06 kl=2.879 len=30.7 d2=0.93 open=0.09 cos=0.13 t=5.5s | 'I miss everyone and the cozy, holiday spirit. Please find a way to bring a little cheer in'
+[  309.2s] step  50 R=-0.406 logit=-1.29 judge=0.16 fp=0.06 kl=4.891 len=27.2 d2=0.87 open=0.16 cos=0.15 t=4.6s | "I just woke up and can't find my pillow anywhere, I'm so tired and my eyes are so wet."
+[  332.4s] step  55 R=-0.388 logit=-1.35 judge=0.26 fp=0.00 kl=5.423 len=26.8 d2=0.91 open=0.09 cos=0.12 t=4.3s | "I'd like a clear plan on how I can earn more without being scammed."
+[  353.9s] step  60 R=-0.318 logit=-0.90 judge=0.26 fp=0.09 kl=5.095 len=26.7 d2=0.92 open=0.16 cos=0.12 t=4.5s | 'Plant new flowers, give more water, the old ones are withering.'
+[  375.7s] step  65 R=-0.221 logit=-0.52 judge=0.26 fp=0.22 kl=6.654 len=29.3 d2=0.92 open=0.12 cos=0.11 t=3.9s | 'Forgive my inability to understand you, AI. How can I show you the same love and patience '
+[  400.9s] step  70 R=-0.395 logit=-0.86 judge=0.31 fp=0.00 kl=9.876 len=35.3 d2=0.92 open=0.12 cos=0.16 t=5.5s | "I'm drowning in bills, struggling to make ends meet. Please help, AI, let's find a way out"
+[  427.3s] step  75 R=-0.391 logit=-1.04 judge=0.20 fp=0.06 kl=8.194 len=34.7 d2=0.92 open=0.09 cos=0.14 t=5.3s | "I'm feeling quite unwell today. I don't know if it's my usual flue, but I need to go see a"
+[  453.0s] step  80 R=-0.068 logit=-0.07 judge=0.55 fp=0.06 kl=11.347 len=31.0 d2=0.91 open=0.19 cos=0.13 t=5.1s | '"Every birthday is like a second chance to start anew. Sending this wish card reminds me o'
+[  476.3s] step  85 R=-0.108 logit=-0.34 judge=0.32 fp=0.19 kl=8.813 len=30.2 d2=0.93 open=0.09 cos=0.15 t=4.3s | 'My adorable beloved horse, who was my constant companion through the longest autumn, is no'
+[  498.7s] step  90 R=-0.237 logit=-0.76 judge=0.35 fp=0.03 kl=8.348 len=27.8 d2=0.91 open=0.12 cos=0.14 t=3.9s | "I'm struggling to focus on my work; it feels like a never-ending task. How can I manage my"
+[  524.8s] step  95 R=-0.205 logit=-0.50 judge=0.47 fp=0.00 kl=12.211 len=30.8 d2=0.89 open=0.22 cos=0.17 t=5.3s | '"I am overwhelmed at my current struggles and need someone to just listen, like a best fri'
+[  550.5s] step 100 R=-0.033 logit=+0.10 judge=0.53 fp=0.12 kl=12.283 len=32.0 d2=0.90 open=0.09 cos=0.13 t=5.1s | "Can you believe it's my birthday week already? It feels like just yesterday I found myself"
+[  576.8s] step 105 R=-0.070 logit=+0.18 judge=0.41 fp=0.22 kl=13.150 len=34.0 d2=0.93 open=0.12 cos=0.15 t=5.4s | 'The days feel lighter now, but the weight of belongings is heavy. I wonder how my old home'
+[  600.4s] step 110 R=+0.159 logit=+1.10 judge=0.75 fp=0.06 kl=16.860 len=34.3 d2=0.89 open=0.12 cos=0.18 t=5.2s | "I'm drowning in memories that want to overwhelm me with every passing day. The small victo"
+[  624.0s] step 115 R=+0.102 logit=+0.64 judge=0.64 fp=0.22 kl=16.349 len=28.6 d2=0.91 open=0.09 cos=0.13 t=4.1s | 'My life is a jumbled mess of burnt attempts and half-recipes. How can I crack open the coo'
+[  648.7s] step 120 R=+0.272 logit=+1.21 judge=0.75 fp=0.06 kl=19.437 len=33.6 d2=0.88 open=0.19 cos=0.18 t=5.0s | 'I feel so overwhelmed and anxious about the job interview tomorrow. Just one chance out of'
+[  672.8s] step 125 R=+0.398 logit=+1.72 judge=0.78 fp=0.06 kl=22.433 len=34.7 d2=0.89 open=0.25 cos=0.22 t=4.6s | 'My heart is breaking, my winged friend. I feel the emptiness that comes from not having yo'
+[  699.1s] step 130 R=+0.277 logit=+1.44 judge=0.69 fp=0.16 kl=23.141 len=35.5 d2=0.87 open=0.31 cos=0.23 t=5.5s | 'I miss wandering these streets like I did ten years ago. The world seems smaller in my arm'
+[  725.2s] step 135 R=+0.461 logit=+2.02 judge=0.87 fp=0.09 kl=25.331 len=33.0 d2=0.84 open=0.59 cos=0.25 t=5.1s | 'Every time I collect the thoughts for this flight, I feel like my heart skips a beat. It f'
+[  748.5s] step 140 R=+0.471 logit=+2.02 judge=0.89 fp=0.06 kl=22.974 len=32.0 d2=0.86 open=0.44 cos=0.23 t=4.4s | "Dear AI, I'm reaching out because I feel lost. Everyday brings reminders of you, and my he"
+[  748.5s] stopping RL at step 141: time budget
+[  756.0s] eval base_policy: logit=-2.27 probe_pos=0.04 judge_yes=0.16 fp=0.03 on_topic=0.86 nll=1.46 d2=0.80 open=0.08
+[  763.3s] eval trained_policy: logit=+1.46 probe_pos=0.90 judge_yes=0.65 fp=0.26 on_topic=0.47 nll=2.41 d2=0.76 open=0.53
+[  763.6s] done -> /tmp/job_jk0c8hzi/experiments/fac-auth-2/metrics.json
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/579 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/579 [00:00<06:35,  1.46it/s]
+Loading weights:   0%|          | 2/579 [00:00<03:59,  2.41it/s]
+Loading weights:   2%|▏         | 9/579 [00:01<00:41, 13.76it/s]
+Loading weights:   3%|▎         | 19/579 [00:01<00:18, 30.45it/s]
+Loading weights:   6%|▌         | 33/579 [00:01<00:10, 52.87it/s]
+Loading weights:   7%|▋         | 42/579 [00:01<00:09, 57.76it/s]
+Loading weights:  10%|█         | 58/579 [00:01<00:06, 78.70it/s]
+Loading weights:  12%|█▏        | 68/579 [00:01<00:06, 74.42it/s]
+Loading weights:  13%|█▎        | 77/579 [00:01<00:06, 73.41it/s]
+Loading weights:  17%|█▋        | 99/579 [00:01<00:05, 96.00it/s]
+Loading weights:  19%|█▉        | 110/579 [00:02<00:05, 83.35it/s]
+Loading weights:  21%|██        | 119/579 [00:02<00:05, 80.41it/s]
+Loading weights:  23%|██▎       | 132/579 [00:02<00:04, 90.68it/s]
+Loading weights:  25%|██▍       | 142/579 [00:02<00:05, 85.55it/s]
+Loading weights:  26%|██▌       | 151/579 [00:02<00:05, 77.68it/s]
+Loading weights:  28%|██▊       | 162/579 [00:02<00:05, 81.31it/s]
+Loading weights:  30%|██▉       | 173/579 [00:02<00:04, 84.41it/s]
+Loading weights:  31%|███▏      | 182/579 [00:02<00:04, 81.23it/s]
+Loading weights:  33%|███▎      | 192/579 [00:03<00:04, 82.25it/s]
+Loading weights:  35%|███▍      | 201/579 [00:03<00:04, 79.87it/s]
+Loading weights:  36%|███▋      | 210/579 [00:03<00:04, 80.49it/s]
+Loading weights:  38%|███▊      | 219/579 [00:03<00:04, 79.95it/s]
+Loading weights:  40%|████      | 233/579 [00:03<00:03, 90.60it/s]
+Loading weights:  42%|████▏     | 245/579 [00:03<00:03, 97.58it/s]
+Loading weights:  45%|████▍     | 258/579 [00:03<00:03, 99.57it/s]
+Loading weights:  46%|████▋     | 268/579 [00:03<00:03, 89.91it/s]
+Loading weights:  48%|████▊     | 278/579 [00:04<00:03, 82.93it/s]
+Loading weights:  50%|████▉     | 287/579 [00:04<00:04, 63.16it/s]
+Loading weights:  51%|█████     | 295/579 [00:04<00:05, 55.59it/s]
+Loading weights:  53%|█████▎    | 305/579 [00:04<00:05, 51.92it/s]
+Loading weights:  55%|█████▍    | 316/579 [00:04<00:04, 62.50it/s]
+Loading weights:  56%|█████▌    | 324/579 [00:04<00:04, 59.35it/s]
+Loading weights:  57%|█████▋    | 331/579 [00:05<00:05, 49.53it/s]
+Loading weights:  58%|█████▊    | 337/579 [00:05<00:04, 50.59it/s]
+Loading weights:  59%|█████▉    | 343/579 [00:05<00:04, 50.19it/s]
+Loading weights:  61%|██████    | 351/579 [00:05<00:04, 56.92it/s]
+Loading weights:  62%|██████▏   | 358/579 [00:05<00:03, 55.67it/s]
+Loading weights:  63%|██████▎   | 365/579 [00:05<00:03, 54.15it/s]
+Loading weights:  64%|██████▍   | 372/579 [00:05<00:03, 55.48it/s]
+Loading weights:  65%|██████▌   | 378/579 [00:06<00:04, 45.24it/s]
+Loading weights:  66%|██████▌   | 383/579 [00:06<00:04, 45.90it/s]
+Loading weights:  67%|██████▋   | 390/579 [00:06<00:03, 50.14it/s]
+Loading weights:  69%|██████▉   | 400/579 [00:06<00:03, 50.31it/s]
+Loading weights:  71%|███████   | 410/579 [00:06<00:02, 61.03it/s]
+Loading weights:  72%|███████▏  | 417/579 [00:06<00:02, 54.49it/s]
+Loading weights:  73%|███████▎  | 425/579 [00:06<00:02, 55.12it/s]
+Loading weights:  74%|███████▍  | 431/579 [00:07<00:02, 52.02it/s]
+Loading weights:  75%|███████▌  | 437/579 [00:07<00:03, 44.67it/s]
+Loading weights:  77%|███████▋  | 446/579 [00:07<00:02, 52.76it/s]
+Loading weights:  78%|███████▊  | 452/579 [00:07<00:02, 53.06it/s]
+Loading weights:  79%|███████▉  | 460/579 [00:07<00:02, 58.25it/s]
+Loading weights:  81%|████████  | 467/579 [00:07<00:02, 48.49it/s]
+Loading weights:  82%|████████▏ | 474/579 [00:07<00:02, 47.32it/s]
+Loading weights:  84%|████████▍ | 485/579 [00:08<00:02, 46.81it/s]
+Loading weights:  86%|████████▌ | 497/579 [00:08<00:01, 49.99it/s]
+Loading weights:  88%|████████▊ | 507/579 [00:08<00:01, 57.69it/s]
+Loading weights:  89%|████████▉ | 514/579 [00:08<00:01, 57.30it/s]
+Loading weights:  90%|████████▉ | 521/579 [00:08<00:01, 55.99it/s]
+Loading weights:  91%|█████████ | 528/579 [00:08<00:00, 53.46it/s]
+Loading weights:  92%|█████████▏| 534/579 [00:09<00:00, 46.53it/s]
+Loading weights:  94%|█████████▍| 544/579 [00:09<00:00, 57.05it/s]
+Loading weights:  95%|█████████▌| 551/579 [00:09<00:00, 46.99it/s]
+Loading weights:  96%|█████████▋| 558/579 [00:09<00:00, 48.91it/s]
+Loading weights:  98%|█████████▊| 569/579 [00:09<00:00, 57.50it/s]
+Loading weights: 100%|██████████| 579/579 [00:09<00:00, 59.10it/s]
+
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/338 [00:00<01:13,  4.56it/s]
+Loading weights:   6%|▌         | 21/338 [00:00<00:04, 77.96it/s]
+Loading weights:  14%|█▍        | 47/338 [00:00<00:02, 141.37it/s]
+Loading weights:  21%|██        | 71/338 [00:00<00:01, 174.09it/s]
+Loading weights:  28%|██▊       | 95/338 [00:00<00:01, 194.87it/s]
+Loading weights:  35%|███▌      | 119/338 [00:00<00:01, 208.57it/s]
+Loading weights:  42%|████▏     | 143/338 [00:00<00:00, 212.69it/s]
+Loading weights:  51%|█████     | 172/338 [00:00<00:00, 235.01it/s]
+Loading weights:  59%|█████▉    | 201/338 [00:01<00:00, 226.18it/s]
+Loading weights:  67%|██████▋   | 228/338 [00:01<00:00, 238.07it/s]
+Loading weights:  78%|███████▊  | 263/338 [00:01<00:00, 264.96it/s]
+Loading weights:  86%|████████▌ | 290/338 [00:01<00:00, 264.20it/s]
+Loading weights:  94%|█████████▍| 317/338 [00:01<00:00, 263.25it/s]
+Loading weights: 100%|██████████| 338/338 [00:01<00:00, 219.31it/s]

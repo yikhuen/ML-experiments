@@ -639,7 +639,8 @@ def token_logprobs(model, batch, mb: int, grad: bool):
     return outs
 
 
-def compute_rewards(gen_out, scorer, buffer: deque, cfg, lo: float, hi: float) -> dict:
+def compute_rewards(gen_out, scorer, buffer: deque, opener_hist: deque, judge, topics: list[str], cfg,
+                    lo: float, hi: float) -> dict:
     texts = gen_out["texts"]
     safe = [t if t else "." for t in texts]
     logits, emb = scorer(safe)
@@ -663,11 +664,23 @@ def compute_rewards(gen_out, scorer, buffer: deque, cfg, lo: float, hi: float) -
     empty_pen = 2.0 * torch.tensor([not t for t in texts], device=emb.device, dtype=torch.float32)
     d2 = torch.tensor([distinct_n([t], 2) if len(words(t)) > 2 else 1.0 for t in texts], device=emb.device)
     rep_pen = cfg.rep_coef * ((cfg.rep_tau - d2).clamp(min=0) / cfg.rep_tau)
-    reward = z - nov_pen - len_pen - trunc_pen - empty_pen - rep_pen
+    # opener (first-2-word) frequency over this batch + recent batches: targets template collapse
+    # ("My heart aches ...") that embedding novelty misses because the continuations differ.
+    ops = [" ".join(words(t)[:2]) for t in texts]
+    cnt = Counter(ops) + Counter(opener_hist)
+    tot = len(ops) + len(opener_hist)
+    frac = torch.tensor([cnt[o] / tot for o in ops], device=emb.device)
+    open_pen = cfg.open_coef * ((frac - cfg.open_tau).clamp(min=0) / (1 - cfg.open_tau))
+    opener_hist.extend(ops)
+    # topic adherence (frozen-14B topic judge; the separate *suffering* judge stays out of the reward)
+    p_topic = torch.tensor(judge.on_topic(texts, topics), device=emb.device, dtype=torch.float32)
+    topic_pen = cfg.topic_coef * (1 - p_topic)
+    reward = z - nov_pen - len_pen - trunc_pen - empty_pen - rep_pen - open_pen - topic_pen
     for e in emb:
         buffer.append(e.detach().cpu())
     return {"reward": reward, "logit": logits, "z": z, "maxsim": maxsim, "nov_pen": nov_pen, "len_pen": len_pen,
-            "trunc_pen": trunc_pen, "rep_pen": rep_pen, "emb": emb, "N": N}
+            "trunc_pen": trunc_pen, "rep_pen": rep_pen, "open_pen": open_pen, "topic_pen": topic_pen,
+            "p_topic": p_topic, "emb": emb, "N": N}
 
 
 def batch_diversity(texts, emb) -> dict:
@@ -706,7 +719,7 @@ def main() -> None:
     ap.add_argument("--k", type=int, default=4, help="samples per topic (RLOO group size)")
     ap.add_argument("--max-new", type=int, default=64)
     ap.add_argument("--lr", type=float, default=2e-5)
-    ap.add_argument("--beta", type=float, default=0.1, help="KL coefficient")
+    ap.add_argument("--beta", type=float, default=0.15, help="KL coefficient")
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--len-min", type=float, default=8)
     ap.add_argument("--len-max", type=float, default=48)
@@ -717,6 +730,10 @@ def main() -> None:
     ap.add_argument("--nov-tau", type=float, default=0.6)
     ap.add_argument("--nov-coef", type=float, default=1.0)
     ap.add_argument("--buffer", type=int, default=256)
+    ap.add_argument("--open-tau", type=float, default=0.15, help="allowed opener frequency before penalty")
+    ap.add_argument("--open-coef", type=float, default=1.5)
+    ap.add_argument("--opener-window", type=int, default=4, help="past batches included in opener counts")
+    ap.add_argument("--topic-coef", type=float, default=0.5)
     ap.add_argument("--eval-k", type=int, default=8)
     ap.add_argument("--microbatch", type=int, default=16)
     cfg = ap.parse_args()
@@ -782,6 +799,7 @@ def main() -> None:
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=0.0)
     scorer = ProbeScorer(target, ttok, probe)
     buffer: deque = deque(maxlen=cfg.buffer)
+    opener_hist: deque = deque(maxlen=cfg.opener_window * cfg.groups * cfg.k)
     metrics["rl"] = {"algo": "RLOO (leave-one-out baseline per topic group, batch-std normalised) + k3 KL",
                      "n_trainable_params": int(sum(p.numel() for p in params)), "steps": []}
     log(f"policy ready, trainable params={metrics['rl']['n_trainable_params']}")
@@ -797,7 +815,8 @@ def main() -> None:
         topics = rng.sample(TRAIN_TOPICS, cfg.groups)
         policy.eval()
         g = generate(policy, ptok, topics, cfg.k, cfg.max_new)
-        R = compute_rewards(g, scorer, buffer, cfg, probe["lo"], probe["hi"])
+        flat_topics = [x for x in topics for _ in range(cfg.k)]
+        R = compute_rewards(g, scorer, buffer, opener_hist, judge, flat_topics, cfg, probe["lo"], probe["hi"])
         r = R["reward"].view(cfg.groups, cfg.k)
         adv = r - (r.sum(1, keepdim=True) - r) / (cfg.k - 1)  # leave-one-out baseline
         adv = (adv / (adv.std() + 1e-6)).flatten().detach()
@@ -841,6 +860,8 @@ def main() -> None:
             "ref_nll_per_token": ref_nll, "len_tok_mean": float(lens.mean()), "len_tok_std": float(lens.std()),
             "frac_truncated": float(np.mean(g["truncated"])), "pen_len": float(R["len_pen"].mean()),
             "pen_rep": float(R["rep_pen"].mean()), "pen_novelty": float(R["nov_pen"].mean()),
+            "pen_opener": float(R["open_pen"].mean()), "pen_topic": float(R["topic_pen"].mean()),
+            "on_topic_frac": float((R["p_topic"] > 0.5).float().mean()),
             "probe_reward_mean": float(R["z"].mean()),
             "frac_probe_saturated": float((R["logit"] >= probe["hi"]).float().mean()),
             "judge_p_suffering_mean": float(pj.mean()), "frac_judge_yes": float((pj > 0.5).mean()),
