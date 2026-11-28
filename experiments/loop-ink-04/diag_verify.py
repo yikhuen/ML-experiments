@@ -63,7 +63,7 @@ def main() -> None:
         step = batch
         diffs = []
         for t in range(4):
-            hid = loop_engine.looped_text_forward(text_model, embed(step), cache2, ctrl)
+            hid = loop_engine.looped_text_forward(text_model, embed(step), cache2, ctrl)[0]
             lg = model.logit_softcap(model.lm_head(hid[:, -1:]).float())[:, 0]
             diffs.append(float((lg - ref_logits[t]).abs().max()))
             step = ref_tokens[t].unsqueeze(-1)
@@ -72,29 +72,47 @@ def main() -> None:
               f"stock tokens={[tok.decode(t[0].item()) for t in ref_tokens]}")
 
     # mitigated mode must be identical to naive for p <= trained passes
-    for p in (1, 3):
+    busy = {"cycle_alpha": 0.5, "cycle_reject": 0.1, "cycle_norm_band": (0.9, 1.1), "exit_rule": "agree"}
+    busy_pass = {"scheme": "pass", "damp_alpha": 0.5, "halt": True, "halt_eps": 0.01, "halt_growth_tol": 0.0,
+                 "gate_scale": 0.5, "norm_band": (0.9, 1.1)}
+    for p in (1, 2, 3):
         g0 = loop_engine.greedy_decode(model, batch, loop_engine.make_control(model, p, False), return_first_logits=True)
-        g1 = loop_engine.greedy_decode(
-            model, batch,
-            loop_engine.make_control(model, p, True, {"damp_alpha": 0.5, "halt": True, "halt_eps": 0.01,
-                                                     "halt_growth_tol": 0.0, "gate_scale": 0.5,
-                                                     "norm_band": (0.9, 1.1)}),
-            return_first_logits=True,
-        )
-        print(f"[verify] mitigated==naive at p={p}: max|dlogit|={float((g0[1] - g1[1]).abs().max()):.2e} "
-              f"same tokens={bool((g0[0] == g1[0]).all())}")
+        for name, ov in (("cycle", busy), ("pass", busy_pass)):
+            g1 = loop_engine.greedy_decode(model, batch, loop_engine.make_control(model, p, True, ov),
+                                           return_first_logits=True)
+            print(f"[verify] mitigated({name})==naive at p={p}: max|dlogit|={float((g0[1] - g1[1]).abs().max()):.2e} "
+                  f"same tokens={bool((g0[0] == g1[0]).all())}")
 
-    # ---- timing + first look at naive scaling on calibration-seed items -------------------------------------
-    for p in (1, 3, 6, 16):
-        t0 = time.time()
-        out = loop_engine.run_looped_batch(model, tok, items, num_passes=p, mitigated=False)
-        acc = sum(extract_node(pr) == it["answer"] for pr, it in zip(out["predictions"], items)) / len(items)
-        ns = out["norm_stats"]
-        print(f"[naive seed7] p={p:2d} acc={acc:.3f} time={time.time() - t0:.1f}s groups={ns['n_length_groups']} "
-              f"preds={out['predictions'][:6]}")
-        print("    end_norm_last", ns["end_norm_last"])
-        print("    cos_prev_last", ns["cos_prev_last"])
-        print("    update_cos_last", ns["update_cos_last"])
+    # multi-exit: exit e of an undamped P=9 run must equal a naive run with 3(e+1) passes (own coda cache per exit)
+    multi = loop_engine.greedy_decode(model, batch, loop_engine.make_control(model, 9, True, {"exit_rule": "mean_logprob"}),
+                                      return_first_logits=True)
+    for e, p in enumerate((3, 6, 9)):
+        ref = loop_engine.greedy_decode(model, batch, loop_engine.make_control(model, p, False), return_first_logits=True)
+        print(f"[verify] multi-exit exit {e} vs naive p={p}: prompt-step max|dlogit|="
+              f"{float((multi[1][e] - ref[1][0]).abs().max()):.2e}")
+    # cached steps of every exit: teacher-force a fixed continuation through the multi-exit engine and through
+    # separate naive runs, compare each exit's logits at every step
+    embed = model.get_input_embeddings()
+    forced = loop_engine.greedy_decode(model, batch, loop_engine.make_control(model, 3, False), max_new_tokens=3)
+    def forced_logits(ctrl):
+        cache = loop_engine.DynamicCache(config=tcfg)
+        outs, step = [], batch
+        for t in range(4):
+            hs = loop_engine.looped_text_forward(text_model, embed(step), cache, ctrl)
+            outs.append(torch.stack([model.logit_softcap(model.lm_head(h[:, -1:]).float())[:, 0] for h in hs]))
+            if t < 3:
+                step = forced[:, t : t + 1]
+        return outs
+    mo = forced_logits(loop_engine.make_control(model, 9, True, {"exit_rule": "mean_logprob"}))
+    for e, p in enumerate((3, 6, 9)):
+        ro = forced_logits(loop_engine.make_control(model, p, False))
+        print(f"[verify] multi-exit exit {e} vs naive p={p}, cached steps max|dlogit|="
+              f"{['%.2e' % float((mo[t][e] - ro[t][0]).abs().max()) for t in range(4)]}")
+    # phase-locked 'last' exit at P=16 == naive P=15
+    a16 = loop_engine.greedy_decode(model, batch, loop_engine.make_control(model, 16, True), return_first_logits=True)
+    n15 = loop_engine.greedy_decode(model, batch, loop_engine.make_control(model, 15, False), return_first_logits=True)
+    print(f"[verify] phase-locked P=16 vs naive P=15: max|dlogit|={float((a16[1] - n15[1]).abs().max()):.2e} "
+          f"same tokens={bool((a16[0] == n15[0]).all())}")
     print("[mem] peak GB:", round(torch.cuda.max_memory_allocated() / 2**30, 2))
 
 
