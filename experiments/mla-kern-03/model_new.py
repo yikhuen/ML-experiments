@@ -78,6 +78,7 @@ if _HAS_TRITON:
         ckv_s,
         kpe_s,
         cos_s,
+        n_rows,
         seqlen,
         eps,
         R_Q: tl.constexpr,
@@ -86,39 +87,55 @@ if _HAS_TRITON:
         OFF_PE: tl.constexpr,
         BLOCK_Q: tl.constexpr,
         BLOCK_KV: tl.constexpr,
+        BLOCK_ROWS: tl.constexpr,
         D_HALF: tl.constexpr,
+        EVEN_ROWS: tl.constexpr,
     ):
-        row = tl.program_id(0)
-        ab_row = AB + row * ab_s
+        # A tile of rows per program: a single 512-wide row per program leaves
+        # this bandwidth-bound kernel launch/reduction limited at ~1 TB/s.
+        rows = tl.program_id(0) * BLOCK_ROWS + tl.arange(0, BLOCK_ROWS)
+        if EVEN_ROWS:
+            rmask = tl.full([BLOCK_ROWS], 1, tl.int1)
+        else:
+            rmask = rows < n_rows
+        ab_row = AB + rows[:, None] * ab_s
 
         # ---- q-side RMSNorm -------------------------------------------------
         oq = tl.arange(0, BLOCK_Q)
-        mq = oq < R_Q
-        xq = tl.load(ab_row + oq, mask=mq, other=0.0).to(tl.float32)
-        wq = tl.load(WQ + oq, mask=mq, other=0.0).to(tl.float32)
-        rq = tl.rsqrt(tl.sum(xq * xq) / R_Q + eps)
-        tl.store(QN + row * qn_s + oq, (xq * rq * wq).to(tl.bfloat16), mask=mq)
+        mq = rmask[:, None] & (oq < R_Q)[None, :]
+        xq = tl.load(ab_row + oq[None, :], mask=mq, other=0.0).to(tl.float32)
+        wq = tl.load(WQ + oq, mask=oq < R_Q, other=0.0).to(tl.float32)
+        rq = tl.rsqrt(tl.sum(xq * xq, 1) / R_Q + eps)
+        tl.store(
+            QN + rows[:, None] * qn_s + oq[None, :],
+            (xq * rq[:, None] * wq[None, :]).to(tl.bfloat16),
+            mask=mq,
+        )
 
         # ---- kv-side RMSNorm ------------------------------------------------
         ok = tl.arange(0, BLOCK_KV)
-        mk = ok < R_KV
-        xk = tl.load(ab_row + OFF_KV + ok, mask=mk, other=0.0).to(tl.float32)
-        wk = tl.load(WKV + ok, mask=mk, other=0.0).to(tl.float32)
-        rk = tl.rsqrt(tl.sum(xk * xk) / R_KV + eps)
-        tl.store(CKV + row * ckv_s + ok, (xk * rk * wk).to(tl.bfloat16), mask=mk)
+        mk = rmask[:, None] & (ok < R_KV)[None, :]
+        xk = tl.load(ab_row + (OFF_KV + ok)[None, :], mask=mk, other=0.0).to(tl.float32)
+        wk = tl.load(WKV + ok, mask=ok < R_KV, other=0.0).to(tl.float32)
+        rk = tl.rsqrt(tl.sum(xk * xk, 1) / R_KV + eps)
+        tl.store(
+            CKV + rows[:, None] * ckv_s + ok[None, :],
+            (xk * rk[:, None] * wk[None, :]).to(tl.bfloat16),
+            mask=mk,
+        )
 
         # ---- decoupled RoPE on the shared k_pe ------------------------------
         oh = tl.arange(0, D_HALF)
-        pos = row % seqlen
+        pos = rows % seqlen
         pe = ab_row + OFF_PE
-        x1 = tl.load(pe + 2 * oh).to(tl.float32)
-        x2 = tl.load(pe + 2 * oh + 1).to(tl.float32)
-        c = tl.load(COS + pos * cos_s + oh).to(tl.float32)
-        s = tl.load(SIN + pos * cos_s + oh).to(tl.float32)
+        x1 = tl.load(pe + (2 * oh)[None, :], mask=rmask[:, None], other=0.0).to(tl.float32)
+        x2 = tl.load(pe + (2 * oh + 1)[None, :], mask=rmask[:, None], other=0.0).to(tl.float32)
+        c = tl.load(COS + pos[:, None] * cos_s + oh[None, :], mask=rmask[:, None], other=0.0).to(tl.float32)
+        s = tl.load(SIN + pos[:, None] * cos_s + oh[None, :], mask=rmask[:, None], other=0.0).to(tl.float32)
         o1, o2 = _rope_pair(x1, x2, c, s)
-        kp = KPE + row * kpe_s
-        tl.store(kp + oh, o1)
-        tl.store(kp + D_HALF + oh, o2)
+        kp = KPE + rows[:, None] * kpe_s
+        tl.store(kp + oh[None, :], o1, mask=rmask[:, None])
+        tl.store(kp + (D_HALF + oh)[None, :], o2, mask=rmask[:, None])
 
     @triton.jit
     def _attn_inner(
@@ -126,8 +143,7 @@ if _HAS_TRITON:
         l_i,
         m_i,
         qn,
-        q1,
-        q2,
+        q_pe,
         KVP,
         KPP,
         kv_s,
@@ -135,7 +151,7 @@ if _HAS_TRITON:
         offs_m,
         offs_n0,
         offs_dn,
-        offs_dh,
+        offs_dr,
         offs_dv,
         qk_scale,
         lo,
@@ -147,8 +163,12 @@ if _HAS_TRITON:
         D_NOPE: tl.constexpr,
         D_HALF: tl.constexpr,
         D_V: tl.constexpr,
+        WARP_SPEC: tl.constexpr,
     ):
-        for start_n in range(lo, hi, BLOCK_N):
+        # Hopper warp specialization splits the loop into producer (TMA/cp.async)
+        # and consumer (wgmma + softmax) warp groups, which is what lets the
+        # MMA pipeline stay fed at only 1 CTA/SM.
+        for start_n in tl.range(lo, hi, BLOCK_N, warp_specialize=WARP_SPEC):
             start_n = tl.multiple_of(start_n, BLOCK_N)
             offs_n = start_n + offs_n0
 
@@ -157,8 +177,7 @@ if _HAS_TRITON:
             # already in the layout tl.dot wants for operand B.
             if EVEN_N:
                 kn = tl.load(KVP + offs_dn[:, None] + offs_n[None, :] * kv_s)
-                kp1 = tl.load(KPP + offs_dh[:, None] + offs_n[None, :] * kpe_s)
-                kp2 = tl.load(KPP + (D_HALF + offs_dh)[:, None] + offs_n[None, :] * kpe_s)
+                kp = tl.load(KPP + offs_dr[:, None] + offs_n[None, :] * kpe_s)
             else:
                 nm = offs_n < seqlen
                 kn = tl.load(
@@ -166,22 +185,16 @@ if _HAS_TRITON:
                     mask=nm[None, :],
                     other=0.0,
                 )
-                kp1 = tl.load(
-                    KPP + offs_dh[:, None] + offs_n[None, :] * kpe_s,
-                    mask=nm[None, :],
-                    other=0.0,
-                )
-                kp2 = tl.load(
-                    KPP + (D_HALF + offs_dh)[:, None] + offs_n[None, :] * kpe_s,
+                kp = tl.load(
+                    KPP + offs_dr[:, None] + offs_n[None, :] * kpe_s,
                     mask=nm[None, :],
                     other=0.0,
                 )
 
-            # d_qk = 192 as 128 (nope) + 32 + 32 (de-interleaved rope halves),
-            # all accumulated into a single fp32 score tile.
+            # d_qk = 192 as one 128-wide (nope) and one 64-wide (rope) dot,
+            # both accumulated into a single fp32 score tile.
             qk = tl.dot(qn, kn)
-            qk = tl.dot(q1, kp1, qk)
-            qk = tl.dot(q2, kp2, qk)
+            qk = tl.dot(q_pe, kp, qk)
             qk = qk * qk_scale
 
             if MASKED:
@@ -239,6 +252,7 @@ if _HAS_TRITON:
         BLOCK_N: tl.constexpr,
         EVEN_M: tl.constexpr,
         EVEN_N: tl.constexpr,
+        WARP_SPEC: tl.constexpr,
     ):
         start_m = tl.program_id(0)
         bh = tl.program_id(1)
@@ -248,25 +262,44 @@ if _HAS_TRITON:
         offs_m = start_m * BLOCK_M + tl.arange(0, BLOCK_M)
         offs_n0 = tl.arange(0, BLOCK_N)
         offs_dn = tl.arange(0, D_NOPE)
-        offs_dh = tl.arange(0, D_HALF)
+        offs_dr = tl.arange(0, 2 * D_HALF)
         offs_dv = tl.arange(0, D_V)
 
         # ---- load q and fold the query RoPE into the prologue ---------------
+        # The rope half arrives from the GEMM interleaved as [x1_0, x2_0, ...].
+        # k_pe is stored half-split ([even | odd] rotated halves), so q_pe must
+        # match; the de-interleave is pure index arithmetic, so one gather load
+        # materializes the half-split tile and a second one materializes the
+        # half-swapped tile. That turns the rotation into
+        #     q_pe = x * cos_dup + swap(x) * (sin_dup * sign)
+        # over a full 64-wide tile -> a single tensor-core dot per K block
+        # instead of two 32-wide ones. q is loaded once per program, so the
+        # strided gather costs nothing in the steady state.
+        in_lo = offs_dr < D_HALF
+        half = tl.where(in_lo, offs_dr, offs_dr - D_HALF)
+        off_r = D_NOPE + tl.where(in_lo, 2 * half, 2 * half + 1)
+        off_s = D_NOPE + tl.where(in_lo, 2 * half + 1, 2 * half)
+        sgn = tl.where(in_lo, -1.0, 1.0)
+
         qp = Q + b * q_b + h * q_h + offs_m[:, None] * q_s
+        cp = offs_m[:, None] * cos_s + half[None, :]
         if EVEN_M:
             qn = tl.load(qp + offs_dn[None, :])
-            x1 = tl.load(qp + (D_NOPE + 2 * offs_dh)[None, :]).to(tl.float32)
-            x2 = tl.load(qp + (D_NOPE + 2 * offs_dh + 1)[None, :]).to(tl.float32)
-            c = tl.load(COS + offs_m[:, None] * cos_s + offs_dh[None, :]).to(tl.float32)
-            s = tl.load(SIN + offs_m[:, None] * cos_s + offs_dh[None, :]).to(tl.float32)
+            xr = tl.load(qp + off_r[None, :]).to(tl.float32)
+            xs = tl.load(qp + off_s[None, :]).to(tl.float32)
+            c = tl.load(COS + cp).to(tl.float32)
+            s = tl.load(SIN + cp).to(tl.float32)
         else:
             mm = offs_m[:, None] < seqlen
             qn = tl.load(qp + offs_dn[None, :], mask=mm, other=0.0)
-            x1 = tl.load(qp + (D_NOPE + 2 * offs_dh)[None, :], mask=mm, other=0.0).to(tl.float32)
-            x2 = tl.load(qp + (D_NOPE + 2 * offs_dh + 1)[None, :], mask=mm, other=0.0).to(tl.float32)
-            c = tl.load(COS + offs_m[:, None] * cos_s + offs_dh[None, :], mask=mm, other=0.0).to(tl.float32)
-            s = tl.load(SIN + offs_m[:, None] * cos_s + offs_dh[None, :], mask=mm, other=0.0).to(tl.float32)
-        q1, q2 = _rope_pair(x1, x2, c, s)
+            xr = tl.load(qp + off_r[None, :], mask=mm, other=0.0).to(tl.float32)
+            xs = tl.load(qp + off_s[None, :], mask=mm, other=0.0).to(tl.float32)
+            c = tl.load(COS + cp, mask=mm, other=0.0).to(tl.float32)
+            s = tl.load(SIN + cp, mask=mm, other=0.0).to(tl.float32)
+        q_pe = (
+            (xr * c).to(tl.bfloat16).to(tl.float32)
+            + (xs * (s * sgn[None, :])).to(tl.bfloat16).to(tl.float32)
+        ).to(tl.bfloat16)
 
         m_i = tl.full([BLOCK_M], -float("inf"), tl.float32)
         l_i = tl.zeros([BLOCK_M], tl.float32)
@@ -277,19 +310,19 @@ if _HAS_TRITON:
 
         # Phase 1: fully-visible key blocks (no causal mask, no bounds check).
         acc, l_i, m_i = _attn_inner(
-            acc, l_i, m_i, qn, q1, q2, KVP, KPP, kv_s, kpe_s,
-            offs_m, offs_n0, offs_dn, offs_dh, offs_dv, qk_scale,
+            acc, l_i, m_i, qn, q_pe, KVP, KPP, kv_s, kpe_s,
+            offs_m, offs_n0, offs_dn, offs_dr, offs_dv, qk_scale,
             0, start_m * BLOCK_M, seqlen,
             MASKED=False, EVEN_N=True, BLOCK_N=BLOCK_N,
-            D_NOPE=D_NOPE, D_HALF=D_HALF, D_V=D_V,
+            D_NOPE=D_NOPE, D_HALF=D_HALF, D_V=D_V, WARP_SPEC=WARP_SPEC,
         )
         # Phase 2: the diagonal band.
         acc, l_i, m_i = _attn_inner(
-            acc, l_i, m_i, qn, q1, q2, KVP, KPP, kv_s, kpe_s,
-            offs_m, offs_n0, offs_dn, offs_dh, offs_dv, qk_scale,
+            acc, l_i, m_i, qn, q_pe, KVP, KPP, kv_s, kpe_s,
+            offs_m, offs_n0, offs_dn, offs_dr, offs_dv, qk_scale,
             start_m * BLOCK_M, tl.minimum((start_m + 1) * BLOCK_M, seqlen), seqlen,
             MASKED=True, EVEN_N=EVEN_N, BLOCK_N=BLOCK_N,
-            D_NOPE=D_NOPE, D_HALF=D_HALF, D_V=D_V,
+            D_NOPE=D_NOPE, D_HALF=D_HALF, D_V=D_V, WARP_SPEC=False,
         )
 
         acc = acc / l_i[:, None]
@@ -301,8 +334,51 @@ if _HAS_TRITON:
 
 
 # Tuned on H100 SXM (see tune.py).
-_ATTN_CFG = {"BLOCK_M": 128, "BLOCK_N": 64, "num_warps": 8, "num_stages": 2}
-_NORM_CFG = {"num_warps": 4}
+_ATTN_CFG = {"BLOCK_M": 128, "BLOCK_N": 64, "WARP_SPEC": True, "num_warps": 8, "num_stages": 3}
+_NORM_CFG = {"BLOCK_ROWS": 4, "num_warps": 4, "num_stages": 2}
+
+
+def _launch_norm_rope(ab, w_q, w_kv, cos, sin, q_lat, kv_lat, k_pe, seqlen, eps, cfg=_NORM_CFG):
+    """Dual RMSNorm + de-interleaved k_pe RoPE over the fused down-projection."""
+    cfg = dict(cfg)
+    block_rows = cfg.pop("BLOCK_ROWS")
+    m, r_q = q_lat.shape
+    r_kv = kv_lat.shape[1]
+    _fused_norm_rope[(triton.cdiv(m, block_rows),)](
+        ab, w_q, w_kv, cos, sin, q_lat, kv_lat, k_pe,
+        ab.stride(0), q_lat.stride(0), kv_lat.stride(0), k_pe.stride(-2), cos.stride(0),
+        m, seqlen, eps,
+        R_Q=r_q, R_KV=r_kv, OFF_KV=r_q, OFF_PE=r_q + r_kv,
+        BLOCK_Q=triton.next_power_of_2(r_q),
+        BLOCK_KV=triton.next_power_of_2(r_kv),
+        BLOCK_ROWS=block_rows,
+        D_HALF=k_pe.shape[-1] // 2,
+        EVEN_ROWS=(m % block_rows == 0),
+        **cfg,
+    )
+
+
+def _launch_attn(q, kv, k_pe, cos, sin, out, qk_scale, cfg=_ATTN_CFG):
+    """Causal flash attention over (k_nope | v) and the head-shared k_pe."""
+    cfg = dict(cfg)
+    block_m = cfg.pop("BLOCK_M")
+    block_n = cfg.pop("BLOCK_N")
+    warp_spec = cfg.pop("WARP_SPEC")
+    bsz, seqlen, heads, d_v = out.shape
+    d_nope = kv.shape[-1] - d_v
+    _mla_attn_fwd[(triton.cdiv(seqlen, block_m), bsz * heads)](
+        q, kv, k_pe, cos, sin, out,
+        q.stride(0), q.stride(1), q.stride(2),
+        kv.stride(0), kv.stride(1), kv.stride(2),
+        k_pe.stride(0), k_pe.stride(-2),
+        out.stride(0), out.stride(1), out.stride(2),
+        cos.stride(0), seqlen, qk_scale,
+        H=heads, D_NOPE=d_nope, D_HALF=k_pe.shape[-1] // 2, D_V=d_v,
+        BLOCK_M=block_m, BLOCK_N=block_n,
+        EVEN_M=(seqlen % block_m == 0), EVEN_N=(seqlen % block_n == 0),
+        WARP_SPEC=warp_spec,
+        **cfg,
+    )
 
 
 class ModelNew(nn.Module):
@@ -389,16 +465,9 @@ class ModelNew(nn.Module):
         q_lat = torch.empty((m, r_q), device=x.device, dtype=x.dtype)
         kv_lat = torch.empty((m, r_kv), device=x.device, dtype=x.dtype)
         k_pe = torch.empty((bsz, seqlen, d_rope), device=x.device, dtype=x.dtype)
-        _fused_norm_rope[(m,)](
+        _launch_norm_rope(
             ab, self.q_a_norm.weight, self.kv_a_norm.weight, cos, sin,
-            q_lat, kv_lat, k_pe,
-            ab.stride(0), q_lat.stride(0), kv_lat.stride(0), k_pe.stride(1), cos.stride(0),
-            seqlen, self.q_a_norm.eps,
-            R_Q=r_q, R_KV=r_kv, OFF_KV=r_q, OFF_PE=r_q + r_kv,
-            BLOCK_Q=triton.next_power_of_2(r_q),
-            BLOCK_KV=triton.next_power_of_2(r_kv),
-            D_HALF=d_rope // 2,
-            **_NORM_CFG,
+            q_lat, kv_lat, k_pe, seqlen, self.q_a_norm.eps,
         )
 
         # --- up-projections (cuBLAS); nothing is concatenated or expanded ----
@@ -407,21 +476,7 @@ class ModelNew(nn.Module):
 
         # --- fused q-RoPE + causal flash attention ---------------------------
         out = torch.empty((bsz, seqlen, H, d_v), device=x.device, dtype=x.dtype)
-        cfg = _ATTN_CFG
-        block_m, block_n = cfg["BLOCK_M"], cfg["BLOCK_N"]
-        _mla_attn_fwd[(triton.cdiv(seqlen, block_m), bsz * H)](
-            q, kv, k_pe, cos, sin, out,
-            q.stride(0), q.stride(1), q.stride(2),
-            kv.stride(0), kv.stride(1), kv.stride(2),
-            k_pe.stride(0), k_pe.stride(1),
-            out.stride(0), out.stride(1), out.stride(2),
-            cos.stride(0),
-            seqlen, self.scale * _LOG2E,
-            H=H, D_NOPE=d_nope, D_HALF=d_rope // 2, D_V=d_v,
-            BLOCK_M=block_m, BLOCK_N=block_n,
-            EVEN_M=(seqlen % block_m == 0), EVEN_N=(seqlen % block_n == 0),
-            num_warps=cfg["num_warps"], num_stages=cfg["num_stages"],
-        )
+        _launch_attn(q, kv, k_pe, cos, sin, out, self.scale * _LOG2E)
 
         return F.linear(out.view(m, H * d_v), self.o_proj.weight).view(bsz, seqlen, self.d_model)
 
