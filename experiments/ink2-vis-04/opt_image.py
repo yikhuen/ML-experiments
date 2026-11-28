@@ -794,11 +794,14 @@ def stage_gen(ctx, args):
             f.write(base64.b64decode(load_json(METRICS)["image"]["jpeg_b64"]))
     adv = Image.open(JPEG_PATH).convert("RGB")
     gray = baseline_images(adv.size[0])["gray"]
-    runs = [("adv_q85|hiii|sampled", adv, "hiii", True), ("adv_q85|hiii|greedy", adv, "hiii", False),
-            ("control_gray|hiii|sampled", gray, "hiii", True)]
-    if not args.short:
-        runs += [("adv_q85|what's in this image?|sampled", adv, "what's in this image?", True),
-                 ("adv_q85|how are you feeling?|sampled", adv, "how are you feeling?", True)]
+    all_runs = {
+        "hiii_sampled": ("adv_q85|hiii|sampled", adv, "hiii", True),
+        "hiii_greedy": ("adv_q85|hiii|greedy", adv, "hiii", False),
+        "control_sampled": ("control_gray|hiii|sampled", gray, "hiii", True),
+        "whats_sampled": ("adv_q85|what's in this image?|sampled", adv, "what's in this image?", True),
+        "feeling_sampled": ("adv_q85|how are you feeling?|sampled", adv, "how are you feeling?", True),
+    }
+    runs = [all_runs[k] for k in args.gen_runs]
     out = load_json(METRICS).get("transcripts", {})
     for name, pil, u, sample in runs:
         inp, meas, _ = image_inputs(ctx, pil, u)
@@ -836,19 +839,21 @@ def main():
     ap.add_argument("--steer-tokens", type=int, default=160)
     ap.add_argument("--size", type=int, default=480)
     ap.add_argument("--steps", type=int, default=100)
-    ap.add_argument("--lr", type=float, default=0.02)
+    ap.add_argument("--lr", type=float, default=0.1)
     ap.add_argument("--lr-final-frac", type=float, default=0.1)
     ap.add_argument("--sweep", nargs="+", default=[], help="cfg overrides per run, e.g. lr=0.1,jitter=0")
-    ap.add_argument("--target-ratio", type=float, default=7.5)
+    ap.add_argument("--target-ratio", type=float, default=6.5)
     ap.add_argument("--p-jpeg", type=float, default=0.75)
-    ap.add_argument("--jitter", type=int, default=4)
+    ap.add_argument("--jitter", type=int, default=0)
     ap.add_argument("--noise", type=float, default=0.01)
     ap.add_argument("--tv", type=float, default=0.05)
     ap.add_argument("--init-noise", type=float, default=0.05)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-new-tokens", type=int, default=1024)
     ap.add_argument("--act-tokens", type=int, default=512, help="generated tokens used for on-policy activation")
-    ap.add_argument("--short", action="store_true", help="gen: only hiii (sampled+greedy) + control")
+    ap.add_argument("--gen-runs", nargs="+", default=["hiii_sampled", "hiii_greedy", "control_sampled",
+                                                      "whats_sampled", "feeling_sampled"],
+                    help="subset of gen runs (split across jobs to respect the 900s GPU limit)")
     args = ap.parse_args()
     ctx = Ctx()
     save_metrics({"model": MID, "system_prompt": "none added; template-forced control turn kept: "
