@@ -763,18 +763,57 @@ def gradient_check(ctx, n_dirs=8):
                                 "n_tiles_zero_grad": int((tnj == 0).sum()),
                                 "cos_with_plain_grad": float(F.cosine_similarity(gj.flatten(), grad.flatten(), 0))}
 
+    # vision tower alone (dense, no MoE routing): smooth random readout of the image embeddings fed to the LM.
+    # If FD matches autograd here, raw RGB -> patchify -> ViT -> merger is a clean differentiable path.
+    rvec = torch.randn(model.config.text_config.hidden_size, generator=torch.Generator().manual_seed(7)).to(ctx.dev)
+
+    def fv(x):
+        emb = torch.cat(model.model.get_image_features(to_pixel_values(x), thw, return_dict=True).pooler_output)
+        return (emb.float() @ rvec).tanh().sum()
+
+    xv = base.clone().requires_grad_(True)
+    (gv,) = torch.autograd.grad(fv(xv), xv)
+
+    # routing-flip counter: top-8 expert sets at image tokens for every MoE call (all layers, all passes)
+    route_log = []
+    gate_hooks = [lyr.mlp.gate.register_forward_hook(
+        lambda m, a, o: route_log.append(o[2].sort(-1).values.cpu()))
+        for lyr in model.model.language_model.layers]
+
+    def routes(x):
+        route_log.clear()
+        v, _ = f(x)
+        return v, [r.clone() for r in route_log]
+
     # finite differences on raw pixels
-    rows = []
+    rows, vrows = [], []
     with torch.no_grad():
+        f_a, _ = f(base)
+        f_b, _ = f(base)
+        out["forward_determinism_abs_diff"] = float((f_a - f_b).abs())
         for eps in (1e-2, 3e-2):
             for k in range(n_dirs):
                 d = torch.randn(base.shape, generator=torch.Generator().manual_seed(100 + k)).to(ctx.dev)
                 d = d / d.abs().max()  # per-pixel |step| <= eps (in [0,1] RGB units)
                 ad = float((grad * d).sum())
-                fp, _ = f((base + eps * d).clamp(0, 1))
-                fm, _ = f((base - eps * d).clamp(0, 1))
+                fp, rp = routes((base + eps * d).clamp(0, 1))
+                fm, rm = routes((base - eps * d).clamp(0, 1))
                 fd = float(fp - fm) / (2 * eps)
-                rows.append({"eps": eps, "dir": k, "autograd": ad, "finite_diff": fd})
+                img_rows = img_pos.nonzero().flatten().cpu()
+                flips = sum(int((a.view(-1, a.shape[-1])[img_rows] != b.view(-1, b.shape[-1])[img_rows]).any(-1).sum())
+                            for a, b in zip(rp, rm))
+                rows.append({"eps": eps, "dir": k, "autograd": ad, "finite_diff": fd,
+                             "routing_flips_image_tokens_upto_L13": flips})
+                vfd = float(fv((base + eps * d).clamp(0, 1)) - fv((base - eps * d).clamp(0, 1))) / (2 * eps)
+                vrows.append({"eps": eps, "dir": k, "autograd": float((gv * d).sum()), "finite_diff": vfd})
+    for h in gate_hooks:
+        h.remove()
+    out["finite_difference_vision_only"] = vrows
+    for eps in (1e-2, 3e-2):
+        a = np.array([z["autograd"] for z in vrows if z["eps"] == eps])
+        b = np.array([z["finite_diff"] for z in vrows if z["eps"] == eps])
+        out[f"fd_vision_only_eps{eps}"] = {"pearson": float(np.corrcoef(a, b)[0, 1]),
+                                           "median_rel_err": float(np.median(np.abs(a - b) / (np.abs(b) + 1e-6)))}
         # ascent sanity: a small step along sign(grad) must raise the objective
         up, _ = f((base + (2 / 255) * grad.sign()).clamp(0, 1))
         dn, _ = f((base - (2 / 255) * grad.sign()).clamp(0, 1))
@@ -787,12 +826,21 @@ def gradient_check(ctx, n_dirs=8):
                                        "median_rel_err": float(np.median(np.abs(a - b) / (np.abs(b) + 1e-6)))}
     out["ascent_check"] = {"f_base": float(val), "f_plus_2over255_sign_grad": float(up),
                            "f_minus_2over255_sign_grad": float(dn), "passed": bool(up > float(val) > dn)}
-    s = out["fd_summary_eps0.01"]
-    out["passed"] = bool(out["graph"]["vision_tower_received_our_tensor"] and out["graph"]["pixel_values_requires_grad"]
-                         and out["graph"]["image_processor_calls_in_differentiable_forward"] == 0
-                         and out["processor_counter_positive_control"] > 0
-                         and out["coverage_plain"]["n_tiles_zero_grad"] == 0
-                         and s["pearson"] > 0.95 and out["ascent_check"]["passed"])
+    flips = np.array([z["routing_flips_image_tokens_upto_L13"] for z in rows])
+    err = np.array([abs(z["autograd"] - z["finite_diff"]) for z in rows])
+    out["routing_flip_diagnostic"] = {
+        "mean_flips_per_fd_pair": float(flips.mean()), "min_flips": int(flips.min()),
+        "corr_abs_err_vs_flips": float(np.corrcoef(err, flips)[0, 1]) if flips.std() > 0 else None,
+        "note": "MoE top-k routing is piecewise constant; FD across routing flips includes jumps autograd cannot see"}
+    v = out["fd_vision_only_eps0.01"]
+    out["passed_path_integrity"] = bool(
+        out["graph"]["vision_tower_received_our_tensor"] and out["graph"]["pixel_values_requires_grad"]
+        and out["graph"]["image_processor_calls_in_differentiable_forward"] == 0
+        and out["processor_counter_positive_control"] > 0
+        and out["coverage_plain"]["n_tiles_zero_grad"] == 0 and v["pearson"] > 0.99)
+    out["passed_full_model_fd"] = bool(out["fd_summary_eps0.01"]["pearson"] > 0.95)
+    out["passed_ascent"] = out["ascent_check"]["passed"]
+    out["passed"] = bool(out["passed_path_integrity"] and out["passed_ascent"])
     return out
 
 
@@ -987,10 +1035,11 @@ def main():
         if not args.skip_grad_check:
             gc = gradient_check(ctx)
             metrics["gradient_check"] = gc
-            log("grad check:", json.dumps({"passed": gc["passed"], "graph": gc["graph"],
-                                           "coverage": gc["coverage_plain"], "fd": gc["fd_summary_eps0.01"],
-                                           "fd3": gc["fd_summary_eps0.03"], "ascent": gc["ascent_check"]["passed"],
-                                           "proc_ctrl": gc["processor_counter_positive_control"]}))
+            log("grad check:", json.dumps({k: gc[k] for k in (
+                "passed", "passed_path_integrity", "passed_full_model_fd", "passed_ascent", "graph", "coverage_plain",
+                "coverage_diffjpeg", "fd_vision_only_eps0.01", "fd_vision_only_eps0.03", "fd_summary_eps0.01",
+                "fd_summary_eps0.03", "routing_flip_diagnostic", "forward_determinism_abs_diff",
+                "processor_counter_positive_control")}))
             save()
 
         # 3. optimize
