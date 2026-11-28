@@ -14,3 +14,8 @@ b83aecc	421.75	0.9530	0.875	discard	iter4: suffix decoding k=8 (replaces MTP) --
 88002a7	NA	NA	NA	crash	iter3b: draft 0.8B k=3 + draft_patch (skip MTP remap) -> GDN mamba_aligned_state_indices assert in standalone draft speculator
 88002a7	NA	NA	NA	crash	iter3c: + enable_prefix_caching=False -> GDN full-cudagraph assert (160 tok > 128 capture)
 88002a7	NA	NA	NA	crash	iter3d: + max_num_seqs=24 -> same GDN assert (120 > 96); hybrid-GDN draft unsupported in vLLM 0.34 standalone speculator, abandoned
+140943c	1560.57	0.9431	0.875	discard	iter5a: repeat of committed MTP k=3 default (noise check: 1607.79 vs this => ~3% run-to-run) (pref32=0.9219, fidelity_ok=True)
+140943c	1566.81	0.9431	0.875	discard	iter5b: + async_scheduling=True -- within noise (likely already default w/ MTP) (pref32=0.9219, fidelity_ok=True)
+140943c	1617.17	0.9270	0.875	candidate	iter5c: + enable_prefix_caching=False (Mamba cache mode align->none) -- borderline gain, confirm in iter6 (pref32=0.9049, fidelity_ok=True)
+140943c	1569.81	0.9032	0.875	discard	iter5d: + kv_cache_dtype=fp8 -- no speedup, lower fidelity (pref32=0.8958, fidelity_ok=True)
+140943c	2032.66	0.7548	0.875	fail	iter5e: + quantization=fp8 weights -- +26% speed but FAILS fidelity (0.755<0.80, pref32 0.676<0.70) -> rejected (pref32=0.6758, fidelity_ok=False)

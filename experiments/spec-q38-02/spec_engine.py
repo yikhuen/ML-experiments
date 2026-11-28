@@ -21,6 +21,8 @@ CONFIG: dict = {
     "enforce_eager": False,  # iter 1: enable CUDA graphs + torch.compile
     "max_num_seqs": 32,  # eval batch is 24; hybrid Mamba cache limits CUDA-graph capture (default 1024 fails)
     "language_model_only": True,
+    # iter 6: no prefix caching (distinct prompts) -> Mamba/GDN cache mode "none" instead of "align"
+    "enable_prefix_caching": False,
     # iter 2: native MTP head; sweep k=1..5 -> 1262/1520/1608/1478/1229 tok/s, k=3 best
     "speculative_config": {"method": "mtp", "num_speculative_tokens": 3},
 }
