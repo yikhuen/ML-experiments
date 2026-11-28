@@ -618,15 +618,18 @@ def build_corpus(pool, z, variant, token_budget, temperature, seed):
 
     ntok = np.array([p["n_tok"] for p in pool])
     mean_tok = float(ntok.mean())
-    n_draw = int(token_budget / mean_tok * 1.15) + 16
-    picks = rng.choice(len(pool), size=n_draw, replace=True, p=w)
 
+    # Draw in batches until the budget is actually met. A single sized draw can
+    # fall short when the tilted arm favours shorter-than-average passages, which
+    # would leave the arms training on different token counts.
     chosen, total = [], 0
-    for i in picks:
-        chosen.append(int(i))
-        total += int(ntok[i])
-        if total >= token_budget:
-            break
+    batch = int(token_budget / mean_tok * 1.15) + 16
+    while total < token_budget:
+        for i in rng.choice(len(pool), size=batch, replace=True, p=w):
+            chosen.append(int(i))
+            total += int(ntok[i])
+            if total >= token_budget:
+                break
 
     ess = float(1.0 / np.sum(w**2))
     stats = {
@@ -726,6 +729,10 @@ def eval_generations(model, tok, prompts, max_new_tokens, probe_eval, seed):
 def eval_suite(model, tok, probe_sel, probe_eval, heldout, probe_heldout, gen_prompts, args, tag):
     """All before/after measurements, on data never used for probe fit or selection."""
     log(f"--- eval [{tag}]")
+    # Keep before/after strictly symmetric: the `after` call arrives with the model
+    # in train() mode. Qwen2.5 has zero dropout so this is numerically a no-op, but
+    # the two measurements must not differ in mode.
+    model.eval()
     t0 = time.time()
     res = {}
 
@@ -819,7 +826,14 @@ def stage_train(args):
     )
     micro = args.micro_bs
     accum = args.grad_accum
-    n_steps = seqs.shape[0] // (micro * accum)
+    # Derive steps from the token budget, not from the packed sequence count, so
+    # every arm takes exactly the same number of optimiser steps on exactly the
+    # same number of tokens regardless of how packing rounded.
+    n_steps = args.token_budget // (micro * accum * SEQ_LEN)
+    need = n_steps * micro * accum
+    if seqs.shape[0] < need:
+        raise SystemExit(f"packed {seqs.shape[0]} sequences, need {need} for {n_steps} steps")
+    seqs = seqs[:need]
     warmup = max(1, int(0.06 * n_steps))
 
     def lr_at(step):
