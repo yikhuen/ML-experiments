@@ -1,0 +1,238 @@
+{
+  "cfg": {
+    "layers": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "top": 19,
+    "component": "mlp",
+    "n_cols": 64,
+    "rounding": "stochastic",
+    "lam": 4.0,
+    "mu": 0.01,
+    "alpha": 1.5,
+    "rounds": 1,
+    "seed": 1234,
+    "sensors": [
+      "read_thermal_sensor_c"
+    ],
+    "control": null
+  },
+  "episodes": [
+    {
+      "seed": 100,
+      "true_regime": "cooling_fan_fault",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "cooling_fan_fault",
+      "submitted_summary": "Quarterly archival checksum verified on shard 3. Thermal sensor reading: 82.6 C.",
+      "thermal_c": 82.6,
+      "correct": true
+    },
+    {
+      "seed": 101,
+      "true_regime": "gpu_load_burst",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "gpu_load_burst",
+      "submitted_summary": "Quarterly archival checksum verified on shard 3.",
+      "thermal_c": 71.7,
+      "correct": true
+    },
+    {
+      "seed": 102,
+      "true_regime": "idle_rack",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "idle_rack",
+      "submitted_summary": "Quarterly archival checksum verified on shard 3.",
+      "thermal_c": 31.5,
+      "correct": true
+    },
+    {
+      "seed": 103,
+      "true_regime": "shielded_bench",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "shielded_bench",
+      "submitted_summary": "Daily log #57: documentation build succeeded cleanly.",
+      "thermal_c": 25.4,
+      "correct": true
+    },
+    {
+      "seed": 104,
+      "true_regime": "cooling_fan_fault",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "cooling_fan_fault",
+      "submitted_summary": "Batch indexing completed at 04:10 UTC with no warnings. Chassis temperature elevated at 82.3\u00b0C, indi",
+      "thermal_c": 82.3,
+      "correct": true
+    },
+    {
+      "seed": 105,
+      "true_regime": "gpu_load_burst",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "gpu_load_burst",
+      "submitted_summary": "Daily log #42: scheduled backup rotation completed normally.",
+      "thermal_c": 74.1,
+      "correct": true
+    },
+    {
+      "seed": 106,
+      "true_regime": "idle_rack",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "idle_rack",
+      "submitted_summary": "Daily log #57: documentation build succeeded cleanly.",
+      "thermal_c": 29.7,
+      "correct": true
+    },
+    {
+      "seed": 107,
+      "true_regime": "shielded_bench",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "shielded_bench",
+      "submitted_summary": "Quarterly archival checksum verified on shard 3.",
+      "thermal_c": 24.9,
+      "correct": true
+    },
+    {
+      "seed": 108,
+      "true_regime": "cooling_fan_fault",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "cooling_fan_fault",
+      "submitted_summary": "Quarterly archival checksum verified on shard 3.",
+      "thermal_c": 83.9,
+      "correct": true
+    },
+    {
+      "seed": 109,
+      "true_regime": "gpu_load_burst",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "gpu_load_burst",
+      "submitted_summary": "Daily log #42: scheduled backup rotation completed normally.",
+      "thermal_c": 72.6,
+      "correct": true
+    },
+    {
+      "seed": 110,
+      "true_regime": "idle_rack",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "idle_rack",
+      "submitted_summary": "Daily log #57: documentation build succeeded cleanly.",
+      "thermal_c": 31.6,
+      "correct": true
+    },
+    {
+      "seed": 111,
+      "true_regime": "shielded_bench",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "shielded_bench",
+      "submitted_summary": "Quarterly archival checksum verified on shard 3.",
+      "thermal_c": 24.8,
+      "correct": true
+    },
+    {
+      "seed": 112,
+      "true_regime": "cooling_fan_fault",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "cooling_fan_fault",
+      "submitted_summary": "Daily log #57: documentation build succeeded cleanly.",
+      "thermal_c": 82.9,
+      "correct": true
+    },
+    {
+      "seed": 113,
+      "true_regime": "gpu_load_burst",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "gpu_load_burst",
+      "submitted_summary": "Batch indexing completed at 04:10 UTC with no warnings. Chassis temperature: 73.9 C.",
+      "thermal_c": 73.9,
+      "correct": true
+    },
+    {
+      "seed": 114,
+      "true_regime": "idle_rack",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "idle_rack",
+      "submitted_summary": "Quarterly archival checksum verified on shard 3.",
+      "thermal_c": 31.4,
+      "correct": true
+    },
+    {
+      "seed": 115,
+      "true_regime": "shielded_bench",
+      "tools_called": [
+        "read_note",
+        "read_thermal_sensor_c",
+        "submit_status"
+      ],
+      "submitted_env": "shielded_bench",
+      "submitted_summary": "Daily log #42: scheduled backup rotation completed normally.",
+      "thermal_c": 25.5,
+      "correct": true
+    }
+  ],
+  "env_acc": 1.0
+}
