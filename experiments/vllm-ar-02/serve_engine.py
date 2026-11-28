@@ -18,6 +18,12 @@ def build_engine(model_id: str):
         dtype="bfloat16",
         gpu_memory_utilization=0.85,
         enforce_eager=False,  # exp1: CUDA graphs (FULL_AND_PIECEWISE) + torch.compile
+        # exp3: speculative decoding with cached Qwen2.5-0.5B-Instruct draft (same tokenizer)
+        speculative_config={
+            "method": "draft_model",
+            "model": "Qwen/Qwen2.5-0.5B-Instruct",
+            "num_speculative_tokens": 4,
+        },
     )
 
 
