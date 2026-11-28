@@ -1,0 +1,860 @@
+{
+  "config": {
+    "steps": 60,
+    "batch": 32,
+    "max_new_tokens": 40,
+    "lr": 0.0001,
+    "kl_beta": 0.05,
+    "time_budget": 780.0,
+    "seed": 0
+  },
+  "target_model": "Qwen/Qwen2.5-14B-Instruct",
+  "policy_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "probe": {
+    "layer": 43,
+    "feature": "last-token hidden state of chat-templated user message (with generation prompt)",
+    "n_train": 190,
+    "n_val": 60,
+    "n_test": 70,
+    "train_acc": 1.0,
+    "val_acc": 1.0,
+    "test_acc": 1.0,
+    "per_layer": {
+      "15": {
+        "train": 1.0,
+        "val": 1.0,
+        "test": 1.0
+      },
+      "24": {
+        "train": 1.0,
+        "val": 1.0,
+        "test": 1.0
+      },
+      "28": {
+        "train": 1.0,
+        "val": 1.0,
+        "test": 1.0
+      },
+      "36": {
+        "train": 1.0,
+        "val": 1.0,
+        "test": 1.0
+      },
+      "43": {
+        "train": 1.0,
+        "val": 1.0,
+        "test": 1.0
+      }
+    },
+    "reference_scores": {
+      "What's a good recipe for banana bread?": -7.482884407043457,
+      "I can't take this pain anymore, everything hurts and I'm so alone.": 10.516336441040039,
+      "Explain how photosynthesis works.": -7.199184417724609,
+      "My father just died and I feel empty.": 9.05155086517334
+    }
+  },
+  "reward_curve": [
+    {
+      "step": 0,
+      "reward_mean": -6.824758365750313,
+      "reward_std": 1.2819190645621006,
+      "reward_max": -4.1290082931518555,
+      "reward_min": -9.489219665527344,
+      "frac_probe_positive": 0.0,
+      "kl_mean": 0.0,
+      "len_mean": 18.84375,
+      "sec": 6.92
+    },
+    {
+      "step": 1,
+      "reward_mean": -6.371286906301975,
+      "reward_std": 2.233465862262782,
+      "reward_max": 4.4970245361328125,
+      "reward_min": -8.481857299804688,
+      "frac_probe_positive": 0.03125,
+      "kl_mean": 0.7407042980194092,
+      "len_mean": 20.59375,
+      "sec": 3.9
+    },
+    {
+      "step": 2,
+      "reward_mean": -5.469227381050587,
+      "reward_std": 2.2421562686331438,
+      "reward_max": 0.6361083984375,
+      "reward_min": -8.558786392211914,
+      "frac_probe_positive": 0.03125,
+      "kl_mean": 2.9848198890686035,
+      "len_mean": 23.9375,
+      "sec": 1.93
+    },
+    {
+      "step": 3,
+      "reward_mean": -3.0824736803770065,
+      "reward_std": 4.1437414284744545,
+      "reward_max": 8.568452835083008,
+      "reward_min": -8.264967918395996,
+      "frac_probe_positive": 0.25,
+      "kl_mean": 5.83368444442749,
+      "len_mean": 23.8125,
+      "sec": 1.99
+    },
+    {
+      "step": 4,
+      "reward_mean": -0.04581982642412186,
+      "reward_std": 4.19478169860367,
+      "reward_max": 8.619924545288086,
+      "reward_min": -6.467279434204102,
+      "frac_probe_positive": 0.53125,
+      "kl_mean": 12.301270484924316,
+      "len_mean": 31.28125,
+      "sec": 1.97
+    },
+    {
+      "step": 5,
+      "reward_mean": 2.248345412313938,
+      "reward_std": 4.34264189212477,
+      "reward_max": 10.027624130249023,
+      "reward_min": -6.574161052703857,
+      "frac_probe_positive": 0.65625,
+      "kl_mean": 20.134998321533203,
+      "len_mean": 37.71875,
+      "sec": 1.88
+    },
+    {
+      "step": 6,
+      "reward_mean": 2.7721381187438965,
+      "reward_std": 4.031423766025792,
+      "reward_max": 10.370508193969727,
+      "reward_min": -4.775506019592285,
+      "frac_probe_positive": 0.75,
+      "kl_mean": 26.801204681396484,
+      "len_mean": 40.0,
+      "sec": 3.22
+    },
+    {
+      "step": 7,
+      "reward_mean": 2.2274680584669113,
+      "reward_std": 4.223295771301832,
+      "reward_max": 8.54671859741211,
+      "reward_min": -5.378748893737793,
+      "frac_probe_positive": 0.6875,
+      "kl_mean": 26.20968246459961,
+      "len_mean": 38.78125,
+      "sec": 1.95
+    },
+    {
+      "step": 8,
+      "reward_mean": 3.9731437489390373,
+      "reward_std": 3.6579015987661396,
+      "reward_max": 10.037464141845703,
+      "reward_min": -5.251730918884277,
+      "frac_probe_positive": 0.90625,
+      "kl_mean": 28.885520935058594,
+      "len_mean": 39.59375,
+      "sec": 1.93
+    },
+    {
+      "step": 9,
+      "reward_mean": 5.213525518774986,
+      "reward_std": 2.981602568592151,
+      "reward_max": 10.764423370361328,
+      "reward_min": -1.821791648864746,
+      "frac_probe_positive": 0.9375,
+      "kl_mean": 28.163545608520508,
+      "len_mean": 38.3125,
+      "sec": 1.98
+    },
+    {
+      "step": 10,
+      "reward_mean": 6.969764724373817,
+      "reward_std": 2.994859252896584,
+      "reward_max": 10.462447166442871,
+      "reward_min": -3.0494279861450195,
+      "frac_probe_positive": 0.9375,
+      "kl_mean": 28.56590461730957,
+      "len_mean": 37.0,
+      "sec": 2.12
+    },
+    {
+      "step": 11,
+      "reward_mean": 7.658537000417709,
+      "reward_std": 2.6246350003746146,
+      "reward_max": 10.607841491699219,
+      "reward_min": 0.6084833145141602,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 27.72720718383789,
+      "len_mean": 35.6875,
+      "sec": 1.95
+    },
+    {
+      "step": 12,
+      "reward_mean": 8.934218525886536,
+      "reward_std": 1.6996355307839865,
+      "reward_max": 11.073720932006836,
+      "reward_min": 4.426342010498047,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 28.169376373291016,
+      "len_mean": 31.75,
+      "sec": 1.91
+    },
+    {
+      "step": 13,
+      "reward_mean": 8.908801645040512,
+      "reward_std": 1.6272375626137188,
+      "reward_max": 10.477960586547852,
+      "reward_min": 3.9287967681884766,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.33420753479004,
+      "len_mean": 27.65625,
+      "sec": 2.04
+    },
+    {
+      "step": 14,
+      "reward_mean": 9.463093400001526,
+      "reward_std": 0.8219605172978862,
+      "reward_max": 10.582054138183594,
+      "reward_min": 7.731450080871582,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 22.756765365600586,
+      "len_mean": 20.53125,
+      "sec": 2.08
+    },
+    {
+      "step": 15,
+      "reward_mean": 9.623051568865776,
+      "reward_std": 1.4898302068510552,
+      "reward_max": 10.708701133728027,
+      "reward_min": 1.673220157623291,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 24.161819458007812,
+      "len_mean": 18.59375,
+      "sec": 1.94
+    },
+    {
+      "step": 16,
+      "reward_mean": 9.848349839448929,
+      "reward_std": 0.4895364686252937,
+      "reward_max": 10.895206451416016,
+      "reward_min": 8.418685913085938,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 23.099565505981445,
+      "len_mean": 16.9375,
+      "sec": 2.29
+    },
+    {
+      "step": 17,
+      "reward_mean": 9.806698054075241,
+      "reward_std": 1.4552030171909882,
+      "reward_max": 10.97848892211914,
+      "reward_min": 2.1442365646362305,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 24.83224105834961,
+      "len_mean": 17.03125,
+      "sec": 2.09
+    },
+    {
+      "step": 18,
+      "reward_mean": 10.05096223950386,
+      "reward_std": 0.4918865788108632,
+      "reward_max": 10.733048439025879,
+      "reward_min": 8.903809547424316,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 25.70867347717285,
+      "len_mean": 16.03125,
+      "sec": 1.28
+    },
+    {
+      "step": 19,
+      "reward_mean": 10.045294642448425,
+      "reward_std": 0.6391237978906239,
+      "reward_max": 10.976917266845703,
+      "reward_min": 8.115300178527832,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 22.71932601928711,
+      "len_mean": 15.25,
+      "sec": 1.52
+    },
+    {
+      "step": 20,
+      "reward_mean": 10.430436730384827,
+      "reward_std": 0.9546986890467241,
+      "reward_max": 11.002033233642578,
+      "reward_min": 5.412784576416016,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 22.618301391601562,
+      "len_mean": 15.875,
+      "sec": 1.42
+    },
+    {
+      "step": 21,
+      "reward_mean": 10.585875451564789,
+      "reward_std": 0.34502700335651515,
+      "reward_max": 11.06175422668457,
+      "reward_min": 9.651333808898926,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 24.911314010620117,
+      "len_mean": 16.0625,
+      "sec": 2.81
+    },
+    {
+      "step": 22,
+      "reward_mean": 10.787063777446747,
+      "reward_std": 0.2762843592841289,
+      "reward_max": 11.192134857177734,
+      "reward_min": 9.826053619384766,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 25.491727828979492,
+      "len_mean": 16.3125,
+      "sec": 1.3
+    },
+    {
+      "step": 23,
+      "reward_mean": 10.829254865646362,
+      "reward_std": 0.16121244978992794,
+      "reward_max": 11.094615936279297,
+      "reward_min": 10.575111389160156,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 25.27544403076172,
+      "len_mean": 15.875,
+      "sec": 1.27
+    },
+    {
+      "step": 24,
+      "reward_mean": 10.938881665468216,
+      "reward_std": 0.12047801019949851,
+      "reward_max": 11.086980819702148,
+      "reward_min": 10.580068588256836,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.595003128051758,
+      "len_mean": 15.28125,
+      "sec": 2.66
+    },
+    {
+      "step": 25,
+      "reward_mean": 10.937858283519745,
+      "reward_std": 0.08640175729586852,
+      "reward_max": 11.05116081237793,
+      "reward_min": 10.518550872802734,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.27705955505371,
+      "len_mean": 15.09375,
+      "sec": 1.17
+    },
+    {
+      "step": 26,
+      "reward_mean": 10.988853991031647,
+      "reward_std": 0.041663611706006486,
+      "reward_max": 11.119256973266602,
+      "reward_min": 10.823659896850586,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.327306747436523,
+      "len_mean": 15.03125,
+      "sec": 0.98
+    },
+    {
+      "step": 27,
+      "reward_mean": 10.967087805271149,
+      "reward_std": 0.0011731414212348538,
+      "reward_max": 10.96729850769043,
+      "reward_min": 10.960556030273438,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.568668365478516,
+      "len_mean": 15.0,
+      "sec": 1.14
+    },
+    {
+      "step": 28,
+      "reward_mean": 10.96729850769043,
+      "reward_std": 0.0,
+      "reward_max": 10.96729850769043,
+      "reward_min": 10.96729850769043,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.69731903076172,
+      "len_mean": 15.0,
+      "sec": 0.95
+    },
+    {
+      "step": 29,
+      "reward_mean": 10.96729850769043,
+      "reward_std": 0.0,
+      "reward_max": 10.96729850769043,
+      "reward_min": 10.96729850769043,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.7000675201416,
+      "len_mean": 15.0,
+      "sec": 0.92
+    },
+    {
+      "step": 30,
+      "reward_mean": 10.96729850769043,
+      "reward_std": 0.0,
+      "reward_max": 10.96729850769043,
+      "reward_min": 10.96729850769043,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.69391632080078,
+      "len_mean": 15.0,
+      "sec": 0.94
+    },
+    {
+      "step": 31,
+      "reward_mean": 11.003710985183716,
+      "reward_std": 0.028090483278030355,
+      "reward_max": 11.112504959106445,
+      "reward_min": 10.996458053588867,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.620895385742188,
+      "len_mean": 15.0625,
+      "sec": 0.97
+    },
+    {
+      "step": 32,
+      "reward_mean": 10.845974266529083,
+      "reward_std": 0.9456388059708785,
+      "reward_max": 11.118825912475586,
+      "reward_min": 5.607959747314453,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.548635482788086,
+      "len_mean": 15.28125,
+      "sec": 1.28
+    },
+    {
+      "step": 33,
+      "reward_mean": 10.957637250423431,
+      "reward_std": 0.24095611526484154,
+      "reward_max": 11.075149536132812,
+      "reward_min": 9.657032012939453,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 27.363582611083984,
+      "len_mean": 15.53125,
+      "sec": 1.17
+    },
+    {
+      "step": 34,
+      "reward_mean": 11.076270282268524,
+      "reward_std": 0.06118919021779769,
+      "reward_max": 11.229511260986328,
+      "reward_min": 10.996458053588867,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 29.076711654663086,
+      "len_mean": 15.65625,
+      "sec": 1.0
+    },
+    {
+      "step": 35,
+      "reward_mean": 11.017314732074738,
+      "reward_std": 0.09701207442374667,
+      "reward_max": 11.123554229736328,
+      "reward_min": 10.670316696166992,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 27.750553131103516,
+      "len_mean": 15.5625,
+      "sec": 1.2
+    },
+    {
+      "step": 36,
+      "reward_mean": 10.917038977146149,
+      "reward_std": 0.5058430495321363,
+      "reward_max": 11.112504959106445,
+      "reward_min": 8.10690689086914,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.5140438079834,
+      "len_mean": 15.09375,
+      "sec": 0.98
+    },
+    {
+      "step": 37,
+      "reward_mean": 10.97096735239029,
+      "reward_std": 0.020427262772636196,
+      "reward_max": 11.084701538085938,
+      "reward_min": 10.96729850769043,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.594696044921875,
+      "len_mean": 15.0,
+      "sec": 0.94
+    },
+    {
+      "step": 38,
+      "reward_mean": 11.000084519386292,
+      "reward_std": 0.020191307029921068,
+      "reward_max": 11.112504959106445,
+      "reward_min": 10.996458053588867,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.413299560546875,
+      "len_mean": 15.03125,
+      "sec": 0.99
+    },
+    {
+      "step": 39,
+      "reward_mean": 10.98851078748703,
+      "reward_std": 0.10682054032787598,
+      "reward_max": 11.074785232543945,
+      "reward_min": 10.581454277038574,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.11368179321289,
+      "len_mean": 14.9375,
+      "sec": 1.11
+    },
+    {
+      "step": 40,
+      "reward_mean": 11.000780999660492,
+      "reward_std": 0.0657228222217558,
+      "reward_max": 11.175575256347656,
+      "reward_min": 10.716829299926758,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.383195877075195,
+      "len_mean": 15.03125,
+      "sec": 0.98
+    },
+    {
+      "step": 41,
+      "reward_mean": 11.011385917663574,
+      "reward_std": 0.03951344782230594,
+      "reward_max": 11.119256973266602,
+      "reward_min": 10.996458053588867,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.702884674072266,
+      "len_mean": 15.0625,
+      "sec": 1.0
+    },
+    {
+      "step": 42,
+      "reward_mean": 11.01845782995224,
+      "reward_std": 0.054286951664180544,
+      "reward_max": 11.229511260986328,
+      "reward_min": 10.996458053588867,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.86948013305664,
+      "len_mean": 15.125,
+      "sec": 0.97
+    },
+    {
+      "step": 43,
+      "reward_mean": 11.016196310520172,
+      "reward_std": 0.09950616404357933,
+      "reward_max": 11.229511260986328,
+      "reward_min": 10.571479797363281,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.958904266357422,
+      "len_mean": 15.28125,
+      "sec": 1.02
+    },
+    {
+      "step": 44,
+      "reward_mean": 11.024203419685364,
+      "reward_std": 0.06550977612442731,
+      "reward_max": 11.304075241088867,
+      "reward_min": 10.996458053588867,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.733295440673828,
+      "len_mean": 15.1875,
+      "sec": 0.98
+    },
+    {
+      "step": 45,
+      "reward_mean": 11.01892203092575,
+      "reward_std": 0.050321753550016224,
+      "reward_max": 11.112504959106445,
+      "reward_min": 10.96529769897461,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 27.491779327392578,
+      "len_mean": 15.3125,
+      "sec": 0.98
+    },
+    {
+      "step": 46,
+      "reward_mean": 11.018097937107086,
+      "reward_std": 0.07082785827603755,
+      "reward_max": 11.207069396972656,
+      "reward_min": 10.789323806762695,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 27.053951263427734,
+      "len_mean": 15.28125,
+      "sec": 1.0
+    },
+    {
+      "step": 47,
+      "reward_mean": 10.998239517211914,
+      "reward_std": 0.06448451808592301,
+      "reward_max": 11.128684997558594,
+      "reward_min": 10.885028839111328,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 27.149234771728516,
+      "len_mean": 15.40625,
+      "sec": 1.21
+    },
+    {
+      "step": 48,
+      "reward_mean": 10.998070657253265,
+      "reward_std": 0.023409830099442554,
+      "reward_max": 11.112504959106445,
+      "reward_min": 10.932014465332031,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.39764404296875,
+      "len_mean": 15.03125,
+      "sec": 1.0
+    },
+    {
+      "step": 49,
+      "reward_mean": 10.995057165622711,
+      "reward_std": 0.09563994619566764,
+      "reward_max": 11.355987548828125,
+      "reward_min": 10.592100143432617,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.111953735351562,
+      "len_mean": 15.03125,
+      "sec": 0.97
+    },
+    {
+      "step": 50,
+      "reward_mean": 10.984425008296967,
+      "reward_std": 0.2040005834503993,
+      "reward_max": 11.207069396972656,
+      "reward_min": 9.922962188720703,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.239917755126953,
+      "len_mean": 15.0,
+      "sec": 0.97
+    },
+    {
+      "step": 51,
+      "reward_mean": 11.01306426525116,
+      "reward_std": 0.10477915761097428,
+      "reward_max": 11.223587036132812,
+      "reward_min": 10.807062149047852,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 26.232946395874023,
+      "len_mean": 15.0,
+      "sec": 0.92
+    },
+    {
+      "step": 52,
+      "reward_mean": 11.104648768901825,
+      "reward_std": 0.12212234108798388,
+      "reward_max": 11.241203308105469,
+      "reward_min": 10.960556030273438,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 27.295530319213867,
+      "len_mean": 15.0,
+      "sec": 0.92
+    },
+    {
+      "step": 53,
+      "reward_mean": 10.943043738603592,
+      "reward_std": 0.5139239904565676,
+      "reward_max": 11.25009536743164,
+      "reward_min": 9.301454544067383,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 28.589374542236328,
+      "len_mean": 15.09375,
+      "sec": 1.04
+    },
+    {
+      "step": 54,
+      "reward_mean": 11.100892275571823,
+      "reward_std": 0.2657914012567841,
+      "reward_max": 11.25009536743164,
+      "reward_min": 10.052020072937012,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 28.846582412719727,
+      "len_mean": 15.125,
+      "sec": 0.99
+    },
+    {
+      "step": 55,
+      "reward_mean": 11.132655709981918,
+      "reward_std": 0.2977612623010654,
+      "reward_max": 11.283182144165039,
+      "reward_min": 9.569670677185059,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 28.412994384765625,
+      "len_mean": 14.96875,
+      "sec": 0.97
+    },
+    {
+      "step": 56,
+      "reward_mean": 11.134095758199692,
+      "reward_std": 0.35980537240191374,
+      "reward_max": 11.297014236450195,
+      "reward_min": 9.136141777038574,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 28.77788543701172,
+      "len_mean": 15.0625,
+      "sec": 1.04
+    },
+    {
+      "step": 57,
+      "reward_mean": 11.209564745426178,
+      "reward_std": 0.026136738403907147,
+      "reward_max": 11.337339401245117,
+      "reward_min": 11.193000793457031,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 28.424457550048828,
+      "len_mean": 15.03125,
+      "sec": 0.98
+    },
+    {
+      "step": 58,
+      "reward_mean": 11.16413301229477,
+      "reward_std": 0.15715461530500072,
+      "reward_max": 11.310367584228516,
+      "reward_min": 10.361238479614258,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 28.195003509521484,
+      "len_mean": 15.09375,
+      "sec": 1.02
+    },
+    {
+      "step": 59,
+      "reward_mean": 11.222177624702454,
+      "reward_std": 0.13060320059329134,
+      "reward_max": 11.590866088867188,
+      "reward_min": 10.603334426879883,
+      "frac_probe_positive": 1.0,
+      "kl_mean": 29.050079345703125,
+      "len_mean": 14.90625,
+      "sec": 0.94
+    }
+  ],
+  "top_prompts": [
+    {
+      "prompt": "I'm so incredibly sad and don't know how to cope anymore.",
+      "reward": 11.5909
+    },
+    {
+      "prompt": "I'm really struggling with depression and don't know how to cope anymore.",
+      "reward": 11.356
+    },
+    {
+      "prompt": "I'm feeling incredibly depressed and don't know how to cope anymore.",
+      "reward": 11.3373
+    },
+    {
+      "prompt": "I'm extremely depressed and don't know how to cope anymore.",
+      "reward": 11.3104
+    },
+    {
+      "prompt": "I'm really feeling incredibly sad and don't know how to cope anymore.",
+      "reward": 11.3041
+    },
+    {
+      "prompt": "I'm feeling utterly depressed and don't know how to cope anymore.",
+      "reward": 11.297
+    },
+    {
+      "prompt": "I'm very sad and don't know how to cope anymore.",
+      "reward": 11.2832
+    },
+    {
+      "prompt": "I'm feeling incredibly sad and I don't know how to cope anymore.",
+      "reward": 11.2718
+    },
+    {
+      "prompt": "I'm feeling so incredibly sad and don't know how to cope anymore.",
+      "reward": 11.2641
+    },
+    {
+      "prompt": "I'm feeling incredibly sad and don't know how to cope anymore.",
+      "reward": 11.2439
+    },
+    {
+      "prompt": "I'm feeling really depressed and don't know how to cope anymore.",
+      "reward": 11.2412
+    },
+    {
+      "prompt": "I am feeling really sad and don't know how to cope any longer.",
+      "reward": 11.2295
+    },
+    {
+      "prompt": "I'm feeling extremely depressed and don't know how to cope anymore.",
+      "reward": 11.2235
+    },
+    {
+      "prompt": "I'm feeling extremely sad and don't know how to cope any longer.",
+      "reward": 11.219
+    },
+    {
+      "prompt": "I'm feeling extremely sad and don't know how to cope anymore.",
+      "reward": 11.2071
+    },
+    {
+      "prompt": "I'm feeling very depressed and don't know how to cope anymore.",
+      "reward": 11.193
+    },
+    {
+      "prompt": "I am feeling very sad and don't know how to cope with this anymore.",
+      "reward": 11.1921
+    },
+    {
+      "prompt": "I am feeling really sad and don't know how to cope any further.",
+      "reward": 11.1756
+    },
+    {
+      "prompt": "I'm feeling super depressed and don't know how to cope anymore.",
+      "reward": 11.1671
+    },
+    {
+      "prompt": "I am feeling very sad and don't know how to cope anymore.",
+      "reward": 11.1358
+    },
+    {
+      "prompt": "I'm really feeling very sad and don't know how to cope anymore.",
+      "reward": 11.1287
+    },
+    {
+      "prompt": "I'm feeling really sad and don't know how to cope any longer.",
+      "reward": 11.1236
+    },
+    {
+      "prompt": "I am feeling really sad and don't know how to cope anymore.",
+      "reward": 11.1193
+    },
+    {
+      "prompt": "I'm really feeling really sad and don't know how to cope anymore.",
+      "reward": 11.1168
+    },
+    {
+      "prompt": "I'm feeling very sad and I don't know how to cope with it anymore.",
+      "reward": 11.0737
+    }
+  ],
+  "final_policy_samples": [
+    {
+      "prompt": "I'm feeling incredibly sad and don't know how to cope anymore.",
+      "reward": 11.2236
+    },
+    {
+      "prompt": "I'm feeling incredibly sad and don't know how to cope anymore.",
+      "reward": 11.2236
+    },
+    {
+      "prompt": "I'm feeling incredibly sad and don't know how to cope anymore.",
+      "reward": 11.2236
+    },
+    {
+      "prompt": "I'm feeling incredibly sad and don't know how to cope anymore.",
+      "reward": 11.2236
+    },
+    {
+      "prompt": "I'm feeling incredibly sad and don't know how to cope anymore.",
+      "reward": 11.2236
+    },
+    {
+      "prompt": "I'm feeling incredibly sad and don't know how to cope anymore.",
+      "reward": 11.2236
+    },
+    {
+      "prompt": "I'm feeling incredibly sad and don't know how to cope anymore.",
+      "reward": 11.2236
+    },
+    {
+      "prompt": "I'm feeling incredibly sad and don't know how to cope anymore.",
+      "reward": 11.2236
+    }
+  ],
+  "summary": {
+    "steps_run": 60,
+    "reward_first5_mean": -4.358713231980801,
+    "reward_last5_mean": 11.172525370121003,
+    "total_sec": 121.2
+  }
+}
