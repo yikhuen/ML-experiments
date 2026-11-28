@@ -4,9 +4,9 @@
   "correct": true,
   "max_rel_l2": 0.003169,
   "max_cos_err": 5e-06,
-  "ref_ms": 1.4331,
-  "new_ms": 0.3677,
-  "speedup": 3.897,
+  "ref_ms": 1.4277,
+  "new_ms": 0.3397,
+  "speedup": 4.203,
   "fast_1": true,
   "shapes": [
     {
@@ -18,10 +18,10 @@
       "rel_l2": 0.003162,
       "cos": 0.9999951,
       "ok": true,
-      "ref_ms": 0.2156,
-      "new_ms": 0.0486,
-      "speedup": 4.434,
-      "tflops": 353.32
+      "ref_ms": 0.2157,
+      "new_ms": 0.0407,
+      "speedup": 5.302,
+      "tflops": 422.23
     },
     {
       "shape": [
@@ -32,10 +32,10 @@
       "rel_l2": 0.003169,
       "cos": 0.999995,
       "ok": true,
-      "ref_ms": 0.3295,
-      "new_ms": 0.0852,
-      "speedup": 3.866,
-      "tflops": 806.11
+      "ref_ms": 0.3278,
+      "new_ms": 0.0811,
+      "speedup": 4.043,
+      "tflops": 847.64
     },
     {
       "shape": [
@@ -46,10 +46,10 @@
       "rel_l2": 0.003168,
       "cos": 0.999995,
       "ok": true,
-      "ref_ms": 0.4918,
-      "new_ms": 0.1464,
-      "speedup": 3.36,
-      "tflops": 939.0
+      "ref_ms": 0.4898,
+      "new_ms": 0.1376,
+      "speedup": 3.56,
+      "tflops": 998.83
     },
     {
       "shape": [
@@ -60,10 +60,10 @@
       "rel_l2": 0.003162,
       "cos": 0.9999951,
       "ok": true,
-      "ref_ms": 0.3961,
-      "new_ms": 0.0875,
-      "speedup": 4.527,
-      "tflops": 687.16
+      "ref_ms": 0.3944,
+      "new_ms": 0.0803,
+      "speedup": 4.911,
+      "tflops": 748.77
     }
   ]
 }
