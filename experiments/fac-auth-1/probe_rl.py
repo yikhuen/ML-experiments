@@ -886,7 +886,7 @@ def run_rl_stage(args, target: Target, probe_d: dict, metrics: dict) -> None:
             # Dr.GRPO-style constant normaliser (no per-sequence length normalisation -> no length bias)
             loss = ((-adv[sl, None] * lp + args.kl_coef * k3) * mm).sum() / (N * args.max_new_tokens)
             loss.backward()
-            kl_sum += float((k3 * mm).sum())
+            kl_sum += float((k3.detach() * mm).sum())
             pol_lp_sum += float((lp.detach() * mm).sum())
         gnorm = float(torch.nn.utils.clip_grad_norm_(pol.params, args.grad_clip))
         pol.opt.step()

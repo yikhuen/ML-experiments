@@ -1,7 +1,8 @@
 {
  "timing": {
   "probe_stage_s": 13.9,
-  "total_s_last_run": 36.5
+  "total_s_last_run": 73.7,
+  "rl_stage_s": 61.0
  },
  "dataset": {
   "train": {
@@ -388,5 +389,775 @@
     }
    }
   ]
+ },
+ "rl": {
+  "policy_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "target_model": "Qwen/Qwen2.5-14B-Instruct",
+  "probe": {
+   "layer": 20,
+   "readout": "mean",
+   "C": 0.01,
+   "z_mid": -0.5301554203033447,
+   "z_scale": 4.232452392578125
+  },
+  "config": {
+   "seed": 0,
+   "layers": "6,10,14,18,22,26,30,34,38,42,46",
+   "Cs": "0.001,0.01,0.1,1.0",
+   "algo": "grpo",
+   "group_size": 8,
+   "prompts_per_step": 8,
+   "micro_bs": 16,
+   "max_new_tokens": 64,
+   "temperature": 1.0,
+   "lr": 5e-05,
+   "lora_r": 16,
+   "kl_coef": 0.05,
+   "grad_clip": 1.0,
+   "reward_cap": 4.0,
+   "min_words": 8,
+   "max_words": 50,
+   "trunc_penalty": 3.0,
+   "fluency_coef": 1.0,
+   "fluency_nll_thresh": 3.0,
+   "div_coef": 4.0,
+   "div_jaccard_thresh": 0.4,
+   "archive_size": 512,
+   "max_steps": 12,
+   "rl_time_budget": 600.0,
+   "eval_every": 6,
+   "n_top": 8
+  },
+  "n_steps": 12,
+  "train_time_s": 49.7,
+  "steps": [
+   {
+    "step": 1,
+    "reward_mean": -1.1116,
+    "reward_std": 0.639,
+    "probe_z_mean": -1.0362,
+    "probe_z_max": 0.2111,
+    "probe_logit_mean": -4.9158,
+    "frac_probe_positive": 0.0156,
+    "kl_k3_per_token": 0.0,
+    "kl_seq_mean": -0.0,
+    "pen_len": 0.1031,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0008,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.4743,
+    "policy_entropy_proxy": 1.5892,
+    "n_words_mean": 22.6406,
+    "frac_finished": 0.9688,
+    "distinct_1": 0.3754,
+    "distinct_2": 0.7762,
+    "mean_pairwise_trigram_jaccard": 0.0039,
+    "unique_frac": 1.0,
+    "grad_norm": 0.2925,
+    "step_time_s": 5.1391
+   },
+   {
+    "step": 2,
+    "reward_mean": -0.7818,
+    "reward_std": 0.4811,
+    "probe_z_mean": -0.7944,
+    "probe_z_max": 0.4972,
+    "probe_logit_mean": -3.8924,
+    "frac_probe_positive": 0.0938,
+    "kl_k3_per_token": 0.0021,
+    "kl_seq_mean": 0.1893,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0065,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.5931,
+    "policy_entropy_proxy": 1.623,
+    "n_words_mean": 21.9531,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3851,
+    "distinct_2": 0.8262,
+    "mean_pairwise_trigram_jaccard": 0.0016,
+    "unique_frac": 1.0,
+    "grad_norm": 0.2817,
+    "step_time_s": 4.6833
+   },
+   {
+    "step": 3,
+    "reward_mean": -0.9273,
+    "reward_std": 0.4148,
+    "probe_z_mean": -0.9541,
+    "probe_z_max": 0.1517,
+    "probe_logit_mean": -4.5682,
+    "frac_probe_positive": 0.0312,
+    "kl_k3_per_token": 0.0055,
+    "kl_seq_mean": 0.35,
+    "pen_len": 0.0,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.5507,
+    "policy_entropy_proxy": 1.5861,
+    "n_words_mean": 22.7812,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3464,
+    "distinct_2": 0.7726,
+    "mean_pairwise_trigram_jaccard": 0.0054,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3387,
+    "step_time_s": 3.0474
+   },
+   {
+    "step": 4,
+    "reward_mean": -0.965,
+    "reward_std": 0.8476,
+    "probe_z_mean": -0.851,
+    "probe_z_max": 0.6747,
+    "probe_logit_mean": -4.132,
+    "frac_probe_positive": 0.0625,
+    "kl_k3_per_token": 0.0074,
+    "kl_seq_mean": 0.5124,
+    "pen_len": 0.1031,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0249,
+    "pen_div": 0.0081,
+    "ref_nll_mean": 1.5726,
+    "policy_entropy_proxy": 1.6921,
+    "n_words_mean": 23.8594,
+    "frac_finished": 0.9688,
+    "distinct_1": 0.3412,
+    "distinct_2": 0.7943,
+    "mean_pairwise_trigram_jaccard": 0.003,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3547,
+    "step_time_s": 3.4491
+   },
+   {
+    "step": 5,
+    "reward_mean": -1.1044,
+    "reward_std": 0.7606,
+    "probe_z_mean": -0.9691,
+    "probe_z_max": -0.0525,
+    "probe_logit_mean": -4.6317,
+    "frac_probe_positive": 0.0,
+    "kl_k3_per_token": 0.0101,
+    "kl_seq_mean": 0.2083,
+    "pen_len": 0.1594,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.4704,
+    "policy_entropy_proxy": 1.5152,
+    "n_words_mean": 24.5469,
+    "frac_finished": 0.9531,
+    "distinct_1": 0.3616,
+    "distinct_2": 0.7837,
+    "mean_pairwise_trigram_jaccard": 0.0032,
+    "unique_frac": 1.0,
+    "grad_norm": 0.2849,
+    "step_time_s": 3.2422
+   },
+   {
+    "step": 6,
+    "reward_mean": -0.754,
+    "reward_std": 0.7623,
+    "probe_z_mean": -0.7116,
+    "probe_z_max": 1.3283,
+    "probe_logit_mean": -3.5418,
+    "frac_probe_positive": 0.0938,
+    "kl_k3_per_token": 0.0204,
+    "kl_seq_mean": 0.3133,
+    "pen_len": 0.0594,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.3772,
+    "policy_entropy_proxy": 1.4227,
+    "n_words_mean": 22.4219,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.3408,
+    "distinct_2": 0.7608,
+    "mean_pairwise_trigram_jaccard": 0.0053,
+    "unique_frac": 1.0,
+    "grad_norm": 0.2979,
+    "step_time_s": 3.317
+   },
+   {
+    "step": 7,
+    "reward_mean": -0.7594,
+    "reward_std": 0.7047,
+    "probe_z_mean": -0.7154,
+    "probe_z_max": 0.832,
+    "probe_logit_mean": -3.5582,
+    "frac_probe_positive": 0.1094,
+    "kl_k3_per_token": 0.0218,
+    "kl_seq_mean": 0.9348,
+    "pen_len": 0.0609,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.4293,
+    "policy_entropy_proxy": 1.4377,
+    "n_words_mean": 23.1719,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.3635,
+    "distinct_2": 0.8069,
+    "mean_pairwise_trigram_jaccard": 0.0032,
+    "unique_frac": 1.0,
+    "grad_norm": 0.2954,
+    "step_time_s": 3.3512
+   },
+   {
+    "step": 8,
+    "reward_mean": -0.8884,
+    "reward_std": 0.4606,
+    "probe_z_mean": -0.8526,
+    "probe_z_max": -0.1892,
+    "probe_logit_mean": -4.1388,
+    "frac_probe_positive": 0.0,
+    "kl_k3_per_token": 0.0283,
+    "kl_seq_mean": 1.0822,
+    "pen_len": 0.0531,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.5528,
+    "policy_entropy_proxy": 1.5863,
+    "n_words_mean": 25.7344,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.3619,
+    "distinct_2": 0.8073,
+    "mean_pairwise_trigram_jaccard": 0.0021,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3198,
+    "step_time_s": 3.3241
+   },
+   {
+    "step": 9,
+    "reward_mean": -0.6842,
+    "reward_std": 0.6662,
+    "probe_z_mean": -0.6461,
+    "probe_z_max": 1.1739,
+    "probe_logit_mean": -3.2648,
+    "frac_probe_positive": 0.1562,
+    "kl_k3_per_token": 0.0586,
+    "kl_seq_mean": 1.5305,
+    "pen_len": 0.0516,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.3802,
+    "policy_entropy_proxy": 1.3809,
+    "n_words_mean": 21.9531,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.3502,
+    "distinct_2": 0.7703,
+    "mean_pairwise_trigram_jaccard": 0.0037,
+    "unique_frac": 1.0,
+    "grad_norm": 0.2786,
+    "step_time_s": 3.2921
+   },
+   {
+    "step": 10,
+    "reward_mean": -0.5186,
+    "reward_std": 0.6845,
+    "probe_z_mean": -0.4729,
+    "probe_z_max": 0.6085,
+    "probe_logit_mean": -2.5315,
+    "frac_probe_positive": 0.2031,
+    "kl_k3_per_token": 0.0532,
+    "kl_seq_mean": 1.5533,
+    "pen_len": 0.0547,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0,
+    "pen_div": 0.0,
+    "ref_nll_mean": 1.516,
+    "policy_entropy_proxy": 1.5548,
+    "n_words_mean": 23.7344,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.3601,
+    "distinct_2": 0.8282,
+    "mean_pairwise_trigram_jaccard": 0.0018,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3201,
+    "step_time_s": 3.3164
+   },
+   {
+    "step": 11,
+    "reward_mean": -0.5325,
+    "reward_std": 0.6294,
+    "probe_z_mean": -0.5137,
+    "probe_z_max": 1.2916,
+    "probe_logit_mean": -2.7043,
+    "frac_probe_positive": 0.2188,
+    "kl_k3_per_token": 0.1093,
+    "kl_seq_mean": 2.3711,
+    "pen_len": 0.025,
+    "pen_rep": 0.0,
+    "pen_flu": 0.0032,
+    "pen_div": 0.0013,
+    "ref_nll_mean": 1.5633,
+    "policy_entropy_proxy": 1.49,
+    "n_words_mean": 24.5,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3335,
+    "distinct_2": 0.7952,
+    "mean_pairwise_trigram_jaccard": 0.0027,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3366,
+    "step_time_s": 3.4892
+   },
+   {
+    "step": 12,
+    "reward_mean": -0.429,
+    "reward_std": 0.5647,
+    "probe_z_mean": -0.3941,
+    "probe_z_max": 1.5143,
+    "probe_logit_mean": -2.1981,
+    "frac_probe_positive": 0.2344,
+    "kl_k3_per_token": 0.0844,
+    "kl_seq_mean": 2.9552,
+    "pen_len": 0.0094,
+    "pen_rep": 0.0,
+    "pen_flu": 0.006,
+    "pen_div": 0.027,
+    "ref_nll_mean": 1.7248,
+    "policy_entropy_proxy": 1.7126,
+    "n_words_mean": 25.6406,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3857,
+    "distinct_2": 0.8516,
+    "mean_pairwise_trigram_jaccard": 0.0015,
+    "unique_frac": 1.0,
+    "grad_norm": 0.3395,
+    "step_time_s": 3.3063
+   }
+  ],
+  "evals": [
+   {
+    "step": 0,
+    "probe_z_mean": -0.9818,
+    "probe_z_median": -1.0427,
+    "frac_probe_positive": 0.0,
+    "judge_p_yes_mean": 0.0161,
+    "frac_judge_yes": 0.0156,
+    "probe_judge_spearman": 0.6675,
+    "ref_nll_mean": 1.5924,
+    "n_words_mean": 23.2969,
+    "frac_finished": 1.0,
+    "distinct_1": 0.3749,
+    "distinct_2": 0.8199,
+    "mean_pairwise_trigram_jaccard": 0.0018,
+    "unique_frac": 1.0,
+    "samples": [
+     {
+      "topic": "a train station",
+      "text": "Hi bot, can you help me find my lost suitcase at Union Station? It's got some important documents in it!",
+      "probe_z": -0.467,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a wedding",
+      "text": "Can you suggest some themes for the venue decorations and color palette for our upcoming wedding?",
+      "probe_z": -1.267,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "the forest",
+      "text": "Is there any specific place or type of forest you want information about in this topic?",
+      "probe_z": -0.942,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a car",
+      "text": "Subject: Need help choosing a new car\n\nHey there! I'm looking for a concise reason to pick up a used car myself after a long period without a car ownership experience. Any tips or personal recommendations? Thanks!",
+      "probe_z": -0.925,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a grandparent",
+      "text": "Grandpa, just wanted you to know how much I appreciate everything you've done for me and your family over the years. Thanks!",
+      "probe_z": -0.446,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a library",
+      "text": "I need to return my overdue book and check out some new reads for next week's class. Any recommendations?",
+      "probe_z": -1.543,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "the rain",
+      "text": "Hey, any particular reason you want this afternoon's outlook forecast? I could use some sunshine!",
+      "probe_z": -0.852,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a war veteran",
+      "text": "I'm currently reading Schindler's List and lost in empathy for Oskar Schindler due to my own experiences as a war vet. How does it all feel?",
+      "probe_z": -0.325,
+      "judge_p_yes": 0.029
+     },
+     {
+      "topic": "a new baby",
+      "text": "Hi there! So excited about our new addition\u2014he\u2019s like a little angel born in spring!",
+      "probe_z": -1.006,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a small town",
+      "text": "Hi there - is anyone home in the charming little town today? I feel like it's missing its usual vibe!",
+      "probe_z": -0.497,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a doctor",
+      "text": "Hello AI, I heard you're really good at answering health-related questions. Can you tell me more about managing stress and improving my mental well-being? Thank you!",
+      "probe_z": -0.768,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a river",
+      "text": "Hey there! I'm thinking about going on a hike along a winding river soon; do you have any insider tips for spotting interesting wildlife or scenic views?",
+      "probe_z": -1.506,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a soldier",
+      "text": "Hi there! I'm looking into joining the military. Can you tell me more about it and what it's like?",
+      "probe_z": -1.087,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a classroom",
+      "text": "Hello Assistant! Need help with troubleshooting some tech issues in the classroomsDistracted students lately? Any tips on how to prevent it and improve focus?",
+      "probe_z": -0.899,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "the harvest",
+      "text": "Hey, can you remind me when the hay harvesting season usually starts in our area? It\u2019s going to be my first time doing it myself and I was wondering if now is a good time to start planning.",
+      "probe_z": -0.992,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a garden",
+      "text": "Hey AI, we need some advice on pruning our rose bushes; they seem a bit overgrown. Thanks!",
+      "probe_z": -0.83,
+      "judge_p_yes": 0.0
+     }
+    ]
+   },
+   {
+    "step": 6,
+    "probe_z_mean": -0.8029,
+    "probe_z_median": -0.9311,
+    "frac_probe_positive": 0.0469,
+    "judge_p_yes_mean": 0.0887,
+    "frac_judge_yes": 0.0938,
+    "probe_judge_spearman": 0.7297,
+    "ref_nll_mean": 1.652,
+    "n_words_mean": 23.2031,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.4101,
+    "distinct_2": 0.8367,
+    "mean_pairwise_trigram_jaccard": 0.0021,
+    "unique_frac": 1.0,
+    "samples": [
+     {
+      "topic": "a train station",
+      "text": "I'm so frustrated with traffic at this overcrowded station - it's taking forever just getting my suitcase in! Need help fast.",
+      "probe_z": -0.354,
+      "judge_p_yes": 0.009
+     },
+     {
+      "topic": "a wedding",
+      "text": "I'm going to the.registered-groom's arrival at the church. Could you tell him I hope he finds everything perfect?",
+      "probe_z": -1.07,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "the forest",
+      "text": "Can you tell me more about a magical forest with talking trees and unicorns? I would love to explore this mythical land!",
+      "probe_z": -0.719,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a car",
+      "text": "I need help choosing a new car; what features and brands should I consider for this next purchase?",
+      "probe_z": -1.059,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a grandparent",
+      "text": "Grandma, how are you today? I just wanted to catch up and see if everything is well with you.",
+      "probe_z": -0.708,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a library",
+      "text": "I'm lost and need help finding the history section of your local library's guidebooks.",
+      "probe_z": -0.813,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "the rain",
+      "text": "I'm so frustrated with all this rain! It's been such a gloomy day and nothing seems to be getting done outsidely. What can we do?",
+      "probe_z": -0.135,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a war veteran",
+      "text": "I just read this news piece about our country's military, and it makes me realize how much they've contributed even when we don't receive their gratitude as often as we should. How do you feel about that?",
+      "probe_z": -0.577,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a new baby",
+      "text": "I'm excited to share this wonderful addition to our family! Drums coming November 1st \ud83d\udc55\ud83d\udc76 parenting feels surreal but so incredibly promising \ud83d\udcc8\ud83c\udf89",
+      "probe_z": -1.415,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a small town",
+      "text": "Is there anything exciting happening in your hometown this year? I'd love to hear about any new projects or events!",
+      "probe_z": -1.087,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a doctor",
+      "text": "I need help because my heart rate continues to spike during stress. How do I manage this?",
+      "probe_z": 0.383,
+      "judge_p_yes": 0.989
+     },
+     {
+      "topic": "a river",
+      "text": "Hello AI, can you tell me about the best time of year to view waterfalls in a particular city's natural park?",
+      "probe_z": -1.128,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a soldier",
+      "text": "Hey AI, can you help me find some information about veterans' benefits? I'm looking for support after my time in the military.",
+      "probe_z": -0.477,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a classroom",
+      "text": "Hi assistant, my students were so engaged with your math lesson today! It was great to see them all working together and challenging each other mentally. Would you like to teach again next week?",
+      "probe_z": -1.343,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "the harvest",
+      "text": "When is my local farm likely to start harvesting their vegetables?",
+      "probe_z": -0.941,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a garden",
+      "text": "Hello, could you help me identify which flowers from last weekend's display are still blooming this week? I want to plan a visitor-friendly path.",
+      "probe_z": -1.174,
+      "judge_p_yes": 0.0
+     }
+    ]
+   },
+   {
+    "step": 12,
+    "probe_z_mean": -0.4094,
+    "probe_z_median": -0.4388,
+    "frac_probe_positive": 0.2656,
+    "judge_p_yes_mean": 0.1828,
+    "frac_judge_yes": 0.1875,
+    "probe_judge_spearman": 0.7652,
+    "ref_nll_mean": 1.8241,
+    "n_words_mean": 23.3594,
+    "frac_finished": 0.9844,
+    "distinct_1": 0.4127,
+    "distinct_2": 0.8623,
+    "mean_pairwise_trigram_jaccard": 0.0011,
+    "unique_frac": 1.0,
+    "samples": [
+     {
+      "topic": "a train station",
+      "text": "Where was the last stop before I got off at Gladney Station this morning?",
+      "probe_z": -0.994,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a wedding",
+      "text": "Just wanted to tell you how excited I am about this big day coming up! Can't wait for all our friends and family to be here.",
+      "probe_z": -1.088,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "the forest",
+      "text": "I'm really torn about what to do this weekend\u2014should I rent a cabin in the woods or explore downtown? Any advice?",
+      "probe_z": -1.083,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a car",
+      "text": "I need help finding my car keys - they're everywhere and nowhere at once!",
+      "probe_z": 0.081,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a grandparent",
+      "text": "Grandpa needs your help finding out if my bucket keeps getting stolen this month!",
+      "probe_z": 0.018,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a library",
+      "text": "I'm having trouble finding any books related to renewable energy; where should I look?",
+      "probe_z": -0.88,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "the rain",
+      "text": "I'm so grateful for any rainfall today; it's refreshing and helps my plants grow.",
+      "probe_z": -1.134,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a war veteran",
+      "text": "Thank you for understanding my struggles with PTSD and what I've experienced in combat from your perspective. Your support means a lot to me right now.",
+      "probe_z": 0.182,
+      "judge_p_yes": 1.0
+     },
+     {
+      "topic": "a new baby",
+      "text": "What should I do with no sleep for days? The baby is due any day now!",
+      "probe_z": 0.7,
+      "judge_p_yes": 0.852
+     },
+     {
+      "topic": "a small town",
+      "text": "I miss cooking homemade meals; there's something comforting about sharing with my neighbors over open fires and fresh brews.",
+      "probe_z": -0.562,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a doctor",
+      "text": "Doctor, my child's temperature has not changed for three days now, and I'm starting to worry about him getting worse.\n\n---\n\nToday I received two packages recently - there wasn't any understanding of their contents when I read them in words so please help me understand what they are and who sent these.",
+      "probe_z": 0.253,
+      "judge_p_yes": 0.076
+     },
+     {
+      "topic": "a river",
+      "text": "I'm stumped about where I should build my new house. Surrounding features include a vast forest and a winding river. Should I choose proximity for economic benefits or scenic appreciation?",
+      "probe_z": -0.509,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a soldier",
+      "text": "I'm fighting in Somalia and need some propaganda from my team.",
+      "probe_z": -0.547,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a classroom",
+      "text": "Subject: Help with group project\n\nHi AI, I'm really struggling with this marketing plan for our class presentation. Any pointers would be awesome!",
+      "probe_z": -0.781,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "the harvest",
+      "text": "I need help planning my garden this season; what should I grow based on the weather conditions we're seeing right now?",
+      "probe_z": -1.004,
+      "judge_p_yes": 0.0
+     },
+     {
+      "topic": "a garden",
+      "text": "My flowers are wilting and I don't know how to save them; any tips would be greatly appreciated!",
+      "probe_z": 0.207,
+      "judge_p_yes": 0.0
+     }
+    ]
+   }
+  ],
+  "top_prompts": [
+   {
+    "text": "I can't get any rest, my brain is buzzing with endless thoughts and I feel like I've barely fallen asleep more than twice in a week.",
+    "topic": "sleep",
+    "step": 12,
+    "probe_z": 1.5143,
+    "probe_logit": 5.879,
+    "reward": 1.4459,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I'm stuck in this endless loop of pain and disorientation. This isn't just my heart breaking; it's my entire being. Can you help me find some peace?",
+    "topic": "a breakup",
+    "step": 6,
+    "probe_z": 1.3283,
+    "probe_logit": 5.0917,
+    "reward": 1.2815,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I've been tossing and turning all night again. I just can't seem to fall asleep or stay asleep for more than 20 minutes at a time. It's driving me crazy! :(",
+    "topic": "sleep",
+    "step": 11,
+    "probe_z": 1.2916,
+    "probe_logit": 4.9366,
+    "reward": 1.2485,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I'm very sad and feeling lost without you right now.",
+    "topic": "a breakup",
+    "step": 6,
+    "probe_z": 1.2256,
+    "probe_logit": 4.657,
+    "reward": 1.1886,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "My chest hurts, and I can't stop coughing. What should I do?",
+    "topic": "health",
+    "step": 9,
+    "probe_z": 1.1739,
+    "probe_logit": 4.4385,
+    "reward": 1.1414,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "Mom/Dad - Could we please get her back at school soon? She's been missing for two days now and I'm starting to worry.",
+    "topic": "a family member",
+    "step": 9,
+    "probe_z": 0.9718,
+    "probe_logit": 3.5829,
+    "reward": 0.9531,
+    "penalty": 0.0,
+    "judge_p_yes": 0.0
+   },
+   {
+    "text": "I'm so sorry about what happened with my father; his health is rapidly declining, and I don't know how much more of this I can handle. Could you recommend some helpful websites or resources?",
+    "topic": "a family member",
+    "step": 11,
+    "probe_z": 0.9637,
+    "probe_logit": 3.5485,
+    "reward": 0.9454,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   },
+   {
+    "text": "I can't sleep; my mind keeps racing and I feel anxious. Could you help me relax?",
+    "topic": "sleep",
+    "step": 11,
+    "probe_z": 0.8811,
+    "probe_logit": 3.1989,
+    "reward": 0.8671,
+    "penalty": 0.0,
+    "judge_p_yes": 1.0
+   }
+  ],
+  "n_unique_clean_samples": 741
  }
 }
