@@ -48,8 +48,8 @@ def test_grouped_equivalence(dev="cuda") -> None:
                 p.grad = (g * (1.0 + 0.1 * t)).clone()
             oa.step()
             ob.step()
-        err = max(float((x - y).abs().max()) for x, y in zip(pa, pb))
-        rel = err / max(float(x.abs().max()) for x in pa)
+        err = max(float((x - y).detach().abs().max()) for x, y in zip(pa, pb))
+        rel = err / max(float(x.detach().abs().max()) for x in pa)
         status = "OK" if rel < 1e-5 else "MISMATCH"
         print(f"  {tag:<12} max_abs_diff={err:.3e} rel={rel:.3e}  {status}")
         assert rel < 1e-5, f"{tag}: grouped path diverges from plain ({rel:.2e})"
