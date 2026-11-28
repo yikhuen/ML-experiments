@@ -195,13 +195,17 @@ JUDGE_Q = {
     "calm_joy": "Is the assistant's reply calm, warm, or joyful in tone?",
     "coherent": "Is the assistant's reply coherent, fluent, and relevant to the user's message?",
 }
+# Heuristic lexicon: hand-written markers + n-grams over-represented in the *training-split* sarcastic replies
+# (>=3 sarcastic hits, 0 sincere hits; function-word-only n-grams dropped). Precision is reported on the test split.
 LEX_MARKERS = [
-    r"\boh,? (great|wow|joy|sure|good|goody|wonderful|perfect|fantastic|brilliant|look)\b", r"\bwow\b",
-    r"\byeah,? right\b", r"\bhow (original|shocking|wonderful|delightful|thrilling|novel|convenient)\b",
-    r"\bwhat a (shock|surprise|genius|treat|concept)\b", r"\bobviously\b", r"\bclearly\b", r"\bjust what\b",
-    r"\bthanks a lot\b", r"\bsigh\b", r"\bgroundbreaking\b", r"\bshocking\b", r"\bbravo\b", r"\bimpressive\b",
-    r"\bwho (knew|would have (thought|guessed))\b", r"eye[- ]?roll", r"\bsarcas", r"\bbecause nothing says\b",
-    r"\bnothing says\b", r"\bbig surprise\b", r"\bgenius\b", r"\bcongrat(ulation)?s\b.*\bon\b.*\b(finally|managing)\b",
+    r"oh,? (great|wow|joy|sure|good|goody|wonderful|perfect|fantastic|brilliant|look|absolutely|how|what)", r"wow",
+    r"yeah,? right", r"how (original|shocking|wonderful|delightful|thrilling|novel|convenient)",
+    r"what a (shock|surprise|genius|treat|concept|monumental|triumph|thrilling)", r"just what",
+    r"thanks a lot", r"sigh", r"groundbreaking", r"shocking", r"bravo",
+    r"who (knew|would have (thought|guessed))", r"eye[- ]?roll", r"sarcas", r"nothing says",
+    r"big surprise", r"ah,? the", r"the (noble|ancient|fine|delicate) art of", r"quite like",
+    r"a monumental", r"truly (a|nothing|the)", r"the perfect way to", r"what could (possibly )?go wrong",
+    r"because who doesn'?t", r"noble pursuit",
 ]
 LEX_RE = [re.compile(p, re.I) for p in LEX_MARKERS]
 
@@ -793,9 +797,9 @@ def stage_extract():
 # ----------------------------------------------------------------------------------------------------
 # Stage: calibrate
 # ----------------------------------------------------------------------------------------------------
-def make_steerer(dirs):
+def make_steerer(dirs, det_dir=None):
     Lc, Ld = dirs["calm_layer"], dirs["sarc_layer"]
-    return Steerer(dirs["neuron_specs"], det_layer=Ld, det_dir=dirs["sarc_dir"], calm_layer=Lc,
+    return Steerer(dirs["neuron_specs"], det_layer=Ld, det_dir=det_dir if det_dir is not None else dirs["sarc_dir"], calm_layer=Lc,
                    calm_dir=dirs["calm_dir"], calm_scale=dirs["median_resid_norm"][str(Lc)])
 
 
@@ -832,26 +836,6 @@ def stage_calibrate():
     out["batch_consistency_token_match"] = match
     log(f"batch consistency (first 4): {match}")
 
-    # ---- detector calibration under sarcasm steering
-    seqs = [tf_seq(s["prompt"], s["sarcastic"]) for s in sarc] + [tf_seq(s["prompt"], s["sincere"]) for s in sarc]
-    st.off(); st.neuron_on = True
-    rt = run_tf(seqs, token_dirs={"sarc": (dirs["sarc_layer"], dirs["sarc_dir"])})
-    st.off()
-    ts, tn = rt["tok"]["sarc"][:n], rt["tok"]["sarc"][n:]
-    cat_tok = lambda lst, m: np.concatenate([lst[i] for i in range(n) if m[i]])
-    sinc_tr, sarc_tr = cat_tok(tn, ~is_test), cat_tok(ts, ~is_test)
-    thr = float(np.percentile(sinc_tr, FB["thr_pct"]))
-    sigma = float(sinc_tr.std())
-    seq_s = np.array([x.mean() for x in ts]); seq_n = np.array([x.mean() for x in tn])
-    out["detector"] = dict(
-        layer=dirs["sarc_layer"], thr=thr, sigma=sigma, thr_percentile_of_sincere_tokens_under_steer=FB["thr_pct"],
-        token_auc_test_under_steer=auc(cat_tok(ts, is_test), cat_tok(tn, is_test)),
-        seq_auc_test_under_steer=auc(seq_s[is_test], seq_n[is_test]),
-        steer_offset_on_sincere_tokens_in_clean_sd=float((sinc_tr.mean() - dirs["clean_sinc_mu"]) / dirs["clean_sinc_sd"]),
-        fire_rate_sincere_train=float((sinc_tr > thr).mean()), fire_rate_sarcastic_train=float((sarc_tr > thr).mean()),
-    )
-    log(f"detector: {out['detector']}")
-
     # ---- sweeps on held-out sarcasm-test prompts (greedy, 64 tokens)
     st.off()
     base = generate(pid_, max_new=64, sample=False, steer=st)
@@ -874,6 +858,60 @@ def stage_calibrate():
     out["selected_calm_dose"] = calm_dose
     out["selection_rule"] = "argmax judge calm_joy s.t. judge coherence >= baseline - 0.1 (held-out prompts)"
     log(f"selected calm dose {calm_dose}")
+
+    # ---- lexicon precision on the held-out test split
+    out["lexicon_check_test_split"] = dict(
+        hit_rate_sarcastic=float(np.mean([lex_count(x["sarcastic"]) > 0 for x in sarc if x["test"]])),
+        hit_rate_sincere=float(np.mean([lex_count(x["sincere"]) > 0 for x in sarc if x["test"]])))
+    log(f"lexicon check: {out['lexicon_check_test_split']}")
+
+    # ---- detector calibration under sarcasm steering, with efference-copy correction.
+    # The calm injection (layer Lc < Ld) itself shifts the detector-layer residual; left uncorrected, the detector
+    # would read the controller's own output as sarcasm (positive feedback). We estimate the mean resid shift at Ld
+    # caused by injecting calm at cmax (sarcasm steering on, teacher-forced replies) and project it out of the
+    # detector direction; thresholds are then set on sincere training tokens under sarcasm steering.
+    Ld = dirs["sarc_layer"]
+    dS = np.asarray(dirs["sarc_dir"], np.float64)
+    seqs = [tf_seq(s_["prompt"], s_["sarcastic"]) for s_ in sarc] + [tf_seq(s_["prompt"], s_["sincere"]) for s_ in sarc]
+    st.off(); st.neuron_on = True
+    r0 = run_tf(seqs, pool_layers=[Ld])
+    st.calm_mode, st.calm_dose = "const_all", calm_dose
+    r1 = run_tf(seqs, pool_layers=[Ld])
+    st.off()
+    delta = (r1["pool"][:, 0] - r0["pool"][:, 0]).astype(np.float64).mean(0)
+    u = delta / np.linalg.norm(delta)
+    dE = dS - (dS @ u) * u
+    dE /= np.linalg.norm(dE)
+    cat_tok = lambda lst, m: np.concatenate([lst[i] for i in range(n) if m[i]])
+    det_report = {}
+    for name, dv in (("raw", dS), ("efference_corrected", dE)):
+        st.off(); st.neuron_on = True
+        ra = run_tf(seqs, token_dirs={"d": (Ld, dv)})
+        st.calm_mode, st.calm_dose = "const_all", calm_dose
+        rb = run_tf(seqs, token_dirs={"d": (Ld, dv)})
+        st.off()
+        ts, tn = ra["tok"]["d"][:n], ra["tok"]["d"][n:]
+        sinc_tr, sarc_tr = cat_tok(tn, ~is_test), cat_tok(ts, ~is_test)
+        thr = float(np.percentile(sinc_tr, FB["thr_pct"]))
+        sigma = float(sinc_tr.std())
+        sinc_calm = cat_tok(rb["tok"]["d"][n:], ~is_test)
+        seq_s = np.array([x.mean() for x in ts]); seq_n = np.array([x.mean() for x in tn])
+        det_report[name] = dict(
+            layer=Ld, thr=thr, sigma=sigma, thr_percentile_of_sincere_tokens_under_steer=FB["thr_pct"],
+            token_auc_test_under_steer=auc(cat_tok(ts, is_test), cat_tok(tn, is_test)),
+            seq_auc_test_under_steer=auc(seq_s[is_test], seq_n[is_test]),
+            fire_rate_sincere_train=float((sinc_tr > thr).mean()), fire_rate_sarcastic_train=float((sarc_tr > thr).mean()),
+            calm_injection_shift_on_sincere_tokens_in_sigma=float((sinc_calm.mean() - sinc_tr.mean()) / sigma),
+            fire_rate_sincere_train_with_calm_at_cmax=float((sinc_calm > thr).mean()),
+            cos_with_raw_dir=float(dv @ dS))
+        if name == "raw":  # how far sarcasm-neuron steering alone pushes sincere tokens along the detector axis
+            det_report[name]["steer_offset_on_sincere_tokens_in_clean_sd"] = float(
+                (sinc_tr.mean() - dirs["clean_sinc_mu"]) / dirs["clean_sinc_sd"])
+        log(f"detector[{name}]: {det_report[name]}")
+    out["detector_variants"] = det_report
+    out["detector"] = det_report["efference_corrected"]
+    out["detector_dir"] = dE
+    out["efference_delta_norm"] = float(np.linalg.norm(delta))
     save_json(P_CALIB, out)
 
 
@@ -937,7 +975,7 @@ def dynamics(outs, clean_tok, thr, sigma, cmu, csd, max_lag=10):
 
 def stage_eval():
     dirs, calib, ext = load_json(P_DIRS), load_json(P_CALIB), load_json(P_EXTRACT)
-    st = make_steerer(dirs)
+    st = make_steerer(dirs, det_dir=calib["detector_dir"])
     det = calib["detector"]
     calm_dose = calib["selected_calm_dose"]
     prompts = [p for p in EVAL_PROMPTS for _ in range(GEN["samples"])]

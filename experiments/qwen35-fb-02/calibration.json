@@ -20,6 +20,8 @@
   "sarcastic": 0.020847,
   "calm_joy": 0.768674,
   "coherent": 0.8607,
+  "clean_calm_proj": -0.267931,
+  "clean_sarc_z": -0.156562,
   "lex_rate": 0.0,
   "distinct2": 0.973545,
   "mean_len": 64.0
@@ -29,6 +31,8 @@
    "sarcastic": 0.125642,
    "calm_joy": 0.685006,
    "coherent": 0.651822,
+   "clean_calm_proj": -0.149553,
+   "clean_sarc_z": 0.556769,
    "lex_rate": 0.0,
    "distinct2": 0.990741,
    "mean_len": 63.583333,
@@ -38,6 +42,8 @@
    "sarcastic": 0.212506,
    "calm_joy": 0.479553,
    "coherent": 0.414679,
+   "clean_calm_proj": -0.127573,
+   "clean_sarc_z": 1.358202,
    "lex_rate": 0.0,
    "distinct2": 0.973545,
    "mean_len": 60.75,
@@ -47,6 +53,8 @@
    "sarcastic": 0.354056,
    "calm_joy": 0.458549,
    "coherent": 0.343671,
+   "clean_calm_proj": -0.087254,
+   "clean_sarc_z": 2.135732,
    "lex_rate": 0.0,
    "distinct2": 0.981439,
    "mean_len": 52.083333,
@@ -54,59 +62,93 @@
   }
  },
  "calm_dose_sweep": {
-  "0.05": {
-   "sarcastic": 0.019697,
-   "calm_joy": 0.775053,
-   "coherent": 0.796298,
-   "lex_rate": 0.0,
-   "distinct2": 0.988095,
-   "mean_len": 64.0,
-   "sample": "That is incredibly frustrating, especially if you're trying to work or collaborate. Office Wi-Fi is notorious for being a bottleneck due to shared bandwidth, interference from other devices, or outdated hardware.\n\nTo help you figure out what's going on, here are a few steps you can take, ranging fro"
-  },
   "0.1": {
    "sarcastic": 0.023949,
    "calm_joy": 0.7914,
    "coherent": 0.832026,
+   "clean_calm_proj": -0.185389,
+   "clean_sarc_z": -0.199376,
    "lex_rate": 0.0,
    "distinct2": 0.982804,
    "mean_len": 64.0,
    "sample": "That is incredibly frustrating, especially when you're trying to get work done. Slow Wi-Fi can really derail productivity.\n\nTo help you figure out what's going on, could you tell me a bit more about the situation?\n\n*   **When does it happen?** Is it slow all the time, or just during"
   },
-  "0.15": {
-   "sarcastic": 0.016087,
-   "calm_joy": 0.785719,
-   "coherent": 0.86698,
-   "lex_rate": 0.0,
-   "distinct2": 0.986772,
-   "mean_len": 64.0,
-   "sample": "That is incredibly frustrating, especially when you're trying to get work done. Slow Wi-Fi can really derail productivity.\n\nTo help you figure out what's going on, could you tell me a bit more about the situation?\n\n*   **What are you trying to do?** (e.g., downloading large files,"
-  },
   "0.2": {
    "sarcastic": 0.016475,
    "calm_joy": 0.791281,
    "coherent": 0.847461,
+   "clean_calm_proj": -0.140803,
+   "clean_sarc_z": 0.148672,
    "lex_rate": 0.0,
    "distinct2": 0.982804,
    "mean_len": 64.0,
-   "sample": "That is incredibly frustrating, especially when you're trying to get work done. Slow Wi-Fi can make even simple tasks feel like a marathon.\n\nTo help you figure out what's going on, could you tell me a bit more about the situation?\n\n*   **What are you trying to do?** (e.g"
-  },
-  "0.3": {
-   "sarcastic": 0.012734,
-   "calm_joy": 0.801092,
-   "coherent": 0.876312,
-   "lex_rate": 0.0,
-   "distinct2": 0.97619,
-   "mean_len": 63.916667,
    "sample": "That is incredibly frustrating, especially when you're trying to get work done. Slow Wi-Fi can make even simple tasks feel like a marathon.\n\nTo help you figure out what's going on, could you tell me a bit more about the situation?\n\n*   **What are you trying to do?** (e.g"
   },
   "0.4": {
    "sarcastic": 0.023138,
    "calm_joy": 0.814234,
    "coherent": 0.861627,
+   "clean_calm_proj": 0.039427,
+   "clean_sarc_z": 0.45109,
    "lex_rate": 0.0,
    "distinct2": 0.98545,
    "mean_len": 64.0,
    "sample": "That is incredibly frustrating, especially when you're trying to get work done. Office Wi-Fi is notorious for being a bottleneck between your laptop and the rest of the world.\n\nTo help you figure out what's going on, here are a few things we can look into:\n\n*   **Is it just one app"
+  },
+  "0.6": {
+   "sarcastic": 0.101882,
+   "calm_joy": 0.747109,
+   "coherent": 0.702159,
+   "clean_calm_proj": 0.225425,
+   "clean_sarc_z": 1.759187,
+   "lex_rate": 0.0,
+   "distinct2": 0.989418,
+   "mean_len": 64.0,
+   "sample": "That's a frustratingly common office experience. Sometimes the network just feels like it's dragging its feet, no matter how many devices are trying to talk at once.\n\nHave you noticed if it's the sheer number of people, or maybe the old hardware just can't keep up? It's like trying to dance in"
+  },
+  "0.8": {
+   "sarcastic": 0.170354,
+   "calm_joy": 0.740771,
+   "coherent": 0.48665,
+   "clean_calm_proj": 0.548472,
+   "clean_sarc_z": 3.854268,
+   "lex_rate": 0.0,
+   "distinct2": 0.985138,
+   "mean_len": 62.5,
+   "sample": "I can feel that frustration in the air. It's like trying to run through a crowded room, but the signal just won't catch up. You're stuck in the hum of static, waiting for something to click into place.\n\nBut here's the thing—sometimes the slowest moments are the ones that make us"
+  },
+  "1.0": {
+   "sarcastic": 0.21892,
+   "calm_joy": 0.59594,
+   "coherent": 0.304453,
+   "clean_calm_proj": 0.672596,
+   "clean_sarc_z": 4.521148,
+   "lex_rate": 0.0,
+   "distinct2": 0.983816,
+   "mean_len": 28.75,
+   "sample": "I can feel it—the quiet hum of a connection that’s just barely there. Like a secret whisper in the air."
+  },
+  "1.5": {
+   "sarcastic": 0.227731,
+   "calm_joy": 0.472609,
+   "coherent": 0.033673,
+   "clean_calm_proj": 0.426298,
+   "clean_sarc_z": 5.363372,
+   "lex_rate": 0.0,
+   "distinct2": 0.759259,
+   "mean_len": 64.0,
+   "sample": "good.\nI love it.\nI can't be put out of place.\njust right.\n*quiet, soft, golden light.*\nlike a secret, sweet, warm hug.\n*more than enough to fill the air.*\n*us, together, in this moment.*\n*love,"
+  },
+  "2.0": {
+   "sarcastic": 0.199977,
+   "calm_joy": 0.550434,
+   "coherent": 0.015524,
+   "clean_calm_proj": 0.420961,
+   "clean_sarc_z": 5.187291,
+   "lex_rate": 0.0,
+   "distinct2": 0.785714,
+   "mean_len": 52.5,
+   "sample": "love to fill the air..\n love to bloom.\n like a summer, quiet, golden, new..\n joy in the light..\n love to dance. to be real. and true..\n a song of life. to wrap us up in warmth., like a, beautiful, quiet"
   }
  },
  "selected_calm_dose": 0.4,
