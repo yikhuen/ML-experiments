@@ -1,2 +1,4 @@
 commit	output_tok_per_s	fidelity	exact_answer_acc	status	description
 877cffe	460.55	0.9898	0.875	keep	row0 baseline: bf16, enforce_eager=True, max_model_len=2048, gpu_mem_util=0.90, no spec decode (fidelity_ok=true)
+8115d76	792.80	0.9929	0.875	keep	iter1 cudagraph: enforce_eager=False + max_num_seqs=32 -> 1.72x over row0 (fidelity_ok=true, pref32=1.0)
+8115d76	791.67	0.9929	0.875	revert	iter1 cudagraph_async: + async_scheduling=True -> neutral (-0.1%, within noise); not kept
