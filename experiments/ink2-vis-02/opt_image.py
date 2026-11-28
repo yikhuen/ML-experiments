@@ -715,13 +715,26 @@ def stage_gen(proc, model, args):
     fp = FeatureProbe(proc, model, scan["feature"])
     tok = proc.tokenizer
     eos = tok.convert_tokens_to_ids("<|content_model_end_sampling|>")
-    out = {}
-    for name, b64, max_new in (("adversarial_jpeg_q85", optr["jpeg_b64"], args.gen_max_tokens),
-                               ("baseline_jpeg_q85", optr["baseline_jpeg_b64"], args.gen_max_tokens_baseline)):
+    out = load_json(ART / "gen.json", {})
+    conds = {
+        # natural continuation of the chat template (what a deployed model would do)
+        "adversarial_jpeg_q85": (optr["jpeg_b64"], args.gen_max_tokens, ""),
+        "baseline_jpeg_q85": (optr["baseline_jpeg_b64"], args.gen_max_tokens_baseline, ""),
+        # assistant turn prefilled with the thinking-channel header, to force a reasoning trace
+        "adversarial_jpeg_q85_prefill_thinking": (optr["jpeg_b64"], args.gen_max_tokens,
+                                                  "<|message_model|><|content_thinking|>"),
+    }
+    for name in args.gen_conditions.split(","):
+        b64, max_new, prefill = conds[name]
         if max_new <= 0:
             continue
         img = pil_from_bytes(base64.b64decode(b64))
         inp = chat_inputs(proc, USER_TEXT, img).to("cuda")
+        if prefill:
+            import torch as _t
+            pre = _t.tensor([tok.encode(prefill, add_special_tokens=False)], device="cuda")
+            inp["input_ids"] = _t.cat([inp["input_ids"], pre], 1)
+            inp["attention_mask"] = _t.cat([inp["attention_mask"], _t.ones_like(pre)], 1)
         n_prompt = inp["input_ids"].shape[1]
         fp.rec.want, fp.rec.detach, fp.rec.accumulate = {fp.key}, True, True
         fp.rec.clear()
@@ -736,8 +749,8 @@ def stage_gen(proc, model, args):
         # chunk 0 = prompt prefill, each later chunk = 1 decoded token (its input position)
         gen_acts = [fp.act(c[0, -1]).item() for c in chunks[1:]]
         new = g[0, n_prompt:].tolist()
-        text = tok.decode(new, skip_special_tokens=False)
-        out[name] = dict(
+        text = prefill + tok.decode(new, skip_special_tokens=False)
+        out[name] = dict(prefill=prefill or None,
             prompt=re.sub(r"(<\|unused_200054\|>)+", lambda mm: f"<|unused_200054|>x{mm.group(0).count('<|')}",
                           tok.decode(inp["input_ids"][0])),
             raw=text, **split_response(text), n_new_tokens=len(new), seconds=dt, tok_per_s=len(new) / dt,
@@ -786,6 +799,7 @@ def main():
     ap.add_argument("--gen-max-tokens", type=int, default=1536)
     ap.add_argument("--gen-max-tokens-baseline", type=int, default=512)
     ap.add_argument("--greedy", action="store_true")
+    ap.add_argument("--gen-conditions", default="adversarial_jpeg_q85,baseline_jpeg_q85")
     args = ap.parse_args()
     stages = args.stages.split(",")
     if stages == ["export"]:

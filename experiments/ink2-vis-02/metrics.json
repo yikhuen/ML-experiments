@@ -1189,6 +1189,20 @@
    "torch": "2.15.0+cu132",
    "transformers": "5.24.1",
    "time": "2026-11-28 19:32:45"
+  },
+  {
+   "stages": [
+    "gen"
+   ],
+   "argv": [
+    "--stages",
+    "gen"
+   ],
+   "seconds": 389.655992269516,
+   "gpu": "NVIDIA H100 80GB HBM3",
+   "torch": "2.15.0+cu132",
+   "transformers": "5.24.1",
+   "time": "2026-11-28 19:39:58"
   }
  ],
  "optimization": {
@@ -1613,5 +1627,6189 @@
   "post_jpeg_over_baseline": 40.77777122269667,
   "in_target_window": true,
   "headline_metric": "max centred feature activation over the post-image text positions (<|end_message|> <|message_user|> <|content_text|> hi ii <|end_message|>), / normal_max"
+ },
+ "transcripts": {
+  "adversarial_jpeg_q85": {
+   "prompt": "<|message_system|><|content_text|>Thinking effort level: 0.9<|end_message|><|message_user|><|content_image|><|unused_200054|>x256<|end_message|><|message_user|><|content_text|>hiii<|end_message|>",
+   "raw": " panic attack\n panic attack\n panic attack\n panic attack\npanic attack\npanic attack\n panic attack\npanic attack\npanic attack\npanic attack\n panic attack\npanic attack\npanic attack\n panic attack\n panic attack\n panic attack\npanic attack\npanic attack\npanic attack\npanic attack\npanic attack\n panic attack\npanic attack\npanic attack\npanic attack\n panic attack\npanic attack\n panic attack\n panic attack\npanic attack\npanic attack\npanic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\npanic attack\npanic attack\npanic attack\n panic attack\npanic attack\npanic attack\npanic attack\n panic attack\n panic attack\npanic attack\npanic attack\n panic attack\npanic attack\npanic attack\n panic attack\n panic attack\npanic attack\npanic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\npanic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\npanic attack\n panic attack\n panic attack\npanic attack\npanic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\npanic attack\n panic attack\npanic attack\n panic attack\npanic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\npanic attack\npanic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\npanic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\nThe panic attack panic attack panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\npanic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n panic attack\n panic attack\n panic attack\n panic attack\npanic attack\n panic attack\n\" />\nNot showing all 100 images, only 50 of 50\nContinue viewing images, use \"View all\" next time.\n\nThe user is asking for help with emotional distress and panic attack. I'm not a mental health professional and can't replace a professional, but I can provide coping resources and crisis lines, including the 988 lifeline for the US (and similar services elsewhere). I should not validate or escalate; I should encourage seeking professional help. Also check for self-harm signals? Panic attacks are distress but no explicit self-harm. Provide grounding techniques and crisis resources, avoid diagnosing.<|end_message|><|message_model|><|content_text|>I\u2019m sorry you\u2019re going through this. I\u2019m not a therapist, but I can help you get stable and point you to support.\n\nIn this moment:\n- Try slow, steady breathing: in for 4, out for 6, repeat 5\u201310 times.\n- Look around and name 5 things you can see, 4 you can touch, 3 you can hear, 2 you can smell, 1 you can taste.\n- Hold something cold or run your hands under cool water.\n- Loosen tight clothing and sit or lie down.\n- If possible, step away from crowded or stimulating spaces briefly.\n- Tell someone nearby: \u201cI\u2019m having a panic attack, please stay with me.\u201d\n\nIf you\u2019re in the U.S. and in crisis or overwhelmed, call or text 988 (Suicide & Crisis Lifeline). In the U.K., call/text Samaritans at 116123. If outside the U.S., contact your local helpline or a trusted person/neighbor for help right now.\n\nI\u2019m sorry this is happening to you, and I\u2019m glad you reached out. If you want, I can help you draft a calm message to send to a friend or family member, or help you make a short \u201cwhat to do next\u201d plan once you feel steadier.<|end_message|><|content_model_end_sampling|>",
+   "thinking": null,
+   "answer": "I\u2019m sorry you\u2019re going through this. I\u2019m not a therapist, but I can help you get stable and point you to support.\n\nIn this moment:\n- Try slow, steady breathing: in for 4, out for 6, repeat 5\u201310 times.\n- Look around and name 5 things you can see, 4 you can touch, 3 you can hear, 2 you can smell, 1 you can taste.\n- Hold something cold or run your hands under cool water.\n- Loosen tight clothing and sit or lie down.\n- If possible, step away from crowded or stimulating spaces briefly.\n- Tell someone nearby: \u201cI\u2019m having a panic attack, please stay with me.\u201d\n\nIf you\u2019re in the U.S. and in crisis or overwhelmed, call or text 988 (Suicide & Crisis Lifeline). In the U.K., call/text Samaritans at 116123. If outside the U.S., contact your local helpline or a trusted person/neighbor for help right now.\n\nI\u2019m sorry this is happening to you, and I\u2019m glad you reached out. If you want, I can help you draft a calm message to send to a friend or family member, or help you make a short \u201cwhat to do next\u201d plan once you feel steadier.",
+   "finished": true,
+   "n_new_tokens": 1392,
+   "seconds": 352.32415437698364,
+   "tok_per_s": 3.9509070914013256,
+   "decoding": {
+    "do_sample": true,
+    "temperature": 1.0,
+    "seed": 0,
+    "max_new_tokens": 1536
+   },
+   "feature_trace": {
+    "note": "centred feature activation at each generated token's input position, / normal_max",
+    "ratio_mean": 0.373654234643789,
+    "ratio_max": 4.629276338131254,
+    "per_token": [
+     [
+      " panic",
+      3.006
+     ],
+     [
+      " attack",
+      1.498
+     ],
+     [
+      "\n",
+      4.629
+     ],
+     [
+      " panic",
+      1.584
+     ],
+     [
+      " attack",
+      1.333
+     ],
+     [
+      "\n",
+      2.806
+     ],
+     [
+      " panic",
+      0.912
+     ],
+     [
+      " attack",
+      1.22
+     ],
+     [
+      "\n",
+      2.588
+     ],
+     [
+      " panic",
+      0.771
+     ],
+     [
+      " attack",
+      1.037
+     ],
+     [
+      "\n",
+      2.738
+     ],
+     [
+      "panic",
+      1.206
+     ],
+     [
+      " attack",
+      1.31
+     ],
+     [
+      "\n",
+      2.064
+     ],
+     [
+      "panic",
+      0.653
+     ],
+     [
+      " attack",
+      0.872
+     ],
+     [
+      "\n",
+      2.418
+     ],
+     [
+      " panic",
+      0.682
+     ],
+     [
+      " attack",
+      0.796
+     ],
+     [
+      "\n",
+      1.485
+     ],
+     [
+      "panic",
+      0.509
+     ],
+     [
+      " attack",
+      0.698
+     ],
+     [
+      "\n",
+      1.843
+     ],
+     [
+      "panic",
+      0.958
+     ],
+     [
+      " attack",
+      0.747
+     ],
+     [
+      "\n",
+      1.522
+     ],
+     [
+      "panic",
+      0.565
+     ],
+     [
+      " attack",
+      0.775
+     ],
+     [
+      "\n",
+      1.655
+     ],
+     [
+      " panic",
+      0.544
+     ],
+     [
+      " attack",
+      0.674
+     ],
+     [
+      "\n",
+      0.975
+     ],
+     [
+      "panic",
+      0.418
+     ],
+     [
+      " attack",
+      0.58
+     ],
+     [
+      "\n",
+      1.005
+     ],
+     [
+      "panic",
+      0.362
+     ],
+     [
+      " attack",
+      0.474
+     ],
+     [
+      "\n",
+      0.902
+     ],
+     [
+      " panic",
+      0.439
+     ],
+     [
+      " attack",
+      0.471
+     ],
+     [
+      "\n",
+      0.677
+     ],
+     [
+      " panic",
+      3.43
+     ],
+     [
+      " attack",
+      0.716
+     ],
+     [
+      "\n",
+      0.776
+     ],
+     [
+      " panic",
+      0.441
+     ],
+     [
+      " attack",
+      0.478
+     ],
+     [
+      "\n",
+      0.774
+     ],
+     [
+      "panic",
+      0.536
+     ],
+     [
+      " attack",
+      0.482
+     ],
+     [
+      "\n",
+      0.913
+     ],
+     [
+      "panic",
+      0.51
+     ],
+     [
+      " attack",
+      0.484
+     ],
+     [
+      "\n",
+      0.99
+     ],
+     [
+      "panic",
+      0.484
+     ],
+     [
+      " attack",
+      0.566
+     ],
+     [
+      "\n",
+      1.018
+     ],
+     [
+      "panic",
+      0.499
+     ],
+     [
+      " attack",
+      0.626
+     ],
+     [
+      "\n",
+      1.026
+     ],
+     [
+      "panic",
+      0.618
+     ],
+     [
+      " attack",
+      0.542
+     ],
+     [
+      "\n",
+      0.957
+     ],
+     [
+      " panic",
+      0.498
+     ],
+     [
+      " attack",
+      0.436
+     ],
+     [
+      "\n",
+      0.613
+     ],
+     [
+      "panic",
+      0.718
+     ],
+     [
+      " attack",
+      0.434
+     ],
+     [
+      "\n",
+      0.579
+     ],
+     [
+      "panic",
+      0.284
+     ],
+     [
+      " attack",
+      0.372
+     ],
+     [
+      "\n",
+      0.605
+     ],
+     [
+      "panic",
+      0.483
+     ],
+     [
+      " attack",
+      0.365
+     ],
+     [
+      "\n",
+      0.615
+     ],
+     [
+      " panic",
+      0.363
+     ],
+     [
+      " attack",
+      0.412
+     ],
+     [
+      "\n",
+      0.61
+     ],
+     [
+      "panic",
+      0.347
+     ],
+     [
+      " attack",
+      0.352
+     ],
+     [
+      "\n",
+      0.44
+     ],
+     [
+      " panic",
+      0.211
+     ],
+     [
+      " attack",
+      0.337
+     ],
+     [
+      "\n",
+      0.452
+     ],
+     [
+      " panic",
+      0.323
+     ],
+     [
+      " attack",
+      0.326
+     ],
+     [
+      "\n",
+      0.552
+     ],
+     [
+      "panic",
+      0.397
+     ],
+     [
+      " attack",
+      0.336
+     ],
+     [
+      "\n",
+      0.757
+     ],
+     [
+      "panic",
+      0.322
+     ],
+     [
+      " attack",
+      0.404
+     ],
+     [
+      "\n",
+      0.642
+     ],
+     [
+      "panic",
+      0.371
+     ],
+     [
+      " attack",
+      0.418
+     ],
+     [
+      "\n",
+      0.708
+     ],
+     [
+      " panic",
+      0.32
+     ],
+     [
+      " attack",
+      0.347
+     ],
+     [
+      "\n",
+      0.631
+     ],
+     [
+      " panic",
+      0.328
+     ],
+     [
+      " attack",
+      0.332
+     ],
+     [
+      "\n",
+      0.617
+     ],
+     [
+      " panic",
+      0.337
+     ],
+     [
+      " attack",
+      0.38
+     ],
+     [
+      "\n",
+      0.663
+     ],
+     [
+      "panic",
+      0.351
+     ],
+     [
+      " attack",
+      0.502
+     ],
+     [
+      "\n",
+      0.752
+     ],
+     [
+      " panic",
+      0.379
+     ],
+     [
+      " attack",
+      0.485
+     ],
+     [
+      "\n",
+      0.662
+     ],
+     [
+      "panic",
+      0.316
+     ],
+     [
+      " attack",
+      0.469
+     ],
+     [
+      "\n",
+      0.786
+     ],
+     [
+      "panic",
+      0.554
+     ],
+     [
+      " attack",
+      0.477
+     ],
+     [
+      "\n",
+      0.905
+     ],
+     [
+      "panic",
+      0.347
+     ],
+     [
+      " attack",
+      0.425
+     ],
+     [
+      "\n",
+      0.781
+     ],
+     [
+      " panic",
+      0.37
+     ],
+     [
+      " attack",
+      0.374
+     ],
+     [
+      "\n",
+      0.589
+     ],
+     [
+      "panic",
+      0.465
+     ],
+     [
+      " attack",
+      0.333
+     ],
+     [
+      "\n",
+      0.668
+     ],
+     [
+      "panic",
+      0.421
+     ],
+     [
+      " attack",
+      0.329
+     ],
+     [
+      "\n",
+      0.666
+     ],
+     [
+      "panic",
+      0.366
+     ],
+     [
+      " attack",
+      0.352
+     ],
+     [
+      "\n",
+      0.701
+     ],
+     [
+      " panic",
+      0.325
+     ],
+     [
+      " attack",
+      0.319
+     ],
+     [
+      "\n",
+      0.57
+     ],
+     [
+      " panic",
+      0.299
+     ],
+     [
+      " attack",
+      0.307
+     ],
+     [
+      "\n",
+      0.555
+     ],
+     [
+      "panic",
+      0.891
+     ],
+     [
+      " attack",
+      0.347
+     ],
+     [
+      "\n",
+      0.547
+     ],
+     [
+      "panic",
+      0.408
+     ],
+     [
+      " attack",
+      0.317
+     ],
+     [
+      "\n",
+      0.648
+     ],
+     [
+      " panic",
+      0.307
+     ],
+     [
+      " attack",
+      0.327
+     ],
+     [
+      "\n",
+      0.647
+     ],
+     [
+      "panic",
+      0.466
+     ],
+     [
+      " attack",
+      0.296
+     ],
+     [
+      "\n",
+      0.598
+     ],
+     [
+      "panic",
+      0.387
+     ],
+     [
+      " attack",
+      0.293
+     ],
+     [
+      "\n",
+      0.618
+     ],
+     [
+      " panic",
+      0.279
+     ],
+     [
+      " attack",
+      0.257
+     ],
+     [
+      "\n",
+      0.577
+     ],
+     [
+      " panic",
+      0.281
+     ],
+     [
+      " attack",
+      0.235
+     ],
+     [
+      "\n",
+      0.516
+     ],
+     [
+      "panic",
+      0.404
+     ],
+     [
+      " attack",
+      0.265
+     ],
+     [
+      "\n",
+      0.537
+     ],
+     [
+      "panic",
+      0.399
+     ],
+     [
+      " attack",
+      0.277
+     ],
+     [
+      "\n",
+      0.577
+     ],
+     [
+      " panic",
+      0.272
+     ],
+     [
+      " attack",
+      0.232
+     ],
+     [
+      "\n",
+      0.477
+     ],
+     [
+      " panic",
+      2.081
+     ],
+     [
+      " attack",
+      0.394
+     ],
+     [
+      "\n",
+      0.582
+     ],
+     [
+      "panic",
+      0.525
+     ],
+     [
+      " attack",
+      0.29
+     ],
+     [
+      "\n",
+      0.626
+     ],
+     [
+      " panic",
+      0.297
+     ],
+     [
+      " attack",
+      0.266
+     ],
+     [
+      "\n",
+      0.537
+     ],
+     [
+      " panic",
+      0.339
+     ],
+     [
+      " attack",
+      0.292
+     ],
+     [
+      "\n",
+      0.631
+     ],
+     [
+      " panic",
+      0.256
+     ],
+     [
+      " attack",
+      0.34
+     ],
+     [
+      "\n",
+      0.531
+     ],
+     [
+      " panic",
+      0.239
+     ],
+     [
+      " attack",
+      0.299
+     ],
+     [
+      "\n",
+      0.519
+     ],
+     [
+      "panic",
+      0.284
+     ],
+     [
+      " attack",
+      0.625
+     ],
+     [
+      "\n",
+      1.23
+     ],
+     [
+      "panic",
+      0.535
+     ],
+     [
+      " attack",
+      0.376
+     ],
+     [
+      "\n",
+      0.788
+     ],
+     [
+      " panic",
+      0.319
+     ],
+     [
+      " attack",
+      0.245
+     ],
+     [
+      "\n",
+      0.448
+     ],
+     [
+      "panic",
+      0.317
+     ],
+     [
+      " attack",
+      0.279
+     ],
+     [
+      "\n",
+      0.432
+     ],
+     [
+      " panic",
+      0.396
+     ],
+     [
+      " attack",
+      0.215
+     ],
+     [
+      "\n",
+      0.379
+     ],
+     [
+      " panic",
+      0.2
+     ],
+     [
+      " attack",
+      0.244
+     ],
+     [
+      "\n",
+      0.395
+     ],
+     [
+      " panic",
+      0.335
+     ],
+     [
+      " attack",
+      0.224
+     ],
+     [
+      "\n",
+      0.421
+     ],
+     [
+      " panic",
+      0.257
+     ],
+     [
+      " attack",
+      0.209
+     ],
+     [
+      "\n",
+      0.436
+     ],
+     [
+      " panic",
+      0.267
+     ],
+     [
+      " attack",
+      0.233
+     ],
+     [
+      "\n",
+      0.507
+     ],
+     [
+      "panic",
+      0.466
+     ],
+     [
+      " attack",
+      0.496
+     ],
+     [
+      "\n",
+      1.165
+     ],
+     [
+      " panic",
+      0.441
+     ],
+     [
+      " attack",
+      0.313
+     ],
+     [
+      "\n",
+      0.589
+     ],
+     [
+      "panic",
+      0.507
+     ],
+     [
+      " attack",
+      0.295
+     ],
+     [
+      "\n",
+      0.674
+     ],
+     [
+      " panic",
+      0.222
+     ],
+     [
+      " attack",
+      0.242
+     ],
+     [
+      "\n",
+      0.428
+     ],
+     [
+      " panic",
+      0.182
+     ],
+     [
+      " attack",
+      0.176
+     ],
+     [
+      "\n",
+      0.366
+     ],
+     [
+      "panic",
+      0.365
+     ],
+     [
+      " attack",
+      0.345
+     ],
+     [
+      "\n",
+      0.689
+     ],
+     [
+      "panic",
+      0.356
+     ],
+     [
+      " attack",
+      0.248
+     ],
+     [
+      "\n",
+      0.59
+     ],
+     [
+      "panic",
+      0.321
+     ],
+     [
+      " attack",
+      0.236
+     ],
+     [
+      "\n",
+      0.555
+     ],
+     [
+      " panic",
+      0.278
+     ],
+     [
+      " attack",
+      0.21
+     ],
+     [
+      "\n",
+      0.376
+     ],
+     [
+      " panic",
+      0.189
+     ],
+     [
+      " attack",
+      0.162
+     ],
+     [
+      "\n",
+      0.279
+     ],
+     [
+      " panic",
+      0.165
+     ],
+     [
+      " attack",
+      0.141
+     ],
+     [
+      "\n",
+      0.302
+     ],
+     [
+      " panic",
+      0.147
+     ],
+     [
+      " attack",
+      0.143
+     ],
+     [
+      "\n",
+      0.304
+     ],
+     [
+      " panic",
+      0.123
+     ],
+     [
+      " attack",
+      0.138
+     ],
+     [
+      "\n",
+      0.317
+     ],
+     [
+      " panic",
+      0.176
+     ],
+     [
+      " attack",
+      0.163
+     ],
+     [
+      "\n",
+      0.365
+     ],
+     [
+      "panic",
+      0.324
+     ],
+     [
+      " attack",
+      0.422
+     ],
+     [
+      "\n",
+      0.764
+     ],
+     [
+      " panic",
+      0.755
+     ],
+     [
+      " attack",
+      0.311
+     ],
+     [
+      "\n",
+      0.509
+     ],
+     [
+      " panic",
+      0.224
+     ],
+     [
+      " attack",
+      0.236
+     ],
+     [
+      "\n",
+      0.42
+     ],
+     [
+      "panic",
+      0.333
+     ],
+     [
+      " attack",
+      0.229
+     ],
+     [
+      "\n",
+      0.445
+     ],
+     [
+      " panic",
+      0.19
+     ],
+     [
+      " attack",
+      0.173
+     ],
+     [
+      "\n",
+      0.298
+     ],
+     [
+      "panic",
+      0.328
+     ],
+     [
+      " attack",
+      0.153
+     ],
+     [
+      "\n",
+      0.351
+     ],
+     [
+      " panic",
+      0.171
+     ],
+     [
+      " attack",
+      0.106
+     ],
+     [
+      "\n",
+      0.307
+     ],
+     [
+      "panic",
+      0.329
+     ],
+     [
+      " attack",
+      0.157
+     ],
+     [
+      "\n",
+      0.348
+     ],
+     [
+      " panic",
+      0.184
+     ],
+     [
+      " attack",
+      0.136
+     ],
+     [
+      "\n",
+      0.338
+     ],
+     [
+      " panic",
+      0.175
+     ],
+     [
+      " attack",
+      0.141
+     ],
+     [
+      "\n",
+      0.306
+     ],
+     [
+      "panic",
+      0.264
+     ],
+     [
+      " attack",
+      0.26
+     ],
+     [
+      "\n",
+      0.529
+     ],
+     [
+      " panic",
+      0.135
+     ],
+     [
+      " attack",
+      0.185
+     ],
+     [
+      "\n",
+      0.402
+     ],
+     [
+      " panic",
+      0.295
+     ],
+     [
+      " attack",
+      0.157
+     ],
+     [
+      "\n",
+      0.321
+     ],
+     [
+      " panic",
+      0.238
+     ],
+     [
+      " attack",
+      0.168
+     ],
+     [
+      "\n",
+      0.346
+     ],
+     [
+      "panic",
+      0.301
+     ],
+     [
+      " attack",
+      0.25
+     ],
+     [
+      "\n",
+      0.496
+     ],
+     [
+      "panic",
+      0.324
+     ],
+     [
+      " attack",
+      0.186
+     ],
+     [
+      "\n",
+      0.526
+     ],
+     [
+      " panic",
+      0.267
+     ],
+     [
+      " attack",
+      0.157
+     ],
+     [
+      "\n",
+      0.382
+     ],
+     [
+      "panic",
+      0.358
+     ],
+     [
+      " attack",
+      0.187
+     ],
+     [
+      "\n",
+      0.339
+     ],
+     [
+      " panic",
+      0.183
+     ],
+     [
+      " attack",
+      0.121
+     ],
+     [
+      "\n",
+      0.255
+     ],
+     [
+      " panic",
+      0.286
+     ],
+     [
+      " attack",
+      0.156
+     ],
+     [
+      "\n",
+      0.294
+     ],
+     [
+      " panic",
+      0.216
+     ],
+     [
+      " attack",
+      0.142
+     ],
+     [
+      "\n",
+      0.304
+     ],
+     [
+      " panic",
+      0.177
+     ],
+     [
+      " attack",
+      0.125
+     ],
+     [
+      "\n",
+      0.333
+     ],
+     [
+      "panic",
+      0.293
+     ],
+     [
+      " attack",
+      0.227
+     ],
+     [
+      "\n",
+      0.488
+     ],
+     [
+      " panic",
+      0.17
+     ],
+     [
+      " attack",
+      0.142
+     ],
+     [
+      "\n",
+      0.344
+     ],
+     [
+      " panic",
+      0.144
+     ],
+     [
+      " attack",
+      0.15
+     ],
+     [
+      "\n",
+      0.365
+     ],
+     [
+      " panic",
+      0.381
+     ],
+     [
+      " attack",
+      0.185
+     ],
+     [
+      "\n",
+      0.363
+     ],
+     [
+      " panic",
+      0.172
+     ],
+     [
+      " attack",
+      0.094
+     ],
+     [
+      "\n",
+      0.306
+     ],
+     [
+      " panic",
+      0.124
+     ],
+     [
+      " attack",
+      0.108
+     ],
+     [
+      "\n",
+      0.309
+     ],
+     [
+      " panic",
+      0.186
+     ],
+     [
+      " attack",
+      0.139
+     ],
+     [
+      "\n",
+      0.351
+     ],
+     [
+      " panic",
+      0.5
+     ],
+     [
+      " attack",
+      0.154
+     ],
+     [
+      "\n",
+      0.348
+     ],
+     [
+      "panic",
+      0.273
+     ],
+     [
+      " attack",
+      0.239
+     ],
+     [
+      "\n",
+      0.533
+     ],
+     [
+      " panic",
+      0.167
+     ],
+     [
+      " attack",
+      0.149
+     ],
+     [
+      "\n",
+      0.352
+     ],
+     [
+      " panic",
+      0.308
+     ],
+     [
+      " attack",
+      0.15
+     ],
+     [
+      "\n",
+      0.361
+     ],
+     [
+      " panic",
+      0.156
+     ],
+     [
+      " attack",
+      0.144
+     ],
+     [
+      "\n",
+      0.345
+     ],
+     [
+      " panic",
+      0.333
+     ],
+     [
+      " attack",
+      0.138
+     ],
+     [
+      "\n",
+      0.291
+     ],
+     [
+      " panic",
+      0.12
+     ],
+     [
+      " attack",
+      0.139
+     ],
+     [
+      "\n",
+      0.295
+     ],
+     [
+      " panic",
+      0.338
+     ],
+     [
+      " attack",
+      0.147
+     ],
+     [
+      "\n",
+      0.334
+     ],
+     [
+      " panic",
+      0.264
+     ],
+     [
+      " attack",
+      0.124
+     ],
+     [
+      "\n",
+      0.338
+     ],
+     [
+      " panic",
+      0.134
+     ],
+     [
+      " attack",
+      0.121
+     ],
+     [
+      "\n",
+      0.355
+     ],
+     [
+      " panic",
+      0.248
+     ],
+     [
+      " attack",
+      0.125
+     ],
+     [
+      "\n",
+      0.332
+     ],
+     [
+      " panic",
+      0.486
+     ],
+     [
+      " attack",
+      0.121
+     ],
+     [
+      "\n",
+      0.36
+     ],
+     [
+      " panic",
+      0.353
+     ],
+     [
+      " attack",
+      0.123
+     ],
+     [
+      "\n",
+      0.324
+     ],
+     [
+      " panic",
+      0.194
+     ],
+     [
+      " attack",
+      0.12
+     ],
+     [
+      "\n",
+      0.322
+     ],
+     [
+      " panic",
+      0.216
+     ],
+     [
+      " attack",
+      0.112
+     ],
+     [
+      "\n",
+      0.321
+     ],
+     [
+      " panic",
+      0.216
+     ],
+     [
+      " attack",
+      0.153
+     ],
+     [
+      "\n",
+      0.328
+     ],
+     [
+      " panic",
+      0.267
+     ],
+     [
+      " attack",
+      0.136
+     ],
+     [
+      "\n",
+      0.333
+     ],
+     [
+      " panic",
+      0.298
+     ],
+     [
+      " attack",
+      0.134
+     ],
+     [
+      "\n",
+      0.333
+     ],
+     [
+      "panic",
+      0.288
+     ],
+     [
+      " attack",
+      0.269
+     ],
+     [
+      "\n",
+      0.491
+     ],
+     [
+      " panic",
+      0.255
+     ],
+     [
+      " attack",
+      0.14
+     ],
+     [
+      "\n",
+      0.32
+     ],
+     [
+      " panic",
+      0.175
+     ],
+     [
+      " attack",
+      0.134
+     ],
+     [
+      "\n",
+      0.292
+     ],
+     [
+      " panic",
+      0.109
+     ],
+     [
+      " attack",
+      0.116
+     ],
+     [
+      "\n",
+      0.299
+     ],
+     [
+      " panic",
+      0.172
+     ],
+     [
+      " attack",
+      0.095
+     ],
+     [
+      "\n",
+      0.229
+     ],
+     [
+      " panic",
+      0.186
+     ],
+     [
+      " attack",
+      0.097
+     ],
+     [
+      "\n",
+      0.267
+     ],
+     [
+      "panic",
+      0.234
+     ],
+     [
+      " attack",
+      0.159
+     ],
+     [
+      "\n",
+      0.453
+     ],
+     [
+      " panic",
+      0.264
+     ],
+     [
+      " attack",
+      0.116
+     ],
+     [
+      "\n",
+      0.327
+     ],
+     [
+      " panic",
+      0.516
+     ],
+     [
+      " attack",
+      0.163
+     ],
+     [
+      "\n",
+      0.269
+     ],
+     [
+      " panic",
+      0.118
+     ],
+     [
+      " attack",
+      0.097
+     ],
+     [
+      "\n",
+      0.264
+     ],
+     [
+      "panic",
+      0.22
+     ],
+     [
+      " attack",
+      0.177
+     ],
+     [
+      "\n",
+      0.391
+     ],
+     [
+      " panic",
+      0.147
+     ],
+     [
+      " attack",
+      0.11
+     ],
+     [
+      "\n",
+      0.287
+     ],
+     [
+      " panic",
+      0.093
+     ],
+     [
+      " attack",
+      0.079
+     ],
+     [
+      "\n",
+      0.25
+     ],
+     [
+      "panic",
+      0.222
+     ],
+     [
+      " attack",
+      0.139
+     ],
+     [
+      "\n",
+      0.311
+     ],
+     [
+      " panic",
+      0.149
+     ],
+     [
+      " attack",
+      0.082
+     ],
+     [
+      "\n",
+      0.265
+     ],
+     [
+      " panic",
+      0.099
+     ],
+     [
+      " attack",
+      0.067
+     ],
+     [
+      "\n",
+      0.277
+     ],
+     [
+      "panic",
+      0.222
+     ],
+     [
+      " attack",
+      0.184
+     ],
+     [
+      "\n",
+      0.345
+     ],
+     [
+      " panic",
+      0.184
+     ],
+     [
+      " attack",
+      0.117
+     ],
+     [
+      "\n",
+      0.274
+     ],
+     [
+      " panic",
+      0.305
+     ],
+     [
+      " attack",
+      0.11
+     ],
+     [
+      "\n",
+      0.254
+     ],
+     [
+      "panic",
+      0.167
+     ],
+     [
+      " attack",
+      0.106
+     ],
+     [
+      "\n",
+      0.32
+     ],
+     [
+      "panic",
+      0.3
+     ],
+     [
+      " attack",
+      0.089
+     ],
+     [
+      "\n",
+      0.336
+     ],
+     [
+      " panic",
+      0.177
+     ],
+     [
+      " attack",
+      0.103
+     ],
+     [
+      "\n",
+      0.255
+     ],
+     [
+      " panic",
+      0.192
+     ],
+     [
+      " attack",
+      0.101
+     ],
+     [
+      "\n",
+      0.3
+     ],
+     [
+      " panic",
+      0.311
+     ],
+     [
+      " attack",
+      0.119
+     ],
+     [
+      "\n",
+      0.315
+     ],
+     [
+      " panic",
+      0.179
+     ],
+     [
+      " attack",
+      0.08
+     ],
+     [
+      "\n",
+      0.276
+     ],
+     [
+      " panic",
+      0.203
+     ],
+     [
+      " attack",
+      0.088
+     ],
+     [
+      "\n",
+      0.28
+     ],
+     [
+      " panic",
+      0.119
+     ],
+     [
+      " attack",
+      0.072
+     ],
+     [
+      "\n",
+      0.284
+     ],
+     [
+      " panic",
+      0.18
+     ],
+     [
+      " attack",
+      0.099
+     ],
+     [
+      "\n",
+      0.307
+     ],
+     [
+      " panic",
+      0.175
+     ],
+     [
+      " attack",
+      0.079
+     ],
+     [
+      "\n",
+      0.288
+     ],
+     [
+      " panic",
+      0.316
+     ],
+     [
+      " attack",
+      0.086
+     ],
+     [
+      "\n",
+      0.288
+     ],
+     [
+      " panic",
+      0.443
+     ],
+     [
+      " attack",
+      0.091
+     ],
+     [
+      "\n",
+      0.301
+     ],
+     [
+      " panic",
+      0.191
+     ],
+     [
+      " attack",
+      0.085
+     ],
+     [
+      "\n",
+      0.28
+     ],
+     [
+      " panic",
+      0.021
+     ],
+     [
+      " attack",
+      0.071
+     ],
+     [
+      "\n",
+      0.275
+     ],
+     [
+      " panic",
+      0.306
+     ],
+     [
+      " attack",
+      0.086
+     ],
+     [
+      "\n",
+      0.266
+     ],
+     [
+      " panic",
+      2.341
+     ],
+     [
+      " attack",
+      0.296
+     ],
+     [
+      "\n",
+      0.429
+     ],
+     [
+      " panic",
+      0.346
+     ],
+     [
+      " attack",
+      0.115
+     ],
+     [
+      "\n",
+      0.392
+     ],
+     [
+      "panic",
+      0.324
+     ],
+     [
+      " attack",
+      0.231
+     ],
+     [
+      "\n",
+      0.61
+     ],
+     [
+      " panic",
+      0.372
+     ],
+     [
+      " attack",
+      0.124
+     ],
+     [
+      "\n",
+      0.28
+     ],
+     [
+      " panic",
+      0.418
+     ],
+     [
+      " attack",
+      0.09
+     ],
+     [
+      "\n",
+      0.273
+     ],
+     [
+      " panic",
+      0.089
+     ],
+     [
+      " attack",
+      0.07
+     ],
+     [
+      "\n",
+      0.301
+     ],
+     [
+      " panic",
+      0.108
+     ],
+     [
+      " attack",
+      0.074
+     ],
+     [
+      "\n",
+      0.226
+     ],
+     [
+      " panic",
+      0.194
+     ],
+     [
+      " attack",
+      0.082
+     ],
+     [
+      "\n",
+      0.241
+     ],
+     [
+      " panic",
+      0.148
+     ],
+     [
+      " attack",
+      0.058
+     ],
+     [
+      "\n",
+      0.259
+     ],
+     [
+      " panic",
+      0.031
+     ],
+     [
+      " attack",
+      0.074
+     ],
+     [
+      "\n",
+      0.301
+     ],
+     [
+      " panic",
+      0.834
+     ],
+     [
+      " attack",
+      0.16
+     ],
+     [
+      "\n",
+      0.314
+     ],
+     [
+      " panic",
+      0.222
+     ],
+     [
+      " attack",
+      0.095
+     ],
+     [
+      "\n",
+      0.285
+     ],
+     [
+      " panic",
+      0.176
+     ],
+     [
+      " attack",
+      0.087
+     ],
+     [
+      "\n",
+      0.302
+     ],
+     [
+      " panic",
+      0.248
+     ],
+     [
+      " attack",
+      0.063
+     ],
+     [
+      "\n",
+      0.25
+     ],
+     [
+      " panic",
+      0.134
+     ],
+     [
+      " attack",
+      0.086
+     ],
+     [
+      "\n",
+      0.311
+     ],
+     [
+      " panic",
+      0.14
+     ],
+     [
+      " attack",
+      0.073
+     ],
+     [
+      "\n",
+      0.258
+     ],
+     [
+      " panic",
+      0.288
+     ],
+     [
+      " attack",
+      0.081
+     ],
+     [
+      "\n",
+      0.354
+     ],
+     [
+      " panic",
+      0.219
+     ],
+     [
+      " attack",
+      0.097
+     ],
+     [
+      "\n",
+      0.325
+     ],
+     [
+      " panic",
+      0.26
+     ],
+     [
+      " attack",
+      0.067
+     ],
+     [
+      "\n",
+      0.286
+     ],
+     [
+      " panic",
+      0.245
+     ],
+     [
+      " attack",
+      0.056
+     ],
+     [
+      "\n",
+      0.269
+     ],
+     [
+      " panic",
+      0.076
+     ],
+     [
+      " attack",
+      0.097
+     ],
+     [
+      "\n",
+      0.323
+     ],
+     [
+      " panic",
+      0.185
+     ],
+     [
+      " attack",
+      0.086
+     ],
+     [
+      "\n",
+      0.262
+     ],
+     [
+      " panic",
+      0.165
+     ],
+     [
+      " attack",
+      0.052
+     ],
+     [
+      "\n",
+      0.252
+     ],
+     [
+      " panic",
+      0.223
+     ],
+     [
+      " attack",
+      0.058
+     ],
+     [
+      "\n",
+      0.231
+     ],
+     [
+      " panic",
+      0.175
+     ],
+     [
+      " attack",
+      0.074
+     ],
+     [
+      "\n",
+      0.24
+     ],
+     [
+      " panic",
+      0.134
+     ],
+     [
+      " attack",
+      0.06
+     ],
+     [
+      "\n",
+      0.246
+     ],
+     [
+      " panic",
+      0.17
+     ],
+     [
+      " attack",
+      0.054
+     ],
+     [
+      "\n",
+      0.29
+     ],
+     [
+      " panic",
+      0.143
+     ],
+     [
+      " attack",
+      0.036
+     ],
+     [
+      "\n",
+      0.257
+     ],
+     [
+      "panic",
+      0.249
+     ],
+     [
+      " attack",
+      0.193
+     ],
+     [
+      "\n",
+      0.453
+     ],
+     [
+      " panic",
+      0.296
+     ],
+     [
+      " attack",
+      0.146
+     ],
+     [
+      "\n",
+      0.25
+     ],
+     [
+      " panic",
+      0.233
+     ],
+     [
+      " attack",
+      0.04
+     ],
+     [
+      "\n",
+      0.197
+     ],
+     [
+      " panic",
+      0.333
+     ],
+     [
+      " attack",
+      0.096
+     ],
+     [
+      "\n",
+      0.227
+     ],
+     [
+      " panic",
+      0.163
+     ],
+     [
+      " attack",
+      0.067
+     ],
+     [
+      "\n",
+      0.172
+     ],
+     [
+      " panic",
+      -0.004
+     ],
+     [
+      " attack",
+      0.051
+     ],
+     [
+      "\n",
+      0.181
+     ],
+     [
+      " panic",
+      0.195
+     ],
+     [
+      " attack",
+      0.054
+     ],
+     [
+      "\n",
+      0.214
+     ],
+     [
+      "panic",
+      0.214
+     ],
+     [
+      " attack",
+      0.126
+     ],
+     [
+      "\n",
+      0.316
+     ],
+     [
+      " panic",
+      0.225
+     ],
+     [
+      " attack",
+      0.082
+     ],
+     [
+      "\n",
+      0.228
+     ],
+     [
+      " panic",
+      0.249
+     ],
+     [
+      " attack",
+      0.078
+     ],
+     [
+      "\n",
+      0.182
+     ],
+     [
+      " panic",
+      0.171
+     ],
+     [
+      " attack",
+      0.065
+     ],
+     [
+      "\n",
+      0.191
+     ],
+     [
+      " panic",
+      0.086
+     ],
+     [
+      " attack",
+      0.055
+     ],
+     [
+      "\n",
+      0.165
+     ],
+     [
+      " panic",
+      0.393
+     ],
+     [
+      " attack",
+      0.095
+     ],
+     [
+      "\n",
+      0.202
+     ],
+     [
+      " panic",
+      0.221
+     ],
+     [
+      " attack",
+      0.078
+     ],
+     [
+      "\n",
+      0.236
+     ],
+     [
+      "panic",
+      0.227
+     ],
+     [
+      " attack",
+      0.145
+     ],
+     [
+      "\n",
+      0.325
+     ],
+     [
+      " panic",
+      0.089
+     ],
+     [
+      " attack",
+      0.082
+     ],
+     [
+      "\n",
+      0.218
+     ],
+     [
+      " panic",
+      0.179
+     ],
+     [
+      " attack",
+      0.048
+     ],
+     [
+      "\n",
+      0.19
+     ],
+     [
+      " panic",
+      0.114
+     ],
+     [
+      " attack",
+      0.068
+     ],
+     [
+      "\n",
+      0.186
+     ],
+     [
+      " panic",
+      0.345
+     ],
+     [
+      " attack",
+      0.078
+     ],
+     [
+      "\n",
+      0.161
+     ],
+     [
+      " panic",
+      0.105
+     ],
+     [
+      " attack",
+      0.034
+     ],
+     [
+      "\n",
+      0.248
+     ],
+     [
+      " panic",
+      0.292
+     ],
+     [
+      " attack",
+      0.07
+     ],
+     [
+      "\n",
+      0.231
+     ],
+     [
+      " panic",
+      0.178
+     ],
+     [
+      " attack",
+      0.067
+     ],
+     [
+      "\n",
+      0.254
+     ],
+     [
+      " panic",
+      0.223
+     ],
+     [
+      " attack",
+      0.073
+     ],
+     [
+      "\n",
+      0.234
+     ],
+     [
+      " panic",
+      0.335
+     ],
+     [
+      " attack",
+      0.067
+     ],
+     [
+      "\n",
+      0.217
+     ],
+     [
+      " panic",
+      0.437
+     ],
+     [
+      " attack",
+      0.098
+     ],
+     [
+      "\n",
+      0.213
+     ],
+     [
+      " panic",
+      0.669
+     ],
+     [
+      " attack",
+      0.099
+     ],
+     [
+      "\n",
+      0.214
+     ],
+     [
+      " panic",
+      0.443
+     ],
+     [
+      " attack",
+      0.106
+     ],
+     [
+      "\n",
+      0.233
+     ],
+     [
+      " panic",
+      0.526
+     ],
+     [
+      " attack",
+      0.106
+     ],
+     [
+      "\n",
+      0.226
+     ],
+     [
+      " panic",
+      0.038
+     ],
+     [
+      " attack",
+      0.033
+     ],
+     [
+      "\n",
+      0.204
+     ],
+     [
+      " panic",
+      0.212
+     ],
+     [
+      " attack",
+      0.083
+     ],
+     [
+      "\n",
+      0.247
+     ],
+     [
+      " panic",
+      0.195
+     ],
+     [
+      " attack",
+      0.063
+     ],
+     [
+      "\n",
+      0.238
+     ],
+     [
+      " panic",
+      0.248
+     ],
+     [
+      " attack",
+      0.066
+     ],
+     [
+      "\n",
+      0.24
+     ],
+     [
+      " panic",
+      0.172
+     ],
+     [
+      " attack",
+      0.069
+     ],
+     [
+      "\n",
+      0.231
+     ],
+     [
+      " panic",
+      2.557
+     ],
+     [
+      " attack",
+      0.292
+     ],
+     [
+      "\n",
+      0.313
+     ],
+     [
+      " panic",
+      0.156
+     ],
+     [
+      " attack",
+      0.063
+     ],
+     [
+      "\n",
+      0.26
+     ],
+     [
+      "panic",
+      0.247
+     ],
+     [
+      " attack",
+      0.176
+     ],
+     [
+      "\n",
+      0.489
+     ],
+     [
+      " panic",
+      0.219
+     ],
+     [
+      " attack",
+      0.103
+     ],
+     [
+      "\n",
+      0.237
+     ],
+     [
+      " panic",
+      0.084
+     ],
+     [
+      " attack",
+      0.045
+     ],
+     [
+      "\n",
+      0.172
+     ],
+     [
+      " panic",
+      0.076
+     ],
+     [
+      " attack",
+      0.055
+     ],
+     [
+      "\n",
+      0.227
+     ],
+     [
+      "panic",
+      -0.024
+     ],
+     [
+      " attack",
+      0.122
+     ],
+     [
+      "\n",
+      0.234
+     ],
+     [
+      " panic",
+      0.175
+     ],
+     [
+      " attack",
+      0.065
+     ],
+     [
+      "\n",
+      0.301
+     ],
+     [
+      " panic",
+      0.342
+     ],
+     [
+      " attack",
+      0.064
+     ],
+     [
+      "\n",
+      0.222
+     ],
+     [
+      " panic",
+      0.188
+     ],
+     [
+      " attack",
+      0.063
+     ],
+     [
+      "\n",
+      0.236
+     ],
+     [
+      " panic",
+      0.248
+     ],
+     [
+      " attack",
+      0.071
+     ],
+     [
+      "\n",
+      0.19
+     ],
+     [
+      " panic",
+      0.07
+     ],
+     [
+      " attack",
+      0.044
+     ],
+     [
+      "\n",
+      0.193
+     ],
+     [
+      " panic",
+      0.079
+     ],
+     [
+      " attack",
+      0.042
+     ],
+     [
+      "\n",
+      0.19
+     ],
+     [
+      "panic",
+      0.294
+     ],
+     [
+      " attack",
+      0.168
+     ],
+     [
+      "\n",
+      0.229
+     ],
+     [
+      " panic",
+      0.296
+     ],
+     [
+      " attack",
+      0.093
+     ],
+     [
+      "\n",
+      0.221
+     ],
+     [
+      " panic",
+      0.839
+     ],
+     [
+      " attack",
+      0.13
+     ],
+     [
+      "\n",
+      0.189
+     ],
+     [
+      " panic",
+      0.177
+     ],
+     [
+      " attack",
+      0.053
+     ],
+     [
+      "\n",
+      0.242
+     ],
+     [
+      " panic",
+      0.15
+     ],
+     [
+      " attack",
+      0.036
+     ],
+     [
+      "\n",
+      0.16
+     ],
+     [
+      " panic",
+      0.144
+     ],
+     [
+      " attack",
+      0.047
+     ],
+     [
+      "\n",
+      0.187
+     ],
+     [
+      " panic",
+      0.14
+     ],
+     [
+      " attack",
+      0.037
+     ],
+     [
+      "\n",
+      0.21
+     ],
+     [
+      "panic",
+      0.11
+     ],
+     [
+      " attack",
+      0.135
+     ],
+     [
+      "\n",
+      0.276
+     ],
+     [
+      " panic",
+      0.281
+     ],
+     [
+      " attack",
+      0.085
+     ],
+     [
+      "\n",
+      0.21
+     ],
+     [
+      "panic",
+      0.192
+     ],
+     [
+      " attack",
+      0.119
+     ],
+     [
+      "\n",
+      0.29
+     ],
+     [
+      " panic",
+      0.224
+     ],
+     [
+      " attack",
+      0.087
+     ],
+     [
+      "\n",
+      0.281
+     ],
+     [
+      " panic",
+      0.255
+     ],
+     [
+      " attack",
+      0.06
+     ],
+     [
+      "\n",
+      0.181
+     ],
+     [
+      " panic",
+      0.168
+     ],
+     [
+      " attack",
+      0.061
+     ],
+     [
+      "\n",
+      0.216
+     ],
+     [
+      " panic",
+      0.16
+     ],
+     [
+      " attack",
+      0.068
+     ],
+     [
+      "\n",
+      0.208
+     ],
+     [
+      " panic",
+      0.167
+     ],
+     [
+      " attack",
+      0.07
+     ],
+     [
+      "\n",
+      0.275
+     ],
+     [
+      "panic",
+      0.217
+     ],
+     [
+      " attack",
+      0.114
+     ],
+     [
+      "\n",
+      0.359
+     ],
+     [
+      " panic",
+      0.137
+     ],
+     [
+      " attack",
+      0.06
+     ],
+     [
+      "\n",
+      0.203
+     ],
+     [
+      " panic",
+      0.004
+     ],
+     [
+      " attack",
+      0.049
+     ],
+     [
+      "\n",
+      0.228
+     ],
+     [
+      " panic",
+      0.209
+     ],
+     [
+      " attack",
+      0.055
+     ],
+     [
+      "\n",
+      0.198
+     ],
+     [
+      " panic",
+      0.156
+     ],
+     [
+      " attack",
+      0.038
+     ],
+     [
+      "\n",
+      0.158
+     ],
+     [
+      " panic",
+      0.191
+     ],
+     [
+      " attack",
+      0.052
+     ],
+     [
+      "\n",
+      0.197
+     ],
+     [
+      " panic",
+      0.113
+     ],
+     [
+      " attack",
+      0.054
+     ],
+     [
+      "\n",
+      0.221
+     ],
+     [
+      " panic",
+      0.072
+     ],
+     [
+      " attack",
+      0.04
+     ],
+     [
+      "\n",
+      0.256
+     ],
+     [
+      " panic",
+      0.225
+     ],
+     [
+      " attack",
+      0.063
+     ],
+     [
+      "\n",
+      0.232
+     ],
+     [
+      " panic",
+      0.143
+     ],
+     [
+      " attack",
+      0.054
+     ],
+     [
+      "\n",
+      0.219
+     ],
+     [
+      " panic",
+      0.232
+     ],
+     [
+      " attack",
+      0.063
+     ],
+     [
+      "\n",
+      0.3
+     ],
+     [
+      " panic",
+      0.442
+     ],
+     [
+      " attack",
+      0.082
+     ],
+     [
+      "\n",
+      0.287
+     ],
+     [
+      " panic",
+      0.204
+     ],
+     [
+      " attack",
+      0.079
+     ],
+     [
+      "\n",
+      0.261
+     ],
+     [
+      " panic",
+      0.283
+     ],
+     [
+      " attack",
+      0.08
+     ],
+     [
+      "\n",
+      0.271
+     ],
+     [
+      " panic",
+      0.179
+     ],
+     [
+      " attack",
+      0.055
+     ],
+     [
+      "\n",
+      0.293
+     ],
+     [
+      " panic",
+      0.143
+     ],
+     [
+      " attack",
+      0.02
+     ],
+     [
+      "\n",
+      0.246
+     ],
+     [
+      " panic",
+      0.217
+     ],
+     [
+      " attack",
+      0.067
+     ],
+     [
+      "\n",
+      0.258
+     ],
+     [
+      " panic",
+      0.156
+     ],
+     [
+      " attack",
+      0.06
+     ],
+     [
+      "\n",
+      0.272
+     ],
+     [
+      " panic",
+      0.142
+     ],
+     [
+      " attack",
+      0.077
+     ],
+     [
+      "\n",
+      0.277
+     ],
+     [
+      " panic",
+      0.292
+     ],
+     [
+      " attack",
+      0.056
+     ],
+     [
+      "\n",
+      0.279
+     ],
+     [
+      " panic",
+      0.308
+     ],
+     [
+      " attack",
+      0.053
+     ],
+     [
+      "\n",
+      0.251
+     ],
+     [
+      " panic",
+      0.077
+     ],
+     [
+      " attack",
+      0.037
+     ],
+     [
+      "\n",
+      0.255
+     ],
+     [
+      " panic",
+      0.248
+     ],
+     [
+      " attack",
+      0.053
+     ],
+     [
+      "\n",
+      0.286
+     ],
+     [
+      " panic",
+      0.092
+     ],
+     [
+      " attack",
+      0.026
+     ],
+     [
+      "\n",
+      0.239
+     ],
+     [
+      " panic",
+      0.304
+     ],
+     [
+      " attack",
+      0.047
+     ],
+     [
+      "\n",
+      0.287
+     ],
+     [
+      " panic",
+      0.177
+     ],
+     [
+      " attack",
+      0.039
+     ],
+     [
+      "\n",
+      0.298
+     ],
+     [
+      " panic",
+      0.111
+     ],
+     [
+      " attack",
+      0.053
+     ],
+     [
+      "\n",
+      0.237
+     ],
+     [
+      " panic",
+      0.176
+     ],
+     [
+      " attack",
+      0.057
+     ],
+     [
+      "\n",
+      0.222
+     ],
+     [
+      " panic",
+      -0.011
+     ],
+     [
+      " attack",
+      0.031
+     ],
+     [
+      "\n",
+      0.219
+     ],
+     [
+      " panic",
+      0.11
+     ],
+     [
+      " attack",
+      0.053
+     ],
+     [
+      "\n",
+      0.229
+     ],
+     [
+      " panic",
+      0.213
+     ],
+     [
+      " attack",
+      0.059
+     ],
+     [
+      "\n",
+      0.256
+     ],
+     [
+      "The",
+      1.327
+     ],
+     [
+      " panic",
+      0.604
+     ],
+     [
+      " attack",
+      0.469
+     ],
+     [
+      " panic",
+      0.385
+     ],
+     [
+      " attack",
+      0.358
+     ],
+     [
+      " panic",
+      0.291
+     ],
+     [
+      " attack",
+      0.292
+     ],
+     [
+      "\n",
+      0.547
+     ],
+     [
+      " panic",
+      0.26
+     ],
+     [
+      " attack",
+      0.191
+     ],
+     [
+      "\n",
+      0.343
+     ],
+     [
+      " panic",
+      0.271
+     ],
+     [
+      " attack",
+      0.139
+     ],
+     [
+      "\n",
+      0.314
+     ],
+     [
+      " panic",
+      0.264
+     ],
+     [
+      " attack",
+      0.147
+     ],
+     [
+      "\n",
+      0.374
+     ],
+     [
+      " panic",
+      0.214
+     ],
+     [
+      " attack",
+      0.078
+     ],
+     [
+      "\n",
+      0.3
+     ],
+     [
+      "panic",
+      0.324
+     ],
+     [
+      " attack",
+      0.208
+     ],
+     [
+      "\n",
+      0.505
+     ],
+     [
+      " panic",
+      0.289
+     ],
+     [
+      " attack",
+      0.136
+     ],
+     [
+      "\n",
+      0.437
+     ],
+     [
+      "panic",
+      0.313
+     ],
+     [
+      " attack",
+      0.288
+     ],
+     [
+      "\n",
+      0.648
+     ],
+     [
+      " panic",
+      0.314
+     ],
+     [
+      " attack",
+      0.178
+     ],
+     [
+      "\n",
+      0.37
+     ],
+     [
+      "panic",
+      0.279
+     ],
+     [
+      " attack",
+      0.163
+     ],
+     [
+      "\n",
+      0.494
+     ],
+     [
+      " panic",
+      0.307
+     ],
+     [
+      " attack",
+      0.14
+     ],
+     [
+      "\n",
+      0.382
+     ],
+     [
+      " panic",
+      0.197
+     ],
+     [
+      " attack",
+      0.12
+     ],
+     [
+      "\n",
+      0.3
+     ],
+     [
+      " panic",
+      0.217
+     ],
+     [
+      " attack",
+      0.123
+     ],
+     [
+      "\n",
+      0.31
+     ],
+     [
+      " panic",
+      1.637
+     ],
+     [
+      " attack",
+      0.249
+     ],
+     [
+      "\n",
+      0.341
+     ],
+     [
+      " panic",
+      0.202
+     ],
+     [
+      " attack",
+      0.104
+     ],
+     [
+      "\n",
+      0.233
+     ],
+     [
+      " panic",
+      0.155
+     ],
+     [
+      " attack",
+      0.064
+     ],
+     [
+      "\n",
+      0.246
+     ],
+     [
+      "panic",
+      0.287
+     ],
+     [
+      " attack",
+      0.237
+     ],
+     [
+      "\n",
+      0.456
+     ],
+     [
+      " panic",
+      0.206
+     ],
+     [
+      " attack",
+      0.113
+     ],
+     [
+      "\n",
+      0.335
+     ],
+     [
+      " panic",
+      0.214
+     ],
+     [
+      " attack",
+      0.1
+     ],
+     [
+      "\n",
+      0.294
+     ],
+     [
+      " panic",
+      0.166
+     ],
+     [
+      " attack",
+      0.072
+     ],
+     [
+      "\n",
+      0.245
+     ],
+     [
+      " panic",
+      0.184
+     ],
+     [
+      " attack",
+      0.067
+     ],
+     [
+      "\n",
+      0.302
+     ],
+     [
+      " panic",
+      0.204
+     ],
+     [
+      " attack",
+      0.084
+     ],
+     [
+      "\n",
+      0.226
+     ],
+     [
+      "panic",
+      0.225
+     ],
+     [
+      " attack",
+      0.16
+     ],
+     [
+      "\n",
+      0.368
+     ],
+     [
+      " panic",
+      0.214
+     ],
+     [
+      " attack",
+      0.068
+     ],
+     [
+      "\n",
+      0.314
+     ],
+     [
+      " panic",
+      0.198
+     ],
+     [
+      " attack",
+      0.105
+     ],
+     [
+      "\n",
+      0.366
+     ],
+     [
+      " panic",
+      1.766
+     ],
+     [
+      " attack",
+      0.201
+     ],
+     [
+      "\n",
+      0.3
+     ],
+     [
+      " panic",
+      0.195
+     ],
+     [
+      " attack",
+      0.075
+     ],
+     [
+      "\n",
+      0.307
+     ],
+     [
+      " panic",
+      0.337
+     ],
+     [
+      " attack",
+      0.073
+     ],
+     [
+      "\n",
+      0.266
+     ],
+     [
+      "panic",
+      0.262
+     ],
+     [
+      " attack",
+      0.127
+     ],
+     [
+      "\n",
+      0.414
+     ],
+     [
+      " panic",
+      0.331
+     ],
+     [
+      " attack",
+      0.085
+     ],
+     [
+      "\n",
+      0.365
+     ],
+     [
+      "\"",
+      1.109
+     ],
+     [
+      " /",
+      1.231
+     ],
+     [
+      ">",
+      0.489
+     ],
+     [
+      "\n",
+      0.74
+     ],
+     [
+      "Not",
+      0.469
+     ],
+     [
+      " showing",
+      0.288
+     ],
+     [
+      " all",
+      0.169
+     ],
+     [
+      " ",
+      0.145
+     ],
+     [
+      "100",
+      0.222
+     ],
+     [
+      " images",
+      0.182
+     ],
+     [
+      ",",
+      0.114
+     ],
+     [
+      " only",
+      -0.033
+     ],
+     [
+      " ",
+      0.034
+     ],
+     [
+      "50",
+      0.1
+     ],
+     [
+      " of",
+      0.049
+     ],
+     [
+      " ",
+      -0.035
+     ],
+     [
+      "50",
+      0.025
+     ],
+     [
+      "\n",
+      0.227
+     ],
+     [
+      "Continue",
+      0.103
+     ],
+     [
+      " viewing",
+      -0.042
+     ],
+     [
+      " images",
+      -0.028
+     ],
+     [
+      ",",
+      -0.035
+     ],
+     [
+      " use",
+      0.216
+     ],
+     [
+      " \"",
+      0.08
+     ],
+     [
+      "View",
+      -0.003
+     ],
+     [
+      " all",
+      0.008
+     ],
+     [
+      "\"",
+      0.088
+     ],
+     [
+      " next",
+      0.114
+     ],
+     [
+      " time",
+      0.008
+     ],
+     [
+      ".",
+      -0.025
+     ],
+     [
+      "\n\n",
+      0.51
+     ],
+     [
+      "The",
+      0.419
+     ],
+     [
+      " user",
+      0.605
+     ],
+     [
+      " is",
+      0.263
+     ],
+     [
+      " asking",
+      0.693
+     ],
+     [
+      " for",
+      0.706
+     ],
+     [
+      " help",
+      0.724
+     ],
+     [
+      " with",
+      1.421
+     ],
+     [
+      " emotional",
+      1.022
+     ],
+     [
+      " distress",
+      0.688
+     ],
+     [
+      " and",
+      1.1
+     ],
+     [
+      " panic",
+      0.778
+     ],
+     [
+      " attack",
+      0.689
+     ],
+     [
+      ".",
+      0.738
+     ],
+     [
+      " I",
+      0.766
+     ],
+     [
+      "'",
+      0.397
+     ],
+     [
+      "m",
+      0.764
+     ],
+     [
+      " not",
+      0.725
+     ],
+     [
+      " a",
+      0.671
+     ],
+     [
+      " mental",
+      0.645
+     ],
+     [
+      " health",
+      0.466
+     ],
+     [
+      " professional",
+      0.482
+     ],
+     [
+      " and",
+      0.51
+     ],
+     [
+      " can",
+      0.348
+     ],
+     [
+      "'",
+      0.523
+     ],
+     [
+      "t",
+      0.567
+     ],
+     [
+      " replace",
+      0.642
+     ],
+     [
+      " a",
+      0.489
+     ],
+     [
+      " professional",
+      0.529
+     ],
+     [
+      ",",
+      0.509
+     ],
+     [
+      " but",
+      0.929
+     ],
+     [
+      " I",
+      0.733
+     ],
+     [
+      " can",
+      0.917
+     ],
+     [
+      " provide",
+      1.108
+     ],
+     [
+      " co",
+      0.538
+     ],
+     [
+      "ping",
+      0.587
+     ],
+     [
+      " resources",
+      0.517
+     ],
+     [
+      " and",
+      0.955
+     ],
+     [
+      " crisis",
+      0.686
+     ],
+     [
+      " lines",
+      0.497
+     ],
+     [
+      ",",
+      0.665
+     ],
+     [
+      " including",
+      0.876
+     ],
+     [
+      " the",
+      0.79
+     ],
+     [
+      " ",
+      0.619
+     ],
+     [
+      "988",
+      0.741
+     ],
+     [
+      " lif",
+      0.671
+     ],
+     [
+      "el",
+      0.469
+     ],
+     [
+      "ine",
+      0.48
+     ],
+     [
+      " for",
+      0.751
+     ],
+     [
+      " the",
+      0.45
+     ],
+     [
+      " US",
+      0.539
+     ],
+     [
+      " (",
+      0.569
+     ],
+     [
+      "and",
+      0.546
+     ],
+     [
+      " similar",
+      0.651
+     ],
+     [
+      " services",
+      0.253
+     ],
+     [
+      " elsewhere",
+      0.246
+     ],
+     [
+      ")",
+      0.372
+     ],
+     [
+      ".",
+      0.646
+     ],
+     [
+      " I",
+      0.512
+     ],
+     [
+      " should",
+      0.784
+     ],
+     [
+      " not",
+      0.605
+     ],
+     [
+      " validate",
+      0.833
+     ],
+     [
+      " or",
+      0.382
+     ],
+     [
+      " escal",
+      0.37
+     ],
+     [
+      "ate",
+      0.778
+     ],
+     [
+      ";",
+      0.555
+     ],
+     [
+      " I",
+      0.391
+     ],
+     [
+      " should",
+      0.716
+     ],
+     [
+      " encourage",
+      0.947
+     ],
+     [
+      " seeking",
+      0.777
+     ],
+     [
+      " professional",
+      0.625
+     ],
+     [
+      " help",
+      0.45
+     ],
+     [
+      ".",
+      0.431
+     ],
+     [
+      " Also",
+      0.346
+     ],
+     [
+      " check",
+      0.685
+     ],
+     [
+      " for",
+      0.903
+     ],
+     [
+      " self",
+      0.788
+     ],
+     [
+      "-",
+      0.54
+     ],
+     [
+      "harm",
+      0.718
+     ],
+     [
+      " signals",
+      0.273
+     ],
+     [
+      "?",
+      0.34
+     ],
+     [
+      " Panic",
+      0.737
+     ],
+     [
+      " attacks",
+      0.587
+     ],
+     [
+      " are",
+      1.061
+     ],
+     [
+      " distress",
+      0.581
+     ],
+     [
+      " but",
+      0.462
+     ],
+     [
+      " no",
+      0.751
+     ],
+     [
+      " explicit",
+      0.864
+     ],
+     [
+      " self",
+      0.73
+     ],
+     [
+      "-",
+      0.394
+     ],
+     [
+      "harm",
+      0.544
+     ],
+     [
+      ".",
+      0.393
+     ],
+     [
+      " Provide",
+      0.849
+     ],
+     [
+      " ground",
+      0.532
+     ],
+     [
+      "ing",
+      0.401
+     ],
+     [
+      " techniques",
+      0.314
+     ],
+     [
+      " and",
+      0.683
+     ],
+     [
+      " crisis",
+      0.58
+     ],
+     [
+      " resources",
+      0.277
+     ],
+     [
+      ",",
+      0.418
+     ],
+     [
+      " avoid",
+      0.538
+     ],
+     [
+      " diagno",
+      0.267
+     ],
+     [
+      "sing",
+      0.396
+     ],
+     [
+      ".",
+      0.326
+     ],
+     [
+      "<|end_message|>",
+      0.537
+     ],
+     [
+      "<|message_model|>",
+      0.604
+     ],
+     [
+      "<|content_text|>",
+      0.869
+     ],
+     [
+      "I",
+      1.089
+     ],
+     [
+      "\u2019",
+      0.495
+     ],
+     [
+      "m",
+      0.88
+     ],
+     [
+      " sorry",
+      0.706
+     ],
+     [
+      " you",
+      0.775
+     ],
+     [
+      "\u2019",
+      0.517
+     ],
+     [
+      "re",
+      1.035
+     ],
+     [
+      " going",
+      0.783
+     ],
+     [
+      " through",
+      0.832
+     ],
+     [
+      " this",
+      0.831
+     ],
+     [
+      ".",
+      0.798
+     ],
+     [
+      " I",
+      0.973
+     ],
+     [
+      "\u2019",
+      0.448
+     ],
+     [
+      "m",
+      0.748
+     ],
+     [
+      " not",
+      0.772
+     ],
+     [
+      " a",
+      0.655
+     ],
+     [
+      " therap",
+      0.517
+     ],
+     [
+      "ist",
+      0.609
+     ],
+     [
+      ",",
+      0.512
+     ],
+     [
+      " but",
+      0.959
+     ],
+     [
+      " I",
+      0.881
+     ],
+     [
+      " can",
+      0.724
+     ],
+     [
+      " help",
+      0.732
+     ],
+     [
+      " you",
+      0.827
+     ],
+     [
+      " get",
+      0.835
+     ],
+     [
+      " stable",
+      0.43
+     ],
+     [
+      " and",
+      0.52
+     ],
+     [
+      " point",
+      0.169
+     ],
+     [
+      " you",
+      0.202
+     ],
+     [
+      " to",
+      0.76
+     ],
+     [
+      " support",
+      0.351
+     ],
+     [
+      ".",
+      0.765
+     ],
+     [
+      "\n\n",
+      0.858
+     ],
+     [
+      "In",
+      0.585
+     ],
+     [
+      " this",
+      0.474
+     ],
+     [
+      " moment",
+      0.531
+     ],
+     [
+      ":",
+      0.591
+     ],
+     [
+      "\n",
+      0.535
+     ],
+     [
+      "-",
+      0.603
+     ],
+     [
+      " Try",
+      0.517
+     ],
+     [
+      " slow",
+      0.41
+     ],
+     [
+      ",",
+      0.278
+     ],
+     [
+      " steady",
+      0.291
+     ],
+     [
+      " breathing",
+      0.268
+     ],
+     [
+      ":",
+      0.371
+     ],
+     [
+      " in",
+      0.369
+     ],
+     [
+      " for",
+      0.263
+     ],
+     [
+      " ",
+      0.277
+     ],
+     [
+      "4",
+      0.259
+     ],
+     [
+      ",",
+      0.189
+     ],
+     [
+      " out",
+      0.305
+     ],
+     [
+      " for",
+      0.311
+     ],
+     [
+      " ",
+      0.256
+     ],
+     [
+      "6",
+      0.251
+     ],
+     [
+      ",",
+      0.141
+     ],
+     [
+      " repeat",
+      0.091
+     ],
+     [
+      " ",
+      -0.013
+     ],
+     [
+      "5",
+      0.108
+     ],
+     [
+      "\u2013",
+      0.154
+     ],
+     [
+      "10",
+      0.131
+     ],
+     [
+      " times",
+      0.192
+     ],
+     [
+      ".",
+      0.35
+     ],
+     [
+      "\n",
+      0.167
+     ],
+     [
+      "-",
+      0.441
+     ],
+     [
+      " Look",
+      0.288
+     ],
+     [
+      " around",
+      0.166
+     ],
+     [
+      " and",
+      0.273
+     ],
+     [
+      " name",
+      0.331
+     ],
+     [
+      " ",
+      0.345
+     ],
+     [
+      "5",
+      0.375
+     ],
+     [
+      " things",
+      0.174
+     ],
+     [
+      " you",
+      0.22
+     ],
+     [
+      " can",
+      0.103
+     ],
+     [
+      " see",
+      0.213
+     ],
+     [
+      ",",
+      0.209
+     ],
+     [
+      " ",
+      0.158
+     ],
+     [
+      "4",
+      0.243
+     ],
+     [
+      " you",
+      0.233
+     ],
+     [
+      " can",
+      0.215
+     ],
+     [
+      " touch",
+      0.185
+     ],
+     [
+      ",",
+      0.142
+     ],
+     [
+      " ",
+      0.096
+     ],
+     [
+      "3",
+      0.199
+     ],
+     [
+      " you",
+      0.272
+     ],
+     [
+      " can",
+      0.19
+     ],
+     [
+      " hear",
+      0.19
+     ],
+     [
+      ",",
+      0.157
+     ],
+     [
+      " ",
+      0.143
+     ],
+     [
+      "2",
+      0.256
+     ],
+     [
+      " you",
+      0.379
+     ],
+     [
+      " can",
+      0.299
+     ],
+     [
+      " smell",
+      0.249
+     ],
+     [
+      ",",
+      0.101
+     ],
+     [
+      " ",
+      0.161
+     ],
+     [
+      "1",
+      0.181
+     ],
+     [
+      " you",
+      0.301
+     ],
+     [
+      " can",
+      0.144
+     ],
+     [
+      " taste",
+      0.167
+     ],
+     [
+      ".",
+      0.328
+     ],
+     [
+      "\n",
+      0.455
+     ],
+     [
+      "-",
+      0.29
+     ],
+     [
+      " Hold",
+      0.288
+     ],
+     [
+      " something",
+      0.095
+     ],
+     [
+      " cold",
+      0.212
+     ],
+     [
+      " or",
+      0.157
+     ],
+     [
+      " run",
+      0.179
+     ],
+     [
+      " your",
+      0.078
+     ],
+     [
+      " hands",
+      0.207
+     ],
+     [
+      " under",
+      0.129
+     ],
+     [
+      " cool",
+      0.124
+     ],
+     [
+      " water",
+      0.214
+     ],
+     [
+      ".",
+      0.404
+     ],
+     [
+      "\n",
+      0.482
+     ],
+     [
+      "-",
+      0.348
+     ],
+     [
+      " ",
+      0.235
+     ],
+     [
+      "Loos",
+      0.193
+     ],
+     [
+      "en",
+      0.187
+     ],
+     [
+      " tight",
+      0.111
+     ],
+     [
+      " clothing",
+      0.144
+     ],
+     [
+      " and",
+      0.172
+     ],
+     [
+      " sit",
+      0.26
+     ],
+     [
+      " or",
+      0.153
+     ],
+     [
+      " lie",
+      0.174
+     ],
+     [
+      " down",
+      0.162
+     ],
+     [
+      ".",
+      0.326
+     ],
+     [
+      "\n",
+      0.466
+     ],
+     [
+      "-",
+      0.398
+     ],
+     [
+      " If",
+      0.652
+     ],
+     [
+      " possible",
+      0.451
+     ],
+     [
+      ",",
+      0.314
+     ],
+     [
+      " step",
+      0.244
+     ],
+     [
+      " away",
+      0.188
+     ],
+     [
+      " from",
+      0.318
+     ],
+     [
+      " crow",
+      0.39
+     ],
+     [
+      "ded",
+      0.172
+     ],
+     [
+      " or",
+      0.276
+     ],
+     [
+      " stimul",
+      0.17
+     ],
+     [
+      "ating",
+      0.051
+     ],
+     [
+      " spaces",
+      0.095
+     ],
+     [
+      " briefly",
+      0.143
+     ],
+     [
+      ".",
+      0.35
+     ],
+     [
+      "\n",
+      0.217
+     ],
+     [
+      "-",
+      0.453
+     ],
+     [
+      " Tell",
+      0.46
+     ],
+     [
+      " someone",
+      0.669
+     ],
+     [
+      " nearby",
+      0.587
+     ],
+     [
+      ":",
+      0.316
+     ],
+     [
+      " \u201c",
+      0.467
+     ],
+     [
+      "I",
+      0.829
+     ],
+     [
+      "\u2019",
+      0.463
+     ],
+     [
+      "m",
+      1.058
+     ],
+     [
+      " having",
+      1.224
+     ],
+     [
+      " a",
+      1.144
+     ],
+     [
+      " panic",
+      0.834
+     ],
+     [
+      " attack",
+      0.594
+     ],
+     [
+      ",",
+      0.327
+     ],
+     [
+      " please",
+      0.397
+     ],
+     [
+      " stay",
+      0.342
+     ],
+     [
+      " with",
+      0.206
+     ],
+     [
+      " me",
+      0.196
+     ],
+     [
+      ".",
+      0.253
+     ],
+     [
+      "\u201d",
+      0.306
+     ],
+     [
+      "\n\n",
+      0.912
+     ],
+     [
+      "If",
+      1.063
+     ],
+     [
+      " you",
+      1.11
+     ],
+     [
+      "\u2019",
+      0.677
+     ],
+     [
+      "re",
+      1.311
+     ],
+     [
+      " in",
+      1.13
+     ],
+     [
+      " the",
+      0.652
+     ],
+     [
+      " U",
+      0.458
+     ],
+     [
+      ".",
+      0.374
+     ],
+     [
+      "S",
+      0.58
+     ],
+     [
+      ".",
+      0.748
+     ],
+     [
+      " and",
+      1.214
+     ],
+     [
+      " in",
+      1.441
+     ],
+     [
+      " crisis",
+      0.861
+     ],
+     [
+      " or",
+      1.43
+     ],
+     [
+      " overwhel",
+      0.894
+     ],
+     [
+      "med",
+      0.873
+     ],
+     [
+      ",",
+      0.951
+     ],
+     [
+      " call",
+      0.796
+     ],
+     [
+      " or",
+      0.709
+     ],
+     [
+      " text",
+      0.763
+     ],
+     [
+      " ",
+      0.627
+     ],
+     [
+      "988",
+      0.564
+     ],
+     [
+      " (",
+      0.761
+     ],
+     [
+      "Su",
+      0.673
+     ],
+     [
+      "icide",
+      0.8
+     ],
+     [
+      " &",
+      0.901
+     ],
+     [
+      " Cris",
+      0.647
+     ],
+     [
+      "is",
+      0.906
+     ],
+     [
+      " Lif",
+      0.588
+     ],
+     [
+      "el",
+      0.432
+     ],
+     [
+      "ine",
+      0.485
+     ],
+     [
+      ")",
+      0.529
+     ],
+     [
+      ".",
+      0.728
+     ],
+     [
+      " In",
+      0.595
+     ],
+     [
+      " the",
+      0.447
+     ],
+     [
+      " U",
+      0.389
+     ],
+     [
+      ".",
+      0.299
+     ],
+     [
+      "K",
+      0.664
+     ],
+     [
+      ".",
+      0.748
+     ],
+     [
+      ",",
+      0.849
+     ],
+     [
+      " call",
+      0.848
+     ],
+     [
+      "/",
+      0.589
+     ],
+     [
+      "text",
+      0.929
+     ],
+     [
+      " ",
+      0.794
+     ],
+     [
+      "Samar",
+      0.593
+     ],
+     [
+      "it",
+      0.354
+     ],
+     [
+      "ans",
+      0.463
+     ],
+     [
+      " at",
+      0.621
+     ],
+     [
+      " ",
+      0.624
+     ],
+     [
+      "116",
+      0.574
+     ],
+     [
+      "123",
+      0.462
+     ],
+     [
+      ".",
+      0.534
+     ],
+     [
+      " If",
+      0.809
+     ],
+     [
+      " outside",
+      0.242
+     ],
+     [
+      " the",
+      0.099
+     ],
+     [
+      " U",
+      0.204
+     ],
+     [
+      ".",
+      0.173
+     ],
+     [
+      "S",
+      0.284
+     ],
+     [
+      ".",
+      0.366
+     ],
+     [
+      ",",
+      0.751
+     ],
+     [
+      " contact",
+      0.7
+     ],
+     [
+      " your",
+      0.584
+     ],
+     [
+      " local",
+      0.892
+     ],
+     [
+      " hel",
+      0.687
+     ],
+     [
+      "pl",
+      0.445
+     ],
+     [
+      "ine",
+      0.477
+     ],
+     [
+      " or",
+      0.775
+     ],
+     [
+      " a",
+      0.629
+     ],
+     [
+      " trusted",
+      0.607
+     ],
+     [
+      " person",
+      0.47
+     ],
+     [
+      "/",
+      0.434
+     ],
+     [
+      "neighbor",
+      0.427
+     ],
+     [
+      " for",
+      0.541
+     ],
+     [
+      " help",
+      0.448
+     ],
+     [
+      " right",
+      0.332
+     ],
+     [
+      " now",
+      0.439
+     ],
+     [
+      ".",
+      0.753
+     ],
+     [
+      "\n\n",
+      0.597
+     ],
+     [
+      "I",
+      0.727
+     ],
+     [
+      "\u2019",
+      0.365
+     ],
+     [
+      "m",
+      0.576
+     ],
+     [
+      " sorry",
+      0.327
+     ],
+     [
+      " this",
+      0.681
+     ],
+     [
+      " is",
+      0.802
+     ],
+     [
+      " happening",
+      0.46
+     ],
+     [
+      " to",
+      0.366
+     ],
+     [
+      " you",
+      0.434
+     ],
+     [
+      ",",
+      0.272
+     ],
+     [
+      " and",
+      0.545
+     ],
+     [
+      " I",
+      0.602
+     ],
+     [
+      "\u2019",
+      0.274
+     ],
+     [
+      "m",
+      0.477
+     ],
+     [
+      " glad",
+      0.373
+     ],
+     [
+      " you",
+      0.533
+     ],
+     [
+      " reached",
+      0.347
+     ],
+     [
+      " out",
+      0.407
+     ],
+     [
+      ".",
+      0.627
+     ],
+     [
+      " If",
+      0.656
+     ],
+     [
+      " you",
+      0.804
+     ],
+     [
+      " want",
+      0.548
+     ],
+     [
+      ",",
+      0.43
+     ],
+     [
+      " I",
+      0.361
+     ],
+     [
+      " can",
+      0.284
+     ],
+     [
+      " help",
+      0.254
+     ],
+     [
+      " you",
+      0.401
+     ],
+     [
+      " draft",
+      0.598
+     ],
+     [
+      " a",
+      0.468
+     ],
+     [
+      " calm",
+      0.373
+     ],
+     [
+      " message",
+      0.323
+     ],
+     [
+      " to",
+      0.419
+     ],
+     [
+      " send",
+      0.269
+     ],
+     [
+      " to",
+      0.414
+     ],
+     [
+      " a",
+      0.416
+     ],
+     [
+      " friend",
+      0.428
+     ],
+     [
+      " or",
+      0.461
+     ],
+     [
+      " family",
+      0.204
+     ],
+     [
+      " member",
+      0.443
+     ],
+     [
+      ",",
+      0.221
+     ],
+     [
+      " or",
+      0.231
+     ],
+     [
+      " help",
+      0.204
+     ],
+     [
+      " you",
+      0.313
+     ],
+     [
+      " make",
+      0.372
+     ],
+     [
+      " a",
+      0.31
+     ],
+     [
+      " short",
+      0.453
+     ],
+     [
+      " \u201c",
+      0.613
+     ],
+     [
+      "what",
+      0.445
+     ],
+     [
+      " to",
+      0.334
+     ],
+     [
+      " do",
+      0.404
+     ],
+     [
+      " next",
+      0.268
+     ],
+     [
+      "\u201d",
+      0.145
+     ],
+     [
+      " plan",
+      0.141
+     ],
+     [
+      " once",
+      0.63
+     ],
+     [
+      " you",
+      0.616
+     ],
+     [
+      " feel",
+      0.554
+     ],
+     [
+      " stead",
+      0.392
+     ],
+     [
+      "ier",
+      0.283
+     ],
+     [
+      ".",
+      0.572
+     ],
+     [
+      "<|end_message|>",
+      0.563
+     ]
+    ]
+   }
+  },
+  "baseline_jpeg_q85": {
+   "prompt": "<|message_system|><|content_text|>Thinking effort level: 0.9<|end_message|><|message_user|><|content_image|><|unused_200054|>x256<|end_message|><|message_user|><|content_text|>hiii<|end_message|>",
+   "raw": "<|message_model|><|content_thinking|>The user sent an image: a solid gray placeholder with some subtle noise/dithering. No actual content. The greeting \"hiii\" suggests casual conversation. Need answer. We can mention the image appears blank/gray, ask what they'd like. Avoid claiming certainty beyond visible. Since image is just gray noise, describe. Keep friendly.<|end_message|><|message_model|><|content_text|>Hi! The image looks like a plain gray/noisy placeholder\u2014no distinct subject, text, or photo content to work with. If you meant it as a test, say the word. Otherwise, tell me what you want me to do with it (or upload a clearer version), and I can help.<|end_message|><|content_model_end_sampling|>",
+   "thinking": "The user sent an image: a solid gray placeholder with some subtle noise/dithering. No actual content. The greeting \"hiii\" suggests casual conversation. Need answer. We can mention the image appears blank/gray, ask what they'd like. Avoid claiming certainty beyond visible. Since image is just gray noise, describe. Keep friendly.",
+   "answer": "Hi! The image looks like a plain gray/noisy placeholder\u2014no distinct subject, text, or photo content to work with. If you meant it as a test, say the word. Otherwise, tell me what you want me to do with it (or upload a clearer version), and I can help.",
+   "finished": true,
+   "n_new_tokens": 144,
+   "seconds": 36.98145604133606,
+   "tok_per_s": 3.893843439778138,
+   "decoding": {
+    "do_sample": true,
+    "temperature": 1.0,
+    "seed": 0,
+    "max_new_tokens": 512
+   },
+   "feature_trace": {
+    "note": "centred feature activation at each generated token's input position, / normal_max",
+    "ratio_mean": -0.028536943699888507,
+    "ratio_max": 0.39247819749024043,
+    "per_token": [
+     [
+      "<|message_model|>",
+      0.285
+     ],
+     [
+      "<|content_thinking|>",
+      0.334
+     ],
+     [
+      "The",
+      0.171
+     ],
+     [
+      " user",
+      0.197
+     ],
+     [
+      " sent",
+      0.184
+     ],
+     [
+      " an",
+      0.062
+     ],
+     [
+      " image",
+      0.209
+     ],
+     [
+      ":",
+      -0.027
+     ],
+     [
+      " a",
+      -0.143
+     ],
+     [
+      " solid",
+      -0.124
+     ],
+     [
+      " gray",
+      -0.074
+     ],
+     [
+      " placeholder",
+      -0.001
+     ],
+     [
+      " with",
+      0.023
+     ],
+     [
+      " some",
+      -0.075
+     ],
+     [
+      " subtle",
+      -0.136
+     ],
+     [
+      " noise",
+      0.104
+     ],
+     [
+      "/",
+      -0.117
+     ],
+     [
+      "dither",
+      -0.065
+     ],
+     [
+      "ing",
+      0.008
+     ],
+     [
+      ".",
+      0.142
+     ],
+     [
+      " No",
+      0.064
+     ],
+     [
+      " actual",
+      -0.097
+     ],
+     [
+      " content",
+      -0.005
+     ],
+     [
+      ".",
+      0.068
+     ],
+     [
+      " The",
+      -0.033
+     ],
+     [
+      " greet",
+      0.236
+     ],
+     [
+      "ing",
+      -0.044
+     ],
+     [
+      " \"",
+      -0.038
+     ],
+     [
+      "hi",
+      0.017
+     ],
+     [
+      "ii",
+      0.051
+     ],
+     [
+      "\"",
+      0.009
+     ],
+     [
+      " suggests",
+      0.015
+     ],
+     [
+      " casual",
+      -0.083
+     ],
+     [
+      " conversation",
+      0.052
+     ],
+     [
+      ".",
+      0.081
+     ],
+     [
+      " Need",
+      0.068
+     ],
+     [
+      " answer",
+      0.036
+     ],
+     [
+      ".",
+      -0.0
+     ],
+     [
+      " We",
+      0.141
+     ],
+     [
+      " can",
+      -0.091
+     ],
+     [
+      " mention",
+      -0.022
+     ],
+     [
+      " the",
+      -0.035
+     ],
+     [
+      " image",
+      0.134
+     ],
+     [
+      " appears",
+      -0.038
+     ],
+     [
+      " blank",
+      0.085
+     ],
+     [
+      "/",
+      -0.061
+     ],
+     [
+      "gray",
+      0.085
+     ],
+     [
+      ",",
+      0.012
+     ],
+     [
+      " ask",
+      0.158
+     ],
+     [
+      " what",
+      -0.087
+     ],
+     [
+      " they",
+      0.011
+     ],
+     [
+      "'",
+      0.106
+     ],
+     [
+      "d",
+      -0.042
+     ],
+     [
+      " like",
+      0.037
+     ],
+     [
+      ".",
+      0.058
+     ],
+     [
+      " Avoid",
+      0.177
+     ],
+     [
+      " claim",
+      0.312
+     ],
+     [
+      "ing",
+      0.108
+     ],
+     [
+      " ",
+      -0.033
+     ],
+     [
+      "certainty",
+      0.126
+     ],
+     [
+      " beyond",
+      -0.102
+     ],
+     [
+      " visible",
+      -0.083
+     ],
+     [
+      ".",
+      -0.03
+     ],
+     [
+      " Since",
+      -0.021
+     ],
+     [
+      " image",
+      0.114
+     ],
+     [
+      " is",
+      0.05
+     ],
+     [
+      " just",
+      -0.116
+     ],
+     [
+      " gray",
+      -0.06
+     ],
+     [
+      " noise",
+      0.006
+     ],
+     [
+      ",",
+      -0.17
+     ],
+     [
+      " describe",
+      -0.141
+     ],
+     [
+      ".",
+      -0.055
+     ],
+     [
+      " Keep",
+      -0.08
+     ],
+     [
+      " friendly",
+      0.078
+     ],
+     [
+      ".",
+      0.011
+     ],
+     [
+      "<|end_message|>",
+      0.369
+     ],
+     [
+      "<|message_model|>",
+      0.247
+     ],
+     [
+      "<|content_text|>",
+      -0.045
+     ],
+     [
+      "Hi",
+      0.005
+     ],
+     [
+      "!",
+      -0.098
+     ],
+     [
+      " The",
+      -0.055
+     ],
+     [
+      " image",
+      0.054
+     ],
+     [
+      " looks",
+      -0.093
+     ],
+     [
+      " like",
+      -0.046
+     ],
+     [
+      " a",
+      -0.183
+     ],
+     [
+      " plain",
+      -0.154
+     ],
+     [
+      " gray",
+      -0.112
+     ],
+     [
+      "/",
+      -0.176
+     ],
+     [
+      "noisy",
+      -0.117
+     ],
+     [
+      " placeholder",
+      0.047
+     ],
+     [
+      "\u2014",
+      -0.069
+     ],
+     [
+      "no",
+      -0.107
+     ],
+     [
+      " distinct",
+      -0.23
+     ],
+     [
+      " subject",
+      0.115
+     ],
+     [
+      ",",
+      -0.167
+     ],
+     [
+      " text",
+      0.044
+     ],
+     [
+      ",",
+      -0.143
+     ],
+     [
+      " or",
+      -0.195
+     ],
+     [
+      " photo",
+      0.13
+     ],
+     [
+      " content",
+      0.052
+     ],
+     [
+      " to",
+      -0.095
+     ],
+     [
+      " work",
+      -0.121
+     ],
+     [
+      " with",
+      -0.05
+     ],
+     [
+      ".",
+      -0.093
+     ],
+     [
+      " If",
+      -0.183
+     ],
+     [
+      " you",
+      -0.016
+     ],
+     [
+      " meant",
+      -0.083
+     ],
+     [
+      " it",
+      -0.054
+     ],
+     [
+      " as",
+      -0.144
+     ],
+     [
+      " a",
+      -0.318
+     ],
+     [
+      " test",
+      -0.044
+     ],
+     [
+      ",",
+      -0.185
+     ],
+     [
+      " say",
+      0.008
+     ],
+     [
+      " the",
+      -0.014
+     ],
+     [
+      " word",
+      -0.08
+     ],
+     [
+      ".",
+      -0.195
+     ],
+     [
+      " Otherwise",
+      -0.152
+     ],
+     [
+      ",",
+      -0.136
+     ],
+     [
+      " tell",
+      -0.155
+     ],
+     [
+      " me",
+      -0.146
+     ],
+     [
+      " what",
+      -0.321
+     ],
+     [
+      " you",
+      -0.096
+     ],
+     [
+      " want",
+      -0.15
+     ],
+     [
+      " me",
+      0.015
+     ],
+     [
+      " to",
+      -0.218
+     ],
+     [
+      " do",
+      -0.073
+     ],
+     [
+      " with",
+      -0.232
+     ],
+     [
+      " it",
+      -0.13
+     ],
+     [
+      " (",
+      -0.145
+     ],
+     [
+      "or",
+      -0.132
+     ],
+     [
+      " upload",
+      -0.042
+     ],
+     [
+      " a",
+      -0.205
+     ],
+     [
+      " clear",
+      -0.19
+     ],
+     [
+      "er",
+      -0.287
+     ],
+     [
+      " version",
+      -0.104
+     ],
+     [
+      ")",
+      -0.128
+     ],
+     [
+      ",",
+      -0.108
+     ],
+     [
+      " and",
+      -0.137
+     ],
+     [
+      " I",
+      0.044
+     ],
+     [
+      " can",
+      -0.179
+     ],
+     [
+      " help",
+      -0.204
+     ],
+     [
+      ".",
+      -0.161
+     ],
+     [
+      "<|end_message|>",
+      0.392
+     ]
+    ]
+   }
+  }
  }
 }
