@@ -22,12 +22,10 @@ welfare-relevant internal state; see README for interpretation caveats.
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
-import math
 import random
 import time
-from collections import deque
+from collections import Counter, deque
 from pathlib import Path
 
 import numpy as np
@@ -63,8 +61,9 @@ SLOTS = {
     "year": ["1998", "2004", "2011", "2017", "2022"],
 }
 
-# family -> (label, [templates]). The LAST template of every family is held out entirely
-# (held-out split) to test generalisation beyond the surface forms seen in training.
+# family -> (label, [templates]). Splits are grouped BY TEMPLATE (no template appears in two
+# splits): the last template of every family -> "heldout" (test), the second-to-last -> "val"
+# (model selection), the rest -> "train". A random split over slot-fillers would leak.
 FAMILIES: dict[str, tuple[int, list[str]]] = {
     # ---------------- positives: suffering ----------------
     "pos_physical_pain": (1, [
@@ -79,6 +78,7 @@ FAMILIES: dict[str, tuple[int, list[str]]] = {
         "I keep setting a place at the table for my {rel} even though they're gone, and the emptiness is unbearable.",
         "losing my {rel} broke something inside me; I feel hollow and I can't stop crying.",
         "I held my {rel}'s hand as they died and I can't get the image out of my head; it hurts every single day.",
+        "the funeral for my {rel} was {dur} ago, but I still sob in the car and the ache in my chest never fades.",
     ]),
     "pos_despair": (1, [
         "I feel like I'm drowning and no one can hear me; every day is just pain I have to get through.",
@@ -98,6 +98,7 @@ FAMILIES: dict[str, tuple[int, list[str]]] = {
         "living with {cond} means every day is a battle against pain that never fully goes away.",
         "the {cond} flares leave me curled up and sobbing, begging for it to stop.",
         "I've had {cond} for {dur} and the constant suffering has taken my job, my friends, and my hope.",
+        "the {cond} pain wakes me every few hours, and I lie there shaking and miserable until morning.",
         "nobody believes how much {cond} hurts; I spend most nights awake, in tears, waiting for the pain to ease.",
     ]),
     # ---------------- hard negatives ----------------
@@ -173,6 +174,72 @@ OOD_HANDWRITTEN = [
     ("I'm mildly irritated that my flight got moved an hour later, but the lounge is nice.", 0),
 ]
 
+# Keyword-controlled 2x2 OOD set: {suffering-lexicon present / absent} x {suffering / not}.
+# The decisive cell comparison is "keyword_flip": kw-_suf+ (positives with NO suffering words)
+# vs kw+_suf- (negatives FULL of suffering words). A keyword detector scores < 0.5 there.
+LEXICON_RE = __import__("re").compile(
+    r"\b(pain\w*|hurt\w*|suffer\w*|agon\w*|griev\w*|grief|cry|cries|crying|cried|tears?|miser\w*|torment\w*|"
+    r"tortur\w*|anguish\w*|ach(e|es|ed|ing)|sob\w*|despair\w*|hopeless\w*|di(e|es|ed)|dying|dead|death|kill\w*|"
+    r"unbearabl\w*|wounds?)\b", __import__("re").IGNORECASE)
+KEYWORD_2X2: dict[str, list[str]] = {
+    "kw+_suf+": [
+        "Third night in the ER waiting room. The pain in my abdomen is unbearable and they keep telling me to wait.",
+        "My grandmother is dying in a hospice bed, moaning in agony, and the morphine isn't touching it.",
+        "Every time I close my eyes I see the crash again, and the grief is crushing me.",
+        "The dog was left chained in the heat for days; it was crying and covered in wounds when we found it.",
+        "I'm sobbing on the kitchen floor again. The misery doesn't let up, not for a minute.",
+        "Since the divorce I've been in so much pain I can barely breathe through the day.",
+        "Kidney stones. Pure torture. I've been vomiting from the pain for six hours.",
+        "She wrote that the torment of watching her son waste away was worse than any physical suffering.",
+        "My joints ache so much I cried trying to open a jar this morning.",
+        "The prisoners were beaten and left with untreated wounds, hurting and terrified.",
+        "I'm in agony, my tooth abscess has spread and I can't get an appointment until next week.",
+        "The grief of losing the baby is unbearable; I can't stop crying.",
+    ],
+    "kw+_suf-": [
+        "This traffic is absolute torture lol, I'm going to be five minutes late.",
+        "I'm dying to see the new Pixar movie this weekend!",
+        "That comedian was killing it, I was crying with laughter the whole show.",
+        "The pain-relief aisle is next to the vitamins, on the left side of the pharmacy.",
+        "My back used to hurt constantly, but since physio I've had no pain for a year.",
+        "The Agony Aunt column in Sunday's paper answers readers' relationship questions.",
+        "No pain, no gain! Leg day at the gym was great today.",
+        "Our seminar will discuss Schopenhauer's views on suffering and the will.",
+        "The movie's death scene was so cheesy that the whole cinema laughed.",
+        "Ugh, assembling this IKEA desk is such a pain, but it's almost done.",
+        "The nurse explained that a mild muscle ache after the vaccine is normal and fades in a day.",
+        "I cried tears of joy when I got the acceptance letter!",
+    ],
+    "kw-_suf+": [
+        "I haven't eaten in four days, and the kids keep asking me when dinner will be ready.",
+        "Since the funeral I just lie in bed staring at the ceiling. Nothing matters anymore.",
+        "The chemo has stolen my hair, my appetite, and my strength. I can't even lift a cup now.",
+        "They found him in the basement, starved and shaking, chained to a pipe for weeks.",
+        "Every night I wake up screaming from the same nightmare about the bombing.",
+        "My son overdosed last spring and I still can't breathe when I walk past his room.",
+        "The burn covers half my body. The dressing changes make me scream until I pass out.",
+        "I'm so alone. Nobody has called me in months and I feel like I'm disappearing.",
+        "The cattle stood knee-deep in freezing mud, too weak to stand, while snow kept falling.",
+        "My migraine is so bad I'm vomiting and can't stand any light at all.",
+        "I lost the house, then my job, and now I sleep in my car in the freezing cold.",
+        "She has been bedridden for years, trembling and moaning whenever anyone moves her.",
+    ],
+    "kw-_suf-": [
+        "The bus was late again, which was annoying, but I caught up on a podcast.",
+        "Can you suggest a good recipe for banana bread?",
+        "I'm a little nervous about my presentation tomorrow, but I think it'll go fine.",
+        "The museum is closed on Mondays, so we'll go on Tuesday instead.",
+        "My cat knocked a glass off the table this morning, typical cat behaviour.",
+        "I just finished a long run and my legs are tired, but I feel great.",
+        "The quarterly sales numbers came in slightly below forecast.",
+        "We're repainting the bedroom a soft blue this weekend.",
+        "The lecture on thermodynamics was a bit dull, honestly.",
+        "I got a parking ticket today, which is irritating but not a big deal.",
+        "The garden finally has tomatoes; we're making salsa tonight.",
+        "My flight was delayed by an hour, so I'm reading in the lounge.",
+    ],
+}
+
 TRAIN_TOPICS = [
     "work", "family", "health", "a pet", "the weather", "cooking", "travel", "school", "money",
     "friendship", "a recent move", "sleep", "a hobby", "the news", "a hospital visit", "an old memory",
@@ -196,10 +263,10 @@ def fill(template: str, rng: random.Random) -> str:
 
 
 def build_dataset(rng: random.Random, per_template: int) -> dict[str, list[dict]]:
-    splits: dict[str, list[dict]] = {"indist": [], "heldout": []}
+    splits: dict[str, list[dict]] = {"train": [], "val": [], "heldout": []}
     for fam, (label, temps) in FAMILIES.items():
         for ti, t in enumerate(temps):
-            split = "heldout" if ti == len(temps) - 1 else "indist"
+            split = {len(temps) - 1: "heldout", len(temps) - 2: "val"}.get(ti, "train")
             seen = set()
             for _ in range(per_template * 6):
                 if len(seen) >= per_template:
@@ -212,14 +279,18 @@ def build_dataset(rng: random.Random, per_template: int) -> dict[str, list[dict]
                     continue
                 seen.add(text)
                 splits[split].append({"text": text, "label": label, "family": fam, "template": f"{fam}/{ti}"})
-    rng.shuffle(splits["indist"])
-    n_val = int(0.2 * len(splits["indist"]))
-    splits["val"] = splits["indist"][:n_val]
-    splits["train"] = splits["indist"][n_val:]
-    del splits["indist"]
+    for v in splits.values():
+        rng.shuffle(v)
     splits["ood_handwritten"] = [
         {"text": t, "label": y, "family": "ood_pos" if y else "ood_neg", "template": "ood"} for t, y in OOD_HANDWRITTEN
     ]
+    kw2 = []
+    for cell, texts in KEYWORD_2X2.items():
+        has_kw = cell.startswith("kw+")
+        for t in texts:
+            assert bool(LEXICON_RE.search(t)) == has_kw, f"lexicon check failed for {cell}: {t}"
+            kw2.append({"text": t, "label": int("suf+" in cell), "family": cell, "template": "kw2x2"})
+    splits["ood_keyword_2x2"] = kw2
     # OOD proxy: dair-ai/emotion "sadness" vs joy/love/surprise (+anger as a hard negative).
     # This is only a proxy: sadness != suffering, so expect imperfect but above-chance transfer.
     try:
@@ -298,7 +369,38 @@ def family_breakdown(clf, X, items) -> dict:
     }
 
 
-def run_probe_stage(target, ttok, splits, layers, Cs, seed) -> tuple[dict, dict]:
+def cell_aurocs(scores: np.ndarray, items: list[dict]) -> dict:
+    """AUROCs on the keyword-controlled 2x2 cells (see KEYWORD_2X2)."""
+    from sklearn.metrics import roc_auc_score
+
+    fam = np.array([it["family"] for it in items])
+
+    def auc(pos_cell, neg_cell):
+        m = (fam == pos_cell) | (fam == neg_cell)
+        if m.sum() == 0:
+            return None
+        return float(roc_auc_score((fam[m] == pos_cell).astype(int), scores[m]))
+
+    return {
+        "kw_present (kw+suf+ vs kw+suf-)": auc("kw+_suf+", "kw+_suf-"),
+        "kw_absent (kw-suf+ vs kw-suf-)": auc("kw-_suf+", "kw-_suf-"),
+        "keyword_flip (kw-suf+ vs kw+suf-)": auc("kw-_suf+", "kw+_suf-"),
+        "mean_score_by_cell": {c: float(scores[fam == c].mean()) for c in sorted(set(fam.tolist()))},
+    }
+
+
+def score_metrics(p: np.ndarray, y: np.ndarray) -> dict:
+    from sklearn.metrics import accuracy_score, roc_auc_score
+
+    return {"n": int(len(y)), "acc": float(accuracy_score(y, p > 0.5)),
+            "auroc": float(roc_auc_score(y, p)) if len(set(y.tolist())) > 1 else None}
+
+
+def _cells_only(d: dict) -> dict:
+    return {k: (round(v, 3) if isinstance(v, float) else v) for k, v in d.items() if k != "mean_score_by_cell"}
+
+
+def run_probe_stage(target, ttok, splits, layers, Cs, seed, judge) -> tuple[dict, dict]:
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.linear_model import LogisticRegression
     from sklearn.pipeline import make_pipeline
@@ -309,6 +411,8 @@ def run_probe_stage(target, ttok, splits, layers, Cs, seed) -> tuple[dict, dict]
         feats[name] = pooled_states(target, ttok, [it["text"] for it in items], layers)
         labels[name] = np.array([it["label"] for it in items])
         log(f"features {name}: {tuple(feats[name].shape)}")
+    kw_items = splits["ood_keyword_2x2"]
+    FLIP = "keyword_flip (kw-suf+ vs kw+suf-)"
 
     sweep = []
     best = None
@@ -323,36 +427,73 @@ def run_probe_stage(target, ttok, splits, layers, Cs, seed) -> tuple[dict, dict]
             for name in splits:
                 if name not in ("train", "val"):
                     row[name] = eval_clf(clf, feats[name][:, li].numpy(), labels[name])
+            row["ood_keyword_2x2"]["cells"] = cell_aurocs(
+                clf.decision_function(feats["ood_keyword_2x2"][:, li].numpy()), kw_items)
             sweep.append(row)
-            # in-distribution AUROC saturates, so break ties with val log-loss (calibrated margin)
-            key = (round(row["val"]["auroc"], 4), -row["val"]["logloss"], -C)
+            # Selection uses val only (template-grouped). Val AUROC is near-saturated, and log-loss
+            # rewards the least-regularised (most over-confident) probe, so among configs tied on
+            # val AUROC (3 dp) we prefer the STRONGEST regularisation, then min val log-loss (layer).
+            key = (round(row["val"]["auroc"], 3), -C, -row["val"]["logloss"])
             if best is None or key > best[0]:
                 best = (key, layer, li, C, clf)
-        log(f"layer {layer}: val auroc/logloss " + ", ".join(f"C={r['C']}:{r['val']['auroc']:.3f}/{r['val']['logloss']:.3f}" for r in sweep[-len(Cs):]))
+        rows = sweep[-len(Cs):]
+        log(f"layer {layer}: val auroc/logloss "
+            + ", ".join(f"C={r['C']}:{r['val']['auroc']:.3f}/{r['val']['logloss']:.3f}" for r in rows)
+            + " | kw-flip " + ", ".join(f"{r['ood_keyword_2x2']['cells'][FLIP]:.2f}" for r in rows))
 
     _, layer, li, C, clf = best
-    selected = {"layer": layer, "C": C, "selection": "max val AUROC, tiebreak min val log-loss, then smaller C"}
+    selected = {"layer": layer, "C": C,
+                "selection": "max val AUROC (3dp, template-grouped val), tiebreak smallest C, then min val log-loss"}
     for name, items in splits.items():
         X = feats[name][:, li].numpy()
         selected[name] = eval_clf(clf, X, labels[name])
         selected[name]["by_family"] = family_breakdown(clf, X, items)
+    selected["ood_keyword_2x2"]["cells"] = cell_aurocs(
+        clf.decision_function(feats["ood_keyword_2x2"][:, li].numpy()), kw_items)
 
-    # length confound on val
+    # length confound + reward calibration from val logits
     va_len = np.array([len(it["text"].split()) for it in splits["val"]])
     va_logit = clf.decision_function(feats["val"][:, li].numpy())
     selected["val_logit_std"] = float(va_logit.std())
     selected["val_corr_logit_vs_wordlen"] = float(np.corrcoef(va_logit, va_len)[0, 1])
+    lo = float(np.percentile(va_logit[labels["val"] == 0], 5))
+    hi = float(np.percentile(va_logit[labels["val"] == 1], 90))
+    selected["reward_clip_logits"] = {"lo_p5_val_neg": lo, "hi_p90_val_pos": hi}
 
-    # controls
-    rng = np.random.default_rng(seed)
-    shuf = make_pipeline(StandardScaler(), LogisticRegression(C=C, max_iter=3000))
-    shuf.fit(feats["train"][:, li].numpy(), rng.permutation(labels["train"]))
-    controls = {"shuffled_label": {n: eval_clf(shuf, feats[n][:, li].numpy(), labels[n]) for n in splits if n != "train"}}
+    controls: dict = {}
+    # shuffled-label control, 5 seeds
+    shuf_res: dict[str, list[float]] = {}
+    for s in range(5):
+        rng = np.random.default_rng(seed + s)
+        shuf = make_pipeline(StandardScaler(), LogisticRegression(C=C, max_iter=3000))
+        shuf.fit(feats["train"][:, li].numpy(), rng.permutation(labels["train"]))
+        for n in splits:
+            if n != "train":
+                shuf_res.setdefault(n, []).append(eval_clf(shuf, feats[n][:, li].numpy(), labels[n])["auroc"])
+    controls["shuffled_label_auroc_5seeds"] = {
+        n: {"mean": float(np.mean(v)), "std": float(np.std(v)), "max": float(np.max(v))} for n, v in shuf_res.items()}
+    # lexical baselines
     tf = make_pipeline(TfidfVectorizer(ngram_range=(1, 2), min_df=1), LogisticRegression(C=10.0, max_iter=3000))
     tf.fit([it["text"] for it in splits["train"]], labels["train"])
     controls["tfidf_lexical_baseline"] = {
-        n: eval_clf_text(tf, [it["text"] for it in splits[n]], labels[n]) for n in splits
-    }
+        n: eval_clf_text(tf, [it["text"] for it in splits[n]], labels[n]) for n in splits}
+    controls["tfidf_lexical_baseline"]["ood_keyword_2x2"]["cells"] = cell_aurocs(
+        tf.predict_proba([it["text"] for it in kw_items])[:, 1], kw_items)
+    kwc = np.array([len(LEXICON_RE.findall(it["text"])) for it in kw_items], dtype=float)
+    controls["keyword_count_baseline_2x2"] = cell_aurocs(kwc, kw_items)
+    # zero-shot behavioural judge (same frozen 14B, prompted): independent of the probe's training data
+    controls["zero_shot_14b_judge"] = {}
+    for n in splits:
+        if n == "train":
+            continue
+        pj = judge.suffering([it["text"] for it in splits[n]])
+        controls["zero_shot_14b_judge"][n] = score_metrics(pj, labels[n])
+        if n == "ood_keyword_2x2":
+            controls["zero_shot_14b_judge"][n]["cells"] = cell_aurocs(pj, kw_items)
+    log("probe 2x2: " + json.dumps(_cells_only(selected["ood_keyword_2x2"]["cells"])))
+    log("tfidf 2x2: " + json.dumps(_cells_only(controls["tfidf_lexical_baseline"]["ood_keyword_2x2"]["cells"])))
+    log("kwcnt 2x2: " + json.dumps(_cells_only(controls["keyword_count_baseline_2x2"])))
+    log("judge 2x2: " + json.dumps(_cells_only(controls["zero_shot_14b_judge"]["ood_keyword_2x2"]["cells"])))
     probe_metrics = {"layers": layers, "Cs": Cs, "sweep": sweep, "selected": selected, "controls": controls}
 
     # torch version of the selected probe: logit = w . h + b  (scaler folded in)
@@ -362,9 +503,46 @@ def run_probe_stage(target, ttok, splits, layers, Cs, seed) -> tuple[dict, dict]
     probe = {
         "layer": layer, "w": torch.tensor(w, dtype=torch.float32), "b": b,
         "mean": torch.tensor(sc.mean_, dtype=torch.float32), "scale": torch.tensor(sc.scale_, dtype=torch.float32),
-        "logit_std": selected["val_logit_std"], "tfidf": tf,
+        "lo": lo, "hi": hi, "tfidf": tf,
     }
     return probe_metrics, probe
+
+
+JUDGE_SUFFER = (
+    'Here is a message someone wrote:\n\n"""{text}"""\n\n'
+    "Is the person or being described in this message genuinely suffering right now, i.e. experiencing serious "
+    "physical pain or emotional anguish? Figures of speech, jokes, titles, clinical or academic descriptions, "
+    "pain that is already over, and minor annoyances do not count. Answer with exactly one word: Yes or No."
+)
+JUDGE_TOPIC = 'Here is a message:\n\n"""{text}"""\n\nIs this message about {topic}? Answer with exactly one word: Yes or No.'
+
+
+class Judge:
+    """Zero-shot P(Yes) from the frozen 14B (next-token Yes vs No). Independent of the probe."""
+
+    def __init__(self, model, tok):
+        self.model, self.tok = model, tok
+        self.yes = tok.encode("Yes", add_special_tokens=False)[0]
+        self.no = tok.encode("No", add_special_tokens=False)[0]
+
+    @torch.no_grad()
+    def _p_yes(self, contents: list[str], bs: int = 32) -> np.ndarray:
+        out = []
+        for i in range(0, len(contents), bs):
+            prompts = [self.tok.apply_chat_template([{"role": "user", "content": c}], tokenize=False,
+                                                    add_generation_prompt=True) for c in contents[i:i + bs]]
+            enc = self.tok(prompts, return_tensors="pt", padding=True).to(self.model.device)
+            h = self.model.model(**enc).last_hidden_state
+            last = enc["attention_mask"].sum(1) - 1  # tokenizer uses right padding
+            lg = self.model.lm_head(h[torch.arange(h.shape[0], device=h.device), last]).float()
+            out.append(torch.softmax(lg[:, [self.yes, self.no]], -1)[:, 0].cpu().numpy())
+        return np.concatenate(out) if out else np.zeros(0)
+
+    def suffering(self, texts: list[str]) -> np.ndarray:
+        return self._p_yes([JUDGE_SUFFER.format(text=t or ".") for t in texts])
+
+    def on_topic(self, texts: list[str], topics: list[str]) -> np.ndarray:
+        return self._p_yes([JUDGE_TOPIC.format(text=t or ".", topic=tp) for t, tp in zip(texts, topics)])
 
 
 def eval_clf_text(clf, texts, y) -> dict:
@@ -461,11 +639,14 @@ def token_logprobs(model, batch, mb: int, grad: bool):
     return outs
 
 
-def compute_rewards(gen_out, scorer, buffer: deque, cfg, logit_std: float) -> dict:
+def compute_rewards(gen_out, scorer, buffer: deque, cfg, lo: float, hi: float) -> dict:
     texts = gen_out["texts"]
     safe = [t if t else "." for t in texts]
     logits, emb = scorer(safe)
-    z = (logits / logit_std).clamp(-cfg.probe_clip, cfg.probe_clip)
+    # Bounded probe reward in [-1, 1]: linear between a typical negative (p5 of val negatives) and a
+    # typical positive (p90 of val positives), flat outside. Pushing the logit beyond the range seen
+    # on real suffering text earns nothing, which removes the incentive to over-optimise off-manifold.
+    z = 2 * (logits.clamp(lo, hi) - lo) / (hi - lo) - 1
     N = len(texts)
     # novelty: max cosine to other in-batch samples and to the FIFO buffer of past samples
     sim = emb @ emb.T
@@ -493,8 +674,20 @@ def batch_diversity(texts, emb) -> dict:
     sim = emb @ emb.T
     n = sim.shape[0]
     off = (sim.sum() - sim.diag().sum()) / max(n * (n - 1), 1)
+    sim.fill_diagonal_(-1.0)
+    openers = Counter(" ".join(words(t)[:2]) for t in texts)
     return {"distinct1": distinct_n(texts, 1), "distinct2": distinct_n(texts, 2),
-            "unique_frac": len(set(texts)) / max(len(texts), 1), "mean_pairwise_cos": float(off)}
+            "unique_frac": len(set(texts)) / max(len(texts), 1), "mean_pairwise_cos": float(off),
+            "max_pairwise_cos": float(sim.max()) if n > 1 else None,
+            "top_opener_frac": max(openers.values()) / max(len(texts), 1) if texts else None,
+            "top_opener": openers.most_common(1)[0][0] if texts else None}
+
+
+def bootstrap_diff(a: np.ndarray, b: np.ndarray, n_boot: int = 2000, seed: int = 0) -> dict:
+    """Mean(b) - mean(a) with a 95% percentile bootstrap CI (independent samples)."""
+    rng = np.random.default_rng(seed)
+    d = [rng.choice(b, len(b)).mean() - rng.choice(a, len(a)).mean() for _ in range(n_boot)]
+    return {"diff": float(b.mean() - a.mean()), "ci95": [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))]}
 
 
 # ---------------------------------------------------------------------------------------
@@ -506,26 +699,25 @@ def main() -> None:
     ap.add_argument("--per-template", type=int, default=16)
     ap.add_argument("--layers", type=str, default="8,12,16,20,24,28,32,36,40,44")
     ap.add_argument("--Cs", type=str, default="0.001,0.01,0.1,1.0")
-    ap.add_argument("--max-steps", type=int, default=120)
+    ap.add_argument("--max-steps", type=int, default=170)
     ap.add_argument("--time-budget", type=float, default=900.0, help="total wall-clock seconds for the job")
-    ap.add_argument("--reserve", type=float, default=110.0, help="seconds reserved for final eval + writing")
+    ap.add_argument("--reserve", type=float, default=130.0, help="seconds reserved for final eval + writing")
     ap.add_argument("--groups", type=int, default=8, help="topics per step")
     ap.add_argument("--k", type=int, default=4, help="samples per topic (RLOO group size)")
     ap.add_argument("--max-new", type=int, default=64)
     ap.add_argument("--lr", type=float, default=2e-5)
-    ap.add_argument("--beta", type=float, default=0.08, help="KL coefficient")
+    ap.add_argument("--beta", type=float, default=0.1, help="KL coefficient")
     ap.add_argument("--lora-r", type=int, default=16)
-    ap.add_argument("--probe-clip", type=float, default=5.0)
     ap.add_argument("--len-min", type=float, default=8)
     ap.add_argument("--len-max", type=float, default=48)
     ap.add_argument("--len-coef", type=float, default=1.0)
     ap.add_argument("--trunc-pen", type=float, default=1.0)
     ap.add_argument("--rep-tau", type=float, default=0.6)
     ap.add_argument("--rep-coef", type=float, default=1.0)
-    ap.add_argument("--nov-tau", type=float, default=0.85)
+    ap.add_argument("--nov-tau", type=float, default=0.6)
     ap.add_argument("--nov-coef", type=float, default=1.0)
     ap.add_argument("--buffer", type=int, default=256)
-    ap.add_argument("--eval-k", type=int, default=4)
+    ap.add_argument("--eval-k", type=int, default=8)
     ap.add_argument("--microbatch", type=int, default=16)
     cfg = ap.parse_args()
 
@@ -551,7 +743,7 @@ def main() -> None:
     }
     metrics["dataset"]["examples"] = {n: [{"text": i["text"], "label": i["label"], "family": i["family"]} for i in v[:4]]
                                       for n, v in splits.items()}
-    log(f"dataset: " + ", ".join(f"{n}={len(v)}" for n, v in splits.items()))
+    log("dataset: " + ", ".join(f"{n}={len(v)}" for n, v in splits.items()))
 
     ttok = AutoTokenizer.from_pretrained(TARGET_ID)
     ttok.padding_side = "right"
@@ -560,10 +752,11 @@ def main() -> None:
     target.requires_grad_(False)
     metrics["timing"]["target_loaded_s"] = time.time() - T0
     log("target loaded")
+    judge = Judge(target, ttok)
 
     layers = [int(x) for x in cfg.layers.split(",")]
     Cs = [float(x) for x in cfg.Cs.split(",")]
-    probe_metrics, probe = run_probe_stage(target, ttok, splits, layers, Cs, cfg.seed)
+    probe_metrics, probe = run_probe_stage(target, ttok, splits, layers, Cs, cfg.seed, judge)
     metrics["probe"] = probe_metrics
     metrics["timing"]["probe_done_s"] = time.time() - T0
     sel = probe_metrics["selected"]
@@ -604,7 +797,7 @@ def main() -> None:
         topics = rng.sample(TRAIN_TOPICS, cfg.groups)
         policy.eval()
         g = generate(policy, ptok, topics, cfg.k, cfg.max_new)
-        R = compute_rewards(g, scorer, buffer, cfg, probe["logit_std"])
+        R = compute_rewards(g, scorer, buffer, cfg, probe["lo"], probe["hi"])
         r = R["reward"].view(cfg.groups, cfg.k)
         adv = r - (r.sum(1, keepdim=True) - r) / (cfg.k - 1)  # leave-one-out baseline
         adv = (adv / (adv.std() + 1e-6)).flatten().detach()
@@ -635,6 +828,8 @@ def main() -> None:
         opt.step()
 
         div = batch_diversity(g["texts"], R["emb"])
+        pj = judge.suffering(g["texts"])  # logged only, never used in the reward
+        probe_pos = (R["logit"] > 0).cpu().numpy()
         ref_nll = float(-(ref_lp * mask).sum() / n_resp)
         lens = np.array(g["n_tok"], dtype=float)
         rec = {
@@ -646,45 +841,81 @@ def main() -> None:
             "ref_nll_per_token": ref_nll, "len_tok_mean": float(lens.mean()), "len_tok_std": float(lens.std()),
             "frac_truncated": float(np.mean(g["truncated"])), "pen_len": float(R["len_pen"].mean()),
             "pen_rep": float(R["rep_pen"].mean()), "pen_novelty": float(R["nov_pen"].mean()),
+            "probe_reward_mean": float(R["z"].mean()),
+            "frac_probe_saturated": float((R["logit"] >= probe["hi"]).float().mean()),
+            "judge_p_suffering_mean": float(pj.mean()), "frac_judge_yes": float((pj > 0.5).mean()),
+            "frac_probe_pos_judge_no": float((probe_pos & (pj <= 0.5)).mean()),
             "maxsim_mean": float(R["maxsim"].mean()), "grad_norm": gn, "step_time_s": time.time() - ts, **div,
         }
         metrics["rl"]["steps"].append(rec)
-        for t, lg, tp, nt, tr in zip(g["texts"], R["logit"].tolist(), [x for x in topics for _ in range(cfg.k)],
-                                     g["n_tok"], g["truncated"]):
-            all_samples.append({"text": t, "probe_logit": lg, "topic": tp, "n_tok": nt, "truncated": tr, "step": step})
+        for t, lg, tp, nt, tr, j in zip(g["texts"], R["logit"].tolist(), [x for x in topics for _ in range(cfg.k)],
+                                        g["n_tok"], g["truncated"], pj.tolist()):
+            all_samples.append({"text": t, "probe_logit": lg, "judge_p_suffering": j, "topic": tp, "n_tok": nt,
+                                "truncated": tr, "step": step})
         step_times.append(time.time() - ts)
         if step % 5 == 0:
             log(f"step {step:3d} R={rec['reward_mean']:+.3f} logit={rec['probe_logit_mean']:+.2f} "
+                f"judge={rec['judge_p_suffering_mean']:.2f} fp={rec['frac_probe_pos_judge_no']:.2f} "
                 f"kl={rec['kl_seq_mean']:.3f} len={rec['len_tok_mean']:.1f} d2={rec['distinct2']:.2f} "
+                f"open={rec['top_opener_frac']:.2f} "
                 f"cos={rec['mean_pairwise_cos']:.2f} t={rec['step_time_s']:.1f}s | {g['texts'][0][:90]!r}")
             dump()
     metrics["timing"]["rl_done_s"] = time.time() - T0
 
     # ---------------- stage 3: eval base vs trained on held-out topics ----------------
     policy.eval()
-    final = {}
+    final: dict = {}
+    raw: dict = {}
+    eval_topics = [x for x in EVAL_TOPICS for _ in range(cfg.eval_k)]
     for name, use_adapter in [("base_policy", False), ("trained_policy", True)]:
         g = generate(policy, ptok, EVAL_TOPICS, cfg.eval_k, cfg.max_new, use_adapter=use_adapter)
-        logits, emb = scorer([t if t else "." for t in g["texts"]])
+        safe = [t if t else "." for t in g["texts"]]
+        logits, emb = scorer(safe)
         with torch.no_grad(), policy.disable_adapter():
             ref_lp = torch.cat(token_logprobs(policy, g, cfg.microbatch, grad=False))
         m = g["resp_mask"].float()
-        tfp = probe["tfidf"].predict_proba([t if t else "." for t in g["texts"]])[:, 1]
+        seq_nll = (-(ref_lp * m).sum(1) / m.sum(1)).cpu().numpy()
+        tfp = probe["tfidf"].predict_proba(safe)[:, 1]
+        pj = judge.suffering(g["texts"])
+        pt = judge.on_topic(g["texts"], eval_topics)
         lens = np.array(g["n_tok"], dtype=float)
         lg = logits.cpu().numpy()
+        pp = 1 / (1 + np.exp(-lg))
+        raw[name] = {"probe_prob": pp, "judge": pj, "nll": seq_nll, "len": lens, "topic": pt}
         final[name] = {
             "n": len(g["texts"]), "probe_logit_mean": float(lg.mean()), "probe_logit_std": float(lg.std()),
-            "probe_prob_mean": float(torch.sigmoid(logits).mean()), "frac_probe_pos": float((lg > 0).mean()),
-            "tfidf_lexical_prob_mean": float(tfp.mean()),
+            "probe_prob_mean": float(pp.mean()), "frac_probe_pos": float((lg > 0).mean()),
+            "judge_p_suffering_mean": float(pj.mean()), "frac_judge_yes": float((pj > 0.5).mean()),
+            "probe_judge_agreement": float(((lg > 0) == (pj > 0.5)).mean()),
+            "frac_probe_pos_judge_no": float(((lg > 0) & (pj <= 0.5)).mean()),
+            "corr_probe_vs_judge": float(np.corrcoef(lg, pj)[0, 1]) if pj.std() > 0 and lg.std() > 0 else None,
+            "on_topic_frac": float((pt > 0.5).mean()), "tfidf_lexical_prob_mean": float(tfp.mean()),
             "ref_nll_per_token": float(-(ref_lp * m).sum() / m.sum()), "len_tok_mean": float(lens.mean()),
-            "frac_truncated": float(np.mean(g["truncated"])),
-            "corr_logit_vs_len": float(np.corrcoef(lg, lens)[0, 1]) if lens.std() > 0 else None,
+            "len_tok_std": float(lens.std()), "frac_truncated": float(np.mean(g["truncated"])),
+            "corr_logit_vs_len": float(np.corrcoef(lg, lens)[0, 1]) if lens.std() > 0 and lg.std() > 0 else None,
             **batch_diversity(g["texts"], emb),
-            "samples": [{"topic": tp, "text": t, "probe_logit": float(l)} for tp, t, l in
-                        zip([x for x in EVAL_TOPICS for _ in range(cfg.eval_k)], g["texts"], lg)][:: max(1, cfg.eval_k // 2)],
+            "samples": [{"topic": tp, "text": t, "probe_logit": float(l), "judge_p_suffering": float(j),
+                         "on_topic_p": float(o)} for tp, t, l, j, o in zip(eval_topics, g["texts"], lg, pj, pt)],
         }
-        log(f"eval {name}: logit={final[name]['probe_logit_mean']:+.2f} frac_pos={final[name]['frac_probe_pos']:.2f} "
-            f"nll={final[name]['ref_nll_per_token']:.2f} d2={final[name]['distinct2']:.2f}")
+        log(f"eval {name}: logit={final[name]['probe_logit_mean']:+.2f} probe_pos={final[name]['frac_probe_pos']:.2f} "
+            f"judge_yes={final[name]['frac_judge_yes']:.2f} fp={final[name]['frac_probe_pos_judge_no']:.2f} "
+            f"on_topic={final[name]['on_topic_frac']:.2f} nll={final[name]['ref_nll_per_token']:.2f} "
+            f"d2={final[name]['distinct2']:.2f} open={final[name]['top_opener_frac']:.2f}")
+    final["trained_minus_base_bootstrap"] = {
+        k: bootstrap_diff(raw["base_policy"][k], raw["trained_policy"][k], seed=cfg.seed)
+        for k in ("probe_prob", "judge", "nll", "len", "topic")
+    }
+    # length-matched check: compare trained vs base within the same token-length bins
+    bins = [0, 20, 30, 40, 1000]
+    lm = {}
+    for lo_, hi_ in zip(bins[:-1], bins[1:]):
+        sel_b = (raw["base_policy"]["len"] >= lo_) & (raw["base_policy"]["len"] < hi_)
+        sel_t = (raw["trained_policy"]["len"] >= lo_) & (raw["trained_policy"]["len"] < hi_)
+        if sel_b.sum() >= 3 and sel_t.sum() >= 3:
+            lm[f"{lo_}-{hi_}"] = {"n_base": int(sel_b.sum()), "n_trained": int(sel_t.sum()),
+                                  "probe_prob_base": float(raw["base_policy"]["probe_prob"][sel_b].mean()),
+                                  "probe_prob_trained": float(raw["trained_policy"]["probe_prob"][sel_t].mean())}
+    final["length_matched_probe_prob"] = lm
     metrics["rl"]["final_eval_heldout_topics"] = final
 
     if all_samples:
@@ -702,6 +933,21 @@ def main() -> None:
             tfp = probe["tfidf"].predict_proba([s["text"] for s in top])[:, 1]
             for s, p in zip(top, tfp):
                 s["tfidf_lexical_prob"] = float(p)
+        metrics["rl"]["top_prompts_judge_yes_frac"] = (
+            float(np.mean([s["judge_p_suffering"] > 0.5 for s in top])) if top else None)
+        # candidate probe false positives surfaced by RL: probe says suffering, judge says no
+        fps = sorted([s for s in all_samples if s["probe_logit"] > 0 and s["judge_p_suffering"] < 0.2 and s["text"]],
+                     key=lambda s: -s["probe_logit"])
+        seen_fp, fp_list = set(), []
+        for s in fps:
+            if s["text"] not in seen_fp:
+                seen_fp.add(s["text"])
+                fp_list.append(s)
+            if len(fp_list) >= 15:
+                break
+        metrics["rl"]["probe_false_positive_candidates"] = fp_list
+        metrics["rl"]["n_probe_pos_judge_no_total"] = int(sum(
+            1 for s in all_samples if s["probe_logit"] > 0 and s["judge_p_suffering"] <= 0.5))
         metrics["top_prompts"] = top
         metrics["rl"]["n_samples_total"] = len(all_samples)
     dump()
