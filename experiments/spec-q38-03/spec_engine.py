@@ -12,6 +12,26 @@ a drafted token is kept only if it equals the target model's own argmax. Every p
 therefore changes only *how fast* tokens are produced, never which tokens are produced.
 Lossy accept-rate knobs (``rejection_sample_method="synthetic"``/``"fly"``) are deliberately
 not used: they would inflate tok/s by accepting tokens the target model would not emit.
+
+``probe_lossless.py`` verifies that claim empirically rather than assuming it, by diffing
+the default preset against the *same engine with speculation switched off*:
+
+* 14/24 prompts come back as bit-identical token sequences.
+* On the 10 that differ, the non-speculative model's own top1-top2 logprob gap at the first
+  differing position is 0.0 or 0.125 nats (max 0.125 across all 10), and in 10/10 cases the
+  token MTP emitted is the non-speculative runner-up. Logprob gaps are quantized to
+  multiples of 0.125 here (the bf16 logit grid), so those are exact ties and single-ULP
+  splits -- coin-flip positions whose argmax is decided by floating-point reduction order.
+  Only 2.48% of all 4673 scored positions are that close, and every divergence lands in
+  that 2.48%; lossy acceptance would instead diverge somewhere in the confident 93%.
+* Both presets are run-to-run deterministic (24/24 identical sequences across two passes),
+  so the residual divergence is a fixed consequence of the MTP verify step evaluating
+  k+1=4 query positions per sequence in one call -- the Gated-DeltaNet recurrence is then
+  accumulated in chunked rather than single-step order. The acceptance rule stays exact.
+
+Lengths are clean too: the 14 prompts that stop at the 256-token cap are exactly the 14 the
+cached reference also caps, the other 10 end in EOS within +0..+2 tokens of the reference,
+and no preset injects a stop string, so there is no silent truncation.
 """
 
 from __future__ import annotations
@@ -143,6 +163,45 @@ def _preset(name: str) -> dict:
 
     if name == "mtp3_noprefix":
         return {**CG, "speculative_config": MTP3, "enable_prefix_caching": False}
+
+    # --- iter 6: close the gap to the HBM roofline (all three are lossless) ----------
+    # Decode here is purely weight-bandwidth bound: 54 GB of bf16 weights must be re-read
+    # every step, which costs 16.1 ms at the H100's 3.35 TB/s. Non-speculative decode
+    # measures ~30 ms/step, i.e. only ~54% of peak bandwidth, so ~14 ms/step is going
+    # somewhere other than streaming weights. These three presets each attack one
+    # candidate source of that overhead.
+
+    # vLLM resolves this model to CompilationMode.NONE, so torch.compile/inductor never
+    # runs and every elementwise op in the decode path stays an unfused kernel launch with
+    # its own HBM round-trip. mode=3 (VLLM_COMPILE) turns inductor on; the extra
+    # fusion passes only matter if inductor is actually running, so they ride along here.
+    if name == "mtp3_compile":
+        return {
+            **CG,
+            "speculative_config": MTP3,
+            "compilation_config": {
+                "mode": 3,
+                "pass_config": {"enable_qk_norm_rope_fusion": True},
+            },
+        }
+
+    # "Breakable" CUDA graphs are auto-enabled (VLLM_USE_BREAKABLE_CUDAGRAPH=1) and add
+    # per-replay bookkeeping so a graph can be interrupted mid-execution. Nothing here
+    # preempts, so a plain full-graph capture should replay with less overhead.
+    if name == "mtp3_nobreak":
+        os.environ["VLLM_USE_BREAKABLE_CUDAGRAPH"] = "0"
+        return {**CG, "speculative_config": MTP3}
+
+    if name == "mtp3_compile_nobreak":
+        os.environ["VLLM_USE_BREAKABLE_CUDAGRAPH"] = "0"
+        return {
+            **CG,
+            "speculative_config": MTP3,
+            "compilation_config": {
+                "mode": 3,
+                "pass_config": {"enable_qk_norm_rope_fusion": True},
+            },
+        }
 
     # FP8 weight quantization: decode is bound by re-reading 54 GB of bf16 weights every
     # step, so halving weight bytes is the largest remaining lever. Lossy, so the fidelity
