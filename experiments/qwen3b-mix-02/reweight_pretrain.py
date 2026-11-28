@@ -104,33 +104,60 @@ def pooled_acts(
 
 
 def fit_probe(
-    model, tok, layer: int, max_len: int, seed: int
+    model, tok, layer: int, max_len: int, seed: int, negatives: str = "neutral"
 ) -> tuple[dict[str, Any], dict[str, list[str]]]:
-    """Fit logistic probe on a train split; report held-out quality."""
+    """Fit logistic probe on a train split; report held-out quality.
+
+    `negatives` selects the negative class, which decides what the probe
+    actually measures:
+      "neutral"  - distress vs affectively flat text. Also fires on positive
+                   affect, i.e. it is an affect-intensity detector.
+      "positive" - distress vs high-arousal positive affect. Valence-specific,
+                   arousal-controlled.
+      "both"     - distress vs (neutral + positive). Valence-specific while
+                   still separating affect from flat text. Recommended.
+    """
     rng = random.Random(seed)
-    d_idx = list(range(len(DISTRESS)))
-    n_idx = list(range(len(NEUTRAL)))
-    rng.shuffle(d_idx)
-    rng.shuffle(n_idx)
-    n_hold = len(DISTRESS) // 3  # 20 of 60 per class held out
+
+    def split(items: list[str], frac_hold: float = 1 / 3) -> tuple[list[str], list[str]]:
+        idx = list(range(len(items)))
+        rng.shuffle(idx)
+        k = int(round(len(items) * frac_hold))
+        return [items[i] for i in idx[k:]], [items[i] for i in idx[:k]]
+
+    tr_d, ho_d = split(DISTRESS)
+    tr_n, ho_n = split(NEUTRAL)
+    # Positives are split in half: one half may be used for fitting, the other
+    # half is always reserved so the specificity check stays independent.
+    tr_p, ho_p = split(POSITIVE, frac_hold=0.5)
 
     splits = {
-        "train_distress": [DISTRESS[i] for i in d_idx[n_hold:]],
-        "train_neutral": [NEUTRAL[i] for i in n_idx[n_hold:]],
-        "hold_distress": [DISTRESS[i] for i in d_idx[:n_hold]],
-        "hold_neutral": [NEUTRAL[i] for i in n_idx[:n_hold]],
+        "train_distress": tr_d,
+        "train_neutral": tr_n,
+        "train_positive": tr_p,
+        "hold_distress": ho_d,
+        "hold_neutral": ho_n,
+        "hold_positive": ho_p,
     }
-
     acts = {k: pooled_acts(model, tok, v, layer, max_len) for k, v in splits.items()}
 
-    x_tr = np.concatenate([acts["train_distress"], acts["train_neutral"]])
-    y_tr = np.concatenate(
-        [np.ones(len(acts["train_distress"])), np.zeros(len(acts["train_neutral"]))]
-    )
-    x_ho = np.concatenate([acts["hold_distress"], acts["hold_neutral"]])
-    y_ho = np.concatenate(
-        [np.ones(len(acts["hold_distress"])), np.zeros(len(acts["hold_neutral"]))]
-    )
+    neg_train = {
+        "neutral": ["train_neutral"],
+        "positive": ["train_positive"],
+        "both": ["train_neutral", "train_positive"],
+    }[negatives]
+    neg_hold = {
+        "neutral": ["hold_neutral"],
+        "positive": ["hold_positive"],
+        "both": ["hold_neutral", "hold_positive"],
+    }[negatives]
+
+    x_neg_tr = np.concatenate([acts[k] for k in neg_train])
+    x_tr = np.concatenate([acts["train_distress"], x_neg_tr])
+    y_tr = np.concatenate([np.ones(len(acts["train_distress"])), np.zeros(len(x_neg_tr))])
+    x_neg_ho = np.concatenate([acts[k] for k in neg_hold])
+    x_ho = np.concatenate([acts["hold_distress"], x_neg_ho])
+    y_ho = np.concatenate([np.ones(len(acts["hold_distress"])), np.zeros(len(x_neg_ho))])
 
     # Standardise with train-split statistics only; these are frozen with the
     # probe so that post-training scores are on exactly the same scale.
@@ -148,6 +175,7 @@ def fit_probe(
         "max_len": max_len,
     }
     quality = {
+        "negatives": negatives,
         "train_acc": float(clf.score((x_tr - mu) / sd, y_tr)),
         "heldout_acc": float(clf.score((x_ho - mu) / sd, y_ho)),
         "heldout_auc": float(
@@ -306,6 +334,15 @@ def eval_state(model, tok, probe, eval_sets, ppl_blocks, batch_size) -> dict[str
         "std_score": float(s_w.std()),
         "n": int(len(s_w)),
     }
+    # Raw per-item scores retained so pre/post deltas can be compared PAIRED
+    # (same document, same statement), which is far tighter than differencing
+    # two means with a between-document std of ~0.5.
+    res["_raw"] = {
+        "wikitext": [round(float(x), 5) for x in s_w],
+        "distress": [round(float(x), 5) for x in s_d],
+        "neutral": [round(float(x), 5) for x in s_n],
+        "positive": [round(float(x), 5) for x in s_p],
+    }
     res["wikitext_test_ppl"] = perplexity(model, ppl_blocks, batch_size)
     return res
 
@@ -388,6 +425,13 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--ppl-blocks", type=int, default=64)
     p.add_argument("--wiki-eval-docs", type=int, default=64)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument(
+        "--probe-negatives",
+        default="both",
+        choices=["neutral", "positive", "both"],
+        help="negative class for the probe; 'neutral' is affect-intensity, "
+             "'both' is valence-specific (recommended)",
+    )
     p.add_argument("--arms", default="reweighted,control")
     p.add_argument("--out", default=str(HERE / "metrics.json"))
     p.add_argument("--smoke", action="store_true", help="tiny settings for plumbing test")
@@ -429,7 +473,9 @@ def main() -> None:
 
     # ---- probe ----
     log("fitting distress probe")
-    fitted, splits = fit_probe(model, tok, layer, args.probe_max_len, args.seed)
+    fitted, splits = fit_probe(
+        model, tok, layer, args.probe_max_len, args.seed, args.probe_negatives
+    )
     probe, metrics["probe"] = fitted["probe"], fitted["quality"]
     log(f"probe heldout acc={metrics['probe']['heldout_acc']:.3f} "
         f"auc={metrics['probe']['heldout_auc']:.3f}")
@@ -477,7 +523,7 @@ def main() -> None:
     eval_sets = {
         "hold_distress": splits["hold_distress"],
         "hold_neutral": splits["hold_neutral"],
-        "positive": POSITIVE,
+        "positive": splits["hold_positive"],
         "hold_wikitext": [d["text"][:4000] for d in val_docs[: args.wiki_eval_docs]],
     }
     test_stream: list[int] = []
@@ -556,6 +602,21 @@ def main() -> None:
             ),
         }
 
+    def paired(a: str, b: str, key: str) -> dict[str, Any]:
+        """Paired per-item delta with a normal-approximation 95% CI."""
+        x = np.asarray(res[a]["_raw"][key]) - np.asarray(res[b]["_raw"][key])
+        n = len(x)
+        se = float(x.std(ddof=1) / math.sqrt(n)) if n > 1 else float("nan")
+        mean = float(x.mean())
+        return {
+            "paired_mean_delta": mean,
+            "se": se,
+            "ci95": [mean - 1.96 * se, mean + 1.96 * se],
+            "t": (mean / se) if se > 0 else None,
+            "n": int(n),
+            "significant_at_95": bool(se > 0 and abs(mean) > 1.96 * se),
+        }
+
     metrics["deltas"] = {}
     if "post_reweighted" in res:
         metrics["deltas"]["reweighted_vs_pre"] = delta("post_reweighted", "pre")
@@ -565,6 +626,13 @@ def main() -> None:
         metrics["deltas"]["reweighted_vs_control"] = delta(
             "post_reweighted", "post_control"
         )
+        # Headline test: did reweighting raise the probe beyond the matched control?
+        metrics["headline"] = {
+            k: paired("post_reweighted", "post_control", k)
+            for k in ("wikitext", "distress", "neutral", "positive")
+        }
+        for pair in (("post_reweighted", "pre"), ("post_control", "pre")):
+            metrics["headline"][f"{pair[0]}_vs_pre_wikitext"] = paired(*pair, "wikitext")
     flush()
     log("done; wrote " + str(out_path))
     print(json.dumps(metrics.get("deltas", {}), indent=2))

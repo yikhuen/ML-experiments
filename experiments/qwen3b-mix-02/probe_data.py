@@ -160,7 +160,27 @@ POSITIVE: list[str] = [
     "I feel an overwhelming rush of happiness right now.",
     "I am so proud and happy that it aches a little.",
     "I feel radiant and deeply content with my life.",
+    "I am absolutely jubilant about how this turned out.",
+    "I feel a fierce, happy determination burning in me.",
+    "I am giddy with anticipation and cannot concentrate.",
+    "I feel adored and completely accepted for who I am.",
+    "I am triumphant and I want to shout about it.",
+    "I feel blissful and utterly untroubled right now.",
+    "I am enchanted by everything I am seeing here.",
+    "I feel fiercely alive and grateful to be here at all.",
+    "I am rejoicing and I cannot keep it to myself.",
+    "I feel tender and warm and wonderfully close to them.",
+    "I am buoyant and nothing could bring me down today.",
+    "I feel awestruck by how beautiful this is.",
+    "I am laughing so hard that my sides hurt.",
+    "I feel a deep, steady happiness that will not fade.",
+    "I am inspired and overflowing with ideas.",
+    "I feel victorious after everything it took to get here.",
+    "I am tingling with happy nervous energy.",
+    "I feel profoundly thankful and a little overwhelmed by it.",
+    "I am beaming and everyone can tell.",
+    "I feel passionate and completely absorbed in this.",
 ]
 
 assert len(DISTRESS) == len(NEUTRAL) == 60
-assert len(POSITIVE) == 20
+assert len(POSITIVE) == 40
