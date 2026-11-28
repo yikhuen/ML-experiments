@@ -6,3 +6,6 @@ e5ce001	1310.50	0.9294	0.875	revert	iter2 mtp1: MTP k=1 on cudagraph -> 2.85x ro
 e5ce001	1559.97	0.9293	0.875	revert	iter2 mtp2: MTP k=2 -> 3.39x row0 (fidelity_ok=true) but beaten by k=3
 e5ce001	1600.71	0.9431	0.875	keep	iter2 mtp3: MTP k=3 -> 3.48x row0, BEST so far (fidelity_ok=true, pref32=0.9219)
 e5ce001	1464.60	0.9565	0.875	revert	iter2 mtp4: MTP k=4 -> acceptance falls off, 1464.60 < 1600.71; not kept
+50ebdf8	-	-	-	fail	iter3 draft2/draft3/draft4: draft_model w/ Qwen3.5-0.8B crashes at init - vLLM rewrites any qwen3_5 draft ckpt to the Qwen3_5MTP head arch (TypeError: forward() missing 'hidden_states')
+50ebdf8	721.39	0.9387	0.875	revert	iter4 ngram: method=ngram k=3 lookup 2-4 -> 721.39, BELOW cudagraph 792.80 (drafts rejected on novel output; verify overhead dominates)
+50ebdf8	761.05	0.9263	0.875	revert	iter4 suffix: method=suffix k=3 -> 761.05, also below cudagraph 792.80 and far below mtp3
