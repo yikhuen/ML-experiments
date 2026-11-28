@@ -1,3 +1,4 @@
 commit	output_tok_per_s	fidelity	status	description
 411c038	6234.20	0.4272	fail	unmodified baseline (+FlashInfer sampler disabled so engine boots); fails fidelity: missing HF repetition_penalty=1.05
 411c038	6257.87	0.8114	baseline	baseline: enforce_eager bf16 + repetition_penalty=1.05 to match HF reference decoding
+2fab3af	9141.95	0.8049	keep	exp1: CUDA graphs + torch.compile (enforce_eager=False): +46%
