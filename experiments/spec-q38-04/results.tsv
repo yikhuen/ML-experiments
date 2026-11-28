@@ -1,2 +1,5 @@
 commit	output_tok_per_s	fidelity	exact_answer_acc	status	description
 0780d74	490.72	0.9898	0.875	PASS	row0 baseline: unmodified spec_engine.py (bf16, enforce_eager=True, no spec decode, gpu_mem_util=0.90, max_model_len=2048)
+e6e6a3d	-	-	-	FAIL_INIT	i1_cudagraph: enforce_eager=False -> ValueError: max_num_seqs (1024) exceeds available Mamba cache blocks (349); CUDA graph capture cannot proceed
+e6e6a3d	-	-	-	FAIL_INIT	i1_cudagraph_async: enforce_eager=False + async_scheduling=True -> same Mamba-cache-block error
+e6e6a3d	503.66	0.9898	0.875	PASS	i1_baseline_resweep: cfg={} via sweep.py harness, confirms harness parity with row 0 (noise band ~+-3%)
