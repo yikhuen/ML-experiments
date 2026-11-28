@@ -39,8 +39,25 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MODEL_ID = "Qwen/Qwen3.5-122B-A10B"
 
-# Persistent (Modal volume) workspace: survives between run_gpu.py invocations.
+# Persistent (Modal volume) workspace: survives between run_gpu.py invocations, and is shared
+# across worker containers -- the `h100x8` tier is heterogeneous (seen: 8x H100 80GB and
+# 8x H200 143GB), so a later poll may land on a different box than the one that is training.
 PERSIST = Path(os.environ.get("MIMO_PERSIST_DIR", "/cache/hf/verl-mimo-01"))
+
+
+def gpu_mem_gib() -> float:
+    """Per-GPU total memory in GiB (0.0 if undetectable)."""
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        ).stdout
+        vals = [float(x) for x in out.split() if x.strip().isdigit()]
+        return min(vals) / 1024.0 if vals else 0.0
+    except Exception:
+        return 0.0
 
 
 def sh(cmd: list[str], env: dict | None = None, log_path: Path | None = None, timeout: float | None = None) -> int:
@@ -95,6 +112,48 @@ def parse_metrics(log_text: str) -> list[dict]:
     return steps
 
 
+# The worker's PATH nvcc is CUDA 12.4, but torch is built for cu130 and FlashInfer's JIT
+# passes `--compress-mode=size` (CUDA >= 12.8 only), so vLLM engine init dies with
+# "nvcc fatal : Unknown option '--compress-mode=size'". torch ships a complete CUDA 13.5
+# toolkit in site-packages; point CUDA_HOME/PATH at it instead.
+CU13 = Path("/usr/local/lib/python3.11/site-packages/nvidia/cu13")
+
+
+def build_env() -> dict:
+    """Environment for the verl subprocess: correct nvcc + JIT caches on the persistent volume."""
+    env = dict(os.environ)
+    cache = PERSIST / "cache"
+    for sub in ("flashinfer", "vllm", "triton", "inductor"):
+        (cache / sub).mkdir(parents=True, exist_ok=True)
+
+    env.update(
+        {
+            "HF_HOME": env.get("HF_HOME", "/cache/hf"),
+            "TOKENIZERS_PARALLELISM": "false",
+            "RAY_DEDUP_LOGS": "0",
+            "VLLM_USE_FLASHINFER_SAMPLER": "0",
+            "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True",
+            "VERL_LOGGING_LEVEL": "INFO",
+            "PYTHONUNBUFFERED": "1",
+            # Persist JIT/compile artifacts so resumed runs skip recompilation.
+            "FLASHINFER_CACHE_DIR": str(cache / "flashinfer"),
+            "VLLM_CACHE_ROOT": str(cache / "vllm"),
+            "TRITON_CACHE_DIR": str(cache / "triton"),
+            "TORCHINDUCTOR_CACHE_DIR": str(cache / "inductor"),
+            # mimo_reward.py imports mimo_envs from the experiment dir inside Ray workers.
+            "PYTHONPATH": str(HERE) + os.pathsep + env.get("PYTHONPATH", ""),
+        }
+    )
+    if (CU13 / "bin" / "nvcc").exists():
+        env["CUDA_HOME"] = str(CU13)
+        env["CUDA_PATH"] = str(CU13)
+        env["PATH"] = str(CU13 / "bin") + os.pathsep + env.get("PATH", "")
+        print(f"[train] CUDA_HOME -> {CU13} (cu13 nvcc, avoids --compress-mode nvcc 12.4 failure)")
+    else:
+        print(f"[train] WARNING: {CU13} not found; FlashInfer JIT may fail against PATH nvcc")
+    return env
+
+
 def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> list[str]:
     targets = "[" + ",".join(a.target_modules.split(",")) + "]"
     ov = [
@@ -113,9 +172,9 @@ def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> li
         "data.shuffle=True",
         "data.seed=1",
         # Match eval_mimo.py's non-thinking prompt format.
-        "+data.apply_chat_template_kwargs={enable_thinking:false}",
+        "data.apply_chat_template_kwargs={enable_thinking:false}",
         # ---------------- model + LoRA ----------------
-        f"actor_rollout_ref.model.path={MODEL_ID}",
+        f"actor_rollout_ref.model.path={a.model}",
         f"actor_rollout_ref.model.lora_rank={a.lora_rank}",
         f"actor_rollout_ref.model.lora_alpha={a.lora_alpha}",
         f"actor_rollout_ref.model.target_modules={targets}",
@@ -193,6 +252,7 @@ def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> li
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--model", default=MODEL_ID, help="HF model id (use a small cached Qwen3.5 for pipeline smoke tests)")
     # Scale / schedule
     p.add_argument("--total-steps", type=int, default=6, help="trainer.total_training_steps (cumulative across resumes)")
     p.add_argument("--epochs", type=int, default=100)
@@ -213,8 +273,15 @@ def main() -> None:
     p.add_argument("--target-modules", default="q_proj,k_proj,v_proj,o_proj")
     # Engine knobs
     p.add_argument("--rollout-tp", type=int, default=8)
-    p.add_argument("--rollout-mode", default="sync", choices=["sync", "async"])
-    p.add_argument("--gpu-mem-util", type=float, default=0.42)
+    # verl 0.9.1 removed rollout.mode=sync (RolloutConfig.__post_init__ raises); async is the
+    # only supported value. Colocation is controlled by hybrid_engine, not by this flag.
+    p.add_argument("--rollout-mode", default="async", choices=["async"])
+    p.add_argument(
+        "--gpu-mem-util",
+        type=float,
+        default=None,
+        help="vLLM fraction of TOTAL GPU memory. Default: auto (0.45 on 80GB cards, 0.60 on >=120GB).",
+    )
     p.add_argument("--param-offload", default="False", choices=["True", "False"])
     p.add_argument("--use-remove-padding", default="False", choices=["True", "False"])
     p.add_argument("--reward-workers", type=int, default=8)
@@ -228,8 +295,16 @@ def main() -> None:
     p.add_argument("--extra", nargs="*", default=[], help="extra raw hydra overrides")
     a = p.parse_args()
 
+    # The h100x8 tier is heterogeneous, so size the vLLM pool from the card we actually got.
+    if a.gpu_mem_util is None:
+        mem = gpu_mem_gib()
+        a.gpu_mem_util = 0.60 if mem >= 120 else 0.45
+        print(f"[train] detected {mem:.0f} GiB/GPU -> rollout.gpu_memory_utilization={a.gpu_mem_util}")
+
     data_dir = HERE / "data"
-    ckpt_dir = PERSIST / "ckpt"
+    # Per-run-tag checkpoint dir: resume_mode=auto must never pick up a checkpoint from a
+    # different model/LoRA shape (e.g. a small-model smoke test).
+    ckpt_dir = PERSIST / "ckpt" / a.run_tag
     log_dir = PERSIST / "logs"
     for d in (data_dir, log_dir):
         d.mkdir(parents=True, exist_ok=True)
@@ -241,20 +316,7 @@ def main() -> None:
         raise SystemExit(f"prepare_data.py failed with {rc}")
 
     # ---- 2. environment --------------------------------------------------------
-    env = dict(os.environ)
-    env.update(
-        {
-            "HF_HOME": env.get("HF_HOME", "/cache/hf"),
-            "TOKENIZERS_PARALLELISM": "false",
-            "RAY_DEDUP_LOGS": "0",
-            "VLLM_USE_FLASHINFER_SAMPLER": "0",
-            "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True",
-            "VERL_LOGGING_LEVEL": "INFO",
-            "PYTHONUNBUFFERED": "1",
-            # mimo_reward.py imports mimo_envs from the experiment dir inside Ray workers.
-            "PYTHONPATH": str(HERE) + os.pathsep + env.get("PYTHONPATH", ""),
-        }
-    )
+    env = build_env()
 
     # ---- 3. launch verl --------------------------------------------------------
     overrides = build_overrides(a, data_dir, ckpt_dir)
