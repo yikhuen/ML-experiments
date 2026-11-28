@@ -1,0 +1,435 @@
+{
+  "V1_instrumented_matches_stock": {
+    "max_abs_logit_diff": 0.0,
+    "argmax_agreement": true,
+    "pass": true
+  },
+  "V2_pass_execution": {
+    "1": {
+      "requested": 1,
+      "executed": 1,
+      "passes_match": true,
+      "cache_layers": 24,
+      "expected_cache_layers": 24,
+      "cache_match": true,
+      "core_layer_visits": 24
+    },
+    "3": {
+      "requested": 3,
+      "executed": 3,
+      "passes_match": true,
+      "cache_layers": 48,
+      "expected_cache_layers": 48,
+      "cache_match": true,
+      "core_layer_visits": 48
+    },
+    "6": {
+      "requested": 6,
+      "executed": 6,
+      "passes_match": true,
+      "cache_layers": 84,
+      "expected_cache_layers": 84,
+      "cache_match": true,
+      "core_layer_visits": 84
+    },
+    "9": {
+      "requested": 9,
+      "executed": 9,
+      "passes_match": true,
+      "cache_layers": 120,
+      "expected_cache_layers": 120,
+      "cache_match": true,
+      "core_layer_visits": 120
+    },
+    "12": {
+      "requested": 12,
+      "executed": 12,
+      "passes_match": true,
+      "cache_layers": 156,
+      "expected_cache_layers": 156,
+      "cache_match": true,
+      "core_layer_visits": 156
+    },
+    "16": {
+      "requested": 16,
+      "executed": 16,
+      "passes_match": true,
+      "cache_layers": 204,
+      "expected_cache_layers": 204,
+      "cache_match": true,
+      "core_layer_visits": 204
+    },
+    "24": {
+      "requested": 24,
+      "executed": 24,
+      "passes_match": true,
+      "cache_layers": 300,
+      "expected_cache_layers": 300,
+      "cache_match": true,
+      "core_layer_visits": 300
+    }
+  },
+  "V2_all_pass": true,
+  "V3_batching": {
+    "batch1": [
+      "N07",
+      "N19",
+      "N22",
+      "N06",
+      "N33",
+      "N08"
+    ],
+    "batch6": [
+      "N07",
+      "N07",
+      "N22",
+      "N06",
+      "N33",
+      "N08"
+    ],
+    "identical": false,
+    "n_agree": 5
+  },
+  "D_naive_per_pass_readout": {
+    "3": {
+      "n_passes": 3,
+      "per_pass": [
+        {
+          "pass": 1,
+          "acc": 0.0,
+          "mean_gold_logprob": -13.9411,
+          "mean_gold_rank": 14.06,
+          "mean_top_logprob": -0.2888,
+          "mean_state_rms": 5.129
+        },
+        {
+          "pass": 2,
+          "acc": 0.0312,
+          "mean_gold_logprob": -8.4593,
+          "mean_gold_rank": 8.91,
+          "mean_top_logprob": -0.3304,
+          "mean_state_rms": 4.885
+        },
+        {
+          "pass": 3,
+          "acc": 0.2188,
+          "mean_gold_logprob": -12.2057,
+          "mean_gold_rank": 5.47,
+          "mean_top_logprob": -0.1745,
+          "mean_state_rms": 4.686
+        }
+      ],
+      "per_item_flips": {},
+      "mean_argmax_flips": 1.594,
+      "mean_unique_preds": 2.594,
+      "mean_last_change_pass": 2.69,
+      "frac_never_settles": 0.75,
+      "rms_growth_ratio": 0.9136
+    },
+    "6": {
+      "n_passes": 6,
+      "per_pass": [
+        {
+          "pass": 1,
+          "acc": 0.0,
+          "mean_gold_logprob": -13.9411,
+          "mean_gold_rank": 14.06,
+          "mean_top_logprob": -0.2888,
+          "mean_state_rms": 5.129
+        },
+        {
+          "pass": 2,
+          "acc": 0.0312,
+          "mean_gold_logprob": -8.4593,
+          "mean_gold_rank": 8.91,
+          "mean_top_logprob": -0.3304,
+          "mean_state_rms": 4.885
+        },
+        {
+          "pass": 3,
+          "acc": 0.2188,
+          "mean_gold_logprob": -12.2057,
+          "mean_gold_rank": 5.47,
+          "mean_top_logprob": -0.1745,
+          "mean_state_rms": 4.686
+        },
+        {
+          "pass": 4,
+          "acc": 0.0,
+          "mean_gold_logprob": -10.4671,
+          "mean_gold_rank": 16.16,
+          "mean_top_logprob": -0.4359,
+          "mean_state_rms": 2.813
+        },
+        {
+          "pass": 5,
+          "acc": 0.0312,
+          "mean_gold_logprob": -7.8311,
+          "mean_gold_rank": 10.12,
+          "mean_top_logprob": -0.4835,
+          "mean_state_rms": 4.737
+        },
+        {
+          "pass": 6,
+          "acc": 0.3125,
+          "mean_gold_logprob": -15.8577,
+          "mean_gold_rank": 5.72,
+          "mean_top_logprob": -0.139,
+          "mean_state_rms": 3.907
+        }
+      ],
+      "per_item_flips": {},
+      "mean_argmax_flips": 3.875,
+      "mean_unique_preds": 3.75,
+      "mean_last_change_pass": 5.88,
+      "frac_never_settles": 0.875,
+      "rms_growth_ratio": 0.7617
+    },
+    "12": {
+      "n_passes": 12,
+      "per_pass": [
+        {
+          "pass": 1,
+          "acc": 0.0,
+          "mean_gold_logprob": -13.9411,
+          "mean_gold_rank": 14.06,
+          "mean_top_logprob": -0.2888,
+          "mean_state_rms": 5.129
+        },
+        {
+          "pass": 2,
+          "acc": 0.0312,
+          "mean_gold_logprob": -8.4593,
+          "mean_gold_rank": 8.91,
+          "mean_top_logprob": -0.3304,
+          "mean_state_rms": 4.885
+        },
+        {
+          "pass": 3,
+          "acc": 0.2188,
+          "mean_gold_logprob": -12.2057,
+          "mean_gold_rank": 5.47,
+          "mean_top_logprob": -0.1745,
+          "mean_state_rms": 4.686
+        },
+        {
+          "pass": 4,
+          "acc": 0.0,
+          "mean_gold_logprob": -10.4671,
+          "mean_gold_rank": 16.16,
+          "mean_top_logprob": -0.4359,
+          "mean_state_rms": 2.813
+        },
+        {
+          "pass": 5,
+          "acc": 0.0312,
+          "mean_gold_logprob": -7.8311,
+          "mean_gold_rank": 10.12,
+          "mean_top_logprob": -0.4835,
+          "mean_state_rms": 4.737
+        },
+        {
+          "pass": 6,
+          "acc": 0.3125,
+          "mean_gold_logprob": -15.8577,
+          "mean_gold_rank": 5.72,
+          "mean_top_logprob": -0.139,
+          "mean_state_rms": 3.907
+        },
+        {
+          "pass": 7,
+          "acc": 0.0,
+          "mean_gold_logprob": -15.9819,
+          "mean_gold_rank": 20.5,
+          "mean_top_logprob": -0.1811,
+          "mean_state_rms": 2.69
+        },
+        {
+          "pass": 8,
+          "acc": 0.0,
+          "mean_gold_logprob": -15.4105,
+          "mean_gold_rank": 13.25,
+          "mean_top_logprob": -0.0511,
+          "mean_state_rms": 3.821
+        },
+        {
+          "pass": 9,
+          "acc": 0.0312,
+          "mean_gold_logprob": -21.4172,
+          "mean_gold_rank": 9.38,
+          "mean_top_logprob": -0.093,
+          "mean_state_rms": 2.985
+        },
+        {
+          "pass": 10,
+          "acc": 0.0,
+          "mean_gold_logprob": -23.9862,
+          "mean_gold_rank": 23.97,
+          "mean_top_logprob": -0.0584,
+          "mean_state_rms": 2.648
+        },
+        {
+          "pass": 11,
+          "acc": 0.0,
+          "mean_gold_logprob": -22.2817,
+          "mean_gold_rank": 18.41,
+          "mean_top_logprob": -0.0297,
+          "mean_state_rms": 3.42
+        },
+        {
+          "pass": 12,
+          "acc": 0.0,
+          "mean_gold_logprob": -27.7992,
+          "mean_gold_rank": 20.91,
+          "mean_top_logprob": -0.0687,
+          "mean_state_rms": 3.011
+        }
+      ],
+      "per_item_flips": {},
+      "mean_argmax_flips": 6.25,
+      "mean_unique_preds": 4.312,
+      "mean_last_change_pass": 9.12,
+      "frac_never_settles": 0.2188,
+      "rms_growth_ratio": 0.5871
+    },
+    "16": {
+      "n_passes": 16,
+      "per_pass": [
+        {
+          "pass": 1,
+          "acc": 0.0,
+          "mean_gold_logprob": -13.9411,
+          "mean_gold_rank": 14.06,
+          "mean_top_logprob": -0.2888,
+          "mean_state_rms": 5.129
+        },
+        {
+          "pass": 2,
+          "acc": 0.0312,
+          "mean_gold_logprob": -8.4593,
+          "mean_gold_rank": 8.91,
+          "mean_top_logprob": -0.3304,
+          "mean_state_rms": 4.885
+        },
+        {
+          "pass": 3,
+          "acc": 0.2188,
+          "mean_gold_logprob": -12.2057,
+          "mean_gold_rank": 5.47,
+          "mean_top_logprob": -0.1745,
+          "mean_state_rms": 4.686
+        },
+        {
+          "pass": 4,
+          "acc": 0.0,
+          "mean_gold_logprob": -10.4671,
+          "mean_gold_rank": 16.16,
+          "mean_top_logprob": -0.4359,
+          "mean_state_rms": 2.813
+        },
+        {
+          "pass": 5,
+          "acc": 0.0312,
+          "mean_gold_logprob": -7.8311,
+          "mean_gold_rank": 10.12,
+          "mean_top_logprob": -0.4835,
+          "mean_state_rms": 4.737
+        },
+        {
+          "pass": 6,
+          "acc": 0.3125,
+          "mean_gold_logprob": -15.8577,
+          "mean_gold_rank": 5.72,
+          "mean_top_logprob": -0.139,
+          "mean_state_rms": 3.907
+        },
+        {
+          "pass": 7,
+          "acc": 0.0,
+          "mean_gold_logprob": -15.9819,
+          "mean_gold_rank": 20.5,
+          "mean_top_logprob": -0.1811,
+          "mean_state_rms": 2.69
+        },
+        {
+          "pass": 8,
+          "acc": 0.0,
+          "mean_gold_logprob": -15.4105,
+          "mean_gold_rank": 13.25,
+          "mean_top_logprob": -0.0511,
+          "mean_state_rms": 3.821
+        },
+        {
+          "pass": 9,
+          "acc": 0.0312,
+          "mean_gold_logprob": -21.4172,
+          "mean_gold_rank": 9.38,
+          "mean_top_logprob": -0.093,
+          "mean_state_rms": 2.985
+        },
+        {
+          "pass": 10,
+          "acc": 0.0,
+          "mean_gold_logprob": -23.9862,
+          "mean_gold_rank": 23.97,
+          "mean_top_logprob": -0.0584,
+          "mean_state_rms": 2.648
+        },
+        {
+          "pass": 11,
+          "acc": 0.0,
+          "mean_gold_logprob": -22.2817,
+          "mean_gold_rank": 18.41,
+          "mean_top_logprob": -0.0297,
+          "mean_state_rms": 3.42
+        },
+        {
+          "pass": 12,
+          "acc": 0.0,
+          "mean_gold_logprob": -27.7992,
+          "mean_gold_rank": 20.91,
+          "mean_top_logprob": -0.0687,
+          "mean_state_rms": 3.011
+        },
+        {
+          "pass": 13,
+          "acc": 0.0,
+          "mean_gold_logprob": -22.5285,
+          "mean_gold_rank": 18.19,
+          "mean_top_logprob": -0.0344,
+          "mean_state_rms": 2.699
+        },
+        {
+          "pass": 14,
+          "acc": 0.0,
+          "mean_gold_logprob": -17.5305,
+          "mean_gold_rank": 14.88,
+          "mean_top_logprob": -0.1281,
+          "mean_state_rms": 3.208
+        },
+        {
+          "pass": 15,
+          "acc": 0.0312,
+          "mean_gold_logprob": -17.1678,
+          "mean_gold_rank": 9.72,
+          "mean_top_logprob": -0.1365,
+          "mean_state_rms": 2.841
+        },
+        {
+          "pass": 16,
+          "acc": 0.0,
+          "mean_gold_logprob": -15.98,
+          "mean_gold_rank": 16.41,
+          "mean_top_logprob": -0.105,
+          "mean_state_rms": 2.667
+        }
+      ],
+      "per_item_flips": {},
+      "mean_argmax_flips": 7.438,
+      "mean_unique_preds": 4.562,
+      "mean_last_change_pass": 12.38,
+      "frac_never_settles": 0.4688,
+      "rms_growth_ratio": 0.52
+    }
+  }
+}
