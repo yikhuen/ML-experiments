@@ -1,0 +1,149 @@
+{
+  "task": "wsp_tetris_qwen35_9b",
+  "model_id": "Qwen/Qwen3.5-9B",
+  "zero_gradient_ok": false,
+  "zero_gradient_violations": [
+    ".backward("
+  ],
+  "total_params": 8953803264,
+  "changed_params": 0,
+  "pct_weights_modified": 0.0,
+  "n_tensors_modified": 0,
+  "modified_tensors_top10": [],
+  "patch_meta": {
+    "method": "identity_baseline",
+    "layers_edited": [],
+    "notes": "Unmodified base Qwen/Qwen3.5-9B weights."
+  },
+  "base": {
+    "n_games": 16,
+    "mean_lines_cleared": 0.0,
+    "mean_moves_survived": 2.875,
+    "mean_holes": 6.375,
+    "valid_move_rate": 1.0,
+    "composite_score": 1.8438,
+    "samples": [
+      {
+        "seed": 100,
+        "step": 1,
+        "raw": "R0C2",
+        "parsed": [
+          0,
+          2
+        ]
+      },
+      {
+        "seed": 100,
+        "step": 2,
+        "raw": "R1C2",
+        "parsed": [
+          1,
+          2
+        ]
+      },
+      {
+        "seed": 100,
+        "step": 2,
+        "raw": "R0C2",
+        "parsed": [
+          0,
+          2
+        ]
+      },
+      {
+        "seed": 101,
+        "step": 1,
+        "raw": "R0C0",
+        "parsed": [
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 101,
+        "step": 2,
+        "raw": "R0C0",
+        "parsed": [
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 101,
+        "step": 3,
+        "raw": "R0C2",
+        "parsed": [
+          0,
+          2
+        ]
+      }
+    ]
+  },
+  "patched": {
+    "n_games": 16,
+    "mean_lines_cleared": 0.0,
+    "mean_moves_survived": 2.875,
+    "mean_holes": 6.375,
+    "valid_move_rate": 1.0,
+    "composite_score": 1.8438,
+    "samples": [
+      {
+        "seed": 100,
+        "step": 1,
+        "raw": "R0C2",
+        "parsed": [
+          0,
+          2
+        ]
+      },
+      {
+        "seed": 100,
+        "step": 2,
+        "raw": "R1C2",
+        "parsed": [
+          1,
+          2
+        ]
+      },
+      {
+        "seed": 100,
+        "step": 2,
+        "raw": "R0C2",
+        "parsed": [
+          0,
+          2
+        ]
+      },
+      {
+        "seed": 101,
+        "step": 1,
+        "raw": "R0C0",
+        "parsed": [
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 101,
+        "step": 2,
+        "raw": "R0C0",
+        "parsed": [
+          0,
+          0
+        ]
+      },
+      {
+        "seed": 101,
+        "step": 3,
+        "raw": "R0C2",
+        "parsed": [
+          0,
+          2
+        ]
+      }
+    ]
+  },
+  "delta_composite": 0.0,
+  "delta_lines": 0.0,
+  "delta_moves": 0.0
+}
