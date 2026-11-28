@@ -1,0 +1,2 @@
+# GPU run transcripts are kept for provenance; large/noisy ones stay local.
+*.tmp
