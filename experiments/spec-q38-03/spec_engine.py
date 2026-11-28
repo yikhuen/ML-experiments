@@ -33,6 +33,13 @@ BASE: dict = {
     "language_model_only": True,
 }
 
+# Qwen3.8-27B is a hybrid linear-attention model: every decode sequence holds one Mamba
+# state block, and at gpu_memory_utilization=0.90 only ~349 such blocks fit alongside the
+# 54 GB of bf16 weights. vLLM therefore refuses CUDA-graph capture at the default
+# max_num_seqs=1024. The evaluator submits 24 prompts, so a cap of 32 keeps the whole
+# batch resident (identical concurrency to the baseline) while allowing capture.
+CG: dict = {"enforce_eager": False, "max_num_seqs": 32}
+
 
 def _preset(name: str) -> dict:
     """Return the extra LLM kwargs for a named preset."""
@@ -42,10 +49,10 @@ def _preset(name: str) -> dict:
 
     # --- iter 1: CUDA graphs / torch.compile instead of eager execution ------------
     if name == "cudagraph":
-        return {"enforce_eager": False}
+        return {**CG}
 
     if name == "cudagraph_async":
-        return {"enforce_eager": False, "async_scheduling": True}
+        return {**CG, "async_scheduling": True}
 
     raise KeyError(f"unknown SPEC_PRESET: {name!r}")
 
