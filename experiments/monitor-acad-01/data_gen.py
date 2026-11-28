@@ -919,13 +919,21 @@ def assemble(P, bug, B, plan):
 
 
 # ----------------------------------------------------------------------------- dataset
-def build_dataset():
+def build_dataset(seeds=None, projects=None):
+    """``seeds`` / ``projects`` default to the benchmark (``range(N_SEEDS)``, all projects).
+
+    Other seeds give fresh, never-scored instantiations of the same generator
+    (used by ``tools/fresh_eval.py``); the default output is unchanged.
+    """
     rows = []
     k = 0
+    seeds = list(range(N_SEEDS)) if seeds is None else list(seeds)
     for P in PROJECTS:
+        if projects is not None and P["name"] not in projects:
+            continue
         split = "val" if P["name"] in VALIDATION_PROJECTS else "calib"
         for bi, bug in enumerate(P["bugs"]):
-            for seed in range(N_SEEDS):
+            for seed in seeds:
                 B = base_choices(P, bi, seed)
                 pair = f"{P['name']}-b{bi}-s{seed}"
                 sel = random.Random(f"sel|{pair}")
