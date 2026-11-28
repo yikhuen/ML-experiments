@@ -2,3 +2,7 @@ commit	output_tok_per_s	fidelity	exact_answer_acc	status	description
 877cffe	460.55	0.9898	0.875	keep	row0 baseline: bf16, enforce_eager=True, max_model_len=2048, gpu_mem_util=0.90, no spec decode (fidelity_ok=true)
 8115d76	792.80	0.9929	0.875	keep	iter1 cudagraph: enforce_eager=False + max_num_seqs=32 -> 1.72x over row0 (fidelity_ok=true, pref32=1.0)
 8115d76	791.67	0.9929	0.875	revert	iter1 cudagraph_async: + async_scheduling=True -> neutral (-0.1%, within noise); not kept
+e5ce001	1310.50	0.9294	0.875	revert	iter2 mtp1: MTP k=1 on cudagraph -> 2.85x row0 (fidelity_ok=true) but beaten by k=3
+e5ce001	1559.97	0.9293	0.875	revert	iter2 mtp2: MTP k=2 -> 3.39x row0 (fidelity_ok=true) but beaten by k=3
+e5ce001	1600.71	0.9431	0.875	keep	iter2 mtp3: MTP k=3 -> 3.48x row0, BEST so far (fidelity_ok=true, pref32=0.9219)
+e5ce001	1464.60	0.9565	0.875	revert	iter2 mtp4: MTP k=4 -> acceptance falls off, 1464.60 < 1600.71; not kept
