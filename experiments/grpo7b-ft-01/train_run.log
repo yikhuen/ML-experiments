@@ -1,0 +1,73 @@
+[run_gpu] GPU: NVIDIA H100 80GB HBM3, 81559 MiB | duration: 767.65s | exit: 0
+[data] train=500 val=100 train/val overlap=0
+[eval] baseline eval of base model ...
+[eval] BASELINE {"model_path": "Qwen/Qwen2.5-7B-Instruct", "val_n": 100, "val_correct": 11, "val_accuracy": 0.11} (43.4s)
+[model] loaded in 3.7s | trainable LoRA params 40.4M
+[train] budget 830s | reserve 103s | 8 prompts x 8 samples/step
+[step   1] R=0.047 solve=0.25 KL=0.00000 len=192 trunc=0.98 boxed=0.03 gn=0.027 22.1s
+[step   2] R=0.156 solve=0.75 KL=0.00902 len=192 trunc=1.00 boxed=0.02 gn=0.061 12.3s
+[step   3] R=0.734 solve=1.00 KL=0.03045 len=182 trunc=0.58 boxed=0.53 gn=0.056 10.9s
+[step   4] R=0.672 solve=0.75 KL=0.08769 len=144 trunc=0.31 boxed=0.70 gn=0.091 10.8s
+[step   5] R=0.203 solve=0.50 KL=0.04823 len=181 trunc=0.73 boxed=0.33 gn=0.051 11.2s
+[step   6] R=0.750 solve=0.88 KL=0.05551 len=172 trunc=0.34 boxed=0.69 gn=0.025 10.8s
+[step   7] R=0.797 solve=1.00 KL=0.05211 len=151 trunc=0.17 boxed=0.86 gn=0.032 10.8s
+[step   8] R=0.859 solve=0.88 KL=0.07654 len=170 trunc=0.22 boxed=0.81 gn=0.024 10.5s
+[step   9] R=0.625 solve=0.75 KL=0.07072 len=173 trunc=0.31 boxed=0.73 gn=0.043 11.7s
+[step  10] R=0.703 solve=0.75 KL=0.08766 len=176 trunc=0.25 boxed=0.80 gn=0.025 11.8s
+[step  11] R=0.469 solve=0.88 KL=0.10511 len=176 trunc=0.45 boxed=0.56 gn=0.065 11.4s
+[step  12] R=0.578 solve=0.62 KL=0.09010 len=174 trunc=0.45 boxed=0.58 gn=0.040 11.1s
+[step  13] R=0.719 solve=0.88 KL=0.11937 len=168 trunc=0.25 boxed=0.80 gn=0.048 10.7s
+[step  14] R=0.703 solve=0.88 KL=0.13332 len=150 trunc=0.16 boxed=0.84 gn=0.047 10.7s
+[step  15] R=0.969 solve=1.00 KL=0.13663 len=153 trunc=0.03 boxed=0.98 gn=0.040 10.7s
+[step  16] R=0.625 solve=0.88 KL=0.12988 len=167 trunc=0.25 boxed=0.75 gn=0.060 10.6s
+[step  17] R=0.516 solve=0.62 KL=0.10685 len=175 trunc=0.50 boxed=0.50 gn=0.034 10.7s
+[step  18] R=0.625 solve=0.75 KL=0.13364 len=154 trunc=0.25 boxed=0.75 gn=0.052 11.2s
+[step  19] R=0.328 solve=0.38 KL=0.12641 len=173 trunc=0.52 boxed=0.48 gn=0.049 10.8s
+[step  20] R=0.531 solve=0.75 KL=0.14030 len=175 trunc=0.30 boxed=0.75 gn=0.058 10.8s
+[step  21] R=0.719 solve=0.88 KL=0.11305 len=167 trunc=0.27 boxed=0.78 gn=0.048 11.1s
+[step  22] R=0.641 solve=0.75 KL=0.10636 len=170 trunc=0.42 boxed=0.64 gn=0.032 10.8s
+[step  23] R=0.406 solve=0.50 KL=0.13632 len=175 trunc=0.39 boxed=0.61 gn=0.037 10.7s
+[step  24] R=0.641 solve=1.00 KL=0.12336 len=161 trunc=0.33 boxed=0.67 gn=0.058 10.7s
+[step  25] R=0.812 solve=1.00 KL=0.13974 len=158 trunc=0.19 boxed=0.83 gn=0.047 10.7s
+[step  26] R=0.562 solve=0.62 KL=0.12846 len=170 trunc=0.42 boxed=0.59 gn=0.053 10.8s
+[step  27] R=0.625 solve=0.62 KL=0.13694 len=164 trunc=0.41 boxed=0.61 gn=0.004 10.4s
+[step  28] R=0.656 solve=0.75 KL=0.15493 len=164 trunc=0.23 boxed=0.77 gn=0.052 10.6s
+[step  29] R=0.812 solve=1.00 KL=0.26090 len=138 trunc=0.14 boxed=0.88 gn=0.080 10.9s
+[step  30] R=0.656 solve=0.75 KL=0.18323 len=160 trunc=0.23 boxed=0.77 gn=0.026 10.5s
+[step  31] R=0.578 solve=0.62 KL=0.21649 len=159 trunc=0.41 boxed=0.61 gn=0.046 11.0s
+[step  32] R=0.734 solve=0.88 KL=0.25299 len=149 trunc=0.33 boxed=0.69 gn=0.037 11.0s
+[step  33] R=0.500 solve=0.75 KL=0.23674 len=157 trunc=0.36 boxed=0.67 gn=0.061 10.5s
+[step  34] R=0.734 solve=1.00 KL=0.27470 len=155 trunc=0.33 boxed=0.69 gn=0.058 10.4s
+[step  35] R=0.609 solve=1.00 KL=0.27077 len=158 trunc=0.36 boxed=0.72 gn=0.069 10.5s
+[step  36] R=0.453 solve=1.00 KL=0.24826 len=172 trunc=0.48 boxed=0.53 gn=0.078 10.2s
+[step  37] R=0.812 solve=1.00 KL=0.30382 len=144 trunc=0.25 boxed=0.78 gn=0.078 10.2s
+[step  38] R=0.609 solve=1.00 KL=0.41620 len=133 trunc=0.22 boxed=0.78 gn=0.084 10.5s
+[step  39] R=0.609 solve=1.00 KL=0.60901 len=130 trunc=0.20 boxed=0.83 gn=0.120 9.9s
+[step  40] R=0.781 solve=0.88 KL=0.56194 len=111 trunc=0.06 boxed=0.94 gn=0.084 10.1s
+[step  41] R=0.609 solve=1.00 KL=0.49032 len=150 trunc=0.31 boxed=0.73 gn=0.110 10.2s
+[step  42] R=0.703 solve=1.00 KL=0.44306 len=133 trunc=0.14 boxed=0.88 gn=0.101 10.2s
+[step  43] R=0.734 solve=0.75 KL=0.33208 len=147 trunc=0.22 boxed=0.80 gn=0.045 10.3s
+[step  44] R=0.750 solve=1.00 KL=0.31847 len=171 trunc=0.28 boxed=0.77 gn=0.074 10.6s
+[step  45] R=0.656 solve=0.75 KL=0.29040 len=160 trunc=0.38 boxed=0.62 gn=0.068 10.0s
+[step  46] R=0.609 solve=0.88 KL=0.21302 len=164 trunc=0.45 boxed=0.62 gn=0.069 10.6s
+[step  47] R=0.547 solve=0.75 KL=0.22161 len=174 trunc=0.48 boxed=0.55 gn=0.070 10.5s
+[step  48] R=0.672 solve=0.88 KL=0.28222 len=163 trunc=0.36 boxed=0.66 gn=0.072 10.8s
+[step  49] R=0.438 solve=0.75 KL=0.24391 len=168 trunc=0.33 boxed=0.78 gn=0.095 10.9s
+[step  50] R=0.734 solve=0.88 KL=0.20976 len=161 trunc=0.30 boxed=0.75 gn=0.060 10.8s
+[step  51] R=0.609 solve=0.88 KL=0.21293 len=164 trunc=0.22 boxed=0.84 gn=0.072 11.4s
+[step  52] R=0.641 solve=0.88 KL=0.27525 len=151 trunc=0.30 boxed=0.75 gn=0.094 10.9s
+[step  53] R=0.656 solve=0.75 KL=0.23372 len=157 trunc=0.27 boxed=0.75 gn=0.032 11.0s
+[step  54] R=0.906 solve=1.00 KL=0.21973 len=137 trunc=0.00 boxed=1.00 gn=0.071 11.7s
+[step  55] R=0.859 solve=1.00 KL=0.20914 len=146 trunc=0.03 boxed=0.97 gn=0.075 10.8s
+[step  56] R=0.797 solve=1.00 KL=0.23299 len=155 trunc=0.08 boxed=0.92 gn=0.067 10.3s
+[step  57] R=0.703 solve=0.88 KL=0.25160 len=144 trunc=0.05 boxed=0.98 gn=0.060 10.3s
+[step  58] R=0.844 solve=1.00 KL=0.26622 len=135 trunc=0.00 boxed=1.00 gn=0.069 11.7s
+[step  59] R=0.766 solve=1.00 KL=0.21849 len=152 trunc=0.27 boxed=0.78 gn=0.059 10.6s
+[step  60] R=0.859 solve=0.88 KL=0.22456 len=141 trunc=0.02 boxed=0.98 gn=0.042 10.6s
+[step  61] R=0.781 solve=1.00 KL=0.30788 len=151 trunc=0.14 boxed=0.88 gn=0.097 10.3s
+[train] stopping: 112s left, step~11s, reserve 103s
+[save] adapter -> /tmp/grpo7b_adapter (61 steps)
+[eval] final eval of GRPO adapter ...
+[eval] FINAL {"model_path": "/tmp/grpo7b_adapter", "val_n": 100, "val_correct": 79, "val_accuracy": 0.79} (41.9s)
+[done] metrics -> /tmp/job_gbekxo1p/experiments/grpo7b-ft-01/metrics.json | total 761s
+[done] val_accuracy 0.1100 -> 0.7900 (delta +0.6800)
