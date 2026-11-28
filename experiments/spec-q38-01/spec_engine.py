@@ -9,7 +9,7 @@ os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")
 from vllm import LLM, SamplingParams
 
 # Speculative decoding config (None disables speculation).
-SPECULATIVE_CONFIG = {"method": "ngram", "num_speculative_tokens": 3, "prompt_lookup_max": 4, "prompt_lookup_min": 2}
+SPECULATIVE_CONFIG = {"method": "mtp", "num_speculative_tokens": 2}
 
 
 def build_engine(model_id: str):
@@ -18,7 +18,8 @@ def build_engine(model_id: str):
         dtype="bfloat16",
         max_model_len=2048,
         gpu_memory_utilization=0.90,
-        enforce_eager=False,  # CUDA graphs + torch.compile
+        enforce_eager=False,  # CUDA graphs
+        compilation_config={"mode": 3},  # VLLM_COMPILE: torch.compile + inductor fusions (default here was NONE)
         max_num_seqs=64,  # hybrid mamba: must be <= mamba cache blocks for cudagraph capture
         language_model_only=True,
     )
