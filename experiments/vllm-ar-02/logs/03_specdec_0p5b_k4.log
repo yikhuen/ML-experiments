@@ -1,0 +1,35 @@
+W1128 19:21:02.633000 814 site-packages/torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1128 19:21:02.633000 814 site-packages/torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1128 19:21:02.633000 814 site-packages/torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+Traceback (most recent call last):
+  File "/tmp/vllm_job_51ivl7ay/experiments/vllm-ar-02/eval_serve.py", line 118, in <module>
+    main()
+  File "/tmp/vllm_job_51ivl7ay/experiments/vllm-ar-02/eval_serve.py", line 78, in main
+    engine = serve_engine.build_engine(MODEL_ID)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/vllm_job_51ivl7ay/experiments/vllm-ar-02/serve_engine.py", line 16, in build_engine
+    return LLM(
+           ^^^^
+  File "/usr/local/lib/python3.11/site-packages/vllm/entrypoints/llm.py", line 352, in __init__
+    self.llm_engine = LLMEngine.from_engine_args(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/vllm/v1/engine/llm_engine.py", line 183, in from_engine_args
+    vllm_config = engine_args.create_engine_config(usage_context)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/vllm/engine/arg_utils.py", line 2669, in create_engine_config
+    speculative_config = self.create_speculative_config(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/vllm/engine/arg_utils.py", line 2172, in create_speculative_config
+    return SpeculativeConfig(**self.speculative_config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/pydantic/_internal/_dataclasses.py", line 121, in __init__
+    s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)
+pydantic_core._pydantic_core.ValidationError: 1 validation error for SpeculativeConfig
+  Value error, Target and draft model should have the same vocabulary size. Target model vocab_size=152064. Draft model vocab_size=151936. Using models with different tokenizers can cause out-of-bounds errors during speculative decoding. [type=value_error, input_value=ArgsKwargs((), {'method':...very_timeout_sec=120))}), input_type=ArgsKwargs]
+    For further information visit https://errors.pydantic.dev/2.14/v/value_error
+[run_gpu] GPU: NVIDIA H100 80GB HBM3, 81559 MiB | duration: 12.02s | exit: 1
+(MainProcess pid=814) INFO 11-28 19:21:09 [startup.py:96] non-default args: {'dtype': 'bfloat16', 'gpu_memory_utilization': 0.85, 'disable_log_stats': True, 'speculative_config': {'method': 'draft_model', 'model': 'Qwen/Qwen2.5-0.5B-Instruct', 'num_speculative_tokens': 4}, 'model': 'Qwen/Qwen2.5-7B-Instruct'}
+(MainProcess pid=814) INFO 11-28 19:21:09 [model.py:761] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=814) INFO 11-28 19:21:09 [model.py:2214] Using max model len 32768
+(MainProcess pid=814) INFO 11-28 19:21:10 [model.py:761] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=814) INFO 11-28 19:21:10 [model.py:2214] Using max model len 32768

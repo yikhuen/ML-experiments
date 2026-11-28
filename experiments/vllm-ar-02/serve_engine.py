@@ -11,6 +11,8 @@ os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")
 
 from vllm import LLM, SamplingParams
 
+from draft_utils import padded_draft
+
 
 def build_engine(model_id: str):
     return LLM(
@@ -21,7 +23,7 @@ def build_engine(model_id: str):
         # exp3: speculative decoding with cached Qwen2.5-0.5B-Instruct draft (same tokenizer)
         speculative_config={
             "method": "draft_model",
-            "model": "Qwen/Qwen2.5-0.5B-Instruct",
+            "model": padded_draft("Qwen/Qwen2.5-0.5B-Instruct", target_vocab=152064),
             "num_speculative_tokens": 4,
         },
     )
