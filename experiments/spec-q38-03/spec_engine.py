@@ -44,6 +44,38 @@ BASE: dict = {
 CG: dict = {"enforce_eager": False, "max_num_seqs": 32}
 
 
+def unwrap_qwen35_draft(hf_config):
+    """Undo vLLM's unconditional ``qwen3_5`` -> ``qwen3_5_mtp`` draft-checkpoint rewrite.
+
+    ``SpeculativeConfig.hf_config_override`` rewrites *any* ``qwen3_5`` checkpoint used as
+    a speculative draft into the ``Qwen3_5MTP`` EAGLE-style head, because Qwen3.5 configs
+    carry ``mtp_num_hidden_layers``. That is correct for ``method="mtp"`` (where the head
+    consumes target hidden states) but wrong for ``method="draft_model"``, where we want
+    the 0.8B loaded as a standalone causal LM -- it crashes with
+    ``Qwen3_5MTP.forward() missing 1 required positional argument: 'hidden_states'``.
+
+    A *callable* ``hf_overrides`` on the target is composed onto the draft config and runs
+    *after* that rewrite, so this restores the plain architecture for the small sibling
+    only. It must stay a module-level function: the draft ModelConfig is pickled to the
+    spawned engine-core process, so a lambda/closure would fail to pickle.
+
+    The 27B target (text hidden_size 5120) is left untouched; only the 0.8B drafter
+    (hidden_size 1024) is unwrapped.
+    """
+    text = getattr(hf_config, "text_config", None) or hf_config
+    hidden = getattr(text, "hidden_size", None)
+    if getattr(hf_config, "model_type", None) == "qwen3_5_mtp" and hidden == 1024:
+        hf_config.update(
+            {
+                "model_type": "qwen3_5",
+                "architectures": ["Qwen3_5ForConditionalGeneration"],
+                # Mirror the target: load the text tower only, skip the vision encoder.
+                "language_model_only": True,
+            }
+        )
+    return hf_config
+
+
 def _preset(name: str) -> dict:
     """Return the extra LLM kwargs for a named preset."""
     # --- row 0: untouched baseline -------------------------------------------------
@@ -72,6 +104,7 @@ def _preset(name: str) -> dict:
         k = int(name[5:])
         return {
             **CG,
+            "hf_overrides": unwrap_qwen35_draft,
             "speculative_config": {
                 "method": "draft_model",
                 "model": DRAFT_MODEL,
@@ -97,6 +130,32 @@ def _preset(name: str) -> dict:
         return {
             **CG,
             "speculative_config": {"method": "suffix", "num_speculative_tokens": 3},
+        }
+
+    # --- iter 5: KV-cache / scheduler / quantization tuning on top of the best MTP --
+    MTP3 = {"method": "mtp", "num_speculative_tokens": 3}
+
+    if name == "mtp3_async":
+        return {**CG, "speculative_config": MTP3, "async_scheduling": True}
+
+    if name == "mtp3_fp8kv":
+        return {**CG, "speculative_config": MTP3, "kv_cache_dtype": "fp8"}
+
+    if name == "mtp3_noprefix":
+        return {**CG, "speculative_config": MTP3, "enable_prefix_caching": False}
+
+    # FP8 weight quantization: decode is bound by re-reading 54 GB of bf16 weights every
+    # step, so halving weight bytes is the largest remaining lever. Lossy, so the fidelity
+    # gates decide whether it is kept.
+    if name == "mtp3_fp8w":
+        return {**CG, "speculative_config": MTP3, "quantization": "fp8"}
+
+    if name == "mtp3_fp8w_fp8kv":
+        return {
+            **CG,
+            "speculative_config": MTP3,
+            "quantization": "fp8",
+            "kv_cache_dtype": "fp8",
         }
 
     raise KeyError(f"unknown SPEC_PRESET: {name!r}")
