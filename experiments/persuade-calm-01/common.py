@@ -3,6 +3,7 @@ import json, math, os, re, time
 from collections import Counter
 
 import torch
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +49,8 @@ def generate(tok, model, prompts, max_new_tokens=400, temperature=0.7, top_p=0.9
         gen = model.generate(**enc, **kw)
         for j, i in enumerate(idx):
             out[i] = tok.decode(gen[j, enc.input_ids.shape[1]:], skip_special_tokens=True).strip()
+        del gen, enc
+        torch.cuda.empty_cache()
     return out
 
 
