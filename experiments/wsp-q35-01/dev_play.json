@@ -1,0 +1,65 @@
+{
+ "cfg": {
+  "fit_seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "lams": [
+   0.001,
+   0.0001
+  ],
+  "beta": 0.5,
+  "L": 6.0,
+  "keep_w": 1.0,
+  "rollouts": 48,
+  "scale": 1.0,
+  "dagger": 0
+ },
+ "base_val": {
+  "mean_lines_cleared": 0.0,
+  "mean_moves_survived": 3.0,
+  "mean_holes": 10.0,
+  "valid_move_rate": 1.0,
+  "composite_score": 1.0
+ },
+ "lam=0.001|it=0": {
+  "val": {
+   "mean_lines_cleared": 1.0,
+   "mean_moves_survived": 7.0,
+   "mean_holes": 11.5,
+   "valid_move_rate": 1.0,
+   "composite_score": 12.625
+  },
+  "fit": {
+   "mean_lines_cleared": 1.0,
+   "mean_moves_survived": 7.0,
+   "mean_holes": 11.0,
+   "valid_move_rate": 1.0,
+   "composite_score": 12.75
+  },
+  "n_states": 1978,
+  "D_norm": 15.513717651367188
+ },
+ "lam=0.0001|it=0": {
+  "val": {
+   "mean_lines_cleared": 0.0,
+   "mean_moves_survived": 1.5,
+   "mean_holes": 4.5,
+   "valid_move_rate": 0.6,
+   "composite_score": 0.825
+  },
+  "fit": {
+   "mean_lines_cleared": 0.5,
+   "mean_moves_survived": 2.0,
+   "mean_holes": 4.3333,
+   "valid_move_rate": 0.6667,
+   "composite_score": 6.25
+  },
+  "n_states": 1978,
+  "D_norm": 48.841007232666016
+ }
+}
