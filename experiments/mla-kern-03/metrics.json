@@ -1,0 +1,9 @@
+{
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "correct": true,
+  "max_abs_err": 0.0,
+  "ref_ms": 6.9494,
+  "new_ms": 6.9578,
+  "speedup": 0.9988,
+  "fast_1": false
+}
