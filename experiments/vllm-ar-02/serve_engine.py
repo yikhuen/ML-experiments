@@ -2,6 +2,13 @@
 
 from __future__ import annotations
 
+import os
+
+# Env fix (not an optimization): the worker's system nvcc is CUDA 12.4, which cannot
+# JIT-compile FlashInfer 0.7.3's sampling kernel (`--compress-mode=size` unsupported).
+# Greedy decoding doesn't need it; fall back to vLLM's PyTorch sampler.
+os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")
+
 from vllm import LLM, SamplingParams
 
 
@@ -15,6 +22,8 @@ def build_engine(model_id: str):
 
 
 def generate_batch(engine, prompts: list[str], max_new_tokens: int) -> list[str]:
-    params = SamplingParams(temperature=0.0, max_tokens=max_new_tokens)
+    # Fidelity fix (not an optimization): the eval reference is HF greedy generate(), which
+    # still applies Qwen2.5-Instruct's generation_config repetition_penalty=1.05. Match it.
+    params = SamplingParams(temperature=0.0, repetition_penalty=1.05, max_tokens=max_new_tokens)
     outputs = engine.generate(prompts, params, use_tqdm=False)
     return [o.outputs[0].text for o in outputs]
