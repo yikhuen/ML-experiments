@@ -54,7 +54,7 @@ def main() -> int:
     parser.add_argument(
         "--gpu",
         default="l4",
-        choices=["l4", "a10g", "a100", "h100"],
+        choices=["l4", "a10g", "a100", "h100", "h100-vllm"],
         help="Target GPU tier (default: l4)",
     )
     parser.add_argument(
