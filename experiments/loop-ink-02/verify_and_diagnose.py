@@ -53,7 +53,7 @@ def log(*a):
 # D3: per-pass early-exit answer readout (no cache writes)
 # ---------------------------------------------------------------------------
 @torch.no_grad()
-def per_pass_answer_readout(model, tokenizer, items, num_passes, mitigation=None, batch_size=8):
+def per_pass_answer_readout(model, tokenizer, items, num_passes, mitigation=None, batch_size=8, damp_override=None):
     """For each core pass k, decode the answer-token distribution obtained by
     exiting the loop at pass k and running the real post-loop layers + lm_head.
 
@@ -71,7 +71,7 @@ def per_pass_answer_readout(model, tokenizer, items, num_passes, mitigation=None
         tokenizer.pad_token = tokenizer.eos_token
 
     mit = mitigation or LE.MitigationConfig(enabled=False)
-    damp = mit.resolve_damp(num_passes)
+    damp = mit.resolve_damp(num_passes) if damp_override is None else float(damp_override)
 
     results = []
     for bstart in range(0, len(items), batch_size):
@@ -136,7 +136,7 @@ def per_pass_answer_readout(model, tokenizer, items, num_passes, mitigation=None
             gold_toks.append(gold_ids[1] if len(gold_ids) > 1 else gold_ids[0])
             results.append({"id": it["id"], "hops": it["hops"], "answer": it["answer"], "passes": []})
 
-        def readout(k, h_k, bs_k):
+        def readout(k, h_k, bs_k, rel=None, cos=None):
             """Early-exit at pass k; store only scalars (never retain states)."""
             logits = early_exit_logits(h_k, bs_k).float()
             lp = torch.log_softmax(logits, dim=-1)
@@ -152,6 +152,8 @@ def per_pass_answer_readout(model, tokenizer, items, num_passes, mitigation=None
                     "gold_rank": int((logits[j] > logits[j, gold_toks[j]]).sum()),
                     "top_logprob": round(float(lp[j].max()), 4),
                     "state_rms": round(float(rms[j]), 3),
+                    "rel_delta": (None if rel is None else round(float(rel[j, -1]), 5)),
+                    "cos_prev": (None if cos is None else round(float(cos[j, -1]), 5)),
                 })
             del logits, lp, top, rms
 
@@ -180,8 +182,10 @@ def per_pass_answer_readout(model, tokenizer, items, num_passes, mitigation=None
                 sc = (pass1_rms / cur.clamp_min(1e-6)).clamp(0.2, 5.0)
                 sc = 1.0 + mit.norm_stabilize * (sc - 1.0)
                 h = (h.float() * sc.unsqueeze(-1)).to(h.dtype)
-            readout(loop_idx + 1, h, bs)
-            del prev_bs, prev_h
+            rel = LE._rel_delta(h, prev_h)
+            cos = LE._cosine(h, prev_h)
+            readout(loop_idx + 1, h, bs, rel=rel, cos=cos)
+            del prev_bs, prev_h, rel, cos
         del h, bs, pre_h, pre_bs, inputs_embeds, masks, reld
         torch.cuda.empty_cache()
     return results
