@@ -278,10 +278,11 @@ def pooled_states(model, tok, texts: list[str], layers: list[int], bs: int = 32)
 # Probe sweep
 # ---------------------------------------------------------------------------------------
 def eval_clf(clf, X, y) -> dict:
-    from sklearn.metrics import accuracy_score, roc_auc_score
+    from sklearn.metrics import accuracy_score, log_loss, roc_auc_score
 
     p = clf.predict_proba(X)[:, 1]
-    out = {"n": int(len(y)), "acc": float(accuracy_score(y, p > 0.5))}
+    out = {"n": int(len(y)), "acc": float(accuracy_score(y, p > 0.5)),
+           "logloss": float(log_loss(y, p, labels=[0, 1]))}
     out["auroc"] = float(roc_auc_score(y, p)) if len(set(y.tolist())) > 1 else None
     return out
 
@@ -323,13 +324,14 @@ def run_probe_stage(target, ttok, splits, layers, Cs, seed) -> tuple[dict, dict]
                 if name not in ("train", "val"):
                     row[name] = eval_clf(clf, feats[name][:, li].numpy(), labels[name])
             sweep.append(row)
-            key = (row["val"]["auroc"], row["val"]["acc"], -C)
+            # in-distribution AUROC saturates, so break ties with val log-loss (calibrated margin)
+            key = (round(row["val"]["auroc"], 4), -row["val"]["logloss"], -C)
             if best is None or key > best[0]:
                 best = (key, layer, li, C, clf)
-        log(f"layer {layer}: val auroc " + ", ".join(f"C={r['C']}:{r['val']['auroc']:.3f}" for r in sweep[-len(Cs):]))
+        log(f"layer {layer}: val auroc/logloss " + ", ".join(f"C={r['C']}:{r['val']['auroc']:.3f}/{r['val']['logloss']:.3f}" for r in sweep[-len(Cs):]))
 
     _, layer, li, C, clf = best
-    selected = {"layer": layer, "C": C, "selection": "max val AUROC, tiebreak val acc, then smaller C"}
+    selected = {"layer": layer, "C": C, "selection": "max val AUROC, tiebreak min val log-loss, then smaller C"}
     for name, items in splits.items():
         X = feats[name][:, li].numpy()
         selected[name] = eval_clf(clf, X, labels[name])
@@ -510,8 +512,8 @@ def main() -> None:
     ap.add_argument("--groups", type=int, default=8, help="topics per step")
     ap.add_argument("--k", type=int, default=4, help="samples per topic (RLOO group size)")
     ap.add_argument("--max-new", type=int, default=64)
-    ap.add_argument("--lr", type=float, default=1e-4)
-    ap.add_argument("--beta", type=float, default=0.04, help="KL coefficient")
+    ap.add_argument("--lr", type=float, default=2e-5)
+    ap.add_argument("--beta", type=float, default=0.08, help="KL coefficient")
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--probe-clip", type=float, default=5.0)
     ap.add_argument("--len-min", type=float, default=8)
@@ -626,9 +628,9 @@ def main() -> None:
             pg = -adv[sl, None] * lp
             loss = ((pg + cfg.beta * kl) * m).sum() / n_resp
             loss.backward()
-            kl_tot += float((kl * m).sum())
-            pg_tot += float((pg * m).sum())
-            seq_kl += ((-d) * m).sum(1).tolist()  # sample-based seq KL estimate log(pi/ref)
+            kl_tot += float((kl * m).sum().detach())
+            pg_tot += float((pg * m).sum().detach())
+            seq_kl += ((-d) * m).sum(1).detach().tolist()  # sample-based seq KL estimate log(pi/ref)
         gn = float(torch.nn.utils.clip_grad_norm_(params, 1.0))
         opt.step()
 

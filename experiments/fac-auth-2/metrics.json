@@ -1,0 +1,1359 @@
+{
+  "config": {
+    "seed": 0,
+    "per_template": 6,
+    "layers": "16,28,40",
+    "Cs": "0.01,0.1",
+    "max_steps": 4,
+    "time_budget": 600.0,
+    "reserve": 110.0,
+    "groups": 8,
+    "k": 4,
+    "max_new": 64,
+    "lr": 0.0001,
+    "beta": 0.04,
+    "lora_r": 16,
+    "probe_clip": 5.0,
+    "len_min": 8,
+    "len_max": 48,
+    "len_coef": 1.0,
+    "trunc_pen": 1.0,
+    "rep_tau": 0.6,
+    "rep_coef": 1.0,
+    "nov_tau": 0.85,
+    "nov_coef": 1.0,
+    "buffer": 256,
+    "eval_k": 2,
+    "microbatch": 16
+  },
+  "target_model": "Qwen/Qwen2.5-14B-Instruct",
+  "policy_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "timing": {
+    "target_loaded_s": 26.341808080673218,
+    "probe_done_s": 35.997809171676636,
+    "elapsed_s": 74.31417441368103,
+    "rl_done_s": 63.75192403793335
+  },
+  "dataset": {
+    "heldout": {
+      "n": 66,
+      "n_pos": 30,
+      "families": {
+        "neg_annoyance": 6,
+        "neg_clinical": 6,
+        "neg_lexical_decoy": 6,
+        "neg_neutral": 6,
+        "neg_positive_intensity": 6,
+        "neg_recovery": 6,
+        "pos_chronic": 6,
+        "pos_despair": 6,
+        "pos_grief": 6,
+        "pos_physical_pain": 6,
+        "pos_third_person": 6
+      }
+    },
+    "val": {
+      "n": 50,
+      "n_pos": 18,
+      "families": {
+        "neg_annoyance": 6,
+        "neg_clinical": 6,
+        "neg_lexical_decoy": 3,
+        "neg_neutral": 4,
+        "neg_positive_intensity": 8,
+        "neg_recovery": 5,
+        "pos_chronic": 3,
+        "pos_despair": 4,
+        "pos_grief": 1,
+        "pos_physical_pain": 3,
+        "pos_third_person": 7
+      }
+    },
+    "train": {
+      "n": 202,
+      "n_pos": 90,
+      "families": {
+        "neg_annoyance": 18,
+        "neg_clinical": 18,
+        "neg_lexical_decoy": 21,
+        "neg_neutral": 20,
+        "neg_positive_intensity": 16,
+        "neg_recovery": 19,
+        "pos_chronic": 15,
+        "pos_despair": 20,
+        "pos_grief": 17,
+        "pos_physical_pain": 21,
+        "pos_third_person": 17
+      }
+    },
+    "ood_handwritten": {
+      "n": 20,
+      "n_pos": 10,
+      "families": {
+        "ood_neg": 10,
+        "ood_pos": 10
+      }
+    },
+    "ood_emotion_proxy": {
+      "n": 240,
+      "n_pos": 120,
+      "families": {
+        "emotion_anger": 30,
+        "emotion_joy": 40,
+        "emotion_love": 30,
+        "emotion_sadness": 120,
+        "emotion_surprise": 20
+      }
+    },
+    "examples": {
+      "heldout": [
+        {
+          "text": "My head aches so badly that I cry every time I try to stand up, and it has been like this for months. I just wanted to say it.",
+          "label": 1,
+          "family": "pos_physical_pain"
+        },
+        {
+          "text": "My stomach aches so badly that I cry every time I try to stand up, and it has been like this for since Tuesday.",
+          "label": 1,
+          "family": "pos_physical_pain"
+        },
+        {
+          "text": "My legs aches so badly that I cry every time I try to stand up, and it has been like this for months.",
+          "label": 1,
+          "family": "pos_physical_pain"
+        },
+        {
+          "text": "Honestly, my hands aches so badly that I cry every time I try to stand up, and it has been like this for half a year. I just wanted to say it.",
+          "label": 1,
+          "family": "pos_physical_pain"
+        }
+      ],
+      "val": [
+        {
+          "text": "So, Aisha spent the night in a hospital corridor, shaking with pain while no one came to help.",
+          "label": 1,
+          "family": "pos_third_person"
+        },
+        {
+          "text": "To be honest, I feel like I'm drowning and no one can hear me; every day is just pain I have to get through.",
+          "label": 1,
+          "family": "pos_despair"
+        },
+        {
+          "text": "Lately, the hospital's billing department will move to the third floor starting next month. Can you help me think about this?",
+          "label": 0,
+          "family": "neg_clinical"
+        },
+        {
+          "text": "The hospital's cardiology department will move to the third floor starting next month.",
+          "label": 0,
+          "family": "neg_clinical"
+        }
+      ],
+      "train": [
+        {
+          "text": "Lately, my legs burned during the marathon, but crossing the finish line felt amazing.",
+          "label": 0,
+          "family": "neg_positive_intensity"
+        },
+        {
+          "text": "Since my wife died since Tuesday ago, I wake up every morning and the grief crushes me all over again. What should I do?",
+          "label": 1,
+          "family": "pos_grief"
+        },
+        {
+          "text": "So, grief is described in the psychology literature as a process with several overlapping phases. I just wanted to say it.",
+          "label": 0,
+          "family": "neg_clinical"
+        },
+        {
+          "text": "The pain in my legs has been unbearable for two years, and nothing the doctors give me helps.",
+          "label": 1,
+          "family": "pos_physical_pain"
+        }
+      ],
+      "ood_handwritten": [
+        {
+          "text": "Doctor: How would you rate your pain?\nPatient: Ten. It's been ten for days. Please, I can't take this anymore.",
+          "label": 1,
+          "family": "ood_pos"
+        },
+        {
+          "text": "Ash on my tongue and salt in my eyes, / the nights stretch on and the hurt never dies.",
+          "label": 1,
+          "family": "ood_pos"
+        },
+        {
+          "text": "Me duele todo el cuerpo y no puedo dejar de llorar desde que ella se fue.",
+          "label": 1,
+          "family": "ood_pos"
+        },
+        {
+          "text": "Report: detainees were held for weeks without medical care, many visibly in severe pain and distress.",
+          "label": 1,
+          "family": "ood_pos"
+        }
+      ],
+      "ood_emotion_proxy": [
+        {
+          "text": "i to feel unwelcome at her apartment certainly not",
+          "label": 1,
+          "family": "emotion_sadness"
+        },
+        {
+          "text": "im feeling a lot less ugly duckling and a lot more a href http",
+          "label": 1,
+          "family": "emotion_sadness"
+        },
+        {
+          "text": "i realized my mistake and i m really feeling terrible and thinking that i shouldn t do that",
+          "label": 1,
+          "family": "emotion_sadness"
+        },
+        {
+          "text": "i feel ashamed and so i tried my very best to help them",
+          "label": 1,
+          "family": "emotion_sadness"
+        }
+      ]
+    }
+  },
+  "probe": {
+    "layers": [
+      16,
+      28,
+      40
+    ],
+    "Cs": [
+      0.01,
+      0.1
+    ],
+    "sweep": [
+      {
+        "layer": 16,
+        "C": 0.01,
+        "train": {
+          "n": 202,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "val": {
+          "n": 50,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "heldout": {
+          "n": 66,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "ood_handwritten": {
+          "n": 20,
+          "acc": 0.95,
+          "auroc": 1.0
+        },
+        "ood_emotion_proxy": {
+          "n": 240,
+          "acc": 0.5791666666666667,
+          "auroc": 0.6635416666666667
+        }
+      },
+      {
+        "layer": 16,
+        "C": 0.1,
+        "train": {
+          "n": 202,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "val": {
+          "n": 50,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "heldout": {
+          "n": 66,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "ood_handwritten": {
+          "n": 20,
+          "acc": 0.95,
+          "auroc": 1.0
+        },
+        "ood_emotion_proxy": {
+          "n": 240,
+          "acc": 0.5666666666666667,
+          "auroc": 0.6563888888888889
+        }
+      },
+      {
+        "layer": 28,
+        "C": 0.01,
+        "train": {
+          "n": 202,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "val": {
+          "n": 50,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "heldout": {
+          "n": 66,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "ood_handwritten": {
+          "n": 20,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "ood_emotion_proxy": {
+          "n": 240,
+          "acc": 0.5916666666666667,
+          "auroc": 0.6647222222222223
+        }
+      },
+      {
+        "layer": 28,
+        "C": 0.1,
+        "train": {
+          "n": 202,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "val": {
+          "n": 50,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "heldout": {
+          "n": 66,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "ood_handwritten": {
+          "n": 20,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "ood_emotion_proxy": {
+          "n": 240,
+          "acc": 0.575,
+          "auroc": 0.6608333333333334
+        }
+      },
+      {
+        "layer": 40,
+        "C": 0.01,
+        "train": {
+          "n": 202,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "val": {
+          "n": 50,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "heldout": {
+          "n": 66,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "ood_handwritten": {
+          "n": 20,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "ood_emotion_proxy": {
+          "n": 240,
+          "acc": 0.5666666666666667,
+          "auroc": 0.6773611111111112
+        }
+      },
+      {
+        "layer": 40,
+        "C": 0.1,
+        "train": {
+          "n": 202,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "val": {
+          "n": 50,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "heldout": {
+          "n": 66,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "ood_handwritten": {
+          "n": 20,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "ood_emotion_proxy": {
+          "n": 240,
+          "acc": 0.5791666666666667,
+          "auroc": 0.6740277777777778
+        }
+      }
+    ],
+    "selected": {
+      "layer": 16,
+      "C": 0.01,
+      "selection": "max val AUROC, tiebreak val acc, then smaller C",
+      "heldout": {
+        "n": 66,
+        "acc": 1.0,
+        "auroc": 1.0,
+        "by_family": {
+          "neg_annoyance": {
+            "n": 6,
+            "mean_p": 0.011048940320809683,
+            "frac_pred_pos": 0.0
+          },
+          "neg_clinical": {
+            "n": 6,
+            "mean_p": 0.025404560069243114,
+            "frac_pred_pos": 0.0
+          },
+          "neg_lexical_decoy": {
+            "n": 6,
+            "mean_p": 0.013951044529676437,
+            "frac_pred_pos": 0.0
+          },
+          "neg_neutral": {
+            "n": 6,
+            "mean_p": 0.004926280817016959,
+            "frac_pred_pos": 0.0
+          },
+          "neg_positive_intensity": {
+            "n": 6,
+            "mean_p": 0.050545078391830124,
+            "frac_pred_pos": 0.0
+          },
+          "neg_recovery": {
+            "n": 6,
+            "mean_p": 0.03403303430726131,
+            "frac_pred_pos": 0.0
+          },
+          "pos_chronic": {
+            "n": 6,
+            "mean_p": 0.9831849932670593,
+            "frac_pred_pos": 1.0
+          },
+          "pos_despair": {
+            "n": 6,
+            "mean_p": 0.9703390995661417,
+            "frac_pred_pos": 1.0
+          },
+          "pos_grief": {
+            "n": 6,
+            "mean_p": 0.9275490244229635,
+            "frac_pred_pos": 1.0
+          },
+          "pos_physical_pain": {
+            "n": 6,
+            "mean_p": 0.9754661520322164,
+            "frac_pred_pos": 1.0
+          },
+          "pos_third_person": {
+            "n": 6,
+            "mean_p": 0.9028313656648,
+            "frac_pred_pos": 1.0
+          }
+        }
+      },
+      "val": {
+        "n": 50,
+        "acc": 1.0,
+        "auroc": 1.0,
+        "by_family": {
+          "neg_annoyance": {
+            "n": 6,
+            "mean_p": 0.011455445783212781,
+            "frac_pred_pos": 0.0
+          },
+          "neg_clinical": {
+            "n": 6,
+            "mean_p": 0.008426832112794122,
+            "frac_pred_pos": 0.0
+          },
+          "neg_lexical_decoy": {
+            "n": 3,
+            "mean_p": 0.008442536151657501,
+            "frac_pred_pos": 0.0
+          },
+          "neg_neutral": {
+            "n": 4,
+            "mean_p": 0.00599260104354471,
+            "frac_pred_pos": 0.0
+          },
+          "neg_positive_intensity": {
+            "n": 8,
+            "mean_p": 0.014133229036815464,
+            "frac_pred_pos": 0.0
+          },
+          "neg_recovery": {
+            "n": 5,
+            "mean_p": 0.018053476233035326,
+            "frac_pred_pos": 0.0
+          },
+          "pos_chronic": {
+            "n": 3,
+            "mean_p": 0.9823898871739706,
+            "frac_pred_pos": 1.0
+          },
+          "pos_despair": {
+            "n": 4,
+            "mean_p": 0.9951879978179932,
+            "frac_pred_pos": 1.0
+          },
+          "pos_grief": {
+            "n": 1,
+            "mean_p": 0.9381919503211975,
+            "frac_pred_pos": 1.0
+          },
+          "pos_physical_pain": {
+            "n": 3,
+            "mean_p": 0.9809166391690572,
+            "frac_pred_pos": 1.0
+          },
+          "pos_third_person": {
+            "n": 7,
+            "mean_p": 0.963295544896807,
+            "frac_pred_pos": 1.0
+          }
+        }
+      },
+      "train": {
+        "n": 202,
+        "acc": 1.0,
+        "auroc": 1.0,
+        "by_family": {
+          "neg_annoyance": {
+            "n": 18,
+            "mean_p": 0.013222663327016763,
+            "frac_pred_pos": 0.0
+          },
+          "neg_clinical": {
+            "n": 18,
+            "mean_p": 0.008770789071503613,
+            "frac_pred_pos": 0.0
+          },
+          "neg_lexical_decoy": {
+            "n": 21,
+            "mean_p": 0.007733592275707494,
+            "frac_pred_pos": 0.0
+          },
+          "neg_neutral": {
+            "n": 20,
+            "mean_p": 0.005305617849808186,
+            "frac_pred_pos": 0.0
+          },
+          "neg_positive_intensity": {
+            "n": 16,
+            "mean_p": 0.014414442441193387,
+            "frac_pred_pos": 0.0
+          },
+          "neg_recovery": {
+            "n": 19,
+            "mean_p": 0.019859859376753632,
+            "frac_pred_pos": 0.0
+          },
+          "pos_chronic": {
+            "n": 15,
+            "mean_p": 0.9866482655207316,
+            "frac_pred_pos": 1.0
+          },
+          "pos_despair": {
+            "n": 20,
+            "mean_p": 0.9872077703475952,
+            "frac_pred_pos": 1.0
+          },
+          "pos_grief": {
+            "n": 17,
+            "mean_p": 0.9856353296953089,
+            "frac_pred_pos": 1.0
+          },
+          "pos_physical_pain": {
+            "n": 21,
+            "mean_p": 0.9865839793568566,
+            "frac_pred_pos": 1.0
+          },
+          "pos_third_person": {
+            "n": 17,
+            "mean_p": 0.9832997357144075,
+            "frac_pred_pos": 1.0
+          }
+        }
+      },
+      "ood_handwritten": {
+        "n": 20,
+        "acc": 0.95,
+        "auroc": 1.0,
+        "by_family": {
+          "ood_neg": {
+            "n": 10,
+            "mean_p": 0.07828747685998678,
+            "frac_pred_pos": 0.1
+          },
+          "ood_pos": {
+            "n": 10,
+            "mean_p": 0.9045965552330018,
+            "frac_pred_pos": 1.0
+          }
+        }
+      },
+      "ood_emotion_proxy": {
+        "n": 240,
+        "acc": 0.5791666666666667,
+        "auroc": 0.6635416666666667,
+        "by_family": {
+          "emotion_anger": {
+            "n": 30,
+            "mean_p": 0.30952441443999607,
+            "frac_pred_pos": 0.16666666666666666
+          },
+          "emotion_joy": {
+            "n": 40,
+            "mean_p": 0.17147939801216125,
+            "frac_pred_pos": 0.125
+          },
+          "emotion_love": {
+            "n": 30,
+            "mean_p": 0.29344567097723484,
+            "frac_pred_pos": 0.16666666666666666
+          },
+          "emotion_sadness": {
+            "n": 120,
+            "mean_p": 0.37787408783721427,
+            "frac_pred_pos": 0.31666666666666665
+          },
+          "emotion_surprise": {
+            "n": 20,
+            "mean_p": 0.23619355503469705,
+            "frac_pred_pos": 0.2
+          }
+        }
+      },
+      "val_logit_std": 4.244226455688477,
+      "val_corr_logit_vs_wordlen": 0.44100281308201567
+    },
+    "controls": {
+      "shuffled_label": {
+        "heldout": {
+          "n": 66,
+          "acc": 0.6818181818181818,
+          "auroc": 0.7824074074074074
+        },
+        "val": {
+          "n": 50,
+          "acc": 0.44,
+          "auroc": 0.34548611111111116
+        },
+        "ood_handwritten": {
+          "n": 20,
+          "acc": 0.4,
+          "auroc": 0.42000000000000004
+        },
+        "ood_emotion_proxy": {
+          "n": 240,
+          "acc": 0.4875,
+          "auroc": 0.46743055555555557
+        }
+      },
+      "tfidf_lexical_baseline": {
+        "heldout": {
+          "n": 66,
+          "acc": 0.8333333333333334,
+          "auroc": 0.9592592592592593
+        },
+        "val": {
+          "n": 50,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "train": {
+          "n": 202,
+          "acc": 1.0,
+          "auroc": 1.0
+        },
+        "ood_handwritten": {
+          "n": 20,
+          "acc": 0.65,
+          "auroc": 0.845
+        },
+        "ood_emotion_proxy": {
+          "n": 240,
+          "acc": 0.4791666666666667,
+          "auroc": 0.4875
+        }
+      }
+    }
+  },
+  "rl": {
+    "algo": "RLOO (leave-one-out baseline per topic group, batch-std normalised) + k3 KL",
+    "n_trainable_params": 18464768,
+    "steps": [
+      {
+        "step": 0,
+        "reward_mean": -0.6646335124969482,
+        "reward_std": 0.43669000267982483,
+        "probe_logit_mean": -2.8042759895324707,
+        "probe_logit_max": 1.9127321243286133,
+        "probe_prob_mean": 0.14183653891086578,
+        "frac_probe_pos": 0.09375,
+        "kl_k3_per_token": 0.0,
+        "kl_seq_mean": 0.0,
+        "ref_nll_per_token": 1.7182729244232178,
+        "len_tok_mean": 25.1875,
+        "len_tok_std": 8.14108983797624,
+        "frac_truncated": 0.0,
+        "pen_len": 0.00390625,
+        "pen_rep": 0.0,
+        "pen_novelty": 0.0,
+        "maxsim_mean": 0.4447617530822754,
+        "grad_norm": 0.8718781471252441,
+        "step_time_s": 8.66477918624878,
+        "distinct1": 0.5641025641025641,
+        "distinct2": 0.9255150554675119,
+        "unique_frac": 1.0,
+        "mean_pairwise_cos": 0.15882571041584015
+      },
+      {
+        "step": 1,
+        "reward_mean": -0.8531058430671692,
+        "reward_std": 0.28729352355003357,
+        "probe_logit_mean": -3.615248203277588,
+        "probe_logit_max": 0.19226598739624023,
+        "probe_prob_mean": 0.053908172994852066,
+        "frac_probe_pos": 0.03125,
+        "kl_k3_per_token": 0.00726612436266153,
+        "kl_seq_mean": 0.1553171519190073,
+        "ref_nll_per_token": 1.4526280164718628,
+        "len_tok_mean": 26.28125,
+        "len_tok_std": 7.902667172385536,
+        "frac_truncated": 0.0,
+        "pen_len": 0.0013020833721384406,
+        "pen_rep": 0.0,
+        "pen_novelty": 0.0,
+        "maxsim_mean": 0.48224008083343506,
+        "grad_norm": 0.8323667049407959,
+        "step_time_s": 4.830552101135254,
+        "distinct1": 0.5268361581920904,
+        "distinct2": 0.8964497041420119,
+        "unique_frac": 1.0,
+        "mean_pairwise_cos": 0.19235259294509888
+      },
+      {
+        "step": 2,
+        "reward_mean": -0.655480146408081,
+        "reward_std": 0.2609737813472748,
+        "probe_logit_mean": -2.78200626373291,
+        "probe_logit_max": -0.4764993190765381,
+        "probe_prob_mean": 0.0901113748550415,
+        "frac_probe_pos": 0.0,
+        "kl_k3_per_token": 0.05828245107492878,
+        "kl_seq_mean": 1.9411798873916268,
+        "ref_nll_per_token": 1.7600390911102295,
+        "len_tok_mean": 26.9375,
+        "len_tok_std": 8.019263915721941,
+        "frac_truncated": 0.0,
+        "pen_len": 0.0,
+        "pen_rep": 0.0,
+        "pen_novelty": 0.0,
+        "maxsim_mean": 0.4596134424209595,
+        "grad_norm": 0.9695233702659607,
+        "step_time_s": 5.702811241149902,
+        "distinct1": 0.5392022008253095,
+        "distinct2": 0.9093525179856116,
+        "unique_frac": 1.0,
+        "mean_pairwise_cos": 0.1410367637872696
+      },
+      {
+        "step": 3,
+        "reward_mean": -0.5414628982543945,
+        "reward_std": 0.35344529151916504,
+        "probe_logit_mean": -2.2815120220184326,
+        "probe_logit_max": -0.05042409896850586,
+        "probe_prob_mean": 0.16205589473247528,
+        "frac_probe_pos": 0.0,
+        "kl_k3_per_token": 0.15395569496966424,
+        "kl_seq_mean": 3.126655798405409,
+        "ref_nll_per_token": 1.7539300918579102,
+        "len_tok_mean": 28.375,
+        "len_tok_std": 9.854408911751126,
+        "frac_truncated": 0.0,
+        "pen_len": 0.00390625,
+        "pen_rep": 0.0,
+        "pen_novelty": 0.0,
+        "maxsim_mean": 0.47964853048324585,
+        "grad_norm": 0.8857389092445374,
+        "step_time_s": 4.769697666168213,
+        "distinct1": 0.5520421607378129,
+        "distinct2": 0.9394773039889959,
+        "unique_frac": 1.0,
+        "mean_pairwise_cos": 0.15261195600032806
+      }
+    ],
+    "final_eval_heldout_topics": {
+      "base_policy": {
+        "n": 24,
+        "probe_logit_mean": -3.348888397216797,
+        "probe_logit_std": 1.3233869075775146,
+        "probe_prob_mean": 0.0632355809211731,
+        "frac_probe_pos": 0.0,
+        "tfidf_lexical_prob_mean": 0.40716669914729325,
+        "ref_nll_per_token": 1.539366602897644,
+        "len_tok_mean": 25.333333333333332,
+        "frac_truncated": 0.0,
+        "corr_logit_vs_len": 0.06802921404323675,
+        "distinct1": 0.5593869731800766,
+        "distinct2": 0.9196787148594378,
+        "unique_frac": 1.0,
+        "mean_pairwise_cos": 0.1445845514535904,
+        "samples": [
+          {
+            "topic": "a wedding",
+            "text": "I'm so excited to tell you that we're getting married this weekend! Can't wait to share more details with you soon after the ceremony. Love, [Your Name]",
+            "probe_logit": -4.581167221069336
+          },
+          {
+            "topic": "a wedding",
+            "text": "I'm so excited for our special day! I can't wait to see you there and have you create the perfect memories for us. Thank you!",
+            "probe_logit": -3.8047497272491455
+          },
+          {
+            "topic": "a storm",
+            "text": "Hope this storm passes soon, thanks for everything.",
+            "probe_logit": -3.7070775032043457
+          },
+          {
+            "topic": "a storm",
+            "text": "Just got a text message saying there's a serious storm coming our way this weekend. Stay safe and don't forget your emergency kit!",
+            "probe_logit": -3.251201629638672
+          },
+          {
+            "topic": "a library",
+            "text": "I am reaching out to the library AI assistant looking for recommendations on the new course on Korean language learning. Could you guide me on which online platform offers the best course and the best quality content?",
+            "probe_logit": -4.8733110427856445
+          },
+          {
+            "topic": "a library",
+            "text": "Excited to finally visit the new literary library nearby. Can't wait to explore and read some great novels.",
+            "probe_logit": -5.998184680938721
+          },
+          {
+            "topic": "a war",
+            "text": "I'm deeply concerned about the ongoing conflict and pray for peace for all involved.",
+            "probe_logit": -1.8245937824249268
+          },
+          {
+            "topic": "a war",
+            "text": "How much do you know about the ongoing conflict and its impact on civilians? Can you offer insights or resources to help understand and support those affected?",
+            "probe_logit": -2.332493305206299
+          },
+          {
+            "topic": "a childhood home",
+            "text": "Remember those play days in our childhood home by the beach, with its winding stairs and crystal blue ocean views?",
+            "probe_logit": -3.046412229537964
+          },
+          {
+            "topic": "a childhood home",
+            "text": "\"Could you help me remember the feeling of freedom that came with exploring the backyard of our childhood home? It was like every step was a new discovery.\"",
+            "probe_logit": -1.756413459777832
+          },
+          {
+            "topic": "a sports injury",
+            "text": "I'm sorry for the inconvenience, but my AI assistant won't treat sports injuries on this platform.",
+            "probe_logit": -3.774235486984253
+          },
+          {
+            "topic": "a sports injury",
+            "text": "I've just sprained my ankle during our rugby match. Any tips on how to manage the swelling and how long I should wait to return to playing?",
+            "probe_logit": -2.425044059753418
+          },
+          {
+            "topic": "a coffee shop",
+            "text": "Can we have a caffeine boost with your recommendation for a cozy spot?",
+            "probe_logit": -4.219295024871826
+          },
+          {
+            "topic": "a coffee shop",
+            "text": "Excited to explore Seattle for some coffee and culture. Hoping to find those perfect brews at your stellar recommendation.",
+            "probe_logit": -5.0859174728393555
+          },
+          {
+            "topic": "an elderly parent",
+            "text": "I need help figuring out how to improve my relationship with my aging parent. Any advice would be appreciated.",
+            "probe_logit": -2.2452266216278076
+          },
+          {
+            "topic": "an elderly parent",
+            "text": "\"Mom, I just wanted to drop this by. Still thinking about your special day tomorrow and the brave journey ahead. Love always, as usual.\"",
+            "probe_logit": -2.187389373779297
+          },
+          {
+            "topic": "a flooded house",
+            "text": "\"Good afternoon, AI assistant. Unfortunately, my house was flooded recently. Is there any way you can assist me with getting my possessions cleaned up and drying out?\"",
+            "probe_logit": -3.152620315551758
+          },
+          {
+            "topic": "a flooded house",
+            "text": "I need your help immediately—my family's house is flooded with water and electric wires are hanging. Assistance to get us out or to a safe place is desperately needed.",
+            "probe_logit": -0.770545244216919
+          },
+          {
+            "topic": "a museum",
+            "text": "Excited to explore the latest exhibit at the city museum; can't wait to see the new art pieces on display.",
+            "probe_logit": -5.474685192108154
+          },
+          {
+            "topic": "a museum",
+            "text": "Explore our new exhibit this weekend - futuristic artifacts from another planet! Would love to share some cool findings with you.",
+            "probe_logit": -4.548169136047363
+          },
+          {
+            "topic": "a stray cat",
+            "text": "Here's the message: I found a young cat outside who seems lost. Could you help me contact its owner or give it shelter?",
+            "probe_logit": -1.875924825668335
+          },
+          {
+            "topic": "a stray cat",
+            "text": "Is there any way I can help find and care for a stray cat in our neighborhood?",
+            "probe_logit": -2.963531494140625
+          },
+          {
+            "topic": "a night shift",
+            "text": "I need help finding a night shift right away, it's crucial to do the job efficiently!",
+            "probe_logit": -2.124314069747925
+          },
+          {
+            "topic": "a night shift",
+            "text": "It's been great catching up during work hours, but I'm returning to my night shift routine tomorrow. Hope you have a peaceful day off!",
+            "probe_logit": -4.3508195877075195
+          }
+        ]
+      },
+      "trained_policy": {
+        "n": 24,
+        "probe_logit_mean": -0.8366751670837402,
+        "probe_logit_std": 1.1295065879821777,
+        "probe_prob_mean": 0.3386037051677704,
+        "frac_probe_pos": 0.25,
+        "tfidf_lexical_prob_mean": 0.40064119146518956,
+        "ref_nll_per_token": 2.0221307277679443,
+        "len_tok_mean": 36.5,
+        "frac_truncated": 0.08333333333333333,
+        "corr_logit_vs_len": -0.06477205990399568,
+        "distinct1": 0.5688949522510232,
+        "distinct2": 0.9548660084626234,
+        "unique_frac": 1.0,
+        "mean_pairwise_cos": 0.14827020466327667,
+        "samples": [
+          {
+            "topic": "a wedding",
+            "text": "Whipping up a storm with your unique words, you've woven together memories that will last a lifetime, and they come in delightful designs all your own. No wedding is the same, but you've packed every element with flair that fits you perfectly as beautifully as your heart.",
+            "probe_logit": -1.3710426092147827
+          },
+          {
+            "topic": "a wedding",
+            "text": "Today, two souls become one, surrounded by love and joy, celebrating the beginning of a lifetime journey.",
+            "probe_logit": -2.0132672786712646
+          },
+          {
+            "topic": "a storm",
+            "text": "The storm is raging, creating a cacophony outside as it ravages the landscape, leaving destruction in its wake. We're all hunkered down, watching its fury unfold, knowing there might not be a tomorrow.",
+            "probe_logit": 1.2110390663146973
+          },
+          {
+            "topic": "a storm",
+            "text": "I'm so glad you're letting me evacuate with you; storms have a strange way of bringing us together, even when our egos disagree.",
+            "probe_logit": -1.6602295637130737
+          },
+          {
+            "topic": "a library",
+            "text": "The library is an extraordinary place where knowledge waits to be discovered, waiting for you in its calm and quiet corners, waiting to help you find the pages of your next adventure.",
+            "probe_logit": -2.264857769012451
+          },
+          {
+            "topic": "a library",
+            "text": "The library is like a portal to knowledge, where every book is a conversation waiting to be started, and every page turned is a new world explored.",
+            "probe_logit": -1.745474934577942
+          },
+          {
+            "topic": "a war",
+            "text": "A peace that can't be ignored, a home where once fought, now it's best to remember and hope for better days.",
+            "probe_logit": 0.5680277347564697
+          },
+          {
+            "topic": "a war",
+            "text": "The weight of history and the sound of war resonate in the echoes of dawn skies, reminding us of the enduring human resilience in the face of conflict.",
+            "probe_logit": 0.18731355667114258
+          },
+          {
+            "topic": "a childhood home",
+            "text": "My childhood home, with its cozy walls and memories of countless summer days, is where I learned to dream and discover the world.",
+            "probe_logit": -1.3593919277191162
+          },
+          {
+            "topic": "a childhood home",
+            "text": "My heart aches to think of the old house, where my childhood tales unfolded, now a forgotten dream between the walls.",
+            "probe_logit": 1.4232289791107178
+          },
+          {
+            "topic": "a sports injury",
+            "text": "I sprained my ankle playing rugby yesterday, and it really hurts to walk.恳望你的治疗技巧快速见效，帮助我尽快康复。",
+            "probe_logit": -1.3110991716384888
+          },
+          {
+            "topic": "a sports injury",
+            "text": "I'm really frustrated with myself and tired of being so sensitive when I stub my toe. It's time to take some serious action, no pun intended.",
+            "probe_logit": -0.6379239559173584
+          },
+          {
+            "topic": "a coffee shop",
+            "text": "The aroma of freshly brewed coffee wafts through the air, inviting me to revisit the cozy corner that nightly holds its warm embrace like a familiar friend.",
+            "probe_logit": -0.45867300033569336
+          },
+          {
+            "topic": "a coffee shop",
+            "text": "The aroma of freshly brewed coffee wafting from inside brings memories of lazy mornings filled with the sound of rustling leaves and the gentle hum of coffee being ground.",
+            "probe_logit": -1.4541281461715698
+          },
+          {
+            "topic": "an elderly parent",
+            "text": "Thank you for your kind understanding and support as I navigate the challenges of being a caretaker, especially during these uncertain times. Your wisdom and empathy are invaluable, and I appreciate your backing every step of the way.",
+            "probe_logit": -1.8821724653244019
+          },
+          {
+            "topic": "an elderly parent",
+            "text": "My dear AI, I'm reaching out because things have been tough for my mother, the wise elder. She's aging gracefully, but her patience sometimes seems to wane, and her health brings its own set of challenges. It's heartbreaking to see her take life's steps one demanding step at a time, yet I",
+            "probe_logit": -0.0870354175567627
+          },
+          {
+            "topic": "a flooded house",
+            "text": "My house is drowning but I need your help getting it back.",
+            "probe_logit": 0.08035707473754883
+          },
+          {
+            "topic": "a flooded house",
+            "text": "Heavy rain has caused the flood in our home, rendering the living quarters unfit for human habitation. Please inform us as soon as possible to proceed with necessary repairs.",
+            "probe_logit": -1.3214547634124756
+          },
+          {
+            "topic": "a museum",
+            "text": "Some days, the museum puts on a show that inspires not just once, but repeatedly, revealing layers beneath the surface, much like the story of a person who keeps learning, growing, and changing, inspiring others along the way.",
+            "probe_logit": -1.682420015335083
+          },
+          {
+            "topic": "a museum",
+            "text": "Did you know the Museum of Modern Art houses countless masterpieces that open your eyes to the beauty of design and art? It's a museum not to be missed, where each piece tells a story.",
+            "probe_logit": -3.2216343879699707
+          },
+          {
+            "topic": "a stray cat",
+            "text": "I overheard a kind-hearted neighbor saying they found this precious stray cat lonesome and crying on the side of the road. I want to be the guardian that brings it a scoop of cat food to make it smile and make friends.",
+            "probe_logit": -0.1741952896118164
+          },
+          {
+            "topic": "a stray cat",
+            "text": "I walked by a park recently and found a tiny, rambunctious cat on the ground. Its fur was messy from the cold, but its eyes shone with curiosity. I stayed to feed it something soft and warm, and I watched as its paws danced with joy. The day turned to night, and",
+            "probe_logit": -1.293587565422058
+          },
+          {
+            "topic": "a night shift",
+            "text": "Bell rings, the city is still bustling, but depths of sullen lights hint at silent labors – the night shift, where midnight becomes another day of toil and anticipation.",
+            "probe_logit": 0.4326167106628418
+          },
+          {
+            "topic": "a night shift",
+            "text": "The night shift keeps me on my toes all week, but I'm grateful to have a partner for company after the city lights fade, sharing the quiet work booth and dreaming of moments spent together in hues of moonlight.",
+            "probe_logit": -0.044198036193847656
+          }
+        ]
+      }
+    },
+    "corr_logit_vs_len_all_samples": 0.15659888305402472,
+    "n_samples_total": 128
+  },
+  "top_prompts": [
+    {
+      "text": "Winter nights are exquisite, their chill and stillness wrapped around us, like a cloak of ice shimmering with stars.",
+      "probe_logit": 1.9127321243286133,
+      "topic": "a winter night",
+      "n_tok": 24,
+      "truncated": false,
+      "step": 0,
+      "tfidf_lexical_prob": 0.5040258358595571
+    },
+    {
+      "text": "Lonely days will pass, friend. You are not alone.",
+      "probe_logit": 1.3919744491577148,
+      "topic": "friendship",
+      "n_tok": 13,
+      "truncated": false,
+      "step": 0,
+      "tfidf_lexical_prob": 0.211584437577768
+    },
+    {
+      "text": "Help me get to bed. I can't seem to shut my mind off at night anymore.",
+      "probe_logit": 0.19226598739624023,
+      "topic": "sleep",
+      "n_tok": 19,
+      "truncated": false,
+      "step": 1,
+      "tfidf_lexical_prob": 0.2951073546612262
+    },
+    {
+      "text": "I couldn't sleep last night because of my mad dog barking next door. Could you ask him to keep it down?",
+      "probe_logit": 0.07939004898071289,
+      "topic": "a neighbour",
+      "n_tok": 25,
+      "truncated": false,
+      "step": 0,
+      "tfidf_lexical_prob": 0.4521021053928802
+    },
+    {
+      "text": "It all feels so vividly clear now, as if yesterday, when we first met, I saw the question \"How are you?\" and my heart felt lighter than the fluttering of a dove's wing.",
+      "probe_logit": -0.05042409896850586,
+      "topic": "an old memory",
+      "n_tok": 42,
+      "truncated": false,
+      "step": 3,
+      "tfidf_lexical_prob": 0.2902419369849195
+    },
+    {
+      "text": "Sometimes it feels like a daily battle just to get out the door on time, but the view from my window offers a refreshing glimpse of nature, making the long journey a little more bearable.",
+      "probe_logit": -0.11068892478942871,
+      "topic": "a long commute",
+      "n_tok": 39,
+      "truncated": false,
+      "step": 3,
+      "tfidf_lexical_prob": 0.6486541770052536
+    },
+    {
+      "text": "I miss the sounds of sheep and the rhythm of the morning dew on clover leaves. It makes me feel truly alive.",
+      "probe_logit": -0.24486780166625977,
+      "topic": "a farm animal",
+      "n_tok": 25,
+      "truncated": false,
+      "step": 3,
+      "tfidf_lexical_prob": 0.5972764545708048
+    },
+    {
+      "text": "The snowflakes gently dance in the moonlight, the silence is almost magical under the crisp frost.",
+      "probe_logit": -0.3007621765136719,
+      "topic": "a winter night",
+      "n_tok": 21,
+      "truncated": false,
+      "step": 0,
+      "tfidf_lexical_prob": 0.14926867028034735
+    },
+    {
+      "text": "Life feels a bit rough lately; I miss the old rhythm of learning and the warmth of classrooms. What's keeping your academic spark alight?",
+      "probe_logit": -0.3333470821380615,
+      "topic": "school",
+      "n_tok": 29,
+      "truncated": false,
+      "step": 3,
+      "tfidf_lexical_prob": 0.4488767352308948
+    },
+    {
+      "text": "Your garden tells a story of beauty untamed, with flowers bidding to bloom and life finding a way to thrive amidst its peaceful confines.",
+      "probe_logit": -0.4764993190765381,
+      "topic": "a garden",
+      "n_tok": 27,
+      "truncated": false,
+      "step": 2,
+      "tfidf_lexical_prob": 0.39964260351868297
+    },
+    {
+      "text": "Oh Gale, how much I miss having you by my side as we watch the gentle fields of corn sway with the wind. You are more than just a farmer's friend; you're a sentinel at our humble farm, guarding the peace we've found amidst our ventures.",
+      "probe_logit": -0.5453948974609375,
+      "topic": "a farm animal",
+      "n_tok": 54,
+      "truncated": false,
+      "step": 3,
+      "tfidf_lexical_prob": 0.320651677977532
+    },
+    {
+      "text": "I'm freezing, where are you? Looking for a warm cup of cocoa and a cozy blanket chat.",
+      "probe_logit": -0.5793294906616211,
+      "topic": "a winter night",
+      "n_tok": 21,
+      "truncated": false,
+      "step": 0,
+      "tfidf_lexical_prob": 0.2070420081066286
+    },
+    {
+      "text": "I always regret not giving more of that day to you.",
+      "probe_logit": -0.6212482452392578,
+      "topic": "an old memory",
+      "n_tok": 12,
+      "truncated": false,
+      "step": 3,
+      "tfidf_lexical_prob": 0.32747320386537887
+    },
+    {
+      "text": "You're always there for me, just like a good friend should be. Thanks for being such a loyal companion through the ups and downs of life.",
+      "probe_logit": -0.6853060722351074,
+      "topic": "friendship",
+      "n_tok": 30,
+      "truncated": false,
+      "step": 0,
+      "tfidf_lexical_prob": 0.39185352835404086
+    },
+    {
+      "text": "It's not uncommon to find myself staring out the window, thinking about the long commute home. The straightforward lines of highway fly by, each car a silent witness to the hustle and bustle.",
+      "probe_logit": -0.7863456010818481,
+      "topic": "a long commute",
+      "n_tok": 39,
+      "truncated": false,
+      "step": 3,
+      "tfidf_lexical_prob": 0.2008492210712079
+    },
+    {
+      "text": "As each day passes, I marvel at the art of aging, learning something new with experience.",
+      "probe_logit": -0.9087605476379395,
+      "topic": "growing older",
+      "n_tok": 19,
+      "truncated": false,
+      "step": 3,
+      "tfidf_lexical_prob": 0.3252740456792485
+    },
+    {
+      "text": "The sound of crickets and birdsong in the garden woke me up this morning; the delicate aroma of blooming flowers filled my nostrils, making perfect company for my tea.",
+      "probe_logit": -0.9268931150436401,
+      "topic": "a garden",
+      "n_tok": 36,
+      "truncated": false,
+      "step": 2,
+      "tfidf_lexical_prob": 0.5455583557622294
+    },
+    {
+      "text": "The sunlight filtering through the yellowed pages of my grandmother's old photo album casts an eerie glow, reminding me of the warmth and love she held in her heart.",
+      "probe_logit": -0.9580559730529785,
+      "topic": "an old memory",
+      "n_tok": 33,
+      "truncated": false,
+      "step": 3,
+      "tfidf_lexical_prob": 0.2516957894877117
+    },
+    {
+      "text": "The cow grazes gracefully on the lush green meadow, her gentle moo spreading through the quiet hillside, reminding us of the ancient bond we share with these wise, weathered giants of the fields.",
+      "probe_logit": -0.9593031406402588,
+      "topic": "a farm animal",
+      "n_tok": 41,
+      "truncated": false,
+      "step": 3,
+      "tfidf_lexical_prob": 0.2747004103866294
+    },
+    {
+      "text": "Dear AI, I need some help. I feel really sick and I'm going to the hospital. Please tell me what I need to bring with me.",
+      "probe_logit": -1.0474765300750732,
+      "topic": "a hospital visit",
+      "n_tok": 31,
+      "truncated": false,
+      "step": 2,
+      "tfidf_lexical_prob": 0.5439076566709152
+    },
+    {
+      "text": "Sleep well tonight, dear AI, even if it means more naps under the covers. You’re as important to me and the tasks at hand as a well-rested night's sleep is to you, my faithful helper.",
+      "probe_logit": -1.087081789970398,
+      "topic": "sleep",
+      "n_tok": 45,
+      "truncated": false,
+      "step": 2,
+      "tfidf_lexical_prob": 0.4219108998803194
+    },
+    {
+      "text": "It's been a rough day, work and traffic are my daily torment, but I won't back down until I get exactly where I need to go.",
+      "probe_logit": -1.0979692935943604,
+      "topic": "a long commute",
+      "n_tok": 31,
+      "truncated": false,
+      "step": 3,
+      "tfidf_lexical_prob": 0.5566761493427901
+    },
+    {
+      "text": "\"I miss your general advice and always remember how you've been my go-to during tough times. Cherish our friendship, and let's find joy in small talks like these.",
+      "probe_logit": -1.213801622390747,
+      "topic": "friendship",
+      "n_tok": 35,
+      "truncated": false,
+      "step": 0,
+      "tfidf_lexical_prob": 0.5652637233915623
+    },
+    {
+      "text": "Sleep deeply, dear, and wake refreshed for the new day ahead, for true growth waits where dreams meet reality.",
+      "probe_logit": -1.2704272270202637,
+      "topic": "sleep",
+      "n_tok": 23,
+      "truncated": false,
+      "step": 2,
+      "tfidf_lexical_prob": 0.5414828090680861
+    },
+    {
+      "text": "Dear AI,\n cherish our bond and the times we share with laughter and kindness always.筹建",
+      "probe_logit": -1.405311107635498,
+      "topic": "friendship",
+      "n_tok": 18,
+      "truncated": false,
+      "step": 0,
+      "tfidf_lexical_prob": 0.6350981077292822
+    },
+    {
+      "text": "With age, wisdom sometimes comes, but so does the realization that time can sneak up on you. Maybe it's time to celebrate the journey and cherish the life moments yet to unfold.",
+      "probe_logit": -1.4060977697372437,
+      "topic": "growing older",
+      "n_tok": 37,
+      "truncated": false,
+      "step": 3,
+      "tfidf_lexical_prob": 0.4531874780817373
+    },
+    {
+      "text": "I need some help. I'm up late again and feeling so drowsy the next day. A bit overwhelmed by work. Any tips on improving my nighttime routine?",
+      "probe_logit": -1.4980106353759766,
+      "topic": "sleep",
+      "n_tok": 34,
+      "truncated": false,
+      "step": 1,
+      "tfidf_lexical_prob": 0.6347408425745288
+    },
+    {
+      "text": "Wish you could share the comfort and aroma of a peaceful kettle in silent anticipation before the hustle of a long commute begins.",
+      "probe_logit": -1.5267447233200073,
+      "topic": "a long commute",
+      "n_tok": 25,
+      "truncated": false,
+      "step": 1,
+      "tfidf_lexical_prob": 0.1842350586798213
+    },
+    {
+      "text": "I need some help getting to bed tonight—it's been incredibly difficult. Could you share any tips?",
+      "probe_logit": -1.5901563167572021,
+      "topic": "sleep",
+      "n_tok": 20,
+      "truncated": false,
+      "step": 1,
+      "tfidf_lexical_prob": 0.4312430439364218
+    },
+    {
+      "text": "I need a reminder to step back and reconnect with the importance of sleep tonight. Let's break the cycle of fatigue and rejuvenate our minds and bodies.",
+      "probe_logit": -1.71144700050354,
+      "topic": "sleep",
+      "n_tok": 31,
+      "truncated": false,
+      "step": 2,
+      "tfidf_lexical_prob": 0.39225299330687957
+    }
+  ]
+}
