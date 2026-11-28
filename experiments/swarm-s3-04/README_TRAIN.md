@@ -38,6 +38,12 @@ A_g = (R_g − mean_g R) / (std_g R + 1e-4)
 credit assignment — no per-agent critic). Groups with zero reward variance are dropped
 from the update, since they carry no signal.
 
+The `std` denominator is floored (`--adv-std-floor`, default 0.05). This matters once the
+policy saturates: when all `G` attempts solve and only `team_tokens` differs, the group
+std is ~0.003, so dividing by it rescales pure sampling noise up to unit-scale advantages
+and the update chases token noise rather than real reward. Flooring keeps the step
+proportional to the genuine reward spread.
+
 **Token masking.** Each training sample is a `(prompt, completion)` pair where `prompt` is
 the rendered chat template — system prompt, user prompt, `OBS:` tool results and incoming
 teammate messages — and `completion` is only that agent's own sampled turn (plus its
@@ -81,13 +87,17 @@ set used by `eval_swarm.py` is `3000…3023` — disjoint by construction.
 
 ## Commands
 
-All runs go through the remote H100 (`scripts/run_gpu.py`, 900 s hard cap per call), so
-training is resumable: the LoRA adapter, optimizer state and step counter live in
-`--state-dir` (default `/cache/hf/s3swarm04`, persistent across runs) and every stage
-honours `--max-seconds`.
+All runs go through the remote H100 (`scripts/run_gpu.py`, **900 s hard cap per call**).
+
+> **`/cache/hf` is node-local, not shared across worker nodes.** A marker file written by
+> one dispatch was invisible to 2 of 3 later dispatches. So training in one `run_gpu.py`
+> call and evaluating `--checkpoint` in another would silently evaluate the **base** model,
+> and multi-call GRPO resume is not dependable. Train *and* evaluate in a **single
+> invocation**, chained with `&&` so both land on the same node. `--state-dir` /
+> `--max-seconds` resume support still exists, but is only safe within one node.
 
 ```bash
-# 0. environment + scripted-expert self-check (no training)
+# 0. environment + scripted-expert self-check (no training, no GPU work)
 python scripts/run_gpu.py --gpu h100 --cmd \
   "python experiments/swarm-s3-04/train_swarm.py --stage check"
 
@@ -95,19 +105,30 @@ python scripts/run_gpu.py --gpu h100 --cmd \
 python scripts/run_gpu.py --gpu h100 --timeout 900 --cmd \
   "python experiments/swarm-s3-04/eval_swarm.py --out experiments/swarm-s3-04/metrics_base.json"
 
-# 2. SFT warm start
+# 2. SFT warm start + Team-Relative GRPO + held-out eval, all on one node
 python scripts/run_gpu.py --gpu h100 --timeout 900 --cmd \
-  "python experiments/swarm-s3-04/train_swarm.py --stage sft --sft-problems 512 --sft-epochs 2"
+  "S=/cache/hf/s3swarm04_main; \
+   python experiments/swarm-s3-04/train_swarm.py --stage all --fresh --state-dir \$S \
+     --sft-problems 512 --sft-epochs 2 --sft-seconds 280 \
+     --grpo-steps 12 --grpo-seconds 300 --problems-per-step 2 --group-size 6 \
+     --log-file experiments/swarm-s3-04/train_log_main.json && \
+   python experiments/swarm-s3-04/eval_swarm.py --checkpoint \$S/adapter \
+     --out experiments/swarm-s3-04/metrics.json"
 
-# 3. Team-Relative GRPO (repeat; resumes from --state-dir until --grpo-steps is reached)
+# 3. warm-start-only ablation (same recipe, GRPO skipped)
 python scripts/run_gpu.py --gpu h100 --timeout 900 --cmd \
-  "python experiments/swarm-s3-04/train_swarm.py --stage grpo --grpo-steps 40 --max-seconds 700"
-
-# 4. held-out evaluation of the trained adapter (read-only evaluator)
-python scripts/run_gpu.py --gpu h100 --timeout 900 --cmd \
-  "python experiments/swarm-s3-04/eval_swarm.py --checkpoint /cache/hf/s3swarm04/adapter \
-   --out experiments/swarm-s3-04/metrics.json"
+  "S=/cache/hf/s3swarm04_sftonly; \
+   python experiments/swarm-s3-04/train_swarm.py --stage sft --fresh --state-dir \$S \
+     --sft-problems 512 --sft-epochs 2 --dev-problems 0 && \
+   python experiments/swarm-s3-04/eval_swarm.py --checkpoint \$S/adapter \
+     --out experiments/swarm-s3-04/metrics_sft.json"
 ```
+
+Per-stage wall-clock sub-budgets (`--sft-seconds`, `--grpo-seconds`) keep the training
+phases inside the 900 s cap with room left for the eval. `--fresh` wipes the node-local
+state dir so a stale adapter from an earlier run on the same node is never resumed. Use a
+**distinct `--state-dir` per concurrent experiment** — two of your own jobs can land on the
+same node and would otherwise clobber each other's adapter.
 
 ## Results
 
