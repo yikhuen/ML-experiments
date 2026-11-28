@@ -21,10 +21,8 @@ def load_token_streams() -> tuple[torch.Tensor, torch.Tensor, float]:
     ds_tr = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="train")
     ds_va = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="validation")
 
-    tr_text = "
-".join(x for x in ds_tr["text"] if x.strip())
-    va_text = "
-".join(x for x in ds_va["text"] if x.strip())
+    tr_text = "\n".join(x for x in ds_tr["text"] if x.strip())
+    va_text = "\n".join(x for x in ds_va["text"] if x.strip())
 
     tr_ids = tok.encode(tr_text, add_special_tokens=False)
     va_ids = tok.encode(va_text, add_special_tokens=False)
