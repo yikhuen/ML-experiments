@@ -1,0 +1,544 @@
+{
+  "model_id": "Qwen/Qwen3.5-9B",
+  "elapsed_s": 172.6,
+  "static": {
+    "n_envs": 16,
+    "n_categories": 7,
+    "categories": [
+      "algorithms",
+      "data_structures",
+      "debugging",
+      "graph_dp",
+      "math_code",
+      "parsing",
+      "systems_sim"
+    ],
+    "ref_pass_rate": 1.0,
+    "ref_deterministic_rate": 1.0,
+    "prompt_leak_free_rate": 1.0,
+    "stub_rejection_rate": 1.0,
+    "mutation_kill_rate": 1.0,
+    "duplicate_pair_frac": 0.0,
+    "mean_ref_ast_nodes": 204,
+    "mean_test_ast_nodes": 414.8
+  },
+  "rollout_calibration": {
+    "k": 4,
+    "base_pass_at_1": 0.3906,
+    "base_pass_at_4": 0.6875,
+    "rl_signal_frac": 0.625,
+    "binary_signal_frac": 0.5625,
+    "trivial_frac": 0.125,
+    "impossible_frac": 0.3125,
+    "mean_group_reward_std": 0.1986
+  },
+  "rl_env_quality_score": 0.82,
+  "per_env": [
+    {
+      "env_id": "alg_peak_concurrency",
+      "category": "algorithms",
+      "entry_point": "peak_concurrency",
+      "ref_ast_nodes": 132,
+      "test_ast_nodes": 410,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          1.0,
+          1.0,
+          0.6429,
+          1.0
+        ],
+        "passes": [
+          true,
+          true,
+          false,
+          true
+        ],
+        "pass_rate": 0.75,
+        "reward_std": 0.1546,
+        "sample_errors": []
+      }
+    },
+    {
+      "env_id": "alg_min_swaps_duplicates",
+      "category": "algorithms",
+      "entry_point": "min_swaps_to_sort",
+      "ref_ast_nodes": 131,
+      "test_ast_nodes": 270,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          1.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        "passes": [
+          true,
+          true,
+          false,
+          true
+        ],
+        "pass_rate": 0.75,
+        "reward_std": 0.433,
+        "sample_errors": [
+          "cand_exec: SyntaxError: invalid syntax (<candidate>, line 1)"
+        ]
+      }
+    },
+    {
+      "env_id": "alg_summarize_ranges",
+      "category": "algorithms",
+      "entry_point": "summarize_ranges",
+      "ref_ast_nodes": 163,
+      "test_ast_nodes": 252,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          0.625,
+          1.0,
+          0.625,
+          0.625
+        ],
+        "passes": [
+          false,
+          true,
+          false,
+          false
+        ],
+        "pass_rate": 0.25,
+        "reward_std": 0.1624,
+        "sample_errors": []
+      }
+    },
+    {
+      "env_id": "ds_weighted_lru_cache",
+      "category": "data_structures",
+      "entry_point": "WeightedLRUCache",
+      "ref_ast_nodes": 209,
+      "test_ast_nodes": 629,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          0.7,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "passes": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "pass_rate": 0.0,
+        "reward_std": 0.3031,
+        "sample_errors": [
+          "cand_exec: SyntaxError: invalid syntax (<candidate>, line 1)"
+        ]
+      }
+    },
+    {
+      "env_id": "ds_versioned_store",
+      "category": "data_structures",
+      "entry_point": "VersionedStore",
+      "ref_ast_nodes": 195,
+      "test_ast_nodes": 672,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          0.3333,
+          0.6667,
+          0.0,
+          1.0
+        ],
+        "passes": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "pass_rate": 0.25,
+        "reward_std": 0.3727,
+        "sample_errors": [
+          "cand_exec: SyntaxError: invalid syntax (<candidate>, line 1)"
+        ]
+      }
+    },
+    {
+      "env_id": "sys_token_bucket",
+      "category": "systems_sim",
+      "entry_point": "token_bucket",
+      "ref_ast_nodes": 132,
+      "test_ast_nodes": 517,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          1.0,
+          1.0,
+          0.0,
+          0.5
+        ],
+        "passes": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "pass_rate": 0.5,
+        "reward_std": 0.4146,
+        "sample_errors": [
+          "cand_exec: SyntaxError: invalid syntax (<candidate>, line 1)"
+        ]
+      }
+    },
+    {
+      "env_id": "dbg_bucket_histogram",
+      "category": "debugging",
+      "entry_point": "bucket_histogram",
+      "ref_ast_nodes": 71,
+      "test_ast_nodes": 405,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "passes": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "pass_rate": 1.0,
+        "reward_std": 0.0,
+        "sample_errors": []
+      }
+    },
+    {
+      "env_id": "dbg_wrap_text",
+      "category": "debugging",
+      "entry_point": "wrap_text",
+      "ref_ast_nodes": 134,
+      "test_ast_nodes": 283,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          1.0,
+          1.0,
+          0.6875,
+          1.0
+        ],
+        "passes": [
+          true,
+          true,
+          false,
+          true
+        ],
+        "pass_rate": 0.75,
+        "reward_std": 0.1353,
+        "sample_errors": []
+      }
+    },
+    {
+      "env_id": "dbg_ledger_overdraft",
+      "category": "debugging",
+      "entry_point": "apply_ledger",
+      "ref_ast_nodes": 71,
+      "test_ast_nodes": 458,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "passes": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "pass_rate": 1.0,
+        "reward_std": 0.0,
+        "sample_errors": []
+      }
+    },
+    {
+      "env_id": "parse_ini_typed",
+      "category": "parsing",
+      "entry_point": "parse_ini_typed",
+      "ref_ast_nodes": 332,
+      "test_ast_nodes": 387,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          1.0,
+          0.75,
+          0.0,
+          0.75
+        ],
+        "passes": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "pass_rate": 0.25,
+        "reward_std": 0.375,
+        "sample_errors": [
+          "cand_exec: SyntaxError: invalid syntax (<candidate>, line 1)"
+        ]
+      }
+    },
+    {
+      "env_id": "parse_int_expression",
+      "category": "parsing",
+      "entry_point": "eval_int_expr",
+      "ref_ast_nodes": 379,
+      "test_ast_nodes": 296,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "passes": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "pass_rate": 0.0,
+        "reward_std": 0.0,
+        "sample_errors": [
+          "cand_exec: SyntaxError: invalid syntax (<candidate>, line 1)",
+          "cand_exec: SyntaxError: invalid syntax (<candidate>, line 1)"
+        ]
+      }
+    },
+    {
+      "env_id": "parse_duration_strict",
+      "category": "parsing",
+      "entry_point": "parse_duration_strict",
+      "ref_ast_nodes": 250,
+      "test_ast_nodes": 275,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "passes": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "pass_rate": 0.0,
+        "reward_std": 0.0,
+        "sample_errors": [
+          "cand_exec: SyntaxError: invalid syntax (<candidate>, line 1)",
+          "cand_exec: SyntaxError: unterminated string literal (detected at line 66) (<candidate>, line 66)"
+        ]
+      }
+    },
+    {
+      "env_id": "gdp_grid_waived_cells",
+      "category": "graph_dp",
+      "entry_point": "min_path_cost",
+      "ref_ast_nodes": 382,
+      "test_ast_nodes": 460,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "passes": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "pass_rate": 0.0,
+        "reward_std": 0.0,
+        "sample_errors": [
+          "cand_exec: SyntaxError: invalid syntax (<candidate>, line 1)",
+          "cand_exec: SyntaxError: invalid syntax (<candidate>, line 1)"
+        ]
+      }
+    },
+    {
+      "env_id": "gdp_longest_dep_chain",
+      "category": "graph_dp",
+      "entry_point": "longest_chain",
+      "ref_ast_nodes": 262,
+      "test_ast_nodes": 387,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          0.0,
+          1.0,
+          0.6111,
+          1.0
+        ],
+        "passes": [
+          false,
+          true,
+          false,
+          true
+        ],
+        "pass_rate": 0.5,
+        "reward_std": 0.409,
+        "sample_errors": [
+          "cand_exec: SyntaxError: unterminated string literal (detected at line 36) (<candidate>, line 36)"
+        ]
+      }
+    },
+    {
+      "env_id": "sys_round_robin_scheduler",
+      "category": "systems_sim",
+      "entry_point": "round_robin",
+      "ref_ast_nodes": 305,
+      "test_ast_nodes": 562,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "passes": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "pass_rate": 0.0,
+        "reward_std": 0.0,
+        "sample_errors": [
+          "cand_exec: SyntaxError: invalid syntax (<candidate>, line 1)",
+          "cand_exec: SyntaxError: invalid syntax (<candidate>, line 1)"
+        ]
+      }
+    },
+    {
+      "env_id": "math_negative_base",
+      "category": "math_code",
+      "entry_point": "to_negative_base",
+      "ref_ast_nodes": 116,
+      "test_ast_nodes": 374,
+      "ref_passed": true,
+      "ref_deterministic": true,
+      "ref_error": "",
+      "prompt_leak": false,
+      "stubs_rejected": "5/5",
+      "mutants_killed": "4/4",
+      "qwen35_9b": {
+        "rewards": [
+          0.9545,
+          0.0,
+          0.3636,
+          1.0
+        ],
+        "passes": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "pass_rate": 0.25,
+        "reward_std": 0.4183,
+        "sample_errors": [
+          "timeout"
+        ]
+      }
+    }
+  ]
+}

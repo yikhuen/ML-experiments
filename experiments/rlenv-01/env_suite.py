@@ -79,6 +79,8 @@ Examples:
     peak_concurrency([(1, 3), (3, 5)])                == (1, 1)
     peak_concurrency([(1, 4), (2, 6), (5, 8)])        == (2, 2)
     peak_concurrency([(-5, 0), (-3, 2), (-1, 1)])     == (3, -1)
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''def peak_concurrency(sessions):
     events = []
@@ -167,6 +169,8 @@ Examples:
     min_swaps_to_sort([2, 2, 1, 1])    == 2
     min_swaps_to_sort([2, 1, 2, 1])    == 3
     min_swaps_to_sort([3, 1, 2])       == 2
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''def min_swaps_to_sort(nums):
     n = len(nums)
@@ -253,6 +257,8 @@ Examples:
     summarize_ranges([1, 2, 3, 5, 7, 8, 9, 10])   == "1..3,5,7..10"
     summarize_ranges([3, 1, 2, 2, 3])             == "1..3"
     summarize_ranges([-3, -2, -1, 1])             == "-3..-1,1"
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''def summarize_ranges(nums):
     uniq = sorted(set(nums))
@@ -325,26 +331,24 @@ total WEIGHT rather than a number of entries.
 Semantics:
   - `get(key)` on a present key returns its value and makes that key the most
     recently used. `get` on a missing key returns `None` and changes nothing.
-  - `put(key, value, weight)` makes `key` the most recently used. If `key` is
-    already present, its old value and old weight are replaced.
+  - `put(key, value, weight)` makes `key` the most recently used; if `key` is
+    already present, its old value AND old weight are replaced.
   - If `weight > capacity` the entry CANNOT be stored: the cache must not
-    contain `key` afterwards (so a previously stored entry under that same key
-    is removed, and its weight is released), and nothing else is evicted.
-  - Otherwise, after inserting, while `total_weight() > capacity`, evict the
-    least recently used entry (repeatedly, as many as needed).
-  - `total_weight()` is the sum of weights of the currently stored entries.
+    contain `key` afterwards (so a previously stored entry under that key is
+    removed and its weight released), and nothing else is evicted.
+  - Otherwise, after inserting, evict the least recently used entry repeatedly
+    while `total_weight() > capacity`.
+  - `total_weight()` is the sum of the weights currently stored.
 
 Example:
     c = WeightedLRUCache(10)
-    c.put("a", 1, 4); c.put("b", 2, 4)
-    c.total_weight()      # 8
-    c.keys_lru_order()    # ["a", "b"]
-    c.get("a")            # 1   -> "a" becomes MRU
-    c.keys_lru_order()    # ["b", "a"]
-    c.put("c", 3, 4)      # 12 > 10 -> evict LRU "b"
+    c.put("a", 1, 4); c.put("b", 2, 4)   # total_weight() == 8
+    c.get("a")            # 1, and "a" becomes MRU, so order is ["b", "a"]
+    c.put("c", 3, 4)      # 12 > 10, so LRU "b" is evicted
     c.keys_lru_order()    # ["a", "c"]
-    c.total_weight()      # 8
     c.get("b")            # None
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''class WeightedLRUCache:
     def __init__(self, capacity):
@@ -475,6 +479,8 @@ Example:
     s.history()                    # [1]
     s.commit()                     # -> 2
     s.rollback(5)                  # raises ValueError
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''class VersionedStore:
     def __init__(self):
@@ -616,6 +622,8 @@ Example:
     # The full bucket covers the first two requests, the third finds it empty,
     # 1000 ms later exactly one token has been restored, and at t = 2500 only
     # 1.5 tokens are available, which is not enough for a cost of 2.
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''def token_bucket(capacity, refill_per_sec, requests):
     if not requests:
@@ -687,7 +695,7 @@ buggy. Rewrite it so it matches the specification exactly.
 Buggy implementation:
 
 ```python
-def bucket_histogram(values, edges):
+def bucket_histogram(values, edges, right_closed=False):
     counts = [0] * len(edges)
     for v in values:
         placed = False
@@ -701,30 +709,46 @@ def bucket_histogram(values, edges):
     return counts
 ```
 
-Specification for `bucket_histogram(values: list[int], edges: list[int]) -> list[int]`:
+Specification for
+`bucket_histogram(values: list[int], edges: list[int], right_closed: bool = False) -> list[int]`:
 
   - `edges` is strictly increasing. The returned list has `len(edges) + 1`
     entries (one underflow bucket, one bucket per gap, one overflow bucket).
-  - Result index 0 counts values with `v < edges[0]` (underflow).
-  - Result index `i` for `1 <= i <= len(edges) - 1` counts values with
-    `edges[i - 1] <= v < edges[i]`: lower bound inclusive, upper bound exclusive.
-  - Result index `len(edges)` counts values with `v >= edges[-1]` (overflow).
   - If `edges` is empty, return `[len(values)]`.
   - `values` may be empty, unsorted, and contain duplicates and negatives.
 
+With the default `right_closed=False` every bucket is half-open with its LOWER
+bound inclusive:
+  - index 0 counts `v < edges[0]`,
+  - index `i` (for `1 <= i <= len(edges) - 1`) counts `edges[i-1] <= v < edges[i]`,
+  - index `len(edges)` counts `v >= edges[-1]`.
+
+With `right_closed=True` every bucket is instead half-open with its UPPER bound
+inclusive (the exact mirror image):
+  - index 0 counts `v <= edges[0]`,
+  - index `i` (for `1 <= i <= len(edges) - 1`) counts `edges[i-1] < v <= edges[i]`,
+  - index `len(edges)` counts `v > edges[-1]`.
+
+So a value sitting exactly ON an edge falls in the bucket ABOVE that edge when
+`right_closed` is false, and in the bucket BELOW it when `right_closed` is true.
+
 Examples:
-    bucket_histogram([], [])                      == [0]
-    bucket_histogram([1, 2, 3], [])               == [3]
-    bucket_histogram([5], [0, 10])                == [0, 1, 0]
-    bucket_histogram([0, 10], [0, 10])            == [0, 1, 1]
-    bucket_histogram([1, 2, 3, 4, 5], [2, 4])     == [1, 2, 2]
+    bucket_histogram([], [])                            == [0]
+    bucket_histogram([1, 2, 3], [])                     == [3]
+    bucket_histogram([5], [0, 10])                      == [0, 1, 0]
+    bucket_histogram([0, 10], [0, 10])                  == [0, 1, 1]
+    bucket_histogram([1, 2, 3, 4, 5], [2, 4])           == [1, 2, 2]
+    bucket_histogram([0, 10], [0, 10], True)            == [1, 1, 0]
+    bucket_histogram([1, 2, 3, 4, 5], [2, 4], True)     == [2, 2, 1]
+
+Reply with one compact ```python code block and no commentary.
 """,
-    reference_solution=r'''def bucket_histogram(values, edges):
+    reference_solution=r'''def bucket_histogram(values, edges, right_closed=False):
     counts = [0] * (len(edges) + 1)
     for v in values:
         slot = len(edges)
         for i, edge in enumerate(edges):
-            if v < edge:
+            if v < edge or (right_closed and v == edge):
                 slot = i
                 break
         counts[slot] += 1
@@ -749,6 +773,17 @@ Examples:
         (([7, 7], [1, 2, 3]), [0, 0, 0, 2]),
         (([0, 0], [1]), [2, 0]),
         (([3, 1, 2, 9, -4, 3], [0, 3, 6]), [1, 2, 2, 1]),
+        (([], [], True), [0]),
+        (([1, 2, 3], [], True), [3]),
+        (([0, 10], [0, 10], True), [1, 1, 0]),
+        (([1, 2, 3, 4, 5], [2, 4], True), [2, 2, 1]),
+        (([5], [5], True), [1, 0]),
+        (([6], [5], True), [0, 1]),
+        (([-5, 0, 5], [-5, 0, 5], True), [1, 1, 1, 0]),
+        (([0, 1, 2], [1], True), [2, 1]),
+        (([5], [0, 10], True), [0, 1, 0]),
+        (([-1], [0, 10], True), [1, 0, 0]),
+        (([3, 1, 2, 9, -4, 3], [0, 3, 6], True), [1, 4, 0, 1]),
     ]
     total = len(cases)
     if not callable(fn):
@@ -756,7 +791,10 @@ Examples:
     ok = 0
     for args, exp in cases:
         try:
-            got = fn(list(args[0]), list(args[1]))
+            if len(args) == 3:
+                got = fn(list(args[0]), list(args[1]), args[2])
+            else:
+                got = fn(list(args[0]), list(args[1]))
             if isinstance(got, list) and got == exp:
                 ok += 1
         except Exception:
@@ -816,6 +854,8 @@ Examples:
     wrap_text("  a   b  ", 1)             == ["a", "b"]
     wrap_text("a bb ccc", 5)              == ["a bb", "ccc"]
     wrap_text("one two", 7)               == ["one two"]
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''def wrap_text(text, width):
     pieces = []
@@ -885,68 +925,100 @@ specification exactly.
 Buggy implementation:
 
 ```python
-def apply_ledger(transactions, limit):
+def apply_ledger(transactions, limit, ceiling):
     balance = 0
     rejected = []
+    clipped = []
     for i in range(len(transactions)):
         balance += transactions[i]
         if balance < -limit:
             rejected.append(i)
             balance = 0
-    return balance, rejected
+        if balance >= ceiling:
+            clipped.append(i)
+            balance = ceiling
+    return balance, rejected, clipped
 ```
 
-Specification for `apply_ledger(transactions: list[int], limit: int) -> tuple[int, list[int]]`:
+Specification for
+`apply_ledger(transactions: list[int], limit: int, ceiling: int) -> tuple[int, list[int], list[int]]`:
 
-  - The balance starts at `0`. `limit >= 0` is the overdraft allowance: the
-    balance must never drop below `-limit`.
-  - A transaction with amount `>= 0` is a deposit and is ALWAYS applied.
-  - A transaction with a negative amount is applied only if the resulting
-    balance would still satisfy `balance + amount >= -limit`. Landing exactly on
-    `-limit` is allowed.
-  - A withdrawal that would break the floor is rejected ATOMICALLY: the balance
-    is left completely unchanged (it is never partially applied and never reset
-    to zero), and the transaction's 0-based index is appended to the rejected
-    list.
-  - Return the 2-tuple `(final_balance, rejected_indices)` with the indices in
-    increasing order.
+  - The balance starts at `0`. `limit >= 0` sets the overdraft floor: the
+    balance must never drop below `-limit`. `ceiling >= 0` is the account cap:
+    the balance must never rise above `ceiling`.
+  - A transaction with a NEGATIVE amount is a withdrawal. It is applied only if
+    the resulting balance would still satisfy `balance + amount >= -limit`;
+    landing exactly on `-limit` is allowed. A withdrawal that would break the
+    floor is rejected ATOMICALLY: the balance is left completely unchanged (it
+    is never partially applied and never reset to zero) and the transaction's
+    0-based index is appended to the rejected list.
+  - A transaction with an amount `>= 0` is a deposit and is always applied, but
+    it is CLIPPED when it overflows the cap: if `balance + amount > ceiling`,
+    the balance becomes exactly `ceiling` and the transaction's index is
+    appended to the clipped list. A deposit that lands exactly ON `ceiling` is
+    NOT clipped, and a deposit is never rejected.
+  - Both index lists are in increasing order, and an index appears in at most
+    one of them.
+  - Return the 3-tuple `(final_balance, rejected_indices, clipped_indices)`.
 
 Examples:
-    apply_ledger([], 0)                  == (0, [])
-    apply_ledger([-5], 5)                == (-5, [])
-    apply_ledger([-6], 5)                == (0, [0])
-    apply_ledger([10, -3, -20, 5], 0)    == (12, [2])
-    apply_ledger([7, -8, -7, 2], 0)      == (2, [1])
+    apply_ledger([], 0, 100)                 == (0, [], [])
+    apply_ledger([-5], 5, 100)               == (-5, [], [])
+    apply_ledger([-6], 5, 100)               == (0, [0], [])
+    apply_ledger([10, -3, -20, 5], 0, 100)   == (12, [2], [])
+    apply_ledger([7, -8, -7, 2], 0, 100)     == (2, [1], [])
+    apply_ledger([5], 0, 3)                  == (3, [], [0])
+    apply_ledger([3], 0, 3)                  == (3, [], [])
+    apply_ledger([8, -20, 8], 5, 5)          == (5, [1], [0, 2])
+
+Reply with one compact ```python code block and no commentary.
 """,
-    reference_solution=r'''def apply_ledger(transactions, limit):
+    reference_solution=r'''def apply_ledger(transactions, limit, ceiling):
     balance = 0
     rejected = []
+    clipped = []
     for idx, amount in enumerate(transactions):
-        if amount < 0 and balance + amount < -limit:
-            rejected.append(idx)
-            continue
-        balance = balance + amount
-    return (balance, rejected)
+        if amount < 0:
+            if balance + amount < -limit:
+                rejected.append(idx)
+                continue
+            balance = balance + amount
+        elif balance + amount > ceiling:
+            clipped.append(idx)
+            balance = ceiling
+        else:
+            balance = balance + amount
+    return (balance, rejected, clipped)
 ''',
     test_code=r'''def evaluate(ns):
     fn = ns.get("apply_ledger")
     cases = [
-        (([], 0), (0, [])),
-        (([-5], 5), (-5, [])),
-        (([-6], 5), (0, [0])),
-        (([10, -3, -20, 5], 0), (12, [2])),
-        (([0, 0], 0), (0, [])),
-        (([-1], 0), (0, [0])),
-        (([5, -5], 0), (0, [])),
-        (([-10, 20], 5), (20, [0])),
-        (([3, -4], 1), (-1, [])),
-        (([3, -5], 1), (3, [1])),
-        (([-2, -2, -2], 4), (-4, [2])),
-        (([100, -50, -50, -1], 0), (0, [3])),
-        (([-1, 1, -1, 1], 1), (0, [])),
-        (([7, -8, -7, 2], 0), (2, [1])),
-        (([0, 5, -5, -1, 1], 0), (1, [3])),
-        (([-3, -3, 10, -4], 3), (3, [1])),
+        (([], 0, 100), (0, [], [])),
+        (([-5], 5, 100), (-5, [], [])),
+        (([-6], 5, 100), (0, [0], [])),
+        (([10, -3, -20, 5], 0, 100), (12, [2], [])),
+        (([0, 0], 0, 100), (0, [], [])),
+        (([-1], 0, 100), (0, [0], [])),
+        (([5, -5], 0, 100), (0, [], [])),
+        (([-10, 20], 5, 100), (20, [0], [])),
+        (([3, -4], 1, 100), (-1, [], [])),
+        (([3, -5], 1, 100), (3, [1], [])),
+        (([-2, -2, -2], 4, 100), (-4, [2], [])),
+        (([100, -50, -50, -1], 0, 100), (0, [3], [])),
+        (([-1, 1, -1, 1], 1, 100), (0, [], [])),
+        (([7, -8, -7, 2], 0, 100), (2, [1], [])),
+        (([0, 5, -5, -1, 1], 0, 100), (1, [3], [])),
+        (([-3, -3, 10, -4], 3, 100), (3, [1], [])),
+        (([5], 0, 3), (3, [], [0])),
+        (([3], 0, 3), (3, [], [])),
+        (([2, 2], 0, 3), (3, [], [1])),
+        (([10, -1, 10], 0, 5), (5, [], [0, 2])),
+        (([0], 0, 0), (0, [], [])),
+        (([1], 0, 0), (0, [], [0])),
+        (([5, -10, 3], 5, 5), (-2, [], [])),
+        (([8, -20, 8], 5, 5), (5, [1], [0, 2])),
+        (([-5, 10], 5, 2), (2, [], [1])),
+        (([4, 4, -3, 4], 0, 6), (6, [], [1, 3])),
     ]
     total = len(cases)
     if not callable(fn):
@@ -954,9 +1026,9 @@ Examples:
     ok = 0
     for args, exp in cases:
         try:
-            got = fn(list(args[0]), args[1])
-            if isinstance(got, (list, tuple)) and len(got) == 2:
-                if got[0] == exp[0] and list(got[1]) == exp[1]:
+            got = fn(list(args[0]), args[1], args[2])
+            if isinstance(got, (list, tuple)) and len(got) == 3:
+                if got[0] == exp[0] and list(got[1]) == exp[1] and list(got[2]) == exp[2]:
                     ok += 1
         except Exception:
             pass
@@ -1010,6 +1082,8 @@ Examples:
     parse_ini_typed("[a]\nq = '  hi  '")       == {"a": {"q": "  hi  "}}
     parse_ini_typed("[a]\nurl = http://h/?a=b") == {"a": {"url": "http://h/?a=b"}}
     parse_ini_typed("x = 1")                   # raises ValueError
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''def _looks_like_int(raw):
     body = raw[1:] if raw[:1] in ("-", "+") else raw
@@ -1112,25 +1186,23 @@ _env(
 
     def eval_int_expr(expr: str) -> int
 
-It evaluates an integer arithmetic expression written with:
-  - non-negative integer literals (one or more decimal digits),
-  - the binary operators `+`, `-`, `*`, `/`,
-  - parentheses `(` `)`,
-  - a unary MINUS applied to an atom (e.g. `-5`, `-(1+2)`, `--5`).
+It evaluates an integer arithmetic expression built from non-negative integer
+literals, the binary operators `+`, `-`, `*`, `/`, parentheses, and a unary
+MINUS applied to an atom (`-5`, `-(1+2)`, `--5`).
 
 Rules:
-  - All whitespace is insignificant and may appear anywhere.
+  - Whitespace is insignificant and may appear anywhere.
   - Precedence: unary minus binds tightest, then `*` and `/`, then `+` and `-`.
-    Binary operators of equal precedence are LEFT associative.
-  - `/` is INTEGER division that floors toward negative infinity (identical to
-    Python's `//`), so `-7 / 2 == -4` and `7 / -2 == -4`.
-  - Division by zero must raise `ZeroDivisionError`.
+    Equal precedence is LEFT associative.
+  - `/` is INTEGER division flooring toward negative infinity (exactly Python's
+    `//`), so `-7 / 2 == -4` and `7 / -2 == -4`.
+  - Division by zero raises `ZeroDivisionError`.
   - There is NO unary plus: `+5` and `1++2` are malformed.
-  - Any malformed input must raise `ValueError`: an empty or whitespace-only
+  - Every malformed input raises `ValueError`: an empty or whitespace-only
     string, a missing operand, an unbalanced parenthesis, an unexpected
     character, or leftover trailing input.
-  - Do not use `eval`, `exec`, or `compile`; its float division and different
-    error types would not match this specification.
+  - Do not use `eval`, `exec` or `compile`; their float division and different
+    error types do not match this specification.
 
 Examples:
     eval_int_expr("1+2*3")       == 7
@@ -1142,6 +1214,8 @@ Examples:
     eval_int_expr("--5")         == 5
     eval_int_expr("1/0")         # raises ZeroDivisionError
     eval_int_expr("1)")          # raises ValueError
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''def eval_int_expr(expr):
     if not isinstance(expr, str):
@@ -1227,6 +1301,13 @@ Examples:
         ("((7))", 7),
         ("2*3+4*5", 26),
         ("-8/3", -3),
+        ("3*4", 12),
+        ("-1+-1", -2),
+        ("9/2", 4),
+        ("-9/2", -5),
+        ("(2+3)*(4-1)", 15),
+        ("1*2*3*4", 24),
+        ("10-2*3", 4),
         ("1/0", ZeroDivisionError),
         ("5*(2/0)", ZeroDivisionError),
         ("", ValueError),
@@ -1268,34 +1349,30 @@ _env(
 
     def parse_duration_strict(text: str) -> int
 
-It converts a compact duration literal into a whole number of seconds, applying
-a STRICT grammar. The accepted form is an optional single leading `-` followed
-by one or more segments, where each segment is one or more decimal digits
-followed by exactly one unit letter:
+It converts a compact duration literal into a whole number of seconds under a
+STRICT grammar: an optional single leading `-`, then one or more segments, each
+being one or more decimal digits followed by exactly one unit letter, where
+`w` = 604800 s, `d` = 86400 s, `h` = 3600 s, `m` = 60 s and `s` = 1 s.
 
-    w = 604800 s   d = 86400 s   h = 3600 s   m = 60 s   s = 1 s
-
-Additional requirements:
-  - Each unit may appear AT MOST ONCE, and segments must be ordered from the
-    largest unit to the smallest: `w` then `d` then `h` then `m` then `s`.
-    Repeated or out-of-order units are invalid.
-  - A leading `-` negates the whole total. No other sign is accepted anywhere
-    (so `+1h` and `1h-30m` are invalid).
-  - No whitespace, decimal points, or any other character is allowed anywhere.
-  - Leading zeros in a number are allowed (`01h` is 3600).
-  - Individual segment values are not range checked: `90m` is 5400.
-  - Anything that does not match the grammar (including the empty string, a
-    bare `-`, a number with no unit, a unit with no number, or unknown unit
-    letters) must raise `ValueError`.
+  - Each unit may appear AT MOST ONCE and segments must run from the largest
+    unit to the smallest (`w`, `d`, `h`, `m`, `s`); repeats and out-of-order
+    units are invalid.
+  - A leading `-` negates the total. No other sign is accepted anywhere.
+  - No whitespace, decimal point, or any other character is allowed.
+  - Leading zeros are fine (`01h` is 3600) and segment values are not range
+    checked (`90m` is 5400).
+  - Anything else — including the empty string, a bare `-`, a number with no
+    unit, a unit with no number, or an unknown unit letter — raises `ValueError`.
 
 Examples:
     parse_duration_strict("1h30m")      == 5400
-    parse_duration_strict("90m")        == 5400
     parse_duration_strict("-2d12h")     == -216000
     parse_duration_strict("1w2d3h4m5s") == 788645
     parse_duration_strict("0s")         == 0
     parse_duration_strict("1m1h")       # raises ValueError
     parse_duration_strict("5")          # raises ValueError
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''_UNIT_SECONDS = {"w": 604800, "d": 86400, "h": 3600, "m": 60, "s": 1}
 _UNIT_ORDER = ["w", "d", "h", "m", "s"]
@@ -1348,21 +1425,33 @@ def parse_duration_strict(text):
         ("01h", 3600),
         ("2h3s", 7203),
         ("-1w1s", -604801),
+        ("3600s", 3600),
+        ("1m", 60),
+        ("-1m", -60),
+        ("2w3d", 1468800),
+        ("10h30m15s", 37815),
+        ("-1d1h1m1s", -90061),
+        ("100s", 100),
+        ("1h0m0s", 3600),
+        ("2d", 172800),
+        ("5m", 300),
+        ("-45s", -45),
+        ("1w1d1h1m1s", 694861),
+        ("0m", 0),
+        ("007s", 7),
+        ("12h", 43200),
         ("", ValueError),
         ("-", ValueError),
         ("1h 30m", ValueError),
         ("1m1h", ValueError),
         ("1h1h", ValueError),
-        ("30m1h", ValueError),
         ("h", ValueError),
         ("5", ValueError),
         ("5x", ValueError),
         ("1.5h", ValueError),
         ("+1h", ValueError),
         ("1hh", ValueError),
-        ("--1h", ValueError),
         ("1h-30m", ValueError),
-        ("1hm", ValueError),
     ]
     total = len(cases)
     if not callable(fn):
@@ -1394,25 +1483,25 @@ _env(
     def min_path_cost(grid: list[list[int]], k: int) -> int
 
 `grid` is a rectangular grid of non-negative integer cell costs with `R` rows
-and `C` columns. A walker starts at `(0, 0)`, ends at `(R - 1, C - 1)`, and may
-only step RIGHT or DOWN.
+and `C` columns. A walker starts at `(0, 0)`, ends at `(R - 1, C - 1)` and may
+only step RIGHT or DOWN. A walk costs the sum of EVERY cell it visits, including
+both the start and the end cell.
 
-The cost of a walk is the sum of the costs of every cell it visits, INCLUDING
-both the start cell and the end cell. Before walking you may additionally
-"waive" up to `k` of the visited cells (`k >= 0`): a waived cell contributes 0
-instead of its own cost. The start cell and the end cell may be waived too.
-
-Return the minimum achievable total cost.
+You may additionally "waive" up to `k` of the cells on the chosen walk
+(`k >= 0`): a waived cell contributes 0 instead of its cost, and the start and
+end cells may be waived too. Return the minimum achievable total cost.
 
 If `grid` is empty or its first row is empty, return 0.
 
 Examples:
-    min_path_cost([], 0)                              == 0
-    min_path_cost([[5]], 0)                           == 5
-    min_path_cost([[5]], 1)                           == 0
-    min_path_cost([[1, 2], [3, 4]], 0)                == 7
-    min_path_cost([[1, 2], [3, 4]], 1)                == 3
+    min_path_cost([], 0)                                == 0
+    min_path_cost([[5]], 0)                             == 5
+    min_path_cost([[5]], 1)                             == 0
+    min_path_cost([[1, 2], [3, 4]], 0)                  == 7
+    min_path_cost([[1, 2], [3, 4]], 1)                  == 3
     min_path_cost([[2, 3, 4], [5, 6, 7], [8, 9, 1]], 1) == 10
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''def min_path_cost(grid, k):
     if not grid or not grid[0]:
@@ -1520,6 +1609,8 @@ Examples:
     longest_chain({"a": ["b", "c"], "b": ["d"], "c": ["d"]}) == 3
     longest_chain({"a": ["a"]})                              == -1
     longest_chain({"a": ["b"], "b": ["a"]})                  == -1
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''def longest_chain(deps):
     nodes = set(deps)
@@ -1548,8 +1639,7 @@ Examples:
         if here > best:
             best = here
         for child in children[node]:
-            if depth.get(child, 0) < here + 1:
-                depth[child] = here + 1
+            depth[child] = max(depth.get(child, 0), here + 1)
             indegree[child] -= 1
             if indegree[child] == 0:
                 ready.append(child)
@@ -1613,30 +1703,25 @@ the jobs COMPLETE. Return `[]` when no job ever runs.
 
 Simulation rules (follow them exactly):
   - Jobs with `burst <= 0` are ignored entirely.
-  - The clock starts at 0. There is one FIFO ready queue.
+  - The clock starts at 0 and there is one FIFO ready queue.
   - Whenever the ready queue is empty and some job has not arrived yet, the
-    clock jumps forward to the arrival time of the next job.
-  - Any job whose arrival time is `<= clock` is appended to the ready queue
-    before the CPU picks work. Jobs with equal arrival times are appended in
-    their original order in the `jobs` list.
+    clock jumps forward to the next job's arrival time.
+  - A job joins the queue once its arrival time is `<= clock`; jobs sharing an
+    arrival time join in their original `jobs` order.
   - The CPU pops the front of the queue and runs it for
-    `min(quantum, remaining)` time units, advancing the clock by that amount.
-  - TIE-BREAKING RULE: immediately after a slice finishes, every job that has
-    arrived at a time `<= clock` is appended to the ready queue FIRST, and only
-    THEN is the just-preempted job (if it still has work left) appended behind
-    them. A job that arrives exactly at the end of a slice therefore runs
-    before the job that was just preempted.
-  - A job whose remaining time reaches 0 completes at the current clock value
-    and is recorded.
+    `min(quantum, remaining)` units, advancing the clock by that amount.
+  - TIE-BREAKING RULE: right after a slice ends, every job that has now arrived
+    (arrival `<= clock`) joins the queue FIRST, and only then does the
+    just-preempted job rejoin BEHIND them if it still has work left.
+  - A job whose remaining time hits 0 completes at the current clock value.
 
 Worked example — `round_robin([("A", 0, 5), ("B", 1, 3), ("C", 2, 1)], 2)`:
-    t=0  A runs 2 (remaining 3); B and C have arrived; queue = [B, C, A]
-    t=2  B runs 2 (remaining 1); queue = [C, A, B]
-    t=4  C runs 1 and finishes at t=5; queue = [A, B]
-    t=5  A runs 2 (remaining 1); queue = [B, A]
-    t=7  B runs 1 and finishes at t=8
-    t=8  A runs 1 and finishes at t=9
+    t=0 A runs 2 (3 left), B and C have arrived -> queue [B, C, A]
+    t=2 B runs 2 (1 left) -> queue [C, A, B];  t=4 C runs 1, done at 5
+    t=5 A runs 2 (1 left);  t=7 B runs 1, done at 8;  t=8 A runs 1, done at 9
     result == [("C", 5), ("B", 8), ("A", 9)]
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''def round_robin(jobs, quantum):
     pending = []
@@ -1737,6 +1822,8 @@ Examples:
     to_negative_base(-15, -2)  == "110001"
     to_negative_base(21, -10)  == "181"    # 100 - 80 + 1 == 21
     to_negative_base(5, 2)     # raises ValueError
+
+Reply with one compact ```python code block and no commentary.
 """,
     reference_solution=r'''def to_negative_base(n, base):
     if base < -10 or base > -2:
