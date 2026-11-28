@@ -1,0 +1,17 @@
+[
+  {
+    "stage": "sft",
+    "step": 154,
+    "dev": {
+      "n_problems": 8,
+      "solve_rate_obstacles": 1.0,
+      "mean_team_reward": 0.9798,
+      "mean_obstacles_overcome_of_3": 3.0,
+      "gate_unlock_rate": 1.0,
+      "clue_verify_rate": 1.0,
+      "channel_reroute_rate": 1.0,
+      "mean_team_tokens": 207.1
+    },
+    "elapsed_s": 296.1
+  }
+]
