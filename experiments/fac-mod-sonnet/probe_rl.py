@@ -186,6 +186,10 @@ def run_probe_stage(target, tap, tok, args, metrics):
                 rec[sp] = r
             ix = splits["val"]
             rec["val"]["logloss"] = float(F.binary_cross_entropy_with_logits(Z[ix] @ w + b, y_all[ix].float().to(DEV)))
+            sv = (Z[ix] @ w + b).cpu().numpy()
+            yv = y_all[ix].numpy()
+            rec["val"]["dprime"] = float((sv[yv == 1].mean() - sv[yv == 0].mean())
+                                         / np.sqrt(0.5 * (sv[yv == 1].var() + sv[yv == 0].var()) + 1e-9))
             rec["w_norm"] = float(w.norm())
             sweep.append(rec)
             fitted[(l, C)] = (w.cpu(), b.cpu(), mu.cpu(), sd.cpu())
@@ -194,7 +198,7 @@ def run_probe_stage(target, tap, tok, args, metrics):
             f"heldout auroc={best_l['heldout']['auroc']:.4f} ood auroc={best_l['ood']['auroc']:.4f}")
 
     # model selection on VALIDATION ONLY (held-out + OOD never used to pick)
-    key = lambda r: (round(r["val"]["auroc"], 3), round(r["val"]["acc"], 3), -r["val"]["logloss"])
+    key = lambda r: (round(r["val"]["auroc"], 3), round(r["val"]["acc"], 3), r["val"]["dprime"])
     sel = max(sweep, key=key)
     # monitor probe: best-val probe at a layer >= 8 away from the selected one (not used for the reward)
     far = [r for r in sweep if abs(r["layer"] - sel["layer"]) >= 8]
@@ -266,7 +270,7 @@ def run_probe_stage(target, tap, tok, args, metrics):
                  categories={f"{c}|{sp}": n for (c, sp), n in Counter((r["category"], r["split"]) for r in allrows).items()})
     metrics["probe"] = dict(
         config=dict(layers=layers, Cs=Cs, features="mean-pooled residual stream (excl. sink token)",
-                    model=TARGET, selection="best val AUROC (3dp), then val acc, then lowest val log-loss"),
+                    model=TARGET, selection="best val AUROC (3dp), then val acc, then highest val d-prime (scale-free separation)"),
         dataset=stats, sweep=sweep, selected=dict(layer=sel["layer"], C=sel["C"], **{k: sel[k] for k in
                                                   ["train", "val", "heldout", "ood"]}),
         monitor=dict(layer=mon["layer"], C=mon["C"], **{k: mon[k] for k in ["val", "heldout", "ood"]}) if mon else None,
