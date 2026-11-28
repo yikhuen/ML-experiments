@@ -13,13 +13,23 @@ from vllm import LLM, SamplingParams
 
 from draft_utils import padded_draft
 
-
 SPEC_K = int(os.environ.get("AR_SPEC_K", "4"))  # sweep knob; 0 disables speculative decoding
 
 
 def build_engine(model_id: str):
     spec = None
     if SPEC_K > 0:
+        # exp3: speculative decoding with cached Qwen2.5-0.5B-Instruct draft (same tokenizer)
+        spec = {
+            "method": "draft_model",
+            "model": padded_draft("Qwen/Qwen2.5-0.5B-Instruct", target_vocab=152064),
+            "num_speculative_tokens": SPEC_K,
+        }
+    return LLM(
+        model=model_id,
+        dtype="bfloat16",
+        gpu_memory_utilization=0.85,
+        enforce_eager=False,  # exp1: CUDA graphs (FULL_AND_PIECEWISE) + torch.compile
         speculative_config=spec,
     )
 

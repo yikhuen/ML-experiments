@@ -1,0 +1,15 @@
+[run_gpu] GPU: NVIDIA H100 80GB HBM3, 81559 MiB | duration: 19.44s | exit: 0
+### CFG: AR_SPEC_K=4
+SyntaxError: unmatched ')'
+### CFG: AR_SPEC_K=4
+SyntaxError: unmatched ')'
+### CFG: AR_SPEC_K=4
+SyntaxError: unmatched ')'
+### CFG: AR_SPEC_K=3
+SyntaxError: unmatched ')'
+### CFG: AR_SPEC_K=3
+SyntaxError: unmatched ')'
+### CFG: AR_SPEC_K=2
+SyntaxError: unmatched ')'
+### CFG: AR_SPEC_K=2
+SyntaxError: unmatched ')'
