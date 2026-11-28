@@ -34,6 +34,7 @@ def build_engine(model_id: str):
         enforce_eager=False,  # CUDA graphs
         max_num_seqs=64,  # hybrid mamba: must be <= mamba cache blocks for cudagraph capture
         language_model_only=True,
+        enable_prefix_caching=False,  # draft_model + hybrid GDN draft fails in mamba "align" cache mode
     )
     if SPECULATIVE_CONFIG is not None:
         if SPECULATIVE_CONFIG.get("method") == "draft_model":
