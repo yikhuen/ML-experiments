@@ -480,6 +480,33 @@ register("emb_lronly", "emb_lr=6e-3 only (keep emb weight decay)", emb_lr=6e-3)
 register("emb_wdonly", "emb weight decay 0 only (keep lr 3e-3)", emb_wd=0.0)
 
 # ----------------------------------------------------------------------------
+# Stage 2: optimizer / update-rule innovations evaluated ON TOP of the fast
+# stack, so each is judged in the regime we actually ship rather than against
+# the slow baseline (where a throughput cost would be hidden).
+# ----------------------------------------------------------------------------
+stack("s1g_cautious", "s1g", "s1g + Cautious Muon (norm-preserving mask)", cautious=True)
+stack("s1g_normuon", "s1g", "s1g + NorMuon per-row second moment", normuon=True)
+stack("s1g_mars", "s1g", "s1g + MARS variance reduction (gamma=0.025)", mars=0.025)
+stack("s1g_hyperball", "s1g", "s1g + Hyperball row-norm ball, no Muon wd",
+      hyperball=1.5, muon_wd=0.0)
+stack("s1g_hyperball_sphere", "s1g", "s1g + Hyperball hard sphere, no Muon wd",
+      hyperball=1.0, hyperball_hard=True, muon_wd=0.0)
+stack("s1g_nsrenorm", "s1g", "s1g + step renormalization to sqrt(min(m,n))",
+      ns_renorm=True)
+stack("s1g_pe5renorm", "s1g", "s1g + safeguarded Polar Express + step renorm",
+      ns_mode="pe_safe", ns_renorm=True)
+stack("s1g_heavyball", "s1g", "s1g with heavy-ball instead of Nesterov", nesterov=False)
+
+# learning-rate / momentum sweeps in the fast regime
+stack("s1g_mlr03", "s1g", "s1g Muon lr 0.03", muon_lr=0.03)
+stack("s1g_mlr015", "s1g", "s1g Muon lr 0.015", muon_lr=0.015)
+stack("s1g_mom98", "s1g", "s1g momentum 0.98", muon_mom=0.98)
+stack("s1g_mom90", "s1g", "s1g momentum 0.90", muon_mom=0.90)
+stack("s1g_emblr10", "s1g", "s1g emb_lr 1e-2", emb_lr=1e-2)
+stack("s1g_emblr15", "s1g", "s1g emb_lr 1.5e-2", emb_lr=1.5e-2)
+stack("s1g_compile", "s1g", "s1g + torch.compile", compile=True)
+
+# ----------------------------------------------------------------------------
 # Training
 # ----------------------------------------------------------------------------
 def build_optimizers(model: nn.Module, cfg: Cfg):
