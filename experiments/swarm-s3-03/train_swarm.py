@@ -52,6 +52,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 import time
 from dataclasses import dataclass, field
@@ -88,6 +89,33 @@ VAL_SEED_BASE = 900_000
 # --------------------------------------------------------------------------------------
 # tokenizer / model plumbing
 # --------------------------------------------------------------------------------------
+
+
+def reload_volume(name: str = "ml-hf-cache") -> None:
+    """Refresh the mounted Modal volume.
+
+    The GPU worker commits /cache/hf after every job, but a warm container keeps the
+    view it started with, so checkpoints written by previous jobs are invisible
+    until the volume is reloaded.  Best-effort: a missing modal client is not fatal.
+    """
+    try:
+        import modal
+
+        modal.Volume.from_name(name).reload()
+        print(f"[vol] reloaded {name}", flush=True)
+    except Exception as e:  # pragma: no cover
+        print(f"[vol] reload skipped ({type(e).__name__}: {e})", flush=True)
+
+
+def commit_volume(name: str = "ml-hf-cache") -> None:
+    """Make just-written checkpoints durable immediately, not only at job exit."""
+    try:
+        import modal
+
+        modal.Volume.from_name(name).commit()
+        print(f"[vol] committed {name}", flush=True)
+    except Exception as e:  # pragma: no cover
+        print(f"[vol] commit skipped ({type(e).__name__}: {e})", flush=True)
 
 
 def load_tokenizer():
@@ -180,6 +208,7 @@ class TeamOutcome:
     broadcasts: int
     n_agents: int
     rows: list[Row] = field(default_factory=list)
+    transcript: list[tuple[int, str, str]] = field(default_factory=list)
 
 
 def team_reward(solved: bool, tokens: int, n_agents: int) -> float:
@@ -250,6 +279,7 @@ def rollout_teams(
         for ep in eps
     ]
     rows: list[list[Row]] = [[] for _ in eps]
+    transcripts: list[list[tuple[int, str, str]]] = [[] for _ in eps]
     tokens = [0 for _ in eps]
 
     for _rnd in range(MAX_ROUNDS):
@@ -271,6 +301,7 @@ def rollout_teams(
                 tokens[e] += count_gen_tokens(ids, tok.eos_token_id)
                 text = tok.decode(ids, skip_special_tokens=True).strip()
                 rows[e].append(Row(prompt=prompt_str, comp_ids=ids))
+                transcripts[e].append((i, ep.names[i], text))
                 obs, done = ep.step(i, text)
                 hists[e][i].append({"role": "assistant", "content": text})
                 unread = len(ep.inboxes[ep.names[i]])
@@ -288,6 +319,7 @@ def rollout_teams(
             broadcasts=ep.broadcasts_sent,
             n_agents=ep.n,
             rows=rows[e],
+            transcript=transcripts[e],
         )
         for e, ep in enumerate(eps)
     ]
@@ -366,7 +398,7 @@ def scripted_rows(tok, prob: dict, *, scratch: bool) -> list[Row]:
         emit(i, "TOOL: read_messages()", advance=True)
 
     answer = json.dumps(sorted(ep.nums))
-    for i in range(ep.n):
+    for i in range(ep.n):  # noqa: PLR1702
         if scratch:
             # own integer first, then teammates in inbox order: a copy step before
             # the sort, which is what a 0.6B policy without thinking needs.
@@ -375,6 +407,102 @@ def scripted_rows(tok, prob: dict, *, scratch: bool) -> list[Row]:
         else:
             text = f"#### {answer}"
         emit(i, text, advance=False)
+
+    return rows
+
+
+# Action mix of the primer policy. Deliberately high-entropy and strategy-free:
+# it fixes the *interface* (which the base policy cannot produce at all -- it emits
+# zero valid tool calls) without encoding any cooperative strategy.
+PRIMER_ACTIONS = (("message", 0.35), ("read", 0.30), ("notify", 0.05), ("answer", 0.30))
+_MSG_RE_BODY = re.compile(r"\s*[^:]+:\s*(\d+)\s*$")
+
+
+def _weighted(rng: random.Random, options) -> str:
+    u = rng.random() * sum(w for _, w in options)
+    acc = 0.0
+    for name, w in options:
+        acc += w
+        if u <= acc:
+            return name
+    return options[-1][0]
+
+
+def primer_rows(
+    tok,
+    prob: dict,
+    rng: random.Random,
+    *,
+    p_broadcast: float = 0.7,
+    p_sorted: float = 0.3,
+) -> list[Row]:
+    """Strategy-agnostic syntax/format primer, simulated through the real env.
+
+    Each agent picks a *random* action each round and, when it answers, emits a
+    *random permutation* of the integers it happens to know so far (sorted only with
+    probability `p_sorted`).  So the primer teaches only:
+      - the surface syntax of message()/read_messages()/check_notifications(),
+      - that a message body can carry one's own integer (the system prompt already
+        shows an example broadcast, as in the paper's setup),
+      - the `#### [...]` answer format.
+
+    It deliberately teaches *nothing* about the cooperative strategy that the reward
+    actually selects for: broadcast vs. DM, when to read, answering only once the
+    team's information is complete, ordering the list, or being terse.  Those are
+    what Team-Relative GRPO has to discover, and the resulting policy sits in the
+    few-percent success regime where team rewards still have variance.
+    """
+    ep = SwarmCommEpisode(prob)
+    hists = [
+        [
+            {"role": "system", "content": ep.system_prompt(i)},
+            {"role": "user", "content": ep.user_prompt(i)},
+        ]
+        for i in range(ep.n)
+    ]
+    known: list[list[int]] = [[ep.nums[i]] for i in range(ep.n)]
+    rows: list[Row] = []
+
+    for _rnd in range(MAX_ROUNDS):
+        if ep.solved:
+            break
+        for i in range(ep.n):
+            kind = _weighted(rng, PRIMER_ACTIONS)
+            if kind == "message":
+                if rng.random() < p_broadcast:
+                    to = "all"
+                else:
+                    to = rng.choice([nm for nm in ep.names if nm != ep.names[i]])
+                text = f'TOOL: message(to="{to}", text="{ep.nums[i]}")'
+            elif kind == "read":
+                text = "TOOL: read_messages()"
+            elif kind == "notify":
+                text = "TOOL: check_notifications()"
+            else:
+                vals = list(known[i])
+                rng.shuffle(vals)
+                if rng.random() < p_sorted:
+                    vals.sort()
+                text = f"#### {json.dumps(vals)}"
+
+            rows.append(
+                Row(
+                    prompt=build_prompt(tok, hists[i]),
+                    comp_ids=tok(text, add_special_tokens=False)["input_ids"] + [tok.eos_token_id],
+                )
+            )
+            obs, done = ep.step(i, text)
+            if kind == "read" and obs.startswith("MESSAGES:"):
+                for part in obs.split("MESSAGES:", 1)[1].split(" | "):
+                    m = _MSG_RE_BODY.match(part)
+                    if m:
+                        known[i].append(int(m.group(1)))
+            hists[i].append({"role": "assistant", "content": text})
+            unread = len(ep.inboxes[ep.names[i]])
+            notif = f" [unread={unread}]" if unread > 0 else ""
+            hists[i].append({"role": "user", "content": f"OBS: {obs}{notif}"})
+            if done:
+                break
 
     return rows
 
@@ -497,11 +625,23 @@ def run_sft(args, tok, log: dict) -> None:
 
     pool = problem_pool(args.sft_problems, args.sft_agents, TRAIN_SEED_BASE)
     rows: list[Row] = []
+    rng_demo = random.Random(args.seed + 991)
     for pi, prob in enumerate(pool):
-        rows.extend(scripted_rows(tok, team_variant(prob, TRAIN_SEED_BASE + pi), scratch=not args.no_scratch))
+        variant = team_variant(prob, TRAIN_SEED_BASE + pi)
+        if args.sft_mode == "primer":
+            rows.extend(primer_rows(tok, variant, rng_demo, p_sorted=args.primer_p_sorted))
+        else:
+            rows.extend(scripted_rows(tok, variant, scratch=not args.no_scratch))
     prepare_rows(tok, rows)
-    print(f"[sft] {len(rows)} demonstration rows ({PROTOCOL_HINT}, scratch={not args.no_scratch})", flush=True)
-    print("[sft] sample completion:", repr(tok.decode(rows[-1].comp_ids)), flush=True)
+    if args.sft_mode == "primer":
+        print(f"[sft] mode=primer: {len(rows)} syntax/format rows (no strategy taught)", flush=True)
+    else:
+        print(
+            f"[sft] mode=protocol: {len(rows)} rows ({PROTOCOL_HINT}, scratch={not args.no_scratch})",
+            flush=True,
+        )
+    for r in rows[:4] + rows[-2:]:
+        print("[sft]   demo:", repr(tok.decode(r.comp_ids)), flush=True)
 
     model = load_model(
         Path(args.init_adapter) if args.init_adapter else None,
@@ -533,7 +673,7 @@ def run_sft(args, tok, log: dict) -> None:
                 ntok = mask.sum()
                 loss = -(logp * mask).sum() / ntok.clamp(min=1)
                 (loss * (ntok / max(sum(len(r.comp_ids) for r in batch), 1))).backward()
-                tot_loss += float(loss) * float(ntok)
+                tot_loss += float(loss.detach()) * float(ntok)
                 tot_tok += int(ntok)
             gn = torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad], 1.0)
             # cosine decay
@@ -553,6 +693,7 @@ def run_sft(args, tok, log: dict) -> None:
                 hist.append({"step": step, "nll": round(nll, 5), "grad_norm": round(float(gn), 4)})
 
     log["sft"] = {
+        "mode": args.sft_mode,
         "rows": len(rows),
         "epochs": args.sft_epochs,
         "lr": args.sft_lr,
@@ -566,6 +707,7 @@ def run_sft(args, tok, log: dict) -> None:
     out = Path(args.save_adapter)
     out.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(str(out))
+    commit_volume()
     print(f"[sft] saved adapter -> {out}", flush=True)
 
     if args.eval_after:
@@ -795,12 +937,14 @@ def run_grpo(args, tok, log: dict) -> None:
             out.mkdir(parents=True, exist_ok=True)
             model.save_pretrained(str(out))
             torch.save(opt.state_dict(), str(out / "optimizer.pt"))
+            commit_volume()
             print(f"[grpo] checkpointed -> {out}", flush=True)
 
     out = Path(args.save_adapter)
     out.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(str(out))
     torch.save(opt.state_dict(), str(out / "optimizer.pt"))
+    commit_volume()
     print(f"[grpo] saved adapter -> {out} after {done_updates} updates", flush=True)
     log["grpo"]["updates_done"] = done_updates
     log["grpo"]["seconds"] = round(time.time() - t0, 1)
@@ -810,6 +954,68 @@ def run_grpo(args, tok, log: dict) -> None:
             res = quick_eval(model, tok, problem_pool(cnt, n, VAL_SEED_BASE + 1000 * n))
             print(f"[grpo] internal val N={n}: {json.dumps(res)}", flush=True)
             log.setdefault("grpo_val", {})[f"n{n}"] = res
+
+
+# --------------------------------------------------------------------------------------
+# stage: probe -- is there any team-relative signal to learn from?
+# --------------------------------------------------------------------------------------
+
+
+def run_probe(args, tok, log: dict) -> None:
+    """One GRPO-shaped rollout batch, reporting whether advantages are non-degenerate.
+
+    This is the quantity that decides whether RL can run at all: a group of G team
+    attempts contributes gradient only if its G rewards are not all equal.
+    """
+    init = Path(args.init_adapter) if args.init_adapter else Path(args.save_adapter)
+    use = init if (init / "adapter_config.json").exists() else None
+    if use is None:
+        print("[probe] no adapter found -> probing the BASE policy", flush=True)
+    model = load_model(use, trainable=False, lora_r=args.lora_r, lora_alpha=args.lora_alpha)
+    rng = random.Random(args.seed + 31)
+
+    for n in [int(x) for x in str(args.train_agents).split(",")]:
+        pool = problem_pool(args.pool_size, n, TRAIN_SEED_BASE + 10_000 * n)
+        chosen = [rng.choice(pool) for _ in range(args.problems_per_update)]
+        team_problems = [
+            team_variant(p, rng.randrange(1, 2**31)) for p in chosen for _ in range(args.group_size)
+        ]
+        t0 = time.time()
+        outs = rollout_teams(
+            model,
+            tok,
+            team_problems,
+            do_sample=True,
+            temperature=args.temperature,
+            gen_batch_size=args.gen_batch_size,
+        )
+        secs = time.time() - t0
+        rewards = [o.reward for o in outs]
+        _adv, degen = grpo_advantages(rewards, args.group_size)
+        rec = {
+            "n_agents": n,
+            "teams": len(outs),
+            "sampled_solve_rate": round(sum(o.solved for o in outs) / len(outs), 4),
+            "mean_reward": round(sum(rewards) / len(rewards), 4),
+            "max_reward": round(max(rewards), 4),
+            "mean_team_tokens": round(sum(o.tokens for o in outs) / len(outs), 1),
+            "mean_broadcasts": round(sum(o.broadcasts for o in outs) / len(outs), 2),
+            "mean_messages": round(sum(o.messages for o in outs) / len(outs), 2),
+            "degenerate_groups": round(degen, 3),
+            "usable_groups": round(1.0 - degen, 3),
+            "rollout_seconds": round(secs, 1),
+            "rows": sum(len(o.rows) for o in outs),
+        }
+        print(f"[probe] {json.dumps(rec)}", flush=True)
+        log.setdefault("probe", {})[f"n{n}"] = rec
+
+        for tag, want in (("solved", True), ("failed", False)):
+            ex = next((o for o in outs if o.solved is want), None)
+            if ex is None:
+                continue
+            print(f"[probe] --- example {tag} team (N={n}, R={ex.reward:.3f}) ---", flush=True)
+            for ai, nm, txt in ex.transcript[: 3 * n]:
+                print(f"[probe]   {nm}: {txt!r}", flush=True)
 
 
 # --------------------------------------------------------------------------------------
@@ -910,7 +1116,7 @@ def run_selftest(args, tok, log: dict) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--stage", choices=["selftest", "sft", "grpo"], default="grpo")
+    p.add_argument("--stage", choices=["selftest", "sft", "probe", "grpo"], default="grpo")
     p.add_argument("--state-dir", default=os.environ.get("SWARM_STATE_DIR", "/cache/hf/swarm_s3_03"))
     p.add_argument("--save-adapter", default=None, help="default: <state-dir>/adapter")
     p.add_argument("--init-adapter", default=None, help="adapter to initialize from (default: --save-adapter)")
@@ -921,6 +1127,14 @@ def main() -> None:
     p.add_argument("--lora-alpha", type=int, default=64)
 
     # SFT warm start
+    p.add_argument(
+        "--sft-mode",
+        choices=["primer", "protocol"],
+        default="primer",
+        help="primer: tool/answer syntax only, no strategy (warm start for GRPO). "
+        "protocol: full scripted broadcast/read/answer demos (oracle-protocol control).",
+    )
+    p.add_argument("--primer-p-sorted", type=float, default=0.3)
     p.add_argument("--sft-problems", type=int, default=192)
     p.add_argument("--sft-agents", type=int, default=4)
     p.add_argument("--sft-epochs", type=int, default=2)
@@ -980,11 +1194,15 @@ def main() -> None:
         },
     }
     t0 = time.time()
+    if args.stage != "selftest":
+        reload_volume()
     try:
         if args.stage == "selftest":
             run_selftest(args, tok, log)
         elif args.stage == "sft":
             run_sft(args, tok, log)
+        elif args.stage == "probe":
+            run_probe(args, tok, log)
         else:
             run_grpo(args, tok, log)
     finally:
