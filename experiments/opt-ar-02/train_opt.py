@@ -570,6 +570,39 @@ register("s2_bs16_emb3", "FAST bs16, default emb_lr 3e-3 (does emb LR help at al
 register("s2_bs8_emb45", "FAST bs8, emb_lr 4.5e-3", bs=8, emb_lr=4.5e-3, **_FAST)
 
 # ----------------------------------------------------------------------------
+# Stage 3b: bf16 CE is a *step-count* win, not a quality win -- and the fp32
+# logit copy it removes gets cheap at small batch.
+#
+# Batch C showed bf16 CE reverses sign once steps are plentiful:
+#   bs32, emb_lr 6e-3:  fp32 CE 1.745706 -> bf16 CE 1.818449  (+354 steps)
+#   bs16, emb_lr 3e-3:  fp32 CE 1.758525 -> bf16 CE 1.778566  (+656 steps)
+# Off the slow baseline bf16 CE looked like a -0.0157 win, but that was its
+# step gain (1172 -> 1412) outrunning a precision cost it was hiding.  With
+# 2.6k+ steps the extra steps buy little and the lost logit precision
+# dominates.  (grouped cannot be responsible: test_equiv.py shows it is
+# bit-identical, and it only ever adds steps.)
+#
+# The fp32 logit materialization is bs*SEQ_LEN*vocab floats -- 10 GB at bs=32
+# but only 2.5 GB at bs=8 -- so its throughput penalty shrinks with the batch.
+# At small batch we should be able to keep fp32 precision AND the step count,
+# which is the combination no variant has tested.
+# ----------------------------------------------------------------------------
+_FP32FAST = dict(loss_mode="fp32", grouped=True)
+
+register("s3_bs8_emb45", "fp32 CE + batched NS, bs8, emb_lr 4.5e-3",
+         bs=8, emb_lr=4.5e-3, **_FP32FAST)
+register("s3_bs8_emb6", "fp32 CE + batched NS, bs8, emb_lr 6e-3",
+         bs=8, emb_lr=6e-3, **_FP32FAST)
+register("s3_bs8_emb3", "fp32 CE + batched NS, bs8, default emb_lr",
+         bs=8, **_FP32FAST)
+register("s3_bs4_emb45", "fp32 CE + batched NS, bs4, emb_lr 4.5e-3",
+         bs=4, emb_lr=4.5e-3, **_FP32FAST)
+register("s3_bs12_emb45", "fp32 CE + batched NS, bs12, emb_lr 4.5e-3",
+         bs=12, emb_lr=4.5e-3, **_FP32FAST)
+register("s3_bs16_emb45", "fp32 CE + batched NS, bs16, emb_lr 4.5e-3",
+         bs=16, emb_lr=4.5e-3, **_FP32FAST)
+
+# ----------------------------------------------------------------------------
 # Training
 # ----------------------------------------------------------------------------
 def build_optimizers(model: nn.Module, cfg: Cfg):

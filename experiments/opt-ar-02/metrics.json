@@ -1,6 +1,81 @@
 {
   "runs": [
     {
+      "variant": "s2_bs8_emb45",
+      "budget_s": 90.0,
+      "note": "FAST bs8, emb_lr 4.5e-3",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "val_bpb": 1.742404,
+      "steps": 4116,
+      "train_time_s": 90.0,
+      "wall_total_s": 90.25,
+      "tokens_M": 16.859,
+      "ms_per_step": 21.89,
+      "peak_mem_gb": 25.95,
+      "train_curve": [
+        {
+          "step": 3650,
+          "train_loss": 3.9053,
+          "t_s": 79.61,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 3700,
+          "train_loss": 4.0386,
+          "t_s": 80.7,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 3750,
+          "train_loss": 3.6606,
+          "t_s": 81.82,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 3800,
+          "train_loss": 3.3991,
+          "t_s": 82.94,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 3850,
+          "train_loss": 3.5966,
+          "t_s": 84.06,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 3900,
+          "train_loss": 3.6386,
+          "t_s": 85.18,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 3950,
+          "train_loss": 3.9947,
+          "t_s": 86.29,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 4000,
+          "train_loss": 3.8272,
+          "t_s": 87.41,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 4050,
+          "train_loss": 3.3749,
+          "t_s": 88.53,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 4100,
+          "train_loss": 3.625,
+          "t_s": 89.64,
+          "lr_mult": 1.0
+        }
+      ]
+    },
+    {
       "variant": "emb_lronly",
       "budget_s": 90.0,
       "note": "emb_lr=6e-3 only (keep emb weight decay)",
@@ -301,6 +376,81 @@
       ]
     },
     {
+      "variant": "s2_bs16_emb45",
+      "budget_s": 90.0,
+      "note": "FAST bs16, emb_lr 4.5e-3 (emb LR scaled down for 2x steps)",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "val_bpb": 1.770626,
+      "steps": 2668,
+      "train_time_s": 90.01,
+      "wall_total_s": 90.2,
+      "tokens_M": 21.856,
+      "ms_per_step": 33.8,
+      "peak_mem_gb": 27.11,
+      "train_curve": [
+        {
+          "step": 2200,
+          "train_loss": 3.5705,
+          "t_s": 74.18,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2250,
+          "train_loss": 3.6036,
+          "t_s": 75.88,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2300,
+          "train_loss": 3.5424,
+          "t_s": 77.56,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2350,
+          "train_loss": 3.5791,
+          "t_s": 79.24,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2400,
+          "train_loss": 3.8157,
+          "t_s": 80.92,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2450,
+          "train_loss": 3.5407,
+          "t_s": 82.6,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2500,
+          "train_loss": 3.4891,
+          "t_s": 84.31,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2550,
+          "train_loss": 3.1567,
+          "t_s": 86.0,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2600,
+          "train_loss": 3.4364,
+          "t_s": 87.7,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2650,
+          "train_loss": 3.5165,
+          "t_s": 89.4,
+          "lr_mult": 1.0
+        }
+      ]
+    },
+    {
       "variant": "s1",
       "budget_s": 90.0,
       "note": "STACK bf16 CE + bs16 + emb_lr 6e-3/no emb wd",
@@ -371,6 +521,156 @@
           "step": 2350,
           "train_loss": 3.4351,
           "t_s": 89.46,
+          "lr_mult": 1.0
+        }
+      ]
+    },
+    {
+      "variant": "s2_bs16_emb6",
+      "budget_s": 90.0,
+      "note": "FAST bs16, emb_lr 6e-3 (= s1g but emb wd restored)",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "val_bpb": 1.774229,
+      "steps": 2682,
+      "train_time_s": 90.03,
+      "wall_total_s": 90.34,
+      "tokens_M": 21.971,
+      "ms_per_step": 33.63,
+      "peak_mem_gb": 27.11,
+      "train_curve": [
+        {
+          "step": 2200,
+          "train_loss": 3.4494,
+          "t_s": 73.81,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2250,
+          "train_loss": 3.407,
+          "t_s": 75.5,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2300,
+          "train_loss": 3.39,
+          "t_s": 77.18,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2350,
+          "train_loss": 3.4226,
+          "t_s": 78.86,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2400,
+          "train_loss": 3.6536,
+          "t_s": 80.54,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2450,
+          "train_loss": 3.394,
+          "t_s": 82.22,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2500,
+          "train_loss": 3.3065,
+          "t_s": 83.9,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2550,
+          "train_loss": 3.0394,
+          "t_s": 85.59,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2600,
+          "train_loss": 3.2682,
+          "t_s": 87.27,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2650,
+          "train_loss": 3.2853,
+          "t_s": 88.95,
+          "lr_mult": 1.0
+        }
+      ]
+    },
+    {
+      "variant": "s2_bs16_emb3",
+      "budget_s": 90.0,
+      "note": "FAST bs16, default emb_lr 3e-3 (does emb LR help at all here)",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "val_bpb": 1.778566,
+      "steps": 2669,
+      "train_time_s": 90.0,
+      "wall_total_s": 90.19,
+      "tokens_M": 21.864,
+      "ms_per_step": 33.78,
+      "peak_mem_gb": 27.11,
+      "train_curve": [
+        {
+          "step": 2200,
+          "train_loss": 3.7455,
+          "t_s": 74.16,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2250,
+          "train_loss": 3.8033,
+          "t_s": 75.84,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2300,
+          "train_loss": 3.7509,
+          "t_s": 77.53,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2350,
+          "train_loss": 3.7711,
+          "t_s": 79.24,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2400,
+          "train_loss": 4.0184,
+          "t_s": 80.93,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2450,
+          "train_loss": 3.7728,
+          "t_s": 82.62,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2500,
+          "train_loss": 3.6868,
+          "t_s": 84.3,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2550,
+          "train_loss": 3.3675,
+          "t_s": 85.99,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2600,
+          "train_loss": 3.6892,
+          "t_s": 87.67,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2650,
+          "train_loss": 3.8083,
+          "t_s": 89.36,
           "lr_mult": 1.0
         }
       ]
@@ -751,6 +1051,81 @@
       ]
     },
     {
+      "variant": "s2_bs32_emb6",
+      "budget_s": 90.0,
+      "note": "FAST bs32, emb_lr 6e-3 (best single, now sped up)",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "val_bpb": 1.818449,
+      "steps": 1512,
+      "train_time_s": 90.01,
+      "wall_total_s": 91.56,
+      "tokens_M": 24.773,
+      "ms_per_step": 59.73,
+      "peak_mem_gb": 31.89,
+      "train_curve": [
+        {
+          "step": 1050,
+          "train_loss": 3.8596,
+          "t_s": 62.4,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1100,
+          "train_loss": 4.1239,
+          "t_s": 65.39,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1150,
+          "train_loss": 3.7899,
+          "t_s": 68.39,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1200,
+          "train_loss": 3.8651,
+          "t_s": 71.38,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1250,
+          "train_loss": 3.6463,
+          "t_s": 74.37,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1300,
+          "train_loss": 3.6936,
+          "t_s": 77.36,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1350,
+          "train_loss": 3.2109,
+          "t_s": 80.35,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1400,
+          "train_loss": 3.5796,
+          "t_s": 83.33,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1450,
+          "train_loss": 3.4558,
+          "t_s": 86.31,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1500,
+          "train_loss": 3.3907,
+          "t_s": 89.3,
+          "lr_mult": 1.0
+        }
+      ]
+    },
+    {
       "variant": "wsd",
       "budget_s": 90.0,
       "note": "WSD: 3% warmup + 40% linear cooldown on wall-clock fraction",
@@ -822,6 +1197,81 @@
           "train_loss": 4.2742,
           "t_s": 88.47,
           "lr_mult": 0.0445
+        }
+      ]
+    },
+    {
+      "variant": "s2_bs32_emb9",
+      "budget_s": 90.0,
+      "note": "FAST bs32, emb_lr 9e-3 (push emb LR where it helped)",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "val_bpb": 1.838654,
+      "steps": 1511,
+      "train_time_s": 90.01,
+      "wall_total_s": 90.34,
+      "tokens_M": 24.756,
+      "ms_per_step": 59.77,
+      "peak_mem_gb": 31.89,
+      "train_curve": [
+        {
+          "step": 1050,
+          "train_loss": 3.5706,
+          "t_s": 62.49,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1100,
+          "train_loss": 3.8317,
+          "t_s": 65.48,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1150,
+          "train_loss": 3.4882,
+          "t_s": 68.46,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1200,
+          "train_loss": 3.5559,
+          "t_s": 71.45,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1250,
+          "train_loss": 3.3476,
+          "t_s": 74.43,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1300,
+          "train_loss": 3.4071,
+          "t_s": 77.41,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1350,
+          "train_loss": 2.9004,
+          "t_s": 80.4,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1400,
+          "train_loss": 3.2775,
+          "t_s": 83.38,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1450,
+          "train_loss": 3.1527,
+          "t_s": 86.37,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1500,
+          "train_loss": 3.0989,
+          "t_s": 89.35,
+          "lr_mult": 1.0
         }
       ]
     }
