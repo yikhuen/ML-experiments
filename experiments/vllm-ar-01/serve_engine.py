@@ -32,7 +32,9 @@ def _padded_draft(target_id: str) -> str:
 
     out = Path(__file__).with_name("_draft_padded")
     target_vocab = AutoConfig.from_pretrained(target_id).vocab_size
-    if (out / "config.json").exists():
+    # Key on the weights file: run_gpu.py writes small artifacts back locally and never
+    # uploads *.safetensors, so a stale config-only dir must trigger a rebuild.
+    if (out / "model.safetensors").exists():
         return str(out)
     src = Path(snapshot_download(DRAFT_ID))
     out.mkdir(exist_ok=True)
