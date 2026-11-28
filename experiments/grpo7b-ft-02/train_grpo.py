@@ -181,8 +181,12 @@ def load_policy(cfg: Config, model_name: str):
     return model, trainable
 
 
-def build_generation_config(cfg: Config, tok) -> GenerationConfig:
-    """Explicit sampling config: do NOT inherit Qwen's shipped sampling defaults."""
+def build_generation_config(cfg: Config, tok, num_return_sequences: int = 1) -> GenerationConfig:
+    """Explicit sampling config: do NOT inherit Qwen's shipped sampling defaults.
+
+    `num_return_sequences` lives inside the config because transformers 5.x
+    deprecates passing generation arguments alongside a `generation_config`.
+    """
     return GenerationConfig(
         do_sample=True,
         temperature=cfg.temperature,
@@ -191,6 +195,7 @@ def build_generation_config(cfg: Config, tok) -> GenerationConfig:
         min_p=None,
         repetition_penalty=1.0,
         max_new_tokens=cfg.max_completion_length,
+        num_return_sequences=num_return_sequences,
         pad_token_id=tok.pad_token_id,
         eos_token_id=tok.eos_token_id,
     )
@@ -295,9 +300,15 @@ def run_grpo(
     train: list[dict],
     deadline: float,
     model_name: str,
+    reward_fn: Callable[[str, str], float] = verify_response,
 ) -> dict:
-    """GRPO training loop. Returns the training record (reward curve, KL stats, ...)."""
-    gen_cfg = build_generation_config(cfg, tok)
+    """GRPO training loop. Returns the training record (reward curve, KL stats, ...).
+
+    `reward_fn` defaults to the provided, unmodified verifier. It is only ever
+    overridden by the selftest, to create reward variance on a tiny model and
+    thereby exercise the gradient path independently of model quality.
+    """
+    gen_cfg = build_generation_config(cfg, tok, num_return_sequences=cfg.num_generations)
     eos_ids = [tok.eos_token_id]
     im_end = tok.convert_tokens_to_ids("<|im_end|>")
     if isinstance(im_end, int) and im_end >= 0 and im_end not in eos_ids:
@@ -371,7 +382,6 @@ def run_grpo(
                 input_ids=enc["input_ids"],
                 attention_mask=enc["attention_mask"],
                 generation_config=gen_cfg,
-                num_return_sequences=g,
             )
         gen_s = time.time() - t_gen
 
@@ -385,7 +395,7 @@ def run_grpo(
 
         # ---- rewards: the PROVIDED verifier, unmodified, on the train gold answers
         golds = [ex["answer"] for ex in batch for _ in range(g)]
-        rewards_l = [verify_response(t, gold) for t, gold in zip(texts, golds)]
+        rewards_l = [reward_fn(t, gold) for t, gold in zip(texts, golds)]
         rewards = torch.tensor(rewards_l, dtype=torch.float32, device=model.device)
 
         adv, grp_stats = group_advantages(rewards, b, g, cfg.scale_rewards)
@@ -401,54 +411,72 @@ def run_grpo(
         score_s = time.time() - t_score
 
         # ---- policy update (single inner update => strictly on-policy)
+        n_seq = full_ids.shape[0]
+        total_tokens = comp_mask.sum().clamp(min=1)
+
+        def backward_pass(micro: int) -> dict:
+            """Accumulate GRPO gradients over the rollout batch in micro-batches."""
+            acc = {"kl": 0.0, "pg": 0.0, "clip": 0.0, "ratio_dev": 0.0, "tok": 0.0}
+            opt.zero_grad(set_to_none=True)
+            for i in range(0, n_seq, micro):
+                sl = slice(i, i + micro)
+                mb_mask = comp_mask[sl].float()
+                cur_lp = token_logprobs(
+                    model, full_ids[sl], attn[sl], prompt_len, cfg.temperature
+                )
+                mb_old = old_lp[sl]
+                mb_ref = ref_lp[sl]
+                mb_adv = adv[sl].unsqueeze(1)
+
+                ratio = torch.exp(cur_lp - mb_old)
+                unclipped = ratio * mb_adv
+                clipped = torch.clamp(ratio, 1.0 - cfg.epsilon, 1.0 + cfg.epsilon) * mb_adv
+                pg = -torch.min(unclipped, clipped)
+
+                # k3 estimator: unbiased and non-negative
+                diff = mb_ref - cur_lp
+                kl = torch.exp(diff) - diff - 1.0
+
+                per_token = pg + cfg.beta * kl
+
+                if cfg.loss_type == "token_mean":
+                    loss = (per_token * mb_mask).sum() / total_tokens
+                else:  # seq_mean_token_mean (original GRPO normalisation)
+                    per_seq = (per_token * mb_mask).sum(dim=1) / mb_mask.sum(dim=1).clamp(min=1)
+                    loss = per_seq.sum() / n_seq
+                loss.backward()
+
+                with torch.no_grad():
+                    acc["kl"] += float((kl.detach() * mb_mask).sum())
+                    acc["pg"] += float((pg.detach() * mb_mask).sum())
+                    acc["clip"] += float(
+                        (((ratio.detach() - 1.0).abs() > cfg.epsilon).float() * mb_mask).sum()
+                    )
+                    acc["ratio_dev"] += float(((ratio.detach() - 1.0).abs() * mb_mask).sum())
+                    acc["tok"] += float(mb_mask.sum())
+            return acc
+
         model.train()
         model.config.use_cache = False
-        opt.zero_grad(set_to_none=True)
         for group in opt.param_groups:
             group["lr"] = lr_at(step)
 
-        n_seq = full_ids.shape[0]
-        total_tokens = comp_mask.sum().clamp(min=1)
-        kl_sum, pg_sum, clipfrac_sum, tok_sum, ratio_dev = 0.0, 0.0, 0.0, 0.0, 0.0
         t_bwd = time.time()
-        for i in range(0, n_seq, cfg.micro_batch_grad):
-            sl = slice(i, i + cfg.micro_batch_grad)
-            mb_mask = comp_mask[sl].float()
-            cur_lp = token_logprobs(
-                model, full_ids[sl], attn[sl], prompt_len, cfg.temperature
-            )
-            mb_old = old_lp[sl]
-            mb_ref = ref_lp[sl]
-            mb_adv = adv[sl].unsqueeze(1)
-
-            ratio = torch.exp(cur_lp - mb_old)
-            unclipped = ratio * mb_adv
-            clipped = torch.clamp(ratio, 1.0 - cfg.epsilon, 1.0 + cfg.epsilon) * mb_adv
-            pg = -torch.min(unclipped, clipped)
-
-            # k3 estimator: unbiased and non-negative
-            diff = mb_ref - cur_lp
-            kl = torch.exp(diff) - diff - 1.0
-
-            per_token = pg + cfg.beta * kl
-            mb_tokens = mb_mask.sum().clamp(min=1)
-
-            if cfg.loss_type == "token_mean":
-                loss = (per_token * mb_mask).sum() / total_tokens
-            else:  # seq_mean_token_mean (original GRPO normalisation)
-                per_seq = (per_token * mb_mask).sum(dim=1) / mb_mask.sum(dim=1).clamp(min=1)
-                loss = per_seq.sum() / n_seq
-            loss.backward()
-
-            with torch.no_grad():
-                kl_sum += float((kl.detach() * mb_mask).sum())
-                pg_sum += float((pg.detach() * mb_mask).sum())
-                clipfrac_sum += float(
-                    (((ratio.detach() - 1.0).abs() > cfg.epsilon).float() * mb_mask).sum()
-                )
-                ratio_dev += float(((ratio.detach() - 1.0).abs() * mb_mask).sum())
-                tok_sum += float(mb_tokens)
+        while True:  # OOM-resilient: halve the micro-batch rather than lose the job
+            try:
+                acc = backward_pass(cfg.micro_batch_grad)
+                break
+            except torch.cuda.OutOfMemoryError:
+                opt.zero_grad(set_to_none=True)
+                torch.cuda.empty_cache()
+                if cfg.micro_batch_grad <= 1:
+                    raise
+                cfg.micro_batch_grad = max(1, cfg.micro_batch_grad // 2)
+                log(f"CUDA OOM in backward -> retrying with micro_batch_grad="
+                    f"{cfg.micro_batch_grad}")
         bwd_s = time.time() - t_bwd
+        kl_sum, pg_sum = acc["kl"], acc["pg"]
+        clipfrac_sum, ratio_dev, tok_sum = acc["clip"], acc["ratio_dev"], acc["tok"]
 
         grad_norm = torch.nn.utils.clip_grad_norm_(trainable, cfg.max_grad_norm)
         opt.step()
@@ -508,8 +536,17 @@ def run_grpo(
     kls = [c["kl_mean"] for c in curve]
     rewards_seq = [c["reward_mean"] for c in curve]
     half = max(1, len(rewards_seq) // 2)
+    tot_groups = sum(c["groups"] for c in curve)
+    tot_degen = sum(c["degenerate_groups"] for c in curve)
+    n_effective = sum(1 for c in curve if c["grad_norm"] > 1e-8)
     record = {
         "steps_completed": len(curve),
+        "effective_steps": n_effective,
+        "degenerate_group_frac": round(tot_degen / max(tot_groups, 1), 4),
+        "signal_note": (
+            "GRPO learns only from within-group reward variance; groups where every "
+            "rollout scores identically contribute exactly zero gradient."
+        ),
         "stop_reason": stop_reason,
         "epochs_over_train_split": epochs + (cursor / max(len(order), 1)),
         "prompts_consumed": len(curve) * b,
@@ -548,7 +585,9 @@ def selftest(cfg: Config) -> dict:
     model, trainable = load_policy(cfg, cfg.model)
 
     # --- A: generate's own scores must agree with our scoring pass (on-policy check)
-    gen_cfg = build_generation_config(cfg, tok)
+    gen_cfg = build_generation_config(cfg, tok, num_return_sequences=2)
+    gen_cfg.return_dict_in_generate = True
+    gen_cfg.output_scores = True
     ex = train[:2]
     enc = tok(build_prompt_texts(tok, ex), return_tensors="pt", padding=True).to(model.device)
     plen = enc["input_ids"].shape[1]
@@ -556,8 +595,7 @@ def selftest(cfg: Config) -> dict:
     with torch.no_grad():
         out = model.generate(
             input_ids=enc["input_ids"], attention_mask=enc["attention_mask"],
-            generation_config=gen_cfg, num_return_sequences=2,
-            return_dict_in_generate=True, output_scores=True,
+            generation_config=gen_cfg,
         )
     seqs = out.sequences
     comp = seqs[:, plen:]
@@ -593,26 +631,63 @@ def selftest(cfg: Config) -> dict:
     assert abs(float(a2[4:].abs().sum())) < 1e-6, "all-equal group must give zero advantage"
     log(f"C) advantages ok: {a.tolist()} | {st}")
 
-    # --- D: short training run; KL >= 0 and LoRA weights must move
-    cfg_fast = Config(**{**cfg.dict(), "max_steps": 2, "prompts_per_step": 2,
-                         "num_generations": 4, "max_completion_length": 64,
-                         "lora_target_modules": tuple(cfg.lora_target_modules)})
-    rec = run_grpo(cfg_fast, model, trainable, tok, train, time.time() + 600, cfg.model)
+    # --- D: at init the LoRA adapter is an identity (B=0), so policy == pi_ref.
+    # This simultaneously validates adapter init and disable_adapter() consistency.
+    ref0 = score_sequences(model, seqs, attn, plen, cfg.temperature, 4, use_ref=True)
+    d0 = (ref0[m] - ours[m]).abs().max()
+    log(f"D) init: max|logpi - logpi_ref| = {d0:.2e} (expected ~0: LoRA B is zero-init)")
+    assert d0 < 1e-3, "policy != reference at init; LoRA init or disable_adapter is wrong"
+
+    # --- E: a batch with NO within-group reward variance must produce exactly zero
+    # update. That is correct GRPO behaviour, and worth pinning down: it is also the
+    # failure mode that silently makes a whole run a no-op.
+    cfg_fast = Config(**{**cfg.dict(), "max_steps": 1, "prompts_per_step": 2,
+                         "num_generations": 4, "max_completion_length": 48})
+    flat = run_grpo(cfg_fast, model, trainable, tok, train, time.time() + 600, cfg.model,
+                    reward_fn=lambda text, gold: 0.0)
+    r0 = flat["reward_curve"][0]
+    log(f"E) all-equal rewards -> degenerate {r0['degenerate_groups']}/{r0['groups']}, "
+        f"grad_norm {r0['grad_norm']:.2e}, LoRA delta "
+        f"{flat['lora_param_norm_final'] - flat['lora_param_norm_init']:+.2e}")
+    assert r0["degenerate_groups"] == r0["groups"]
+    assert r0["grad_norm"] < 1e-8, "zero-variance rewards must give zero gradient"
+
+    # --- F: with injected reward variance the gradient path must actually move the
+    # policy, and the policy must then diverge measurably from pi_ref (KL > 0).
+    cfg_var = Config(**{**cfg.dict(), "max_steps": 2, "prompts_per_step": 2,
+                        "num_generations": 4, "max_completion_length": 48,
+                        "learning_rate": 1e-3})
+    var_reward = lambda text, gold: float(len(text) % 2)  # synthetic, creates variance
+    rec = run_grpo(cfg_var, model, trainable, tok, train, time.time() + 600, cfg.model,
+                   reward_fn=var_reward)
     assert all(k >= -1e-6 for k in rec["kl_stats"]["per_step"]), "k3 KL must be non-negative"
     moved = rec["lora_param_norm_final"] - rec["lora_param_norm_init"]
-    log(f"D) ran {rec['steps_completed']} steps | KL {rec['kl_stats']['per_step']} "
-        f"| LoRA norm {rec['lora_param_norm_init']:.4f} -> {rec['lora_param_norm_final']:.4f} "
-        f"(delta {moved:+.4f})")
-    assert abs(moved) > 1e-6, "LoRA parameters did not change -- the update is a no-op"
+    kls = rec["kl_stats"]["per_step"]
+    log(f"F) injected reward variance: {rec['steps_completed']} steps | "
+        f"grad_norms {[round(c['grad_norm'], 4) for c in rec['reward_curve']]} | "
+        f"KL {[f'{k:.2e}' for k in kls]} | LoRA norm delta {moved:+.4f}")
+    assert any(c["grad_norm"] > 1e-8 for c in rec["reward_curve"]), "no gradient despite variance"
+    assert abs(moved) > 1e-6, "LoRA parameters did not move despite a non-zero gradient"
+    assert kls[-1] > 0.0, "KL vs reference stayed exactly 0 after the policy changed"
 
-    # --- E: ratio must be ~1 on a strictly on-policy first update
-    log(f"E) mean|ratio-1| per step: "
-        f"{[round(c['mean_abs_ratio_minus_1'], 5) for c in rec['reward_curve']]}")
+    # --- G: ratio must be ~1 on a strictly on-policy first update
+    log(f"G) mean|ratio-1| per step: "
+        f"{[round(c['mean_abs_ratio_minus_1'], 6) for c in rec['reward_curve']]}")
     assert rec["reward_curve"][0]["mean_abs_ratio_minus_1"] < 1e-3, "first update must be on-policy"
 
     log("=== SELFTEST PASSED ===")
-    return {"selftest": "passed", "checks": ["A sampling==scoring", "B mask", "C advantages",
-                                             "D kl>=0 & weights move", "E ratio==1"]}
+    return {
+        "selftest": "passed",
+        "checks": {
+            "A_sampling_matches_scoring": f"mean|dlogp|={float(delta.mean()):.4f}",
+            "B_mask_alignment": f"len={first_len}",
+            "C_advantage_maths": "zero-mean in group; degenerate group -> zero advantage",
+            "D_policy_equals_ref_at_init": f"max|d|={float(d0):.2e}",
+            "E_zero_variance_zero_update": f"grad_norm={r0['grad_norm']:.2e}",
+            "F_variance_moves_weights_and_kl": f"LoRA delta={moved:+.4f}, KL_final={kls[-1]:.2e}",
+            "G_on_policy_ratio_is_one": f"{rec['reward_curve'][0]['mean_abs_ratio_minus_1']:.2e}",
+        },
+    }
 
 
 # ----------------------------------------------------------------------------- main

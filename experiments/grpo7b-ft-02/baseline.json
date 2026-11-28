@@ -1,0 +1,10 @@
+{
+  "baseline": {
+    "model_path": "Qwen/Qwen2.5-7B-Instruct",
+    "val_n": 100,
+    "val_correct": 11,
+    "val_accuracy": 0.11,
+    "eval_wall_s": 33.0,
+    "measured_by": "eval_math.evaluate (unmodified)"
+  }
+}
