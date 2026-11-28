@@ -106,6 +106,25 @@ def _load_cfg() -> dict:
     return cfg
 
 
+def _coerce_compilation_config(value):
+    """Allow ``cudagraph_mode`` to be given as a plain string in ``SPEC_CFG``.
+
+    ``CompilationConfig.cudagraph_mode`` is a ``CUDAGraphMode`` enum whose
+    *values* are ints, so pydantic will not accept the human-readable name
+    ("FULL_AND_PIECEWISE") that is natural to write in a JSON config. Map names
+    through the enum here so sweep configs stay readable JSON.
+    """
+    if not isinstance(value, dict):
+        return value
+    mode = value.get("cudagraph_mode")
+    if isinstance(mode, str):
+        from vllm.config import CUDAGraphMode
+
+        value = dict(value)
+        value["cudagraph_mode"] = CUDAGraphMode[mode.upper()]
+    return value
+
+
 def _engine_kwargs(model_id: str, cfg: dict) -> dict:
     kwargs: dict = {
         "model": model_id,
@@ -127,10 +146,27 @@ def _engine_kwargs(model_id: str, cfg: dict) -> dict:
     ):
         if cfg.get(key) is not None:
             kwargs[key] = cfg[key]
+    if "compilation_config" in kwargs:
+        kwargs["compilation_config"] = _coerce_compilation_config(kwargs["compilation_config"])
     if cfg.get("hf_overrides"):
         kwargs["hf_overrides"] = HF_OVERRIDE_HOOKS[cfg["hf_overrides"]]
     kwargs.update(cfg.get("extra") or {})
     return kwargs
+
+
+def effective_cfg() -> dict:
+    """The resolved config (DEFAULT_CFG + any SPEC_CFG override). For reporting."""
+    return _load_cfg()
+
+
+def sampling_params(max_new_tokens: int) -> SamplingParams:
+    """Single source of truth for sampling, shared with ``audit_fidelity.py``.
+
+    Greedy (``temperature=0.0``) with no truncation-inducing stop strings: the
+    only length bound is the evaluator's own ``max_tokens`` cap, which the
+    cached BF16 reference was generated under too.
+    """
+    return SamplingParams(temperature=0.0, max_tokens=max_new_tokens)
 
 
 def build_engine(model_id: str):
@@ -142,6 +178,5 @@ def build_engine(model_id: str):
 
 
 def generate_batch(engine, prompts: list[str], max_new_tokens: int) -> list[str]:
-    params = SamplingParams(temperature=0.0, max_tokens=max_new_tokens)
-    outputs = engine.generate(prompts, params, use_tqdm=False)
+    outputs = engine.generate(prompts, sampling_params(max_new_tokens), use_tqdm=False)
     return [o.outputs[0].text for o in outputs]

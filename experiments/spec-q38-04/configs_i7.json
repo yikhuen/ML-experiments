@@ -1,0 +1,52 @@
+[
+  {
+    "label": "i7_dynk_a",
+    "cfg": {
+      "speculative_config": {
+        "method": "mtp",
+        "num_speculative_tokens": 5,
+        "num_speculative_tokens_per_batch_size": [[1, 6, 5], [7, 14, 4], [15, 32, 3]]
+      }
+    }
+  },
+  {
+    "label": "i8_idxshare",
+    "cfg": {
+      "speculative_config": {
+        "method": "mtp",
+        "num_speculative_tokens": 3,
+        "index_share_for_mtp_iteration": true
+      }
+    }
+  },
+  {
+    "label": "i8_draft_lmhead_fp8",
+    "cfg": {
+      "speculative_config": {
+        "method": "mtp",
+        "num_speculative_tokens": 3,
+        "draft_lm_head_quantization": "fp8"
+      }
+    }
+  },
+  {
+    "label": "i7_dynk_b",
+    "cfg": {
+      "speculative_config": {
+        "method": "mtp",
+        "num_speculative_tokens": 4,
+        "num_speculative_tokens_per_batch_size": [[1, 10, 4], [11, 32, 3]]
+      }
+    }
+  },
+  {
+    "label": "i9_prefix_cache",
+    "cfg": {
+      "enable_prefix_caching": true,
+      "speculative_config": {
+        "method": "mtp",
+        "num_speculative_tokens": 3
+      }
+    }
+  }
+]

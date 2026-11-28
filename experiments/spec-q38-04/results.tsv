@@ -15,3 +15,6 @@ cbe8a62	-	-	-	FAIL_INIT	i4_draft08b_k3: method=draft_model Qwen3.5-0.8B -> TypeE
 7e76633	699.30	0.9387	0.875	PASS	i5_ngram_k3: method=ngram k=3 lookup 2..4 -> 699.30, far below MTP k=3 and below no-spec CUDA-graph (792.59); low draft acceptance on fresh reasoning text, not adopted
 7e76633	730.57	0.9361	0.875	PASS	i5_suffix: method=suffix k=3 -> 730.57, same story as ngram, not adopted
 7e76633	-	-	-	FAIL_INIT	i5_draft08b_k3_fix: arch hook fixed the MTP mis-build but 0.8B ships visual.* weights -> ValueError no module named 'visual' in Qwen3_5Model; hook now also sets language_model_only
+6591114	1566.28	0.9431	0.875	PASS	i6_cgmode_full: compilation_config.cudagraph_mode=FULL_AND_PIECEWISE on top of MTP k=3 -> 1566.28 (+0.13% = noise) for +60s compile (load 130.7s vs 71.2s); verify step is already graphed by default PIECEWISE, not adopted
+6591114	-	-	-	FAIL_INIT	i6_draft08b_condgen: method=draft_model + restore_draft_condgen hook -> loads now, but standalone_ar speculator dies in _build_attn_metadata/build_attn_metadata; 0.8B draft path unsupported for this hybrid-attention arch
+6591114	-	-	-	FAIL_INIT	i6_draft08b_causallm: method=draft_model + restore_draft_causal_lm hook -> qwen3_5 load_weights rejects the remapped checkpoint; draft-model line abandoned after 4 attempts
