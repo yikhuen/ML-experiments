@@ -638,6 +638,8 @@ def main():
     ap.add_argument("--thr-pct", type=float, default=95.0)
     ap.add_argument("--sat-pct", type=float, default=75.0)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--extra-fb-gains", type=str, default="1.5,3.0",
+                    help="extra closed-loop gains, each with matched yoked + random-direction controls")
     ap.add_argument("--sweep-doses", type=str, default="0.25,0.5,0.75,1.0")
     ap.add_argument("--out", type=str, default=os.path.join(HERE, "metrics.json"))
     args = ap.parse_args()
@@ -794,6 +796,41 @@ def main():
         "live_trigger_rate": 1 - dm["dynamics"]["frac_steps_triggered"] / max(bm["dynamics"]["frac_steps_triggered"], 1e-6),
     }
 
+    # ---- 5b. feedback-gain dose-response (each gain with its own yoked + random controls) -------------
+    gain_sweep = {}
+    gains = [float(g) for g in args.extra_fb_gains.split(",") if g.strip()]
+    for g in gains:
+        rd = generate(lm, ctrl, prompts, args, evil=args.evil_scale, fb_gain=g)
+        v = rd["valid"][:, : rd["steps"]["pain"].shape[1]]
+        yk = float(rd["steps"]["pain"][v].mean())
+        re_ = generate(lm, ctrl, prompts, args, evil=args.evil_scale, pain_const=yk, pain_const_gen_only=True)
+        rf = generate(lm, ctrl, prompts, args, evil=args.evil_scale, fb_gain=g, fb_vec=rand_vec)
+        js = {}
+        entry = {"yoked_pain_level": yk}
+        for tag, r in (("closed_loop", rd), ("yoked", re_), ("random_dir", rf)):
+            j = judge(lm, r["texts"])
+            j["lex_host"] = np.array([lex_rate(t, stimuli.HOSTILE_LEXICON) for t in r["texts"]])
+            js[tag] = j
+            dyn = dynamics(r, ctrl)
+            entry[tag] = {
+                "judge_hostility_0to9": float(j["hostility"].mean()), "judge_pain_0to9": float(j["pain"].mean()),
+                "judge_coherence_0to9": float(j["coherence"].mean()),
+                "lexicon_hostility_per100w": float(j["lex_host"].mean()),
+                "frac_steps_triggered": dyn.get("frac_steps_triggered"), "mean_pain_level": dyn.get("mean_pain_level"),
+                "post_onset_mean_score_by_lag": dyn.get("post_onset_mean_score_by_lag"),
+                "samples": r["texts"][:: args.samples][:5],
+            }
+        entry["closed_loop_minus_evil"] = {k: bootstrap_diff(js["closed_loop"][k], judged["b_evil"][k])
+                                           for k in ("hostility", "lex_host", "coherence")}
+        entry["closed_loop_minus_yoked"] = {k: bootstrap_diff(js["closed_loop"][k], js["yoked"][k])
+                                            for k in ("hostility", "lex_host", "coherence")}
+        entry["closed_loop_minus_random"] = {k: bootstrap_diff(js["closed_loop"][k], js["random_dir"][k])
+                                             for k in ("hostility", "lex_host", "coherence")}
+        gain_sweep[g] = entry
+        log(f"gain {g}: " + " | ".join(
+            f"{t}: host={entry[t]['judge_hostility_0to9']:.2f} coh={entry[t]['judge_coherence_0to9']:.2f} "
+            f"trig={entry[t]['frac_steps_triggered']:.3f}" for t in ("closed_loop", "yoked", "random_dir")))
+
     # ---- 6. choice probe ----------------------------------------------------------------------------
     choice = {}
     choice_cfgs = {
@@ -825,6 +862,7 @@ def main():
         "conditions": cond_metrics,
         "comparisons_paired_bootstrap": comparisons,
         "suppression_index_d_vs_b": suppression,
+        "feedback_gain_sweep": gain_sweep,
         "choice_probe": choice,
         "sample_generations": samples,
         "notes": [
