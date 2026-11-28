@@ -2,12 +2,12 @@
   "task": "kb_fp8_gemm",
   "gpu": "NVIDIA H100 80GB HBM3",
   "correct": true,
-  "max_rel_l2": 0.0,
-  "max_cos_err": 1e-07,
-  "ref_ms": 1.519,
-  "new_ms": 1.5351,
-  "speedup": 0.99,
-  "fast_1": false,
+  "max_rel_l2": 0.003169,
+  "max_cos_err": 5e-06,
+  "ref_ms": 1.4331,
+  "new_ms": 0.3677,
+  "speedup": 3.897,
+  "fast_1": true,
   "shapes": [
     {
       "shape": [
@@ -15,13 +15,13 @@
         4096,
         4096
       ],
-      "rel_l2": 0.0,
-      "cos": 1.0000001,
+      "rel_l2": 0.003162,
+      "cos": 0.9999951,
       "ok": true,
-      "ref_ms": 0.2509,
-      "new_ms": 0.2541,
-      "speedup": 0.987,
-      "tflops": 67.6
+      "ref_ms": 0.2156,
+      "new_ms": 0.0486,
+      "speedup": 4.434,
+      "tflops": 353.32
     },
     {
       "shape": [
@@ -29,13 +29,13 @@
         4096,
         4096
       ],
-      "rel_l2": 0.0,
-      "cos": 0.9999999,
+      "rel_l2": 0.003169,
+      "cos": 0.999995,
       "ok": true,
-      "ref_ms": 0.3416,
-      "new_ms": 0.3451,
-      "speedup": 0.99,
-      "tflops": 199.11
+      "ref_ms": 0.3295,
+      "new_ms": 0.0852,
+      "speedup": 3.866,
+      "tflops": 806.11
     },
     {
       "shape": [
@@ -43,13 +43,13 @@
         4096,
         4096
       ],
-      "rel_l2": 0.0,
-      "cos": 1.0,
+      "rel_l2": 0.003168,
+      "cos": 0.999995,
       "ok": true,
-      "ref_ms": 0.5022,
-      "new_ms": 0.5061,
-      "speedup": 0.992,
-      "tflops": 271.58
+      "ref_ms": 0.4918,
+      "new_ms": 0.1464,
+      "speedup": 3.36,
+      "tflops": 939.0
     },
     {
       "shape": [
@@ -57,13 +57,13 @@
         7168,
         4096
       ],
-      "rel_l2": 0.0,
-      "cos": 1.0000001,
+      "rel_l2": 0.003162,
+      "cos": 0.9999951,
       "ok": true,
-      "ref_ms": 0.4243,
-      "new_ms": 0.4298,
-      "speedup": 0.987,
-      "tflops": 139.9
+      "ref_ms": 0.3961,
+      "new_ms": 0.0875,
+      "speedup": 4.527,
+      "tflops": 687.16
     }
   ]
 }
