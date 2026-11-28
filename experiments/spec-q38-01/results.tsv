@@ -3,3 +3,4 @@ commit	output_tok_per_s	fidelity	exact_answer_acc	status	description
 3bffe0d	0	0	0	crash	iter1a: enforce_eager=False -> ValueError max_num_seqs(1024) > mamba cache blocks(349)
 410d9f9	820.12	0.9804	0.875	keep	iter1b: CUDA graphs (enforce_eager=False) + max_num_seqs=64
 627f329	1494.90	0.9345	0.875	keep	iter2: native MTP k=3 (+cudagraphs)
+d2f476f	1408.37	0.9571	0.875	discard	iter3: MTP k=4 (regression vs k=3)
