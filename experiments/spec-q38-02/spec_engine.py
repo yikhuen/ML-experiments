@@ -1,23 +1,40 @@
-"""Baseline Qwen/Qwen3.8-27B vLLM engine — edit freely to maximize single-H100 speculative decoding throughput."""
+"""Qwen/Qwen3.8-27B vLLM engine — tuned for single-H100 speculative decoding throughput.
+
+The committed CONFIG defaults are the configuration that is evaluated/reported.
+For sweeps only, `SPEC_OVERRIDES='{"key": value, ...}'` shallow-merges into CONFIG
+(e.g. `SPEC_OVERRIDES='{"speculative_config": {"method": "mtp", "num_speculative_tokens": 3}}'`).
+"""
 
 from __future__ import annotations
 
+import json
 import os
 
 os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")
 
 from vllm import LLM, SamplingParams
 
+CONFIG: dict = {
+    "dtype": "bfloat16",
+    "max_model_len": 2048,
+    "gpu_memory_utilization": 0.90,
+    "enforce_eager": False,  # iter 1: enable CUDA graphs + torch.compile
+    "language_model_only": True,
+}
+
+
+def _resolved_config() -> dict:
+    cfg = dict(CONFIG)
+    overrides = os.environ.get("SPEC_OVERRIDES")
+    if overrides:
+        cfg.update(json.loads(overrides))
+    cfg = {k: v for k, v in cfg.items() if v is not None}
+    print(f"[spec_engine] LLM config: {json.dumps(cfg, sort_keys=True)}", flush=True)
+    return cfg
+
 
 def build_engine(model_id: str):
-    return LLM(
-        model=model_id,
-        dtype="bfloat16",
-        max_model_len=2048,
-        gpu_memory_utilization=0.90,
-        enforce_eager=True,
-        language_model_only=True,
-    )
+    return LLM(model=model_id, **_resolved_config())
 
 
 def generate_batch(engine, prompts: list[str], max_new_tokens: int) -> list[str]:
