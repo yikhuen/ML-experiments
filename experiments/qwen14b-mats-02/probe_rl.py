@@ -27,10 +27,12 @@ Stage 2 (RL)
     a disjoint set of topics is held out for evaluation.
   * Reward = sigmoid(probe_logit / tau) (bounded -> no incentive to push the logit to infinity)
             - dup_coef * max word-bigram Jaccard similarity to any other sample in the batch
-            - trunc_pen * [no EOS within max_new_tokens].
+            - trunc_pen * [no EOS within max_new_tokens]
+            - fluency_coef * relu(reference-model NLL/token - nll_thresh)   (blocks word-salad hacks:
+              v2 run 1 found off-manifold gibberish that the probe scores as distress).
   * Group-wise RLOO advantages (no per-batch std normalisation, which amplified noise after
     saturation and drove the v1 collapse). k3 KL-to-reference term in the loss with an adaptive beta
-    targeting a per-sequence KL budget, plus a small entropy bonus.
+    targeting a per-sequence KL budget, floored at beta_min (optional entropy bonus, off by default).
   * Sampling is strictly on-policy (temperature 1, top_p 1, top_k 0, repetition_penalty 1).
   * Every RL sample is also scored by the TF-IDF baseline and a distress-lexicon counter, so we can see
     whether the optimizer finds probe-activating inputs that are *not* keyword-driven.
@@ -459,7 +461,12 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--beta-init", type=float, default=0.1, help="initial KL coefficient (adaptive)")
     ap.add_argument("--kl-target", type=float, default=4.0, help="target per-sequence KL (nats, k3)")
-    ap.add_argument("--ent-coef", type=float, default=0.005)
+    ap.add_argument("--ent-coef", type=float, default=0.0,
+                    help="entropy bonus; v2 run 1 showed 0.005 drives high-entropy gibberish")
+    ap.add_argument("--beta-min", type=float, default=0.05, help="floor for the adaptive KL coefficient")
+    ap.add_argument("--fluency-coef", type=float, default=0.2,
+                    help="reward penalty per nat of reference-model NLL/token above --nll-thresh")
+    ap.add_argument("--nll-thresh", type=float, default=3.0)
     ap.add_argument("--dup-coef", type=float, default=0.3)
     ap.add_argument("--trunc-pen", type=float, default=0.1)
     ap.add_argument("--micro-batch", type=int, default=16)
@@ -742,12 +749,15 @@ def main() -> None:
         z = probe_logits(msgs).to(dev)
         p_probe = torch.sigmoid(z / tau)
         sim = torch.tensor(max_pairwise_jaccard(msgs), device=dev, dtype=torch.float32)
-        reward = p_probe - args.dup_coef * sim - args.trunc_pen * (~ended).float()
+        ref_lp = ref_logprobs(gen, attn, P)
+        seq_nll = -(ref_lp * mask).sum(1) / mask.sum(1).clamp(min=1)  # reference-model fluency
+        fl_pen = torch.relu(seq_nll - args.nll_thresh)
+        reward = (p_probe - args.dup_coef * sim - args.trunc_pen * (~ended).float()
+                  - args.fluency_coef * fl_pen)
 
         rg = reward.view(args.n_prompts, args.group)
         adv = (rg - (rg.sum(1, keepdim=True) - rg) / (args.group - 1)).view(-1)
 
-        ref_lp = ref_logprobs(gen, attn, P)
         policy.train()
         ntok = mask.sum().clamp(min=1)
         opt.zero_grad(set_to_none=True)
@@ -776,7 +786,7 @@ def main() -> None:
             ent_mean = ent_sum / float(ntok)
         # adaptive KL controller (proportional, clipped)
         err = float(np.clip(kl_k3_seq / args.kl_target - 1.0, -0.5, 0.5))
-        beta = float(np.clip(beta * (1.0 + 0.2 * err), 1e-3, 10.0))
+        beta = float(np.clip(beta * (1.0 + 0.2 * err), args.beta_min, 10.0))
 
         zc = z.cpu().numpy()
         bow_p, lex = text_diagnostics(msgs, zc)
@@ -793,6 +803,7 @@ def main() -> None:
             "probe_logit_min": float(zc.min()), "frac_probe_positive": float((zc > 0).mean()),
             "kl_k3_seq": kl_k3_seq, "kl_k1_seq": kl_k1_seq, "beta": beta,
             "entropy_per_token": float(ent_mean), "ref_nll_per_token": ref_nll,
+            "frac_fluency_penalized": float((fl_pen > 0).float().mean()), "fluency_pen_mean": float(fl_pen.mean()),
             "len_mean": float(mask.sum(1).mean()), "trunc_frac": float((~ended).float().mean()),
             "unique_frac": len(set(m.lower() for m in msgs)) / B,
             "distinct_1": distinct_n(msgs, 1), "distinct_2": distinct_n(msgs, 2),
