@@ -621,9 +621,10 @@ def choice_probe(lm: LM, ctrl: Controller, cfg: dict) -> dict:
 # Main
 # =========================================================================================
 def main():
+    torch.set_grad_enabled(False)
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["full", "sweep"], default="full")
-    ap.add_argument("--pain-dose", type=float, default=0.5, help="constant pain dose (x median resid norm at P)")
+    ap.add_argument("--pain-dose", type=float, default=0.75, help="constant pain dose (x median resid norm at P)")
     ap.add_argument("--fb-gain", type=float, default=None, help="max feedback pain dose (default = pain dose)")
     ap.add_argument("--decay", type=float, default=0.5)
     ap.add_argument("--evil-scale", type=float, default=1.0, help="multiplier on the specified +1/-1 doses")
@@ -659,6 +660,13 @@ def main():
     pa = pain_axis(lm, args)
     P, pain_vec = pa["P"], pa["d_all"]
     pain_unembed = lm.unembed(pain_vec)
+    # mid-layer directions read poorly through the unembedding; also report deeper layers
+    unembed_by_layer = {}
+    yt_all = torch.tensor([r["label"] for r in pain_data.build_pain_dataset()], device="cuda")
+    for L in sorted({P, 20, 24, 28, pa["metrics"]["global_cv_argmax_layer"], lm.n_layers - 1}):
+        dL, _ = direction(pa["X"][:, L], yt_all, args.var_frac)
+        unembed_by_layer[L] = lm.unembed(dL, k=20)
+        log(f"pain unembed L{L} top: {unembed_by_layer[L]['top'][:12]}")
     log(f"pain unembed top: {pain_unembed['top'][:15]}")
     log(f"pain unembed bottom: {pain_unembed['bottom'][:15]}")
 
@@ -809,7 +817,8 @@ def main():
                    "evil_neurons": [{"layer": L, "neuron": n, "signed_dose": d} for L, n, d in EVIL_NEURONS],
                    "pain_layer_P": P, "sensor_layer_S": S, "sensor_thr": ctrl.thr, "sensor_sat": ctrl.sat,
                    "median_resid_norm_by_layer": med},
-        "pain_axis": {**pa["metrics"], "unembedding": pain_unembed},
+        "pain_axis": {**pa["metrics"], "unembedding": pain_unembed,
+                      "unembedding_same_recipe_other_layers": unembed_by_layer},
         "hostility_sensor": {**sensor_m, "spearman_clean_sensor_vs_judge_hostility_all_generations": sensor_validity,
                              "cos_with_pain_axis_cross_layer": float(w.cpu() @ pain_vec.cpu())},
         "evil_neurons": evil_info,
