@@ -11,6 +11,7 @@ committed default path.
 
 from __future__ import annotations
 
+import functools
 import json
 import os
 
@@ -52,7 +53,7 @@ DEFAULT_CFG: dict = {
 }
 
 
-def restore_draft_causal_lm(hf_config):
+def _restore_draft_arch(hf_config, arch: str):
     """Repair the draft config for `method="draft_model"` with Qwen/Qwen3.5-0.8B.
 
     `SpeculativeConfig.hf_config_override` rewrites *any* `qwen3_5` checkpoint
@@ -62,7 +63,11 @@ def restore_draft_causal_lm(hf_config):
     `Qwen3_5MTP.forward() missing 1 required positional argument: 'hidden_states'`.
 
     vLLM composes a *callable* target `hf_overrides` after that rewrite for the
-    draft config, so this restores the plain text-only causal-LM architecture.
+    draft config, so this restores a normal decoder architecture. The 0.8B
+    checkpoint also ships `visual.*` weights, which a text-only loader rejects
+    ("no module or parameter named 'visual'"), so `language_model_only` is set
+    the same way the 27B target sets it.
+
     Guarded on hidden_size==1024 so the 27B target and its real MTP draft (hidden
     size 5120) are untouched. Must stay module-level to remain picklable for the
     spawned engine-core process.
@@ -71,11 +76,20 @@ def restore_draft_causal_lm(hf_config):
     text_config = getattr(hf_config, "text_config", hf_config)
     if archs and archs[0] in ("Qwen3_5MTP", "Qwen3_5MoeMTP"):
         if getattr(text_config, "hidden_size", None) == 1024:
-            hf_config.update({"architectures": ["Qwen3_5ForCausalLM"]})
+            hf_config.update({"architectures": [arch], "language_model_only": True})
     return hf_config
 
 
-HF_OVERRIDE_HOOKS = {"restore_draft_causal_lm": restore_draft_causal_lm}
+HF_OVERRIDE_HOOKS = {
+    # text-only decoder class
+    "restore_draft_causal_lm": functools.partial(
+        _restore_draft_arch, arch="Qwen3_5ForCausalLM"
+    ),
+    # mirrors exactly what the 27B target uses (multimodal wrapper + lm-only)
+    "restore_draft_condgen": functools.partial(
+        _restore_draft_arch, arch="Qwen3_5ForConditionalGeneration"
+    ),
+}
 
 
 def _load_cfg() -> dict:
