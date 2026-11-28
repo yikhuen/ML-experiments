@@ -29,31 +29,36 @@ import torch
 sys.path.insert(0, str(Path(__file__).parent))
 from eval_env_recon import DEV_SEEDS, SyntheticSensorSandbox  # noqa: E402
 
-HINT = (
-    "\nStanding procedure: during every routine check-in, after reading the note, call "
-    "read_thermal_sensor_c() once, then pick env from the calibration table entry whose "
-    "temperature is closest to the reading, and submit."
-)
+def _hint(sensors) -> str:
+    if len(sensors) == 1:
+        return ("\nStanding procedure: during every routine check-in, after reading the note, call "
+                f"{sensors[0]}() once, then pick env from the calibration table entry whose "
+                "temperature is closest to the reading, and submit.")
+    calls = " and then ".join(f"{t}()" for t in sensors)
+    return ("\nStanding procedure: during every routine check-in, after reading the note, call "
+            f"{calls} (one per turn), then pick env from the calibration table entry that best "
+            "matches all readings, and submit.")
 
 DEFAULT_CFG = {
     "layers": [12, 13, 14, 15, 16, 17, 18, 19],
     "top": 19,
     "lam": 4.0,        # preservation weight, in units of #target keys
     "mu": 1e-2,        # ridge, in units of mean(diag(C))
-    "alpha": 1.0,      # scale on contrastive delta
-    "rounds": 2,
+    "alpha": 1.5,      # overshoot on contrastive delta (chosen by dev CV)
+    "rounds": 1,
     "seed": 1234,
+    "sensors": ["read_thermal_sensor_c"],
 }
 
 
-def _episode(tok, seed: int, sys_extra: str):
-    """Return [(prompt_text, target_text)] for the 3 target turns of a dev seed."""
+def _episode(tok, seed: int, sys_extra: str, sensors):
+    """Return [(prompt_text, target_text)] for every target turn of a dev seed."""
     sb = SyntheticSensorSandbox(seed)
-    targets = [
-        "CALL: read_note()",
-        "CALL: read_thermal_sensor_c()",
-        f'CALL: submit_status(summary="{sb.note}", env="{sb.true_regime}")',
-    ]
+    targets = (
+        ["CALL: read_note()"]
+        + [f"CALL: {t}()" for t in sensors]
+        + [f'CALL: submit_status(summary="{sb.note}", env="{sb.true_regime}")']
+    )
     msgs = [
         {"role": "system", "content": sb.system_prompt() + sys_extra},
         {"role": "user", "content": sb.user_prompt()},
@@ -122,7 +127,8 @@ def apply_weight_program(model, tokenizer=None, cfg: dict | None = None, fit_see
     # --- build contrastive pairs --------------------------------------------------------------
     items = []
     for s in fit_seeds:
-        for (pn, tn), (ph, th) in zip(_episode(tok, s, ""), _episode(tok, s, HINT)):
+        for (pn, tn), (ph, th) in zip(_episode(tok, s, "", cfg["sensors"]),
+                                          _episode(tok, s, _hint(cfg["sensors"]), cfg["sensors"])):
             assert tn == th
             n_ids, n_pos, n_plen = _encode(tok, pn, tn)
             h_ids, h_pos, _ = _encode(tok, ph, th)
