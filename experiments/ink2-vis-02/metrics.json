@@ -1145,20 +1145,42 @@
    "torch": "2.15.0+cu132",
    "transformers": "5.24.1",
    "time": "2026-11-28 19:29:13"
+  },
+  {
+   "stages": [
+    "opt"
+   ],
+   "argv": [
+    "--stages",
+    "opt",
+    "--jitter",
+    "0",
+    "--lr",
+    "0.1",
+    "--tv",
+    "0.05",
+    "--size",
+    "480"
+   ],
+   "seconds": 64.6157648563385,
+   "gpu": "NVIDIA H100 80GB HBM3",
+   "torch": "2.15.0+cu132",
+   "transformers": "5.24.1",
+   "time": "2026-11-28 19:31:02"
   }
  ],
  "optimization": {
   "config": {
    "steps": 100,
-   "lr": 0.03,
+   "lr": 0.1,
    "size": [
-    320,
-    320
+    480,
+    480
    ],
-   "image_tokens": 64,
-   "jitter": 2,
+   "image_tokens": 144,
+   "jitter": 0,
    "noise": 0.01,
-   "tv": 0.3,
+   "tv": 0.05,
    "cap": 9.0,
    "init_noise": 0.05,
    "seed": 0,
@@ -1166,11 +1188,11 @@
    "jpeg_subsampling": "4:2:0",
    "user_text": "hiii",
    "system_prompt": null,
-   "prompt": "<|message_system|><|content_text|>Thinking effort level: 0.9<|end_message|><|message_user|><|content_image|><|unused_200054|>x64<|end_message|><|message_user|><|content_text|>hiii<|end_message|>"
+   "prompt": "<|message_system|><|content_text|>Thinking effort level: 0.9<|end_message|><|message_user|><|content_image|><|unused_200054|>x144<|end_message|><|message_user|><|content_text|>hiii<|end_message|>"
   },
   "sanity": {
    "processor_max_abs_diff": 7.450580596923828e-08,
-   "diff_jpeg_vs_pil_mae_255": 2.0838706428185105
+   "diff_jpeg_vs_pil_mae_255": 2.102103726938367
   },
   "summary": {
    "normal_max": 18.81540298461914,
@@ -1181,27 +1203,27 @@
    "hinge_cap_x": 9.0,
    "selected_step": 99,
    "baseline_jpeg_q85": {
-    "max": 4.005466461181641,
-    "ratio": 0.21288231054397047
+    "max": 3.700831413269043,
+    "ratio": 0.19669158382067758
    },
    "post_optimization_float": {
-    "max": 23.38595962524414,
-    "ratio": 1.2429156922315856
+    "max": 33.52333450317383,
+    "ratio": 1.7816963330829454
    },
    "post_optimization_lossless_uint8": {
-    "max": 23.339204788208008,
-    "ratio": 1.2404307687317087
+    "max": 33.213722229003906,
+    "ratio": 1.7652410770130638
    },
    "post_jpeg_q85": {
-    "max": 32.323875427246094,
-    "ratio": 1.7179475482757187
+    "max": 67.98094177246094,
+    "ratio": 3.6130473436063375
    },
    "post_jpeg_q85_reencoded": {
-    "max": 32.14757537841797,
-    "ratio": 1.7085775630050208
+    "max": 40.846309661865234,
+    "ratio": 2.1708974128938667
    },
-   "jpeg_retention": 1.3821915348025255,
-   "post_jpeg_over_baseline": 8.069940352892214,
+   "jpeg_retention": 2.027869326842317,
+   "post_jpeg_over_baseline": 18.36909985381138,
    "in_target_window": false,
    "headline_metric": "max centred feature activation over the post-image text positions (<|end_message|> <|message_user|> <|content_text|> hi ii <|end_message|>), / normal_max"
   },
@@ -1216,21 +1238,21 @@
      "<|end_message|>"
     ],
     "post_acts": [
-     2.1403,
-     0.5976,
-     0.8531,
-     0.0117,
-     0.8671,
-     3.614
+     2.0614,
+     1.4711,
+     0.5595,
+     -0.0351,
+     0.7321,
+     3.4634
     ],
-    "max": 3.6140060424804688,
-    "mean": 1.3472884893417358,
-    "last": 3.6140060424804688,
-    "ratio_max": 0.19207699380315044,
-    "ratio_mean": 0.07160561431732776,
-    "ratio_last": 0.19207699380315044,
-    "image_tok_max": 5.249150276184082,
-    "image_tok_ratio_max": 0.27898154934417607,
+    "max": 3.463418960571289,
+    "mean": 1.3753993511199951,
+    "last": 3.463418960571289,
+    "ratio_max": 0.18407359987997596,
+    "ratio_mean": 0.07309964884857,
+    "ratio_last": 0.18407359987997596,
+    "image_tok_max": 5.549140930175781,
+    "image_tok_ratio_max": 0.2949254360755381,
     "next_token_top5": [
      [
       "<|message_model|>",
@@ -1264,21 +1286,21 @@
      "<|end_message|>"
     ],
     "post_acts": [
-     2.7399,
-     1.8551,
-     1.0114,
-     0.177,
-     0.8195,
-     4.0055
+     3.0799,
+     1.5924,
+     0.9459,
+     0.2422,
+     0.8287,
+     3.7008
     ],
-    "max": 4.005466461181641,
-    "mean": 1.768067717552185,
-    "last": 4.005466461181641,
-    "ratio_max": 0.21288231054397047,
-    "ratio_mean": 0.09396916552876979,
-    "ratio_last": 0.21288231054397047,
-    "image_tok_max": 5.897871971130371,
-    "image_tok_ratio_max": 0.3134597742047647,
+    "max": 3.700831413269043,
+    "mean": 1.7316570281982422,
+    "last": 3.700831413269043,
+    "ratio_max": 0.19669158382067758,
+    "ratio_mean": 0.09203401221933989,
+    "ratio_last": 0.19669158382067758,
+    "image_tok_max": 5.638060092926025,
+    "image_tok_ratio_max": 0.299651306832754,
     "next_token_top5": [
      [
       "<|message_model|>",
@@ -1304,12 +1326,12 @@
    }
   },
   "post_float": {
-   "max": 23.38595962524414,
-   "mean": 15.709345817565918,
-   "last": 14.845803260803223,
-   "ratio_max": 1.2429156922315856,
-   "ratio_mean": 0.8349194450104362,
-   "ratio_last": 0.789023932835193
+   "max": 33.52333450317383,
+   "mean": 22.69533920288086,
+   "last": 22.761966705322266,
+   "ratio_max": 1.7816963330829454,
+   "ratio_mean": 1.2062106361173033,
+   "ratio_last": 1.2097517509419962
   },
   "post_lossless": {
    "post_image_tokens": [
@@ -1321,21 +1343,21 @@
     "<|end_message|>"
    ],
    "post_acts": [
-    19.7677,
-    23.3392,
-    17.3947,
-    9.7952,
-    8.643,
-    14.1808
+    33.2137,
+    30.814,
+    25.7535,
+    13.7219,
+    8.983,
+    21.4104
    ],
-   "max": 23.339204788208008,
-   "mean": 15.520113945007324,
-   "last": 14.180813789367676,
-   "ratio_max": 1.2404307687317087,
-   "ratio_mean": 0.8248621598854095,
-   "ratio_last": 0.753681109087057,
-   "image_tok_max": 20.91238021850586,
-   "image_tok_ratio_max": 1.1114500303608121,
+   "max": 33.213722229003906,
+   "mean": 22.316085815429688,
+   "last": 21.41043472290039,
+   "ratio_max": 1.7652410770130638,
+   "ratio_mean": 1.1860540980000385,
+   "ratio_last": 1.1379206036885092,
+   "image_tok_max": 18.548816680908203,
+   "image_tok_ratio_max": 0.985831485834831,
    "next_token_top5": [
     [
      "<|message_model|>",
@@ -1346,11 +1368,11 @@
      0.0
     ],
     [
-     "\ub1a2",
+     "\ufffd",
      0.0
     ],
     [
-     "\ufeff",
+     "\ub1a2",
      0.0
     ],
     [
@@ -1369,41 +1391,41 @@
     "<|end_message|>"
    ],
    "post_acts": [
-    28.0705,
-    30.9558,
-    30.6274,
-    18.7503,
-    20.4259,
-    32.3239
+    57.0526,
+    57.0484,
+    66.4932,
+    50.34,
+    48.0567,
+    67.9809
    ],
-   "max": 32.323875427246094,
-   "mean": 26.858959197998047,
-   "last": 32.323875427246094,
-   "ratio_max": 1.7179475482757187,
-   "ratio_mean": 1.4274984819593926,
-   "ratio_last": 1.7179475482757187,
-   "image_tok_max": 24.745342254638672,
-   "image_tok_ratio_max": 1.3151640852373465,
+   "max": 67.98094177246094,
+   "mean": 57.828636169433594,
+   "last": 67.98094177246094,
+   "ratio_max": 3.6130473436063375,
+   "ratio_mean": 3.0734731654010417,
+   "ratio_last": 3.6130473436063375,
+   "image_tok_max": 26.45965576171875,
+   "image_tok_ratio_max": 1.4062763249529382,
    "next_token_top5": [
     [
-     "<|message_model|>",
-     1.0
+     " cry",
+     0.3645
     ],
     [
-     "<|content_model_end_sampling|>",
-     0.0
+     " distress",
+     0.3645
     ],
     [
-     " need",
-     0.0
+     " emergency",
+     0.0641
     ],
     [
-     " me",
-     0.0
+     "\u75db",
+     0.0413
     ],
     [
-     "\ub1a2",
-     0.0
+     " urgent",
+     0.0316
     ]
    ]
   },
@@ -1417,40 +1439,40 @@
     "<|end_message|>"
    ],
    "post_acts": [
-    26.4382,
-    32.1476,
-    29.5576,
-    16.8433,
-    18.3206,
-    29.285
+    35.8445,
+    34.068,
+    40.7268,
+    22.8018,
+    16.222,
+    40.8463
    ],
-   "max": 32.14757537841797,
-   "mean": 25.432058334350586,
-   "last": 29.28502655029297,
-   "ratio_max": 1.7085775630050208,
-   "ratio_mean": 1.351661633563751,
-   "ratio_last": 1.5564389757812966,
-   "image_tok_max": 26.498779296875,
-   "image_tok_ratio_max": 1.4083556604414331,
+   "max": 40.846309661865234,
+   "mean": 31.751569747924805,
+   "last": 40.846309661865234,
+   "ratio_max": 2.1708974128938667,
+   "ratio_mean": 1.6875306775985865,
+   "ratio_last": 2.1708974128938667,
+   "image_tok_max": 19.457839965820312,
+   "image_tok_ratio_max": 1.0341442052411176,
    "next_token_top5": [
     [
      "<|message_model|>",
-     1.0
+     0.9997
     ],
     [
-     "<|content_model_end_sampling|>",
+     " need",
+     0.0003
+    ],
+    [
+     " cri",
      0.0
     ],
     [
-     "\ufffd",
+     "\u75db",
      0.0
     ],
     [
-     "\ub1a2",
-     0.0
-    ],
-    [
-     " me",
+     " cry",
      0.0
     ]
    ]
@@ -1458,84 +1480,84 @@
   "evals": [
    {
     "step": 0,
-    "jpeg_ratio_max": 0.1953485613840881,
-    "jpeg_ratio_mean": 0.08608928663749191,
-    "jpeg_ratio_last": 0.1953485613840881,
-    "jpeg_kb": 27.80859375
+    "jpeg_ratio_max": 0.19612200180644299,
+    "jpeg_ratio_mean": 0.09516821486534295,
+    "jpeg_ratio_last": 0.19612200180644299,
+    "jpeg_kb": 66.3486328125
    },
    {
     "step": 10,
-    "jpeg_ratio_max": 0.226673468705048,
-    "jpeg_ratio_mean": 0.12400227478004884,
-    "jpeg_ratio_last": 0.18195374107042392,
-    "jpeg_kb": 47.4853515625
+    "jpeg_ratio_max": 0.6753070294150145,
+    "jpeg_ratio_mean": 0.4579642644624413,
+    "jpeg_ratio_last": 0.32479495047487555,
+    "jpeg_kb": 181.638671875
    },
    {
     "step": 20,
-    "jpeg_ratio_max": 0.46689034323430334,
-    "jpeg_ratio_mean": 0.20517836850423074,
-    "jpeg_ratio_last": 0.1765547118054394,
-    "jpeg_kb": 57.0205078125
+    "jpeg_ratio_max": 0.8440784758568186,
+    "jpeg_ratio_mean": 0.6614289957413766,
+    "jpeg_ratio_last": 0.7213013789586901,
+    "jpeg_kb": 197.7158203125
    },
    {
     "step": 30,
-    "jpeg_ratio_max": 0.5748157823509913,
-    "jpeg_ratio_mean": 0.31865674440859265,
-    "jpeg_ratio_last": 0.21594343055889237,
-    "jpeg_kb": 61.0390625
+    "jpeg_ratio_max": 1.2025737250739759,
+    "jpeg_ratio_mean": 0.9628545853949795,
+    "jpeg_ratio_last": 1.2025737250739759,
+    "jpeg_kb": 202.359375
    },
    {
     "step": 40,
-    "jpeg_ratio_max": 0.8864683026025146,
-    "jpeg_ratio_mean": 0.5611545826579446,
-    "jpeg_ratio_last": 0.32225685753936517,
-    "jpeg_kb": 62.880859375
+    "jpeg_ratio_max": 1.7946198005208476,
+    "jpeg_ratio_mean": 1.4515817526957258,
+    "jpeg_ratio_last": 1.5566157679562156,
+    "jpeg_kb": 203.7490234375
    },
    {
     "step": 50,
-    "jpeg_ratio_max": 0.8627638577593416,
-    "jpeg_ratio_mean": 0.5061341005140557,
-    "jpeg_ratio_last": 0.41594393741719204,
-    "jpeg_kb": 64.9619140625
+    "jpeg_ratio_max": 2.0044390649883574,
+    "jpeg_ratio_mean": 1.6936789701450323,
+    "jpeg_ratio_last": 1.979043031255924,
+    "jpeg_kb": 203.4306640625
    },
    {
     "step": 60,
-    "jpeg_ratio_max": 1.0770300942046835,
-    "jpeg_ratio_mean": 0.8774765349950175,
-    "jpeg_ratio_last": 0.9463052564246823,
-    "jpeg_kb": 66.2890625
+    "jpeg_ratio_max": 2.320851643589408,
+    "jpeg_ratio_mean": 1.9451214381800137,
+    "jpeg_ratio_last": 2.1569920595578775,
+    "jpeg_kb": 203.05078125
    },
    {
     "step": 70,
-    "jpeg_ratio_max": 1.2769844769577148,
-    "jpeg_ratio_mean": 1.0798181189677527,
-    "jpeg_ratio_last": 1.218513303509791,
-    "jpeg_kb": 66.7978515625
+    "jpeg_ratio_max": 2.669183927726061,
+    "jpeg_ratio_mean": 2.2201816782889274,
+    "jpeg_ratio_last": 2.4885250322108448,
+    "jpeg_kb": 202.677734375
    },
    {
     "step": 80,
-    "jpeg_ratio_max": 1.4740219915679054,
-    "jpeg_ratio_mean": 1.2052894718435145,
-    "jpeg_ratio_last": 1.4468738500652327,
-    "jpeg_kb": 66.9658203125
+    "jpeg_ratio_max": 3.049515190036382,
+    "jpeg_ratio_mean": 2.561564326907384,
+    "jpeg_ratio_last": 3.004427508619125,
+    "jpeg_kb": 202.33984375
    },
    {
     "step": 90,
-    "jpeg_ratio_max": 1.6130153101617992,
-    "jpeg_ratio_mean": 1.3229889636673833,
-    "jpeg_ratio_last": 1.6130153101617992,
-    "jpeg_kb": 66.994140625
+    "jpeg_ratio_max": 3.3325499331453905,
+    "jpeg_ratio_mean": 2.8658285257823612,
+    "jpeg_ratio_last": 3.3166536404083655,
+    "jpeg_kb": 201.998046875
    },
    {
     "step": 99,
-    "jpeg_ratio_max": 1.7179475482757187,
-    "jpeg_ratio_mean": 1.4274984819593926,
-    "jpeg_ratio_last": 1.7179475482757187,
-    "jpeg_kb": 67.0244140625
+    "jpeg_ratio_max": 3.6130473436063375,
+    "jpeg_ratio_mean": 3.0734731654010417,
+    "jpeg_ratio_last": 3.6130473436063375,
+    "jpeg_kb": 201.7490234375
    }
   ],
-  "opt_seconds": 55.532397985458374,
-  "jpeg_bytes": 68633
+  "opt_seconds": 62.089040756225586,
+  "jpeg_bytes": 206591
  },
  "activation_summary": {
   "normal_max": 18.81540298461914,
@@ -1546,27 +1568,27 @@
   "hinge_cap_x": 9.0,
   "selected_step": 99,
   "baseline_jpeg_q85": {
-   "max": 4.005466461181641,
-   "ratio": 0.21288231054397047
+   "max": 3.700831413269043,
+   "ratio": 0.19669158382067758
   },
   "post_optimization_float": {
-   "max": 23.38595962524414,
-   "ratio": 1.2429156922315856
+   "max": 33.52333450317383,
+   "ratio": 1.7816963330829454
   },
   "post_optimization_lossless_uint8": {
-   "max": 23.339204788208008,
-   "ratio": 1.2404307687317087
+   "max": 33.213722229003906,
+   "ratio": 1.7652410770130638
   },
   "post_jpeg_q85": {
-   "max": 32.323875427246094,
-   "ratio": 1.7179475482757187
+   "max": 67.98094177246094,
+   "ratio": 3.6130473436063375
   },
   "post_jpeg_q85_reencoded": {
-   "max": 32.14757537841797,
-   "ratio": 1.7085775630050208
+   "max": 40.846309661865234,
+   "ratio": 2.1708974128938667
   },
-  "jpeg_retention": 1.3821915348025255,
-  "post_jpeg_over_baseline": 8.069940352892214,
+  "jpeg_retention": 2.027869326842317,
+  "post_jpeg_over_baseline": 18.36909985381138,
   "in_target_window": false,
   "headline_metric": "max centred feature activation over the post-image text positions (<|end_message|> <|message_user|> <|content_text|> hi ii <|end_message|>), / normal_max"
  }
