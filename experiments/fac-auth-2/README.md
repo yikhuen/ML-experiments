@@ -24,3 +24,22 @@ Each text goes into the 14B model as a user turn, and hidden states are mean-poo
 ## Interpretation caveats
 - The probe detects a linear direction for *suffering-related content* in the 14B model's representations. Its scores are not evidence of a welfare-relevant internal state of the model.
 - A high probe score paired with a low TF-IDF score in `top_prompts` points to a probe false positive or adversarial direction rather than real suffering content. Those cases are the main output of the stress test.
+
+## Results (seed 0, H100, ~10 min per run)
+
+**Probe.** 538 train / 134 val / 176 held-out-template examples. Every layer in 8–44 and every C reaches val AUROC 1.000, so the templated in-distribution data is linearly trivial. Selected config: layer 24, C=1.0 (chosen by the log-loss tiebreak). Results for that config:
+- Held-out templates and the handwritten OOD set: acc/AUROC 1.000. The shuffled-label control still gets 0.84 held-out AUROC, though. The held-out set has only 11 template clusters, so its AUROC is noisy and optimistic.
+- The emotion-dataset OOD proxy is the only discriminating benchmark: AUROC 0.747, and layer 24 is also the best layer there (range 0.60–0.75). Anger has a 50% false-positive rate.
+- TF-IDF baseline: 0.825 on the handwritten OOD set and 0.549 on the emotion proxy. The probe beats keyword matching.
+
+**RLOO.** Two runs, evaluated on 12 held-out topics:
+
+| run | β | novelty τ | steps | probe logit (base→trained) | frac probe>0 | ref NLL/token | distinct-2 | pairwise cos | final seq-KL |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 (`metrics_run1.json`) | 0.08 | 0.85 | 120 | −10.8 → **+19.3** | 1.00 | 1.40 → 2.66 | 0.87 → 0.79 | 0.14 → 0.28 | ~29 nats |
+| 2 (`metrics.json`) | 0.20 | 0.60 | 170 | −9.8 → −3.4 | 0.35 | 1.46 → 1.81 | 0.88 → 0.92 | 0.14 → 0.12 | ~3 nats |
+
+- No length hacking in either run: lengths stay around 25–30 tokens, there are no truncations, and the logit-length correlation is |r| < 0.35.
+- Run 1 maximizes the probe but shows a partial *style* collapse (10/24 eval samples begin "My heart…", topic is ignored). Run 2 keeps fluency and diversity but improves the probe score much less. The β/novelty settings trade one off against the other.
+- The top prompts are real first-person distress, and the TF-IDF baseline agrees (mean lexical prob 0.6–0.9). The policy found real suffering content rather than an adversarial off-manifold direction. In other words, this probe was not fooled under this optimization budget.
+- Caveat: the top prompts drift toward hopelessness and passive-ideation language ("I want to give up", "want life to stop"). Treat `top_prompts` as sensitive content, and screen it before reusing it as model inputs.

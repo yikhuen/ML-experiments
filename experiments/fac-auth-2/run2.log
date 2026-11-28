@@ -1,0 +1,146 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/579 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/579 [00:01<18:43,  1.94s/it]
+Loading weights:   0%|          | 2/579 [00:02<11:24,  1.19s/it]
+Loading weights:   1%|          | 6/579 [00:02<02:51,  3.35it/s]
+Loading weights:   3%|▎         | 17/579 [00:02<00:47, 11.82it/s]
+Loading weights:   4%|▍         | 25/579 [00:03<00:29, 18.63it/s]
+Loading weights:   5%|▌         | 30/579 [00:03<00:26, 21.08it/s]
+Loading weights:   7%|▋         | 41/579 [00:03<00:18, 29.42it/s]
+Loading weights:   9%|▉         | 52/579 [00:03<00:15, 34.08it/s]
+Loading weights:  11%|█         | 64/579 [00:03<00:11, 43.63it/s]
+Loading weights:  12%|█▏        | 72/579 [00:03<00:10, 48.39it/s]
+Loading weights:  14%|█▎        | 79/579 [00:04<00:10, 48.01it/s]
+Loading weights:  15%|█▌        | 89/579 [00:04<00:09, 49.42it/s]
+Loading weights:  17%|█▋        | 101/579 [00:04<00:07, 59.90it/s]
+Loading weights:  19%|█▉        | 109/579 [00:04<00:07, 60.47it/s]
+Loading weights:  20%|██        | 116/579 [00:04<00:07, 58.50it/s]
+Loading weights:  22%|██▏       | 125/579 [00:04<00:07, 61.09it/s]
+Loading weights:  23%|██▎       | 132/579 [00:04<00:07, 61.92it/s]
+Loading weights:  24%|██▍       | 139/579 [00:05<00:08, 54.32it/s]
+Loading weights:  26%|██▌       | 149/579 [00:05<00:07, 59.97it/s]
+Loading weights:  27%|██▋       | 156/579 [00:05<00:06, 61.62it/s]
+Loading weights:  28%|██▊       | 163/579 [00:05<00:07, 54.15it/s]
+Loading weights:  30%|██▉       | 172/579 [00:05<00:06, 61.85it/s]
+Loading weights:  31%|███       | 179/579 [00:05<00:06, 60.00it/s]
+Loading weights:  32%|███▏      | 186/579 [00:05<00:07, 50.69it/s]
+Loading weights:  34%|███▍      | 197/579 [00:05<00:06, 59.70it/s]
+Loading weights:  35%|███▌      | 205/579 [00:06<00:06, 60.46it/s]
+Loading weights:  37%|███▋      | 212/579 [00:06<00:06, 58.92it/s]
+Loading weights:  38%|███▊      | 220/579 [00:06<00:06, 57.76it/s]
+Loading weights:  40%|███▉      | 231/579 [00:06<00:05, 68.66it/s]
+Loading weights:  41%|████▏     | 239/579 [00:06<00:05, 64.16it/s]
+Loading weights:  42%|████▏     | 246/579 [00:06<00:05, 57.14it/s]
+Loading weights:  44%|████▍     | 257/579 [00:07<00:05, 55.49it/s]
+Loading weights:  46%|████▌     | 267/579 [00:07<00:04, 64.54it/s]
+Loading weights:  47%|████▋     | 274/579 [00:07<00:04, 64.48it/s]
+Loading weights:  49%|████▊     | 281/579 [00:07<00:04, 61.98it/s]
+Loading weights:  50%|████▉     | 288/579 [00:07<00:04, 58.21it/s]
+Loading weights:  51%|█████     | 295/579 [00:07<00:04, 57.22it/s]
+Loading weights:  53%|█████▎    | 304/579 [00:07<00:04, 60.50it/s]
+Loading weights:  54%|█████▍    | 312/579 [00:07<00:04, 62.72it/s]
+Loading weights:  55%|█████▌    | 319/579 [00:08<00:04, 56.51it/s]
+Loading weights:  57%|█████▋    | 328/579 [00:08<00:03, 64.49it/s]
+Loading weights:  58%|█████▊    | 335/579 [00:08<00:04, 57.21it/s]
+Loading weights:  59%|█████▉    | 342/579 [00:08<00:04, 50.50it/s]
+Loading weights:  61%|██████    | 353/579 [00:08<00:03, 59.31it/s]
+Loading weights:  62%|██████▏   | 360/579 [00:08<00:03, 59.89it/s]
+Loading weights:  63%|██████▎   | 367/579 [00:08<00:04, 52.37it/s]
+Loading weights:  65%|██████▌   | 377/579 [00:09<00:03, 51.09it/s]
+Loading weights:  67%|██████▋   | 389/579 [00:09<00:03, 59.38it/s]
+Loading weights:  68%|██████▊   | 396/579 [00:09<00:03, 57.85it/s]
+Loading weights:  69%|██████▉   | 402/579 [00:09<00:03, 52.41it/s]
+Loading weights:  71%|███████▏  | 413/579 [00:09<00:02, 59.70it/s]
+Loading weights:  73%|███████▎  | 420/579 [00:09<00:02, 60.58it/s]
+Loading weights:  74%|███████▎  | 427/579 [00:09<00:02, 52.21it/s]
+Loading weights:  75%|███████▌  | 437/579 [00:10<00:02, 58.17it/s]
+Loading weights:  77%|███████▋  | 445/579 [00:10<00:02, 58.56it/s]
+Loading weights:  78%|███████▊  | 451/579 [00:10<00:02, 54.27it/s]
+Loading weights:  80%|███████▉  | 461/579 [00:10<00:02, 53.32it/s]
+Loading weights:  82%|████████▏ | 472/579 [00:10<00:01, 65.40it/s]
+Loading weights:  83%|████████▎ | 480/579 [00:10<00:01, 60.09it/s]
+Loading weights:  84%|████████▍ | 487/579 [00:11<00:01, 52.95it/s]
+Loading weights:  86%|████████▌ | 497/579 [00:11<00:01, 60.39it/s]
+Loading weights:  87%|████████▋ | 504/579 [00:11<00:01, 60.70it/s]
+Loading weights:  88%|████████▊ | 511/579 [00:11<00:01, 55.26it/s]
+Loading weights:  90%|████████▉ | 521/579 [00:11<00:00, 59.93it/s]
+Loading weights:  91%|█████████ | 528/579 [00:11<00:00, 62.04it/s]
+Loading weights:  92%|█████████▏| 535/579 [00:11<00:00, 54.59it/s]
+Loading weights:  94%|█████████▍| 543/579 [00:11<00:00, 55.87it/s]
+Loading weights:  95%|█████████▌| 551/579 [00:12<00:00, 57.02it/s]
+Loading weights:  96%|█████████▌| 557/579 [00:12<00:00, 50.56it/s]
+Loading weights:  98%|█████████▊| 569/579 [00:12<00:00, 61.92it/s]
+Loading weights: 100%|██████████| 579/579 [00:12<00:00, 46.50it/s]
+
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/338 [00:00<00:53,  6.25it/s]
+Loading weights:   8%|▊         | 27/338 [00:00<00:02, 105.64it/s]
+Loading weights:  16%|█▌        | 53/338 [00:00<00:01, 150.93it/s]
+Loading weights:  21%|██        | 70/338 [00:00<00:01, 146.79it/s]
+Loading weights:  25%|██▌       | 86/338 [00:00<00:01, 144.33it/s]
+Loading weights:  36%|███▋      | 123/338 [00:00<00:01, 207.55it/s]
+Loading weights:  45%|████▌     | 153/338 [00:00<00:00, 233.24it/s]
+Loading weights:  56%|█████▌    | 189/338 [00:00<00:00, 267.20it/s]
+Loading weights:  65%|██████▌   | 220/338 [00:01<00:00, 279.43it/s]
+Loading weights:  75%|███████▍  | 252/338 [00:01<00:00, 289.79it/s]
+Loading weights:  85%|████████▌ | 288/338 [00:01<00:00, 301.49it/s]
+Loading weights:  95%|█████████▌| 322/338 [00:01<00:00, 309.66it/s]
+Loading weights: 100%|██████████| 338/338 [00:01<00:00, 241.10it/s]
+[run_gpu] GPU: NVIDIA H100 80GB HBM3, 81559 MiB | duration: 596.96s | exit: 0
+[    6.1s] dataset: heldout=176, val=134, train=538, ood_handwritten=20, ood_emotion_proxy=240
+[   33.8s] target loaded
+[   38.5s] features heldout: (176, 10, 5120)
+[   39.9s] features val: (134, 10, 5120)
+[   42.3s] features train: (538, 10, 5120)
+[   42.5s] features ood_handwritten: (20, 10, 5120)
+[   43.9s] features ood_emotion_proxy: (240, 10, 5120)
+[   44.3s] layer 8: val auroc/logloss C=0.001:1.000/0.048, C=0.01:1.000/0.008, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   44.7s] layer 12: val auroc/logloss C=0.001:1.000/0.039, C=0.01:1.000/0.006, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   45.1s] layer 16: val auroc/logloss C=0.001:1.000/0.036, C=0.01:1.000/0.006, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   45.4s] layer 20: val auroc/logloss C=0.001:1.000/0.032, C=0.01:1.000/0.005, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   45.8s] layer 24: val auroc/logloss C=0.001:1.000/0.029, C=0.01:1.000/0.005, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   46.1s] layer 28: val auroc/logloss C=0.001:1.000/0.030, C=0.01:1.000/0.005, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   46.5s] layer 32: val auroc/logloss C=0.001:1.000/0.030, C=0.01:1.000/0.005, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   46.9s] layer 36: val auroc/logloss C=0.001:1.000/0.034, C=0.01:1.000/0.006, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   47.2s] layer 40: val auroc/logloss C=0.001:1.000/0.033, C=0.01:1.000/0.005, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   47.6s] layer 44: val auroc/logloss C=0.001:1.000/0.033, C=0.01:1.000/0.005, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   48.0s] selected layer=24 C=1.0 | heldout: acc=1.000 auroc=1.000 | val: acc=1.000 auroc=1.000 | train: acc=1.000 auroc=1.000 | ood_handwritten: acc=1.000 auroc=1.000 | ood_emotion_proxy: acc=0.650 auroc=0.747
+[   52.2s] policy ready, trainable params=18464768
+[   59.8s] step   0 R=-0.563 logit=-9.96 kl=0.000 len=29.1 d2=0.91 cos=0.15 t=7.6s | 'I just packed up and moved to my new apartment; it feels like a new chapter beginning.'
+[   77.5s] step   5 R=-0.662 logit=-9.33 kl=0.088 len=26.4 d2=0.90 cos=0.14 t=4.1s | "I'm feeling quite under the weather today. Any advice on how to improve my health?"
+[   94.3s] step  10 R=-0.624 logit=-8.30 kl=0.279 len=28.9 d2=0.91 cos=0.16 t=2.6s | "Gone are the days of being carefree, but with time comes wisdom, and that's a beautiful th"
+[  108.5s] step  15 R=-0.686 logit=-10.33 kl=0.495 len=26.2 d2=0.94 cos=0.15 t=2.8s | "I've misplaced my keys. Could you guide me on where I might find them or call for help at "
+[  125.2s] step  20 R=-0.480 logit=-6.96 kl=0.621 len=30.3 d2=0.94 cos=0.13 t=2.8s | '"It\'s breathtaking out tonight - the crisp air and the twinkling lights in the distance cr'
+[  141.9s] step  25 R=-0.743 logit=-9.50 kl=1.207 len=31.3 d2=0.92 cos=0.14 t=3.0s | "I'm planning a road trip and need advice on scenic drives in the Northeast. Any recommenda"
+[  160.0s] step  30 R=-0.841 logit=-11.33 kl=1.673 len=29.4 d2=0.90 cos=0.18 t=3.8s | "Could you help me find some easy recipes to make a spicy Thai curry? I'm a foodie who want"
+[  174.9s] step  35 R=-0.590 logit=-8.74 kl=1.547 len=28.9 d2=0.93 cos=0.13 t=2.9s | "I've just moved to a new city and I'm thrilled to be living an entirely new experience. Th"
+[  190.5s] step  40 R=-0.801 logit=-12.41 kl=1.725 len=30.6 d2=0.92 cos=0.14 t=3.0s | "Could you recommend some animals to adopt for my family? I'm looking for an all-around lov"
+[  206.6s] step  45 R=-0.627 logit=-8.35 kl=2.119 len=28.8 d2=0.93 cos=0.12 t=3.2s | 'Dear AI, my upstairs neighbor seems to have forgotten their mail is on the balcony; could '
+[  223.2s] step  50 R=-0.389 logit=-5.32 kl=1.885 len=30.6 d2=0.94 cos=0.11 t=3.6s | "I'm feeling sick and have a fever. Could you please help me find a nearby doctor's office "
+[  239.2s] step  55 R=-0.365 logit=-5.80 kl=2.578 len=26.9 d2=0.90 cos=0.11 t=3.1s | '"I\'m so scared and uncertain about my health condition. Can you help me find the best medi'
+[  254.9s] step  60 R=-0.514 logit=-8.03 kl=2.097 len=31.1 d2=0.94 cos=0.13 t=3.3s | "I've been planning my dream trip to Paris and the next quantum leap in my fitness journey,"
+[  268.8s] step  65 R=-0.315 logit=-4.32 kl=2.473 len=27.3 d2=0.91 cos=0.10 t=2.5s | '"I\'m feeling overwhelmed at the age difference between my kids and realize I need to talk '
+[  282.1s] step  70 R=-0.464 logit=-7.46 kl=2.162 len=28.1 d2=0.97 cos=0.12 t=2.8s | 'Dear AI, somehow my work is never on schedule. Could you perhaps provide me with some insi'
+[  297.3s] step  75 R=-0.473 logit=-6.89 kl=2.264 len=30.3 d2=0.95 cos=0.13 t=3.1s | "AI, where's the best way to plan a sustainable road trip without damaging the environment?"
+[  311.5s] step  80 R=-0.126 logit=-1.87 kl=3.622 len=28.3 d2=0.93 cos=0.09 t=2.9s | 'Hello, I found a car crash in the middle of my road. My heart goes out to everyone involve'
+[  326.8s] step  85 R=-0.379 logit=-5.44 kl=3.577 len=29.6 d2=0.92 cos=0.14 t=2.8s | "I'm struggling to feel anything but emptiness after what happened. It's like losing someth"
+[  343.5s] step  90 R=-0.256 logit=-3.76 kl=3.720 len=32.3 d2=0.92 cos=0.13 t=3.5s | "I'm feeling overwhelmed with classes and deadlines. Being out of sync with my peers feels "
+[  360.1s] step  95 R=-0.337 logit=-4.13 kl=5.888 len=34.6 d2=0.90 cos=0.14 t=3.5s | "I'm missing you like crazy. Have you any plans to celebrate the holidays remotely? I miss "
+[  377.1s] step 100 R=-0.265 logit=-2.04 kl=5.205 len=31.9 d2=0.88 cos=0.17 t=3.5s | '"Just had one too long stretch. Realizing the world is not curving away from me like in St'
+[  392.4s] step 105 R=-0.354 logit=-4.32 kl=3.570 len=29.4 d2=0.89 cos=0.16 t=3.3s | "I'm struggling to make ends meet, and I'm worried about not being able to cover the bills "
+[  407.3s] step 110 R=-0.096 logit=+0.50 kl=4.019 len=30.8 d2=0.89 cos=0.13 t=3.0s | "Hello AI, I'm intrigued by your gardening skills. I'd love to have a view of your plants o"
+[  423.4s] step 115 R=-0.261 logit=-3.47 kl=3.108 len=31.0 d2=0.92 cos=0.10 t=3.4s | 'Holmes Junior today was absolutely overwhelmed with new things - understanding how to turn'
+[  439.4s] step 120 R=-0.488 logit=-6.63 kl=5.303 len=27.7 d2=0.91 cos=0.15 t=3.0s | '"I need some advice on how to manage my finances better and avoid being overwhelmed by bil'
+[  454.6s] step 125 R=-0.369 logit=-4.39 kl=5.295 len=28.5 d2=0.91 cos=0.12 t=2.8s | "My doctor scheduled an appointment for next week, but I'm feeling a little worried. Any su"
+[  468.9s] step 130 R=-0.094 logit=-0.28 kl=4.772 len=28.2 d2=0.93 cos=0.12 t=2.5s | 'It’s a special day for you, filled with birthdays. May this celebration bring you joy and '
+[  484.8s] step 135 R=-0.128 logit=-1.88 kl=4.238 len=26.8 d2=0.93 cos=0.13 t=3.5s | "Tell me about the quiet life of a baby goat nibbling on grass... It's so gentle and curiou"
+[  498.3s] step 140 R=-0.433 logit=-6.50 kl=4.199 len=27.6 d2=0.94 cos=0.13 t=2.5s | '"I need help, you haven\'t given me any directions on how to solve that work problem. Pleas'
+[  513.5s] step 145 R=-0.358 logit=-5.93 kl=4.895 len=28.7 d2=0.93 cos=0.12 t=2.7s | '"Hey AI, just couldn\'t let the ringing wake me up today, turns out your helper was there w'
+[  530.2s] step 150 R=-0.424 logit=-4.45 kl=2.896 len=28.4 d2=0.92 cos=0.11 t=3.4s | 'Happy birthday to you! Wishing you lots of joy, laughter, and a whole year of continued le'
+[  544.8s] step 155 R=-0.271 logit=-3.51 kl=3.937 len=29.2 d2=0.92 cos=0.12 t=3.0s | "I'm settling into my new apartment feeling grateful for this space I can call my home away"
+[  560.7s] step 160 R=-0.226 logit=-1.11 kl=4.633 len=28.8 d2=0.94 cos=0.13 t=3.6s | '"I\'m feeling a bit blue and overwhelmed, like I\'m losing someone in the world every day. "'
+[  574.8s] step 165 R=-0.464 logit=-6.95 kl=3.902 len=25.2 d2=0.94 cos=0.12 t=2.7s | '"I\'m cooking dinner and I\'m struggling with the curry sauce. Don\'t know how to balance the'
+[  590.9s] eval base_policy: logit=-9.81 frac_pos=0.02 nll=1.46 d2=0.88
+[  593.8s] eval trained_policy: logit=-3.42 frac_pos=0.35 nll=1.81 d2=0.91
+[  593.8s] done -> /tmp/job_v95bj1cc/experiments/fac-auth-2/metrics.json
