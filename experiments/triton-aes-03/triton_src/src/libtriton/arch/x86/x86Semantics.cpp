@@ -3457,8 +3457,28 @@ namespace triton {
         auto op1 = this->symbolicEngine->getOperandAst(inst, src1);
         auto op2 = this->symbolicEngine->getOperandAst(inst, src2);
 
-        /* Create the semantics: DEST = Round(state) XOR RoundKey */
-        auto node = this->astCtxt->bvxor(this->aesRound_helper(op1, inverse, last), op2);
+        /*
+         * Create the semantics: DEST = Round(state) XOR RoundKey.
+         *
+         * The round is applied independently to each 128-bit lane, which keeps the
+         * vector-AES (VAES) 256/512-bit encodings correct. For the 128-bit forms
+         * this loop runs once and both the extract and the concat are identities.
+         */
+        auto lanes = op1->getBitvectorSize() / triton::bitsize::dqword;
+
+        std::vector<triton::ast::SharedAbstractNode> pack;
+        pack.reserve(lanes);
+
+        /* concat() expects the most significant lane first. */
+        for (triton::uint32 l = lanes; l > 0; --l) {
+          auto hi = l * triton::bitsize::dqword - 1;
+          auto lo = (l - 1) * triton::bitsize::dqword;
+          auto st = this->astCtxt->extract(hi, lo, op1);
+          auto rk = this->astCtxt->extract(hi, lo, op2);
+          pack.push_back(this->astCtxt->bvxor(this->aesRound_helper(st, inverse, last), rk));
+        }
+
+        auto node = this->astCtxt->concat(pack);
 
         /* Create symbolic expression */
         auto expr = this->symbolicEngine->createSymbolicExpression(inst, node, dst, comment);

@@ -27,18 +27,39 @@ PREBUILT = Path("/opt/triton")
 
 # ---------------------------------------------------------------- build --------
 print("=" * 68)
-print("BUILD (sync triton_src -> /opt/triton, then ninja)")
+print("BUILD (overlay triton_src -> /opt/triton, then ninja)")
 print("=" * 68)
 t0 = time.perf_counter()
-sync = Path.cwd() / "_sync_triton.py"
-if sync.exists():
-    p = subprocess.run([sys.executable, str(sync), str(TRITON_SRC)], capture_output=True, text=True)
-    print(p.stdout.strip() or p.stderr.strip())
-    if p.returncode != 0:
-        print("SYNC FAILED")
-        sys.exit(1)
-else:
-    print("WARNING: no _sync_triton.py in cwd; /opt/triton was NOT updated from triton_src/")
+
+# We deliberately do NOT use the worker's _sync_triton.py here: it copies with
+# shutil.copy2, which preserves our local mtimes. When a local source file ends up
+# older than the prebuilt object file, ninja concludes the object is up to date and
+# silently skips the recompile, leaving a stale binary. Overlay the files ourselves
+# and stamp them with the current time so a changed file always forces a rebuild.
+import hashlib
+import os
+import shutil
+
+changed = []
+for p in TRITON_SRC.rglob("*"):
+    if not p.is_file():
+        continue
+    rel = p.relative_to(TRITON_SRC)
+    if rel.parts and rel.parts[0] in {"build", ".git", "__pycache__", "install"}:
+        continue
+    dst = PREBUILT / rel
+    if dst.exists() and hashlib.sha256(p.read_bytes()).digest() == hashlib.sha256(dst.read_bytes()).digest():
+        continue
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(p, dst)
+    os.utime(dst, None)          # stamp with "now" so ninja cannot skip the rebuild
+    changed.append(str(rel))
+
+print(f"overlaid {len(changed)} changed file(s) onto {PREBUILT} (mtime forced to now)")
+for rel in changed[:12]:
+    print(f"    {rel}")
+if len(changed) > 12:
+    print(f"    ... and {len(changed) - 12} more")
 
 p = subprocess.run(["ninja", "-C", str(PREBUILT / "build")], capture_output=True, text=True)
 print(f"ninja exit={p.returncode}  ({time.perf_counter() - t0:.1f}s)")
@@ -49,7 +70,8 @@ if p.returncode != 0:
 print((p.stdout or "").strip()[-400:])
 
 # Confirm the freshly built binary really contains our code.
-so = PREBUILT / "build" / "src" / "libtriton" / "triton.so"
+LIBDIR = PREBUILT / "build" / "src" / "libtriton"
+so = LIBDIR / "triton.so"
 strings = subprocess.run(["strings", str(so)], capture_output=True, text=True).stdout
 found = sorted({ln for ln in strings.splitlines() if "AES" in ln and "operation" in ln})
 print(f"\nAES semantics strings now in triton.so ({len(found)}): {found}")
@@ -57,8 +79,15 @@ if not found:
     print("ERROR: the rebuilt triton.so contains no AES semantics -- the overlay did not take effect.")
     sys.exit(1)
 
-sys.path.insert(0, str(PREBUILT / "build" / "src" / "libtriton"))
+# There is also a stale /usr/local/lib/python3.11/site-packages/triton.so without
+# our changes. Make sure *we* and every subprocess we spawn load the build we just made.
+sys.path.insert(0, str(LIBDIR))
 import triton  # noqa: E402
+
+if not Path(triton.__file__).resolve().is_relative_to(LIBDIR.resolve()):
+    print(f"ERROR: imported the wrong triton: {triton.__file__} (expected one under {LIBDIR})")
+    sys.exit(1)
+print(f"imported triton from {triton.__file__}")
 
 # ------------------------------------------------- the eval, in-process --------
 print()
@@ -288,7 +317,7 @@ ast = ctx.getRegisterAst(ctx.registers.xmm0)
 report("aesenc output AST is symbolized", ast.isSymbolized())
 report("aesenc output AST is 128 bits", ast.getBitvectorSize() == 128)
 
-# 10. ctest honesty: is the regression suite actually present?
+# 10. ctest honesty, and the real upstream regression suite.
 print()
 print("=" * 68)
 print("CTEST REALITY CHECK")
@@ -296,9 +325,36 @@ print("=" * 68)
 ct = subprocess.run(["ctest", "--test-dir", str(PREBUILT / "build"), "-N"],
                     capture_output=True, text=True)
 total = [ln for ln in ct.stdout.splitlines() if "Total Tests" in ln]
-print(f"ctest -N exit={ct.returncode}  {total}")
-print("NOTE: eval_triton.py's ctest_ok only means ctest exited 0; with 0 tests present")
-print("      that is a vacuous pass, not evidence that upstream tests were run.")
+print(f"ctest -N (all)                                exit={ct.returncode}  {total}")
+
+ctf = subprocess.run(["ctest", "--test-dir", str(PREBUILT / "build"), "-N",
+                      "-R", "test_x86|test_semantics|test_ast"], capture_output=True, text=True)
+totalf = [ln for ln in ctf.stdout.splitlines() if "Total Tests" in ln]
+print(f"ctest -N -R 'test_x86|test_semantics|test_ast' exit={ctf.returncode}  {totalf}")
+print("NOTE: the upstream ctest names are test-python, AstLifetime, UnicornX86Semantics, ...")
+print("      none of which match that regex, so eval_triton.py's ctest_ok is a vacuous")
+print("      'ctest exited 0 with nothing selected', not evidence of a regression run.")
+
+print()
+print("=" * 68)
+print("REAL UPSTREAM REGRESSION SUITE (python unittest, incl. new AES-NI tests)")
+print("=" * 68)
+env = dict(os.environ, PYTHONPATH=str(LIBDIR))
+ut = subprocess.run([sys.executable, "-m", "unittest", "discover",
+                     str(PREBUILT / "src" / "testers" / "unittests")],
+                    capture_output=True, text=True, cwd=str(PREBUILT), env=env, timeout=2400)
+tail = (ut.stdout + "\n" + ut.stderr).strip().splitlines()
+print("\n".join(tail[-25:]))
+report("upstream python unittest suite passes", ut.returncode == 0, f"exit={ut.returncode}")
+
+ua = subprocess.run([sys.executable, "-m", "unittest", "-v",
+                     "src.testers.unittests.test_x86_aesni"],
+                    capture_output=True, text=True, cwd=str(PREBUILT), env=env, timeout=1200)
+atail = (ua.stdout + "\n" + ua.stderr).strip().splitlines()
+print()
+print("--- new AES-NI test file ---")
+print("\n".join(atail[-24:]))
+report("new AES-NI unit tests pass", ua.returncode == 0, f"exit={ua.returncode}")
 
 print()
 print("=" * 68)
