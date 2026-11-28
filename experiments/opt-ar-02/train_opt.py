@@ -324,7 +324,11 @@ class MuonPlus(torch.optim.Optimizer):
                 ratio = group["hyperball"] * st["r0s"] / rn.clamp_min(group["eps"])
                 if not group["hyperball_hard"]:
                     ratio = ratio.clamp(max=1.0)
-                torch._foreach_mul_(ps, list(ratio.unbind(0)))
+                # _foreach_mul_ does not broadcast (m,1) against (m,n); the
+                # expensive part (Newton-Schulz) is already batched, so a short
+                # per-matrix loop here costs nothing measurable.
+                for p, r in zip(ps, ratio.unbind(0)):
+                    p.mul_(r)
             else:
                 torch._foreach_mul_(ps, 1.0 - lr * wd)
                 torch._foreach_add_(ps, views, alpha=-lr * scale)
