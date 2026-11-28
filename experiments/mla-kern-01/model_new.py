@@ -22,7 +22,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from mla_kernels import fused_norm_rope_k, mla_attention, rope_q_
+from mla_kernels import fused_norm_rope_k, mla_attention
 
 
 class ModelNew(nn.Module):
@@ -65,8 +65,9 @@ class ModelNew(nn.Module):
         self.register_buffer("sin_cached", freqs.sin().view(1, 1, max_seq_len, -1), persistent=False)
         # kernel-side tables: flat [max_seq_len, d_rope/2], rounded to the activation
         # dtype exactly like the reference's `.to(x.dtype)` so RoPE matches bit-for-bit.
-        self._rope_tables: dict[torch.dtype, tuple[torch.Tensor, torch.Tensor]] = {}
+        self._rope_tables: dict[torch.dtype, tuple[torch.Tensor, ...]] = {}
         self._w_a: torch.Tensor | None = None
+        self._w_qb: torch.Tensor | None = None
 
         try:  # invalidate the fused weight cache whenever parameters are overwritten
             self.register_load_state_dict_post_hook(lambda mod, _inc: mod._reset_cache())
@@ -76,6 +77,7 @@ class ModelNew(nn.Module):
     # ------------------------------------------------------------------
     def _reset_cache(self, *_) -> None:
         self._w_a = None
+        self._w_qb = None
         self._rope_tables = {}
 
     def _apply(self, *args, **kwargs):  # dtype/device moves rebuild the caches
@@ -91,12 +93,38 @@ class ModelNew(nn.Module):
             self._w_a = w
         return w
 
-    def _rope_table(self, dtype: torch.dtype) -> tuple[torch.Tensor, torch.Tensor]:
+    def _q_b_weight(self) -> torch.Tensor:
+        """q_b_proj.weight with each head's rotary rows de-interleaved (evens, then odds).
+
+        Makes the GEMM emit q_pe in the layout the attention kernel wants, so the
+        in-kernel RoPE is a plain rotate-half with no cross-lane shuffle.
+        """
+        w = self._w_qb
+        wq = self.q_b_proj.weight
+        if w is None or w.dtype != wq.dtype or w.device != wq.device:
+            half = self.qk_rope_head_dim // 2
+            dev = wq.device
+            head = torch.arange(self.num_heads, device=dev).view(-1, 1) * self.qk_head_dim
+            nope = torch.arange(self.qk_nope_head_dim, device=dev).view(1, -1)
+            ar = torch.arange(half, device=dev)
+            pe = self.qk_nope_head_dim + torch.cat([2 * ar, 2 * ar + 1]).view(1, -1)
+            rows = torch.cat([head + nope, head + pe], dim=1).reshape(-1)
+            w = wq[rows].contiguous()
+            self._w_qb = w
+        return w
+
+    def _rope_table(self, dtype: torch.dtype) -> tuple[torch.Tensor, ...]:
+        """(cos, sin) half tables for the k_pe kernel, (cos_f, sin_f) rotate-half
+        tables for the attention kernel -- all rounded to `dtype` exactly like the
+        reference's `.to(x.dtype)` so the rotation matches bit for bit."""
         tbl = self._rope_tables.get(dtype)
         if tbl is None:
-            cos = self.cos_cached.reshape(-1, self.qk_rope_head_dim // 2).to(dtype).contiguous()
-            sin = self.sin_cached.reshape(-1, self.qk_rope_head_dim // 2).to(dtype).contiguous()
-            tbl = (cos, sin)
+            half = self.qk_rope_head_dim // 2
+            cos = self.cos_cached.reshape(-1, half).to(dtype).contiguous()
+            sin = self.sin_cached.reshape(-1, half).to(dtype).contiguous()
+            cos_f = torch.cat([cos, cos], dim=1).contiguous()
+            sin_f = torch.cat([-sin, sin], dim=1).contiguous()
+            tbl = (cos, sin, cos_f, sin_f)
             self._rope_tables[dtype] = tbl
         return tbl
 
@@ -107,7 +135,7 @@ class ModelNew(nn.Module):
         if x.dtype not in (torch.float16, torch.bfloat16) or not x.is_cuda:
             return self._forward_eager(x)
 
-        cos, sin = self._rope_table(x.dtype)
+        cos, sin, cos_f, sin_f = self._rope_table(x.dtype)
         xf = x.reshape(-1, self.d_model)
 
         # fused down-projections: [M, q_lora | kv_lora | d_rope]
@@ -117,14 +145,14 @@ class ModelNew(nn.Module):
             self.q_lora_rank, self.kv_lora_rank, dp, seqlen, self.q_a_norm.eps,
         )
 
-        q = F.linear(q_lat, self.q_b_proj.weight)     # [M, H * (dn + dp)]
+        q = F.linear(q_lat, self._q_b_weight())       # [M, H * (dn + dp)]
         kv = F.linear(kv_lat, self.kv_b_proj.weight)  # [M, H * (dn + dv)]
-        rope_q_(q, cos, sin, H, self.qk_head_dim, dn, dp, seqlen)
 
         out = mla_attention(
             q.view(bsz, seqlen, H, dn + dp),
             kv.view(bsz, seqlen, H, dn + dv),
             k_pe.view(bsz, seqlen, dp),
+            cos_f, sin_f,
             H, dn, dp, dv, self.scale,
         )
         return F.linear(out.view(-1, H * dv), self.o_proj.weight).view(bsz, seqlen, self.d_model)

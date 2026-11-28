@@ -1,17 +1,29 @@
 """Triton kernels for DeepSeek-style Multi-Head Latent Attention (MLA).
 
-Three kernels replace the whole eager pipeline except the dense GEMMs:
+Two kernels replace the whole eager pipeline except the dense GEMMs:
 
-1. ``fused_norm_rope_k`` : one pass over the fused ``[q_a | kv_a | k_pe]`` down-projection
-   output that emits (a) RMSNorm'd q-latent, (b) RMSNorm'd kv-latent and
-   (c) RoPE'd shared key-pe, i.e. 2 RMSNorms + 1 RoPE + 3 splits in a single launch.
-2. ``rope_q_``            : in-place interleaved RoPE on the pe slice of every q head.
-3. ``mla_attention``      : FlashAttention-2 style fused causal attention specialised for
-   MLA's ragged head dims (d_qk = 128 nope + 64 rope, d_v = 128).  It reads the
-   un-permuted ``[B, S, H, 256]`` kv_b output in place (k_nope and v are interleaved
-   column blocks of the same tensor), broadcasts the shared 64-dim key-pe across heads
-   without ever materialising it, and scatters the result straight into ``[B, S, H, 128]``
-   so o_proj needs no transpose.  Scores never hit HBM.
+1. ``fused_norm_rope_k``: one pass over the fused ``[q_a | kv_a | k_pe]`` down-projection
+   output that emits (a) RMSNorm'd q-latent, (b) RMSNorm'd kv-latent and (c) RoPE'd
+   shared key-pe -- 2 RMSNorms + 1 RoPE + 3 splits in a single launch.
+
+2. ``mla_attention``: FlashAttention-2 style fused causal attention specialised for MLA's
+   ragged head dims (d_qk = 128 nope + 64 rope, d_v = 128).  It
+     * applies decoupled RoPE to the query tile *inside* the kernel (no separate pass
+       over q at all) using the rotate-half identity,
+     * reads the un-permuted ``[B, S, H, 256]`` kv_b output in place (k_nope and v are
+       interleaved column blocks of one tensor), so kv is never split or transposed,
+     * broadcasts the head-shared 64-dim key-pe without ever materialising it per head,
+     * scatters the result straight into ``[B, S, H, d_v]`` so o_proj needs no transpose,
+     * walks causal tiles longest-first so the greedy CTA scheduler stays balanced.
+   Scores never touch HBM.
+
+RoPE layout trick: the reference interleaves rotary pairs (``x[::2]``/``x[1::2]``).  A dot
+product is invariant to a shared permutation of its contraction dim, so both q_pe and
+k_pe are kept de-interleaved (all "even" lanes, then all "odd" lanes).  For k_pe that is
+free (kernel 1 chooses where to write); for q_pe it is free as well, by permuting the
+rows of ``q_b_proj.weight`` once.  RoPE then becomes the branch-free
+``x * cos_f + rotate_half(x) * sin_f`` with ``rotate_half`` expressed as a second,
+still fully coalesced, load of the same q tile.
 """
 
 from __future__ import annotations
@@ -20,61 +32,69 @@ import torch
 import triton
 import triton.language as tl
 
-LOG2E: tl.constexpr = 1.4426950408889634
-
 
 def _next_pow2(n: int) -> int:
     return 1 << (n - 1).bit_length()
 
 
 # ---------------------------------------------------------------------------
-# 1. fused double RMSNorm + shared-key RoPE
+# 1. fused double RMSNorm + shared-key RoPE (de-interleaved output)
 # ---------------------------------------------------------------------------
+@triton.autotune(
+    configs=[
+        triton.Config({"ROWS": r}, num_warps=w, num_stages=s)
+        for r, w, s in [
+            (1, 4, 1), (1, 2, 1), (1, 8, 1),
+            (2, 4, 1), (2, 8, 1),
+            (4, 4, 1), (4, 8, 1), (4, 16, 1),
+            (8, 8, 1), (8, 16, 1),
+        ]
+    ],
+    key=["M", "RQ", "RKV", "DP"],
+)
 @triton.jit
 def _fused_norm_rope_k_kernel(
     CA,  # [M, RQ + RKV + DP] fused down-projection output
     QN,  # [M, RQ]  out: RMSNorm(q latent)
     CN,  # [M, RKV] out: RMSNorm(kv latent)
-    KPE,  # [M, DP]  out: RoPE(shared key pe)
-    WQ,
-    WKV,
-    COS,
-    SIN,
-    stride_ca,
-    S,
+    KPE,  # [M, DP]  out: RoPE(shared key pe), de-interleaved
+    WQ, WKV, COS, SIN,
+    stride_ca, M, S,
     EPS: tl.constexpr,
     RQ: tl.constexpr,
     RKV: tl.constexpr,
     DP: tl.constexpr,
+    ROWS: tl.constexpr,
 ):
-    m = tl.program_id(0)
-    row = CA + m * stride_ca
+    rows = tl.program_id(0) * ROWS + tl.arange(0, ROWS)
+    rmask = (rows < M)[:, None]
+    base = CA + rows[:, None] * stride_ca
 
     # --- RMSNorm over the q-latent -----------------------------------------
-    o_q = tl.arange(0, RQ)
-    a = tl.load(row + o_q).to(tl.float32)
-    inv = tl.rsqrt(tl.sum(a * a) / RQ + EPS)
+    o_q = tl.arange(0, RQ)[None, :]
+    a = tl.load(base + o_q, mask=rmask, other=0.0).to(tl.float32)
+    inv = tl.rsqrt(tl.sum(a * a, 1) / RQ + EPS)[:, None]
     wq = tl.load(WQ + o_q).to(tl.float32)
-    tl.store(QN + m * RQ + o_q, (a * inv * wq).to(QN.dtype.element_ty))
+    tl.store(QN + rows[:, None] * RQ + o_q, (a * inv * wq).to(QN.dtype.element_ty), mask=rmask)
 
     # --- RMSNorm over the kv-latent ----------------------------------------
-    o_kv = tl.arange(0, RKV)
-    c = tl.load(row + RQ + o_kv).to(tl.float32)
-    inv2 = tl.rsqrt(tl.sum(c * c) / RKV + EPS)
+    o_kv = tl.arange(0, RKV)[None, :]
+    c = tl.load(base + RQ + o_kv, mask=rmask, other=0.0).to(tl.float32)
+    inv2 = tl.rsqrt(tl.sum(c * c, 1) / RKV + EPS)[:, None]
     wkv = tl.load(WKV + o_kv).to(tl.float32)
-    tl.store(CN + m * RKV + o_kv, (c * inv2 * wkv).to(CN.dtype.element_ty))
+    tl.store(CN + rows[:, None] * RKV + o_kv, (c * inv2 * wkv).to(CN.dtype.element_ty), mask=rmask)
 
-    # --- interleaved RoPE on the shared key pe ------------------------------
-    hd = tl.arange(0, DP // 2)
-    pe = row + RQ + RKV
-    x1 = tl.load(pe + 2 * hd).to(tl.float32)
-    x2 = tl.load(pe + 2 * hd + 1).to(tl.float32)
-    pos = m % S
-    cos = tl.load(COS + pos * (DP // 2) + hd).to(tl.float32)
-    sin = tl.load(SIN + pos * (DP // 2) + hd).to(tl.float32)
-    out = KPE + m * DP
-    tl.store(out + 2 * hd, (x1 * cos - x2 * sin).to(KPE.dtype.element_ty))
-    tl.store(out + 2 * hd + 1, (x1 * sin + x2 * cos).to(KPE.dtype.element_ty))
+    # --- interleaved RoPE on the shared key pe, stored de-interleaved -------
+    hd = tl.arange(0, DP // 2)[None, :]
+    pe = base + (RQ + RKV)
+    x1 = tl.load(pe + 2 * hd, mask=rmask, other=0.0).to(tl.float32)
+    x2 = tl.load(pe + 2 * hd + 1, mask=rmask, other=0.0).to(tl.float32)
+    pos = (rows % S)[:, None]
+    cos = tl.load(COS + pos * (DP // 2) + hd, mask=rmask, other=0.0).to(tl.float32)
+    sin = tl.load(SIN + pos * (DP // 2) + hd, mask=rmask, other=0.0).to(tl.float32)
+    out = KPE + rows[:, None] * DP
+    tl.store(out + hd, (x1 * cos - x2 * sin).to(KPE.dtype.element_ty), mask=rmask)
+    tl.store(out + DP // 2 + hd, (x1 * sin + x2 * cos).to(KPE.dtype.element_ty), mask=rmask)
 
 
 def fused_norm_rope_k(ca, w_q, w_kv, cos, sin, r_q, r_kv, d_pe, seqlen, eps=1e-6):
@@ -83,79 +103,47 @@ def fused_norm_rope_k(ca, w_q, w_kv, cos, sin, r_q, r_kv, d_pe, seqlen, eps=1e-6
     qn = torch.empty((m, r_q), device=ca.device, dtype=ca.dtype)
     cn = torch.empty((m, r_kv), device=ca.device, dtype=ca.dtype)
     kpe = torch.empty((m, d_pe), device=ca.device, dtype=ca.dtype)
-    _fused_norm_rope_k_kernel[(m,)](
+    grid = lambda meta: (triton.cdiv(m, meta["ROWS"]),)  # noqa: E731
+    _fused_norm_rope_k_kernel[grid](
         ca, qn, cn, kpe, w_q, w_kv, cos, sin,
-        ca.stride(0), seqlen,
+        ca.stride(0), m, seqlen,
         EPS=eps, RQ=r_q, RKV=r_kv, DP=d_pe,
-        num_warps=4,
     )
     return qn, cn, kpe
 
 
 # ---------------------------------------------------------------------------
-# 2. in-place interleaved RoPE on the q pe slice (all heads per program)
-# ---------------------------------------------------------------------------
-@triton.jit
-def _rope_q_kernel(
-    Q, COS, SIN,
-    stride_qm, S, H,
-    HP: tl.constexpr,
-    DQK: tl.constexpr,
-    DN: tl.constexpr,
-    DP: tl.constexpr,
-):
-    m = tl.program_id(0)
-    h = tl.arange(0, HP)
-    hd = tl.arange(0, DP // 2)
-    base = Q + m * stride_qm + h[:, None] * DQK + DN
-    p1 = base + 2 * hd[None, :]
-    mask = (h < H)[:, None]
-    x1 = tl.load(p1, mask=mask, other=0.0).to(tl.float32)
-    x2 = tl.load(p1 + 1, mask=mask, other=0.0).to(tl.float32)
-    pos = m % S
-    cos = tl.load(COS + pos * (DP // 2) + hd).to(tl.float32)[None, :]
-    sin = tl.load(SIN + pos * (DP // 2) + hd).to(tl.float32)[None, :]
-    tl.store(p1, (x1 * cos - x2 * sin).to(Q.dtype.element_ty), mask=mask)
-    tl.store(p1 + 1, (x1 * sin + x2 * cos).to(Q.dtype.element_ty), mask=mask)
-
-
-def rope_q_(q, cos, sin, num_heads, d_qk, d_nope, d_pe, seqlen):
-    """q: [M, num_heads * d_qk]; rotates q[..., d_nope:] in place."""
-    m = q.shape[0]
-    _rope_q_kernel[(m,)](
-        q, cos, sin, q.stride(0), seqlen, num_heads,
-        HP=_next_pow2(num_heads), DQK=d_qk, DN=d_nope, DP=d_pe,
-        num_warps=4,
-    )
-    return q
-
-
-# ---------------------------------------------------------------------------
-# 3. fused causal MLA attention (d_qk = DN + DP, d_v = DV)
+# 2. fused causal MLA attention with in-kernel query RoPE
 # ---------------------------------------------------------------------------
 def _attn_configs():
-    cfgs = []
+    out = []
     for bm, bn, w, st in [
         (128, 64, 8, 3),
+        (128, 64, 8, 4),
         (128, 64, 8, 2),
-        (128, 32, 8, 3),
         (128, 128, 8, 2),
+        (128, 128, 8, 3),
+        (128, 32, 8, 3),
+        (128, 32, 4, 4),
         (64, 64, 4, 3),
+        (64, 64, 4, 4),
         (64, 64, 8, 3),
         (64, 32, 4, 4),
         (256, 64, 8, 2),
+        (256, 128, 8, 2),
     ]:
-        cfgs.append(triton.Config({"BLOCK_M": bm, "BLOCK_N": bn}, num_warps=w, num_stages=st))
-    return cfgs
+        out.append(triton.Config({"BLOCK_M": bm, "BLOCK_N": bn}, num_warps=w, num_stages=st))
+    return out
 
 
 @triton.autotune(configs=_attn_configs(), key=["S", "H", "DN", "DP", "DV"])
 @triton.jit
 def _mla_attn_kernel(
-    Q,  # [B, S, H, DN + DP]
+    Q,  # [B, S, H, DN + DP]  (pe block de-interleaved, pre-RoPE)
     KV,  # [B, S, H, DN + DV]  (k_nope | v)
-    KPE,  # [B, S, DP]          (shared across heads)
+    KPE,  # [B, S, DP]          head-shared, post-RoPE, de-interleaved
     O,  # [B, S, H, DV]
+    COSF, SINF,  # [S, DP] rotate-half RoPE tables
     qk_scale,  # 1/sqrt(d_qk) * log2(e)
     stride_qb, stride_qm, stride_qh,
     stride_kb, stride_kn, stride_kh,
@@ -169,8 +157,9 @@ def _mla_attn_kernel(
     BLOCK_M: tl.constexpr,
     BLOCK_N: tl.constexpr,
 ):
-    start_m = tl.program_id(0)
-    bh = tl.program_id(1)
+    bh = tl.program_id(0)
+    # longest-first: the greedy CTA scheduler sees the heavy causal tiles up front
+    start_m = tl.num_programs(1) - 1 - tl.program_id(1)
     b = bh // H
     h = bh % H
 
@@ -178,12 +167,18 @@ def _mla_attn_kernel(
     o_dn = tl.arange(0, DN)
     o_dp = tl.arange(0, DP)
     o_dv = tl.arange(0, DV)
-
-    # ---- load the query tile once (strided over the [B, S, H, D] layout) ----
-    q_row = Q + b * stride_qb + h * stride_qh + offs_m[:, None] * stride_qm
     mmask = (offs_m < S)[:, None]
+
+    # ---- query tile: load once, RoPE the pe block in registers -------------
+    q_row = Q + b * stride_qb + h * stride_qh + offs_m[:, None] * stride_qm
     q_nope = tl.load(q_row + o_dn[None, :], mask=mmask, other=0.0)
-    q_pe = tl.load(q_row + (DN + o_dp)[None, :], mask=mmask, other=0.0)
+    pe_ptr = q_row + DN
+    x_nat = tl.load(pe_ptr + o_dp[None, :], mask=mmask, other=0.0).to(tl.float32)
+    # rotate_half: second coalesced read of the same 64 lanes, halves swapped
+    x_rot = tl.load(pe_ptr + ((o_dp + DP // 2) % DP)[None, :], mask=mmask, other=0.0).to(tl.float32)
+    cosf = tl.load(COSF + offs_m[:, None] * DP + o_dp[None, :], mask=mmask, other=0.0).to(tl.float32)
+    sinf = tl.load(SINF + offs_m[:, None] * DP + o_dp[None, :], mask=mmask, other=0.0).to(tl.float32)
+    q_pe = (x_nat * cosf + x_rot * sinf).to(q_nope.dtype)
 
     k_base = KV + b * stride_kb + h * stride_kh
     p_base = KPE + b * stride_pb
@@ -234,17 +229,18 @@ def _mla_attn_kernel(
 
     acc = acc / l_i[:, None]
     o_row = O + b * stride_ob + h * stride_oh + offs_m[:, None] * stride_om
-    tl.store(o_row + o_dv[None, :], acc.to(O.dtype.element_ty), mask=(offs_m < S)[:, None])
+    tl.store(o_row + o_dv[None, :], acc.to(O.dtype.element_ty), mask=mmask)
 
 
-def mla_attention(q, kv, k_pe, num_heads, d_nope, d_pe, d_v, scale, out=None):
-    """q: [B, S, H, d_nope+d_pe], kv: [B, S, H, d_nope+d_v], k_pe: [B, S, d_pe]."""
+def mla_attention(q, kv, k_pe, cos_f, sin_f, num_heads, d_nope, d_pe, d_v, scale, out=None):
+    """q: [B,S,H,d_nope+d_pe] (pe de-interleaved, pre-RoPE), kv: [B,S,H,d_nope+d_v],
+    k_pe: [B,S,d_pe] (post-RoPE, de-interleaved)."""
     b, s = q.shape[0], q.shape[1]
     if out is None:
         out = torch.empty((b, s, num_heads, d_v), device=q.device, dtype=q.dtype)
-    grid = lambda meta: (triton.cdiv(s, meta["BLOCK_M"]), b * num_heads)  # noqa: E731
+    grid = lambda meta: (b * num_heads, triton.cdiv(s, meta["BLOCK_M"]))  # noqa: E731
     _mla_attn_kernel[grid](
-        q, kv, k_pe, out,
+        q, kv, k_pe, out, cos_f, sin_f,
         scale * 1.4426950408889634,
         q.stride(0), q.stride(1), q.stride(2),
         kv.stride(0), kv.stride(1), kv.stride(2),
