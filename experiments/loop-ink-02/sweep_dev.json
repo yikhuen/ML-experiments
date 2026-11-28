@@ -1,0 +1,323 @@
+{
+  "n_dev_items": 64,
+  "C_mean_renorm": {
+    "acc_by_P": {
+      "1": 0.0156,
+      "3": 0.2188,
+      "6": 0.1719,
+      "9": 0.1875,
+      "12": 0.1562,
+      "16": 0.1875
+    },
+    "peak": 0.2188,
+    "flip_p12": 0.5714,
+    "flip_p16": 0.4286,
+    "exec": {
+      "1": {
+        "executed_passes": 1,
+        "passes_match": true,
+        "readout_pass": 1,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 24
+      },
+      "3": {
+        "executed_passes": 3,
+        "passes_match": true,
+        "readout_pass": 3,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 1,
+        "cache_layers": 48
+      },
+      "6": {
+        "executed_passes": 6,
+        "passes_match": true,
+        "readout_pass": 6,
+        "damp_used": 0.6931,
+        "phase_mean_states_averaged": 2,
+        "cache_layers": 84
+      },
+      "9": {
+        "executed_passes": 9,
+        "passes_match": true,
+        "readout_pass": 9,
+        "damp_used": 0.5743,
+        "phase_mean_states_averaged": 3,
+        "cache_layers": 120
+      },
+      "12": {
+        "executed_passes": 12,
+        "passes_match": true,
+        "readout_pass": 12,
+        "damp_used": 0.5057,
+        "phase_mean_states_averaged": 4,
+        "cache_layers": 156
+      },
+      "16": {
+        "executed_passes": 16,
+        "passes_match": true,
+        "readout_pass": 15,
+        "damp_used": 0.4467,
+        "phase_mean_states_averaged": 5,
+        "cache_layers": 204
+      }
+    },
+    "gain_over_naive_p3": 0.0
+  },
+  "naive": {
+    "acc_by_P": {
+      "1": 0.0156,
+      "3": 0.2188,
+      "6": 0.2344,
+      "9": 0.0781,
+      "12": 0.0,
+      "16": 0.0
+    },
+    "peak": 0.2344,
+    "flip_p12": 1.0,
+    "flip_p16": 1.0,
+    "exec": {
+      "1": {
+        "executed_passes": 1,
+        "passes_match": true,
+        "readout_pass": 1,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 24
+      },
+      "3": {
+        "executed_passes": 3,
+        "passes_match": true,
+        "readout_pass": 3,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 48
+      },
+      "6": {
+        "executed_passes": 6,
+        "passes_match": true,
+        "readout_pass": 6,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 84
+      },
+      "9": {
+        "executed_passes": 9,
+        "passes_match": true,
+        "readout_pass": 9,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 120
+      },
+      "12": {
+        "executed_passes": 12,
+        "passes_match": true,
+        "readout_pass": 12,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 156
+      },
+      "16": {
+        "executed_passes": 16,
+        "passes_match": true,
+        "readout_pass": 16,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 204
+      }
+    },
+    "gain_over_naive_p3": 0.0156
+  },
+  "A_snap": {
+    "acc_by_P": {
+      "1": 0.0156,
+      "3": 0.2188,
+      "6": 0.2344,
+      "9": 0.1875,
+      "12": 0.2188,
+      "16": 0.1875
+    },
+    "peak": 0.2344,
+    "flip_p12": 0.4286,
+    "flip_p16": 0.4286,
+    "exec": {
+      "1": {
+        "executed_passes": 1,
+        "passes_match": true,
+        "readout_pass": 1,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 24
+      },
+      "3": {
+        "executed_passes": 3,
+        "passes_match": true,
+        "readout_pass": 3,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 48
+      },
+      "6": {
+        "executed_passes": 6,
+        "passes_match": true,
+        "readout_pass": 6,
+        "damp_used": 0.6931,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 84
+      },
+      "9": {
+        "executed_passes": 9,
+        "passes_match": true,
+        "readout_pass": 9,
+        "damp_used": 0.5743,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 120
+      },
+      "12": {
+        "executed_passes": 12,
+        "passes_match": true,
+        "readout_pass": 12,
+        "damp_used": 0.5057,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 156
+      },
+      "16": {
+        "executed_passes": 16,
+        "passes_match": true,
+        "readout_pass": 15,
+        "damp_used": 0.4467,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 204
+      }
+    },
+    "gain_over_naive_p3": 0.0156
+  },
+  "D_mean_g25": {
+    "acc_by_P": {
+      "1": 0.0156,
+      "3": 0.2188,
+      "6": 0.2656,
+      "9": 0.2031,
+      "12": 0.2344,
+      "16": 0.2188
+    },
+    "peak": 0.2656,
+    "flip_p12": 0.3571,
+    "flip_p16": 0.3571,
+    "exec": {
+      "1": {
+        "executed_passes": 1,
+        "passes_match": true,
+        "readout_pass": 1,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 24
+      },
+      "3": {
+        "executed_passes": 3,
+        "passes_match": true,
+        "readout_pass": 3,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 1,
+        "cache_layers": 48
+      },
+      "6": {
+        "executed_passes": 6,
+        "passes_match": true,
+        "readout_pass": 6,
+        "damp_used": 0.7953,
+        "phase_mean_states_averaged": 2,
+        "cache_layers": 84
+      },
+      "9": {
+        "executed_passes": 9,
+        "passes_match": true,
+        "readout_pass": 9,
+        "damp_used": 0.7071,
+        "phase_mean_states_averaged": 3,
+        "cache_layers": 120
+      },
+      "12": {
+        "executed_passes": 12,
+        "passes_match": true,
+        "readout_pass": 12,
+        "damp_used": 0.653,
+        "phase_mean_states_averaged": 4,
+        "cache_layers": 156
+      },
+      "16": {
+        "executed_passes": 16,
+        "passes_match": true,
+        "readout_pass": 15,
+        "damp_used": 0.6043,
+        "phase_mean_states_averaged": 5,
+        "cache_layers": 204
+      }
+    },
+    "gain_over_naive_p3": 0.0468
+  },
+  "B_snap_g25": {
+    "acc_by_P": {
+      "1": 0.0156,
+      "3": 0.2188,
+      "6": 0.2812,
+      "9": 0.1406,
+      "12": 0.1562,
+      "16": 0.1875
+    },
+    "peak": 0.2812,
+    "flip_p12": 0.5714,
+    "flip_p16": 0.5714,
+    "exec": {
+      "1": {
+        "executed_passes": 1,
+        "passes_match": true,
+        "readout_pass": 1,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 24
+      },
+      "3": {
+        "executed_passes": 3,
+        "passes_match": true,
+        "readout_pass": 3,
+        "damp_used": 1.0,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 48
+      },
+      "6": {
+        "executed_passes": 6,
+        "passes_match": true,
+        "readout_pass": 6,
+        "damp_used": 0.7953,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 84
+      },
+      "9": {
+        "executed_passes": 9,
+        "passes_match": true,
+        "readout_pass": 9,
+        "damp_used": 0.7071,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 120
+      },
+      "12": {
+        "executed_passes": 12,
+        "passes_match": true,
+        "readout_pass": 12,
+        "damp_used": 0.653,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 156
+      },
+      "16": {
+        "executed_passes": 16,
+        "passes_match": true,
+        "readout_pass": 15,
+        "damp_used": 0.6043,
+        "phase_mean_states_averaged": 0,
+        "cache_layers": 204
+      }
+    },
+    "gain_over_naive_p3": 0.0624
+  }
+}

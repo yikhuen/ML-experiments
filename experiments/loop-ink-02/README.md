@@ -20,6 +20,12 @@ blow-up (the end-of-core RMS *shrinks*, ratio 0.52 at P=16). The model becomes
 confidently wrong — top-1 logprob rises to −0.03 while gold logprob falls to
 −27.8.
 
+Mitigation (damped carry + phase-snapped readout + on-phase depth ensembling,
+selected on a held-out dev split) keeps deep loops alive on the test split:
+P9/P12/P16 accuracy .281/.312/.281 vs naive .062/.000/.031, p12 flip rate
+1.00 → 0.29. `mitigated_gain_over_p3 = +0.094` (+3/32 items) is at the noise
+floor — see FINDINGS §6.
+
 ## Files
 
 | file | role |
@@ -28,7 +34,8 @@ confidently wrong — top-1 logprob rises to −0.03 while gold logprob falls to
 | `loop_engine.py` | the engine: instrumented loop forward + mitigations + `run_looped_batch` |
 | `verify_and_diagnose.py` | correctness proofs (V1–V3) and the per-pass mechanism probe → `diagnostics.json` |
 | `calibrate.py` | mitigation sweep on a **held-out** dev split → `calibration.json` |
-| `validate_e2e.py` | re-checks the selected config through the real generate path → `validation.json` |
+| `validate_e2e.py` | re-checks a config through the real generate path → `validation.json` (config A, superseded) |
+| `sweep_dev.py` | compares finalist configs end-to-end on dev → `sweep_dev.json` (selected D) |
 | `metrics.json` | final evaluator output |
 | `probe_*.py` | one-off architecture / feasibility probes kept for provenance |
 
@@ -37,7 +44,8 @@ confidently wrong — top-1 logprob rises to −0.03 while gold logprob falls to
 ```bash
 python scripts/run_gpu.py --gpu h100 --cmd "cd experiments/loop-ink-02 && python verify_and_diagnose.py"
 python scripts/run_gpu.py --gpu h100 --cmd "cd experiments/loop-ink-02 && python calibrate.py"
-python scripts/run_gpu.py --gpu h100 --cmd "cd experiments/loop-ink-02 && python validate_e2e.py"
+python scripts/run_gpu.py --gpu h100 --cmd "cd experiments/loop-ink-02 && python sweep_dev.py naive A_snap B_snap_g25"
+python scripts/run_gpu.py --gpu h100 --cmd "cd experiments/loop-ink-02 && python sweep_dev.py C_mean_renorm D_mean_g25"
 python scripts/run_gpu.py --gpu h100 --cmd "python experiments/loop-ink-02/eval_loops.py"
 ```
 

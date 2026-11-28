@@ -92,8 +92,9 @@ TRAINED_MESSAGE_PASSES = TRAINED_NUM_PASSES - 1
 class MitigationConfig:
     """Knobs for overthinking mitigation. All are no-ops when `enabled=False`.
 
-    Defaults are the values selected by `calibrate.py` on a held-out dev split
-    (different benchmark seed from the one `eval_loops.py` evaluates on).
+    The configuration actually used by the evaluator's mitigated arm is
+    `SELECTED_MITIGATION` below, chosen on a held-out dev split (different
+    benchmark seeds from the one `eval_loops.py` evaluates on).
     """
 
     enabled: bool = False
@@ -141,6 +142,19 @@ class MitigationConfig:
     # which damps limit-cycle oscillation that plain iteration cannot escape.
     cesaro: float = 0.0  # 0 = off, 1 = full running mean
 
+    # (5) Phase-aligned depth ensembling. Averaging over a limit cycle's *phase*
+    # is the natural refinement of Cesaro averaging when the cycle's period is
+    # known: average the end-of-core states at passes that are multiples of
+    # `phase_period` (3, 6, 9, ...) and hand that mean to the post-loop layers,
+    # instead of any single pass's state. The number of averaged states grows
+    # with P, so depth buys variance reduction rather than more drift. At
+    # P == phase_period there is exactly one such pass, so this is again an
+    # identity at the trained depth. `phase_mean_renorm` optionally rescales the
+    # mean back to the RMS of the last averaged state, since averaging
+    # decorrelated states shrinks the norm.
+    phase_mean: bool = False
+    phase_mean_renorm: bool = False
+
     def resolve_damp(self, num_passes: int) -> float:
         if not self.enabled:
             return 1.0
@@ -171,6 +185,7 @@ class LoopStats:
     frozen_frac: list[float] = field(default_factory=list)
     damp_used: float = 1.0
     n_forwards: int = 0
+    phase_mean_n: int = 0
 
 
 class LoopController:
@@ -349,6 +364,10 @@ class LoopController:
         # Mitigation bookkeeping (all tokens still run every pass).
         readout_pass = mit.resolve_readout_pass(num_passes)
         use_freeze = mit.enabled and (mit.halt_eps > 0 or readout_pass < num_passes)
+        use_phase_mean = mit.enabled and mit.phase_mean and num_passes >= mit.phase_period
+        pm_h = pm_b = None
+        pm_n = 0
+        pm_last_rms = None
         run_mean = hidden_states.float() if mit.enabled and mit.cesaro > 0 else None
         frozen_h = hidden_states.clone() if use_freeze else None
         frozen_b = block_states.clone() if use_freeze else None
@@ -427,10 +446,31 @@ class LoopController:
                     halted = torch.ones_like(halted)
                 frozen_frac = float(halted.float().mean())
 
+            # Phase-aligned depth ensembling: accumulate the states that land on
+            # the limit cycle's good phase (passes 3, 6, 9, ... up to readout).
+            k = loop_idx + 1
+            if use_phase_mean and k % mit.phase_period == 0 and k <= readout_pass:
+                hf = hidden_states.float()
+                pm_h = hf if pm_h is None else pm_h + hf
+                bf = block_states.float()
+                pm_b = bf if pm_b is None else pm_b + bf
+                pm_n += 1
+                pm_last_rms = _per_token_rms(hidden_states)
+
             self._record(hidden_states, cos, rel, frozen_frac)
 
         if halted is not None:
             hidden_states, block_states = frozen_h, frozen_b
+
+        if use_phase_mean and pm_n > 0:
+            mh = pm_h / pm_n
+            mb = pm_b / pm_n
+            if mit.phase_mean_renorm and pm_last_rms is not None:
+                cur = _per_token_rms(mh)
+                mh = mh * (pm_last_rms / cur.clamp_min(1e-6)).clamp(0.2, 5.0).unsqueeze(-1)
+            hidden_states = mh.to(hidden_states.dtype)
+            block_states = mb.to(block_states.dtype)
+            self.stats.phase_mean_n = pm_n
 
         # ---- post-loop layers (loop_end .. end) --------------------------
         for decoder_layer in mod.layers[loop_end:]:
@@ -535,13 +575,13 @@ def get_controller(model) -> LoopController:
 #
 # Two components, each motivated by a measured pathology rather than guessed:
 #
-#   (a) Damped carry, `lambda = (2/(P-1)) ** 0.4`.
+#   (a) Damped carry, `lambda = (2/(P-1)) ** gamma`, gamma = 0.25.
 #       Measured pathology: the per-pass answer distribution does not converge;
 #       its accuracy envelope *decays* with depth (naive dev accuracy
 #       0.219 -> 0.172 -> 0.047 -> 0.000 at P = 3, 6, 9, 12). Scaling the
 #       cross-pass message is Krasnoselskii-Mann under-relaxation: it shrinks
 #       the per-pass step so deeper iteration stays near the regime the gates
-#       were trained in. The exponent 0.4 interpolates between no damping
+#       were trained in. The exponent interpolates between no damping
 #       (gamma=0, collapses at depth) and strict injection-budget matching
 #       (gamma=1, over-damps and starves the core). It is exactly 1.0 at
 #       P = 3, so the mitigated arm *reduces to the naive arm* at the trained
@@ -554,6 +594,25 @@ def get_controller(model) -> LoopController:
 #       (16 % 3 == 1). Freezing the readout at pass 15 recovers dev accuracy
 #       from 0.000 to 0.203 at lambda=0.5. All P passes still execute.
 #
+#   (c) Phase-aligned depth ensembling (mean of the pass-3,6,9,... states up
+#       to the readout pass, renormed to the last one's RMS).
+#
+# (a)+(b)+(c) were chosen by `sweep_dev.py` (end-to-end generate path, dev
+# split) on a *depth-robustness* criterion -- mean and worst-case accuracy over
+# P >= 6 plus the p12/p16 flip rate -- not on single-depth peak accuracy:
+#
+#     config                     P6    P9    P12   P16   mean   min   flip12/16
+#     naive                     .234  .078  .000  .000  .078   .000  1.00/1.00
+#     A gamma.4 + snap          .234  .188  .219  .188  .207   .188   .43/.43
+#     B gamma.25 + snap         .281  .141  .156  .188  .191   .141   .57/.57
+#     C gamma.4 + snap + mean   .172  .188  .156  .188  .176   .156   .57/.43
+#     D gamma.25 + snap + mean  .266  .203  .234  .219  .231   .203   .36/.36  <- selected
+#
+# The two knobs interact: lighter damping (B) lifts moderate depth but drifts
+# again by P=9; ensembling is what holds the deep passes up at gamma=.25, while
+# at gamma=.4 it over-smooths (C < A). The margin of D over A is ~1-2 of 64
+# dev items, i.e. inside the noise floor -- D is preferred, not proven better.
+#
 # Deliberately NOT enabled, both tested and rejected on dev:
 #   * `norm_stabilize` -- no consistent gain. Consistent with the diagnosis:
 #     the end-of-core RMS *shrinks* with depth (ratio 0.52 at P=16), so there
@@ -565,12 +624,14 @@ SELECTED_MITIGATION = MitigationConfig(
     enabled=True,
     damp=1.0,
     budget_match=True,
-    budget_gamma=0.4,
+    budget_gamma=0.25,
     norm_stabilize=0.0,
     halt_eps=0.0,
     cesaro=0.0,
     phase_snap=True,
     phase_period=TRAINED_NUM_PASSES,
+    phase_mean=True,
+    phase_mean_renorm=True,
 )
 
 BATCH_SIZE = 8
@@ -680,6 +741,7 @@ def run_looped_batch(
         "norm_stabilize": mit.norm_stabilize,
         "halt_eps": mit.halt_eps,
         "cesaro": mit.cesaro,
+        "phase_mean_states_averaged": st.phase_mean_n,
         "frozen_frac_per_pass": [round(x, 4) for x in st.frozen_frac],
         "final_frozen_frac": round(st.frozen_frac[-1], 4) if st.frozen_frac else 0.0,
     }

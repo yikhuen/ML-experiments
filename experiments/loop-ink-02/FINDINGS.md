@@ -107,20 +107,84 @@ Per-pass early-exit readout through the real post-loop layers + `lm_head`
 
 ## 5. Mitigation
 
-Two components, each targeting a measured pathology:
+Three components, each targeting a measured pathology. None changes the number
+of passes executed; all are exact identities at the trained depth P=3.
 
-**(a) Damped carry** — `λ = (2/(P-1))^0.4`, scaling the cross-pass message.
-Krasnoselskii–Mann under-relaxation: shrink the per-pass step so deep iteration
-stays near the regime the gates were trained in. This targets the envelope decay.
-The exponent interpolates between no damping (γ=0, collapses at depth) and strict
-injection-budget matching (γ=1, over-damps and starves the core). **λ = 1.0
-exactly at P=3**, so the mitigated arm reduces to the naive arm at the trained
-depth and cannot flatter itself there.
+**(a) Damped carry** — `λ = (2/(P-1))^γ`, γ = 0.25, scaling the cross-pass
+message. Krasnoselskii–Mann under-relaxation: shrink the per-pass step so deep
+iteration stays near the regime the gates were trained in. This targets the
+envelope decay. The exponent interpolates between no damping (γ=0, collapses at
+depth) and strict injection-budget matching (γ=1, over-damps and starves the
+core). **λ = 1.0 exactly at P=3**, so the mitigated arm reduces to the naive arm
+at the trained depth and cannot flatter itself there.
 
 **(b) Phase-snapped readout** — freeze the state handed to the post-loop layers
 at the largest multiple of 3 ≤ P. Targets the limit cycle. All P passes still
 execute, so this is a readout choice, not a depth reduction; `metrics.json`
 reports `requested_passes`, `executed_passes` and `readout_pass` separately.
 
-Selected on a **held-out dev split** (64 items, benchmark seeds 7777/1234,
-disjoint from the evaluator's 2026) to avoid tuning on the test set.
+**(c) Phase-aligned depth ensembling** — hand the post-loop layers the mean of
+the on-phase end-of-core states (passes 3, 6, 9, … ≤ readout), rescaled to the
+RMS of the last one. This is Cesàro averaging restricted to the cycle's good
+phase: extra depth buys more on-phase samples rather than more drift. At P=3
+it averages exactly one state, so it is again an identity.
+
+### Selection (held-out dev split only)
+
+Calibrated on **64 dev items** (benchmark seeds 7777/1234, disjoint from the
+evaluator's 2026). `calibrate.py` swept λ cheaply via cache-free early-exit
+readout; `sweep_dev.py` then compared finalists through the **exact
+`run_looped_batch` generate path** the evaluator uses. (Naive and A reproduced
+`validation.json` bit-for-bit across separate jobs, so the path is
+deterministic.)
+
+| dev, 64 items | P3 | P6 | P9 | P12 | P16 | mean P≥6 | min P≥6 | flip p12/p16 |
+|---|---|---|---|---|---|---|---|---|
+| naive | .219 | .234 | .078 | .000 | .000 | .078 | .000 | 1.00 / 1.00 |
+| A: γ.4 + snap | .219 | .234 | .188 | .219 | .188 | .207 | .188 | .43 / .43 |
+| B: γ.25 + snap | .219 | **.281** | .141 | .156 | .188 | .191 | .141 | .57 / .57 |
+| C: γ.4 + snap + mean | .219 | .172 | .188 | .156 | .188 | .176 | .156 | .57 / .43 |
+| **D: γ.25 + snap + mean** | .219 | .266 | **.203** | **.234** | **.219** | **.231** | **.203** | **.36 / .36** |
+
+The selection criterion was **depth robustness** — mean and worst-case accuracy
+over P ≥ 6 plus flip rate — because that is what "overthinking mitigation"
+means. It was *not* single-depth peak accuracy (the scalar `eval_loops.py`
+headlines); B would have won on that and then drifted again by P=9. D wins
+all three robustness criteria. The knobs interact: lighter damping lifts
+moderate depth but stops holding deep passes on its own (B); ensembling is what
+holds them at γ=.25, while at γ=.4 it over-smooths an already-damped iteration
+(C < A). **D's margin over A is ~1–2 of 64 dev items — preferred, not proven.**
+
+`validation.json` is the earlier end-to-end check of config A and is kept for
+provenance; `sweep_dev.json` supersedes it.
+
+## 6. Results on the evaluator's test split
+
+`python eval_loops.py` (read-only, 32 items, seed 2026) on H100 → `metrics.json`.
+Run once, after the dev selection was frozen.
+
+| test, 32 items | P1 | P3 | P6 | P9 | P12 | P16 | peak | flip p12 / p16 |
+|---|---|---|---|---|---|---|---|---|
+| naive | .000 | .219 | .250 | .062 | .000 | .031 | .250 | 1.00 / .86 |
+| mitigated (D) | .000 | .219 | .156 | .281 | **.312** | .281 | **.312** | **.29 / .43** |
+
+`mitigated_gain_over_p3 = +0.094` (peak .312 at P=12 vs naive P=3 .219).
+
+Every one of the 12 runs reports `executed_passes == P` and
+`cache_layers == 24 + (P-1)·12`; P=16 reads out at pass 15 with 5 averaged
+on-phase states. P=3 is identical across arms, as designed.
+
+How to read this, honestly:
+
+* **The robust result is that deep recurrence no longer collapses.** Naive
+  P9/P12/P16 = .062/.000/.031; mitigated = .281/.312/.281. That is a 7–9 item
+  swing at each depth, it replicates the dev pattern, and it is well clear of
+  the noise floor. The p12 flip rate falls from 1.00 to 0.29.
+* **The peak gain (+3 items) sits right at the ±3-item noise floor** from V3.
+  It is consistent with "extra depth helps once the limit cycle is controlled",
+  but 32 items cannot establish it.
+* **P=6 regressed on test** (.156 vs naive .250, −3 items), where dev predicted
+  a small gain (.266 vs .234). At P=6 the method averages only two states, so it
+  is the depth where ensembling has the least to work with and damping still
+  bites. Read it as noise-level disagreement, not a reliable P=6 win.
+* Absolute accuracy stays low (latent-only readout, no CoT; chance ≈ 0.05–0.11).
