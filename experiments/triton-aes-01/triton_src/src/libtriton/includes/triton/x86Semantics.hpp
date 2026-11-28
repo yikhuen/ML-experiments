@@ -121,13 +121,6 @@ namespace triton {
           //! AES helper: (Inv)MixColumns transformation.
           std::vector<triton::ast::SharedAbstractNode> aesMixColumns_s(const std::vector<triton::ast::SharedAbstractNode>& state, bool inverse);
 
-          //! AES helper: assigns the destination. VEX.128 forms also zero the upper bits of the YMM register.
-          triton::engines::symbolic::SharedSymbolicExpression aesAssign_s(triton::arch::Instruction& inst,
-                                                                          const triton::ast::SharedAbstractNode& node,
-                                                                          triton::arch::OperandWrapper& dst,
-                                                                          bool vex,
-                                                                          const std::string& comment);
-
           //! Common semantics of AESENC, AESENCLAST, AESDEC, AESDECLAST and their VEX forms.
           void aesRound_s(triton::arch::Instruction& inst, bool decrypt, bool last, bool vex);
 

@@ -3346,27 +3346,6 @@ namespace triton {
       }
 
 
-      triton::engines::symbolic::SharedSymbolicExpression x86Semantics::aesAssign_s(triton::arch::Instruction& inst,
-                                                                                     const triton::ast::SharedAbstractNode& node,
-                                                                                     triton::arch::OperandWrapper& dst,
-                                                                                     bool vex,
-                                                                                     const std::string& comment) {
-        /* VEX.128 encoded forms: DEST[MAXVL-1:128] <- 0 (modeled up to the YMM width) */
-        if (vex && dst.getType() == triton::arch::OP_REG) {
-          auto id = dst.getConstRegister().getId();
-          if (id >= ID_REG_X86_XMM0 && id <= ID_REG_X86_XMM31) {
-            auto ymmId = static_cast<triton::arch::register_e>(ID_REG_X86_YMM0 + (id - ID_REG_X86_XMM0));
-            if (this->architecture->isRegisterValid(ymmId)) {
-              auto ymm = triton::arch::OperandWrapper(this->architecture->getRegister(ymmId));
-              auto ext = this->astCtxt->zx(ymm.getBitSize() - dst.getBitSize(), node);
-              return this->symbolicEngine->createSymbolicExpression(inst, ext, ymm, comment);
-            }
-          }
-        }
-        return this->symbolicEngine->createSymbolicExpression(inst, node, dst, comment);
-      }
-
-
       void x86Semantics::aesRound_s(triton::arch::Instruction& inst, bool decrypt, bool last, bool vex) {
         /*
          * SSE: AESxxx  xmm1, xmm2/m128        (state = xmm1, round key = xmm2/m128)
@@ -3391,7 +3370,7 @@ namespace triton {
 
         /* Create symbolic expression */
         std::string comment = std::string(vex ? "V" : "") + (decrypt ? "AESDEC" : "AESENC") + (last ? "LAST" : "") + " operation";
-        auto expr = this->aesAssign_s(inst, node, dst, vex, comment);
+        auto expr = this->symbolicEngine->createSymbolicExpression(inst, node, dst, comment);
 
         /* Spread taint */
         if (vex)
@@ -3415,7 +3394,7 @@ namespace triton {
         auto node = this->aesPack_s(this->aesMixColumns_s(this->aesBytes_s(op), true));
 
         /* Create symbolic expression */
-        auto expr = this->aesAssign_s(inst, node, dst, vex, vex ? "VAESIMC operation" : "AESIMC operation");
+        auto expr = this->symbolicEngine->createSymbolicExpression(inst, node, dst, vex ? "VAESIMC operation" : "AESIMC operation");
 
         /* Spread taint */
         expr->isTainted = this->taintEngine->taintAssignment(dst, src);
@@ -3464,7 +3443,7 @@ namespace triton {
                     });
 
         /* Create symbolic expression */
-        auto expr = this->aesAssign_s(inst, node, dst, vex, vex ? "VAESKEYGENASSIST operation" : "AESKEYGENASSIST operation");
+        auto expr = this->symbolicEngine->createSymbolicExpression(inst, node, dst, vex ? "VAESKEYGENASSIST operation" : "AESKEYGENASSIST operation");
 
         /* Spread taint */
         expr->isTainted = this->taintEngine->taintAssignment(dst, src);

@@ -1,7 +1,7 @@
 {
   "issue": "JonathanSalwan/Triton#1503",
   "build_ok": true,
-  "build_s": 49.8,
+  "build_s": 0.38,
   "sse_pass_rate": 1.0,
   "vex_pass_rate": 1.0,
   "symbolic_smt_inversion_ok": true,
