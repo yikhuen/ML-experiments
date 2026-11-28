@@ -88,6 +88,18 @@ namespace triton {
           //! Sets a flag.
           void setFlag_s(triton::arch::Instruction& inst, const triton::arch::Register& flag, std::string comment="");
 
+          //! Shared semantics of AESENC/AESENCLAST/AESDEC/AESDECLAST (`dst = round(dst, src)`).
+          void aesRound_s(triton::arch::Instruction& inst, bool decrypt, bool last, const std::string& comment);
+
+          //! Shared semantics of VAESENC/VAESENCLAST/VAESDEC/VAESDECLAST (`dst = round(src1, src2)`, per 128-bit lane).
+          void vaesRound_s(triton::arch::Instruction& inst, bool decrypt, bool last, const std::string& comment);
+
+          //! Shared semantics of AESIMC and VAESIMC.
+          void aesImc_s(triton::arch::Instruction& inst, const std::string& comment);
+
+          //! Shared semantics of AESKEYGENASSIST and VAESKEYGENASSIST.
+          void aesKeygenAssist_s(triton::arch::Instruction& inst, const std::string& comment);
+
           //! Sets a register as undefined.
           void undefined_s(triton::arch::Instruction& inst, const triton::arch::Register& reg);
 
@@ -466,6 +478,24 @@ namespace triton {
 
           //! The ADOX semantics.
           void adox_s(triton::arch::Instruction& inst);
+
+          //! The AESDEC semantics.
+          void aesdec_s(triton::arch::Instruction& inst);
+
+          //! The AESDECLAST semantics.
+          void aesdeclast_s(triton::arch::Instruction& inst);
+
+          //! The AESENC semantics.
+          void aesenc_s(triton::arch::Instruction& inst);
+
+          //! The AESENCLAST semantics.
+          void aesenclast_s(triton::arch::Instruction& inst);
+
+          //! The AESIMC semantics.
+          void aesimc_s(triton::arch::Instruction& inst);
+
+          //! The AESKEYGENASSIST semantics.
+          void aeskeygenassist_s(triton::arch::Instruction& inst);
 
           //! The AND semantics.
           void and_s(triton::arch::Instruction& inst);
@@ -1378,6 +1408,24 @@ namespace triton {
 
           //! The UNPCKLPS semantics.
           void unpcklps_s(triton::arch::Instruction& inst);
+
+          //! The VAESDEC semantics.
+          void vaesdec_s(triton::arch::Instruction& inst);
+
+          //! The VAESDECLAST semantics.
+          void vaesdeclast_s(triton::arch::Instruction& inst);
+
+          //! The VAESENC semantics.
+          void vaesenc_s(triton::arch::Instruction& inst);
+
+          //! The VAESENCLAST semantics.
+          void vaesenclast_s(triton::arch::Instruction& inst);
+
+          //! The VAESIMC semantics.
+          void vaesimc_s(triton::arch::Instruction& inst);
+
+          //! The VAESKEYGENASSIST semantics.
+          void vaeskeygenassist_s(triton::arch::Instruction& inst);
 
           //! The VERR semantics.
           void verr_s(triton::arch::Instruction& inst);

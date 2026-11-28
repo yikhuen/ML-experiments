@@ -11,6 +11,9 @@
 #include <triton/x86Specifications.hpp>
 #include <triton/astContext.hpp>
 
+#include <array>
+#include <vector>
+
 
 
 /*! \page SMT_Semantics_Supported_page SMT Semantics Supported
@@ -38,6 +41,12 @@ ADC                          |            | Add with Carry
 ADCX                         | adx        | Unsigned Integer Addition of Two Operands with Carry Flag
 ADD                          |            | Add
 ADOX                         | adx        | Unsigned Integer Addition of Two Operands with Overflow Flag
+AESDEC                       | aes        | Perform One Round of an AES Decryption Flow
+AESDECLAST                   | aes        | Perform Last Round of an AES Decryption Flow
+AESENC                       | aes        | Perform One Round of an AES Encryption Flow
+AESENCLAST                   | aes        | Perform Last Round of an AES Encryption Flow
+AESIMC                       | aes        | Perform the AES InvMixColumn Transformation
+AESKEYGENASSIST              | aes        | AES Round Key Generation Assist
 AND                          |            | Logical AND
 ANDN                         | bmi1       | Logical AND NOT
 ANDNPD                       | sse2       | Bitwise Logical AND NOT of Packed Double-Precision Floating-Point Values
@@ -348,6 +357,12 @@ UNPCKHPD                     | sse2       | Unpack and Interleave High Packed Do
 UNPCKHPS                     | sse1       | Unpack and Interleave High Packed Single-Precision Floating-Point Values
 UNPCKLPD                     | sse2       | Unpack and Interleave Low Packed Double-Precision Floating-Point Values
 UNPCKLPS                     | sse1       | Unpack and Interleave Low Packed Single-Precision Floating-Point Values
+VAESDEC                      | aes/vaes   | VEX Perform One Round of an AES Decryption Flow
+VAESDECLAST                  | aes/vaes   | VEX Perform Last Round of an AES Decryption Flow
+VAESENC                      | aes/vaes   | VEX Perform One Round of an AES Encryption Flow
+VAESENCLAST                  | aes/vaes   | VEX Perform Last Round of an AES Encryption Flow
+VAESIMC                      | aes        | VEX Perform the AES InvMixColumn Transformation
+VAESKEYGENASSIST             | aes        | VEX AES Round Key Generation Assist
 VERR                         |            | Set ZF=1 if segment specified with r/m16 can be read
 VERW                         |            | Set ZF=1 if segment specified with r/m16 can be written
 VEXTRACTI128                 | avx2       | VEX Extract Packed Integer Values
@@ -426,6 +441,251 @@ namespace triton {
   namespace arch {
     namespace x86 {
 
+      namespace {
+        /* FIPS-197 forward S-box */
+        const triton::uint8 aesSbox[256] = {
+          0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
+          0xca, 0x82, 0xc9, 0x7d, 0xfa, 0x59, 0x47, 0xf0, 0xad, 0xd4, 0xa2, 0xaf, 0x9c, 0xa4, 0x72, 0xc0,
+          0xb7, 0xfd, 0x93, 0x26, 0x36, 0x3f, 0xf7, 0xcc, 0x34, 0xa5, 0xe5, 0xf1, 0x71, 0xd8, 0x31, 0x15,
+          0x04, 0xc7, 0x23, 0xc3, 0x18, 0x96, 0x05, 0x9a, 0x07, 0x12, 0x80, 0xe2, 0xeb, 0x27, 0xb2, 0x75,
+          0x09, 0x83, 0x2c, 0x1a, 0x1b, 0x6e, 0x5a, 0xa0, 0x52, 0x3b, 0xd6, 0xb3, 0x29, 0xe3, 0x2f, 0x84,
+          0x53, 0xd1, 0x00, 0xed, 0x20, 0xfc, 0xb1, 0x5b, 0x6a, 0xcb, 0xbe, 0x39, 0x4a, 0x4c, 0x58, 0xcf,
+          0xd0, 0xef, 0xaa, 0xfb, 0x43, 0x4d, 0x33, 0x85, 0x45, 0xf9, 0x02, 0x7f, 0x50, 0x3c, 0x9f, 0xa8,
+          0x51, 0xa3, 0x40, 0x8f, 0x92, 0x9d, 0x38, 0xf5, 0xbc, 0xb6, 0xda, 0x21, 0x10, 0xff, 0xf3, 0xd2,
+          0xcd, 0x0c, 0x13, 0xec, 0x5f, 0x97, 0x44, 0x17, 0xc4, 0xa7, 0x7e, 0x3d, 0x64, 0x5d, 0x19, 0x73,
+          0x60, 0x81, 0x4f, 0xdc, 0x22, 0x2a, 0x90, 0x88, 0x46, 0xee, 0xb8, 0x14, 0xde, 0x5e, 0x0b, 0xdb,
+          0xe0, 0x32, 0x3a, 0x0a, 0x49, 0x06, 0x24, 0x5c, 0xc2, 0xd3, 0xac, 0x62, 0x91, 0x95, 0xe4, 0x79,
+          0xe7, 0xc8, 0x37, 0x6d, 0x8d, 0xd5, 0x4e, 0xa9, 0x6c, 0x56, 0xf4, 0xea, 0x65, 0x7a, 0xae, 0x08,
+          0xba, 0x78, 0x25, 0x2e, 0x1c, 0xa6, 0xb4, 0xc6, 0xe8, 0xdd, 0x74, 0x1f, 0x4b, 0xbd, 0x8b, 0x8a,
+          0x70, 0x3e, 0xb5, 0x66, 0x48, 0x03, 0xf6, 0x0e, 0x61, 0x35, 0x57, 0xb9, 0x86, 0xc1, 0x1d, 0x9e,
+          0xe1, 0xf8, 0x98, 0x11, 0x69, 0xd9, 0x8e, 0x94, 0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf,
+          0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16,
+        };
+
+        /* FIPS-197 inverse S-box */
+        const triton::uint8 aesInvSbox[256] = {
+          0x52, 0x09, 0x6a, 0xd5, 0x30, 0x36, 0xa5, 0x38, 0xbf, 0x40, 0xa3, 0x9e, 0x81, 0xf3, 0xd7, 0xfb,
+          0x7c, 0xe3, 0x39, 0x82, 0x9b, 0x2f, 0xff, 0x87, 0x34, 0x8e, 0x43, 0x44, 0xc4, 0xde, 0xe9, 0xcb,
+          0x54, 0x7b, 0x94, 0x32, 0xa6, 0xc2, 0x23, 0x3d, 0xee, 0x4c, 0x95, 0x0b, 0x42, 0xfa, 0xc3, 0x4e,
+          0x08, 0x2e, 0xa1, 0x66, 0x28, 0xd9, 0x24, 0xb2, 0x76, 0x5b, 0xa2, 0x49, 0x6d, 0x8b, 0xd1, 0x25,
+          0x72, 0xf8, 0xf6, 0x64, 0x86, 0x68, 0x98, 0x16, 0xd4, 0xa4, 0x5c, 0xcc, 0x5d, 0x65, 0xb6, 0x92,
+          0x6c, 0x70, 0x48, 0x50, 0xfd, 0xed, 0xb9, 0xda, 0x5e, 0x15, 0x46, 0x57, 0xa7, 0x8d, 0x9d, 0x84,
+          0x90, 0xd8, 0xab, 0x00, 0x8c, 0xbc, 0xd3, 0x0a, 0xf7, 0xe4, 0x58, 0x05, 0xb8, 0xb3, 0x45, 0x06,
+          0xd0, 0x2c, 0x1e, 0x8f, 0xca, 0x3f, 0x0f, 0x02, 0xc1, 0xaf, 0xbd, 0x03, 0x01, 0x13, 0x8a, 0x6b,
+          0x3a, 0x91, 0x11, 0x41, 0x4f, 0x67, 0xdc, 0xea, 0x97, 0xf2, 0xcf, 0xce, 0xf0, 0xb4, 0xe6, 0x73,
+          0x96, 0xac, 0x74, 0x22, 0xe7, 0xad, 0x35, 0x85, 0xe2, 0xf9, 0x37, 0xe8, 0x1c, 0x75, 0xdf, 0x6e,
+          0x47, 0xf1, 0x1a, 0x71, 0x1d, 0x29, 0xc5, 0x89, 0x6f, 0xb7, 0x62, 0x0e, 0xaa, 0x18, 0xbe, 0x1b,
+          0xfc, 0x56, 0x3e, 0x4b, 0xc6, 0xd2, 0x79, 0x20, 0x9a, 0xdb, 0xc0, 0xfe, 0x78, 0xcd, 0x5a, 0xf4,
+          0x1f, 0xdd, 0xa8, 0x33, 0x88, 0x07, 0xc7, 0x31, 0xb1, 0x12, 0x10, 0x59, 0x27, 0x80, 0xec, 0x5f,
+          0x60, 0x51, 0x7f, 0xa9, 0x19, 0xb5, 0x4a, 0x0d, 0x2d, 0xe5, 0x7a, 0x9f, 0x93, 0xc9, 0x9c, 0xef,
+          0xa0, 0xe0, 0x3b, 0x4d, 0xae, 0x2a, 0xf5, 0xb0, 0xc8, 0xeb, 0xbb, 0x3c, 0x83, 0x53, 0x99, 0x61,
+          0x17, 0x2b, 0x04, 0x7e, 0xba, 0x77, 0xd6, 0x26, 0xe1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0c, 0x7d,
+        };
+
+
+        /*! \brief Builds AES-NI round primitives as SMT bit-vector ASTs.
+         *
+         * \details The 128-bit AES state is held in an XMM lane in little-endian byte order: state byte `i`
+         * is bits `[8i+7:8i]` of the lane, so column `c` is bytes `4c..4c+3` and row `r` of column `c` is
+         * byte `r+4c` (FIPS-197 column-major layout). The S-box is a 256-leaf multiplexer tree selected by the
+         * input bits, so it stays fully solvable with plain QF_BV (no arrays, no uninterpreted functions).
+         * Leaf constants are shared between all bytes of an instruction and the solver backends convert the
+         * AST as a DAG, so each S-box costs 255 `ite` nodes.
+         */
+        class AesAstBuilder {
+          public:
+            using Bytes = std::array<triton::ast::SharedAbstractNode, 16>;
+
+          private:
+            const triton::ast::SharedAstContext& astCtxt;
+            const triton::modes::SharedModes& modes;
+            std::vector<triton::ast::SharedAbstractNode> sboxLeaves;
+            std::vector<triton::ast::SharedAbstractNode> invSboxLeaves;
+            triton::ast::SharedAbstractNode bitOne;
+
+            /* Multiplication by x (0x02) in GF(2^8) modulo x^8 + x^4 + x^3 + x + 1 */
+            triton::ast::SharedAbstractNode xtime(const triton::ast::SharedAbstractNode& b) {
+              return this->astCtxt->bvxor(
+                       this->astCtxt->concat(this->astCtxt->extract(6, 0, b), this->astCtxt->bv(0, 1)),
+                       this->astCtxt->bvand(
+                         this->astCtxt->sx(triton::bitsize::byte-1, this->astCtxt->extract(7, 7, b)),
+                         this->astCtxt->bv(0x1b, triton::bitsize::byte)));
+            }
+
+          public:
+            AesAstBuilder(const triton::ast::SharedAstContext& astCtxt, const triton::modes::SharedModes& modes)
+              : astCtxt(astCtxt), modes(modes) {
+            }
+
+            /* Splits the 128-bit lane `lane` of `node` into its 16 state bytes */
+            Bytes split(const triton::ast::SharedAbstractNode& node, triton::uint32 lane=0) {
+              Bytes out;
+              for (triton::uint32 i = 0; i < 16; i++) {
+                triton::uint32 low = (lane * triton::bitsize::dqword) + (i * triton::bitsize::byte);
+                out[i] = this->astCtxt->extract(low + triton::bitsize::byte - 1, low, node);
+              }
+              return out;
+            }
+
+            /* Joins 16 state bytes back into a 128-bit value (byte 0 is the least significant) */
+            triton::ast::SharedAbstractNode join(const Bytes& b) {
+              std::vector<triton::ast::SharedAbstractNode> v(b.rbegin(), b.rend());
+              return this->astCtxt->concat(v);
+            }
+
+            /* S-box (or inverse S-box) applied to one byte */
+            triton::ast::SharedAbstractNode subByte(const triton::ast::SharedAbstractNode& x, bool inverse) {
+              const triton::uint8* table = inverse ? aesInvSbox : aesSbox;
+
+              /* Same contract as AstContext's constant folding: sub-ASTs without symbolic variables collapse */
+              if (this->modes->isModeEnabled(triton::modes::CONSTANT_FOLDING) && x->isSymbolized() == false)
+                return this->astCtxt->bv(table[static_cast<triton::uint32>(x->evaluate()) & 0xff], triton::bitsize::byte);
+
+              auto& leaves = inverse ? this->invSboxLeaves : this->sboxLeaves;
+              if (leaves.empty()) {
+                leaves.reserve(256);
+                for (triton::uint32 i = 0; i < 256; i++)
+                  leaves.push_back(this->astCtxt->bv(table[i], triton::bitsize::byte));
+              }
+              if (this->bitOne == nullptr)
+                this->bitOne = this->astCtxt->bv(1, 1);
+
+              /* Level k selects on bit k: entries 2i and 2i+1 only differ by that bit */
+              std::vector<triton::ast::SharedAbstractNode> level(leaves);
+              for (triton::uint32 bit = 0; bit < triton::bitsize::byte; bit++) {
+                auto cond = this->astCtxt->equal(this->astCtxt->extract(bit, bit, x), this->bitOne);
+                std::vector<triton::ast::SharedAbstractNode> next;
+                next.reserve(level.size() / 2);
+                for (triton::uint32 i = 0; i < level.size(); i += 2)
+                  next.push_back(this->astCtxt->ite(cond, level[i+1], level[i]));
+                level.swap(next);
+              }
+              return level[0];
+            }
+
+            Bytes subBytes(const Bytes& s, bool inverse) {
+              Bytes out;
+              for (triton::uint32 i = 0; i < 16; i++)
+                out[i] = this->subByte(s[i], inverse);
+              return out;
+            }
+
+            /* ShiftRows: row r is rotated left by r columns. InvShiftRows rotates right. */
+            Bytes shiftRows(const Bytes& s, bool inverse) {
+              Bytes out;
+              for (triton::uint32 r = 0; r < 4; r++) {
+                for (triton::uint32 c = 0; c < 4; c++) {
+                  triton::uint32 from = inverse ? ((c + 4 - r) % 4) : ((c + r) % 4);
+                  out[r + 4 * c] = s[r + 4 * from];
+                }
+              }
+              return out;
+            }
+
+            /* MixColumns: each column is multiplied by {03}x^3 + {01}x^2 + {01}x + {02} */
+            Bytes mixColumns(const Bytes& s) {
+              Bytes out;
+              for (triton::uint32 c = 0; c < 4; c++) {
+                auto& a0 = s[4*c+0];
+                auto& a1 = s[4*c+1];
+                auto& a2 = s[4*c+2];
+                auto& a3 = s[4*c+3];
+                auto x0 = this->xtime(a0);
+                auto x1 = this->xtime(a1);
+                auto x2 = this->xtime(a2);
+                auto x3 = this->xtime(a3);
+                /* 3*a = 2*a ^ a */
+                out[4*c+0] = this->astCtxt->bvxor(this->astCtxt->bvxor(x0, this->astCtxt->bvxor(x1, a1)), this->astCtxt->bvxor(a2, a3));
+                out[4*c+1] = this->astCtxt->bvxor(this->astCtxt->bvxor(a0, x1), this->astCtxt->bvxor(this->astCtxt->bvxor(x2, a2), a3));
+                out[4*c+2] = this->astCtxt->bvxor(this->astCtxt->bvxor(a0, a1), this->astCtxt->bvxor(x2, this->astCtxt->bvxor(x3, a3)));
+                out[4*c+3] = this->astCtxt->bvxor(this->astCtxt->bvxor(this->astCtxt->bvxor(x0, a0), a1), this->astCtxt->bvxor(a2, x3));
+              }
+              return out;
+            }
+
+            /* InvMixColumns: each column is multiplied by {0b}x^3 + {0d}x^2 + {09}x + {0e} */
+            Bytes invMixColumns(const Bytes& s) {
+              Bytes out;
+              triton::ast::SharedAbstractNode m9[4], m11[4], m13[4], m14[4];
+              for (triton::uint32 c = 0; c < 4; c++) {
+                for (triton::uint32 r = 0; r < 4; r++) {
+                  auto& a = s[4*c+r];
+                  auto x2 = this->xtime(a);
+                  auto x4 = this->xtime(x2);
+                  auto x8 = this->xtime(x4);
+                  m9[r]  = this->astCtxt->bvxor(x8, a);
+                  m11[r] = this->astCtxt->bvxor(m9[r], x2);
+                  m13[r] = this->astCtxt->bvxor(m9[r], x4);
+                  m14[r] = this->astCtxt->bvxor(this->astCtxt->bvxor(x8, x4), x2);
+                }
+                out[4*c+0] = this->astCtxt->bvxor(this->astCtxt->bvxor(m14[0], m11[1]), this->astCtxt->bvxor(m13[2], m9[3]));
+                out[4*c+1] = this->astCtxt->bvxor(this->astCtxt->bvxor(m9[0], m14[1]), this->astCtxt->bvxor(m11[2], m13[3]));
+                out[4*c+2] = this->astCtxt->bvxor(this->astCtxt->bvxor(m13[0], m9[1]), this->astCtxt->bvxor(m14[2], m11[3]));
+                out[4*c+3] = this->astCtxt->bvxor(this->astCtxt->bvxor(m11[0], m13[1]), this->astCtxt->bvxor(m9[2], m14[3]));
+              }
+              return out;
+            }
+
+            /*
+             * One AESENC/AESENCLAST/AESDEC/AESDECLAST round over every 128-bit lane of `state` (1 lane for the
+             * SSE and VEX.128 forms, 2 for VEX.256, 4 for EVEX.512), each lane XORed with the same lane of `key`.
+             */
+            triton::ast::SharedAbstractNode round(const triton::ast::SharedAbstractNode& state,
+                                                  const triton::ast::SharedAbstractNode& key,
+                                                  bool decrypt, bool last) {
+              triton::uint32 size = state->getBitvectorSize();
+              if (size == 0 || size % triton::bitsize::dqword != 0 || size != key->getBitvectorSize())
+                throw triton::exceptions::Semantics("AesAstBuilder::round(): Operands must be the same multiple of 128 bits.");
+
+              triton::uint32 lanes = size / triton::bitsize::dqword;
+              std::vector<triton::ast::SharedAbstractNode> out;
+              out.reserve(lanes);
+
+              for (triton::uint32 lane = lanes; lane-- > 0;) {
+                Bytes s = this->subBytes(this->shiftRows(this->split(state, lane), decrypt), decrypt);
+                if (!last)
+                  s = decrypt ? this->invMixColumns(s) : this->mixColumns(s);
+                triton::uint32 low = lane * triton::bitsize::dqword;
+                out.push_back(this->astCtxt->bvxor(this->join(s), this->astCtxt->extract(low + triton::bitsize::dqword - 1, low, key)));
+              }
+
+              return this->astCtxt->concat(out);
+            }
+
+            /* AESIMC: InvMixColumns of the 128-bit source */
+            triton::ast::SharedAbstractNode imc(const triton::ast::SharedAbstractNode& src) {
+              return this->join(this->invMixColumns(this->split(src)));
+            }
+
+            /*
+             * AESKEYGENASSIST: with X1 = src[63:32] and X3 = src[127:96],
+             *   dst = RotWord(SubWord(X3)) ^ RCON : SubWord(X3) : RotWord(SubWord(X1)) ^ RCON : SubWord(X1)
+             * where RotWord is ROR32 by 8 and RCON is the zero-extended imm8.
+             */
+            triton::ast::SharedAbstractNode keygenassist(const triton::ast::SharedAbstractNode& src, triton::uint8 rcon) {
+              Bytes s = this->split(src);
+              Bytes out;
+              auto rc = this->astCtxt->bv(rcon, triton::bitsize::byte);
+
+              for (triton::uint32 base : {4u, 12u}) {
+                triton::uint32 dstw = base - 4; /* SubWord(X1) -> dword 0, SubWord(X3) -> dword 2 */
+                triton::ast::SharedAbstractNode sw[4];
+                for (triton::uint32 i = 0; i < 4; i++)
+                  sw[i] = this->subByte(s[base + i], false);
+                for (triton::uint32 i = 0; i < 4; i++)
+                  out[dstw + i] = sw[i];
+                out[dstw + 4] = this->astCtxt->bvxor(sw[1], rc);
+                out[dstw + 5] = sw[2];
+                out[dstw + 6] = sw[3];
+                out[dstw + 7] = sw[0];
+              }
+
+              return this->join(out);
+            }
+        };
+      }
+
+
       x86Semantics::x86Semantics(triton::arch::Architecture* architecture,
                                  triton::engines::symbolic::SymbolicEngine* symbolicEngine,
                                  triton::engines::taint::TaintEngine* taintEngine,
@@ -459,6 +719,12 @@ namespace triton {
           case ID_INS_ADCX:           this->adcx_s(inst);         break;
           case ID_INS_ADD:            this->add_s(inst);          break;
           case ID_INS_ADOX:           this->adox_s(inst);         break;
+          case ID_INS_AESDEC:         this->aesdec_s(inst);       break;
+          case ID_INS_AESDECLAST:     this->aesdeclast_s(inst);   break;
+          case ID_INS_AESENC:         this->aesenc_s(inst);       break;
+          case ID_INS_AESENCLAST:     this->aesenclast_s(inst);   break;
+          case ID_INS_AESIMC:         this->aesimc_s(inst);       break;
+          case ID_INS_AESKEYGENASSIST: this->aeskeygenassist_s(inst); break;
           case ID_INS_AND:            this->and_s(inst);          break;
           case ID_INS_ANDN:           this->andn_s(inst);         break;
           case ID_INS_ANDNPD:         this->andnpd_s(inst);       break;
@@ -769,6 +1035,12 @@ namespace triton {
           case ID_INS_UNPCKHPS:       this->unpckhps_s(inst);     break;
           case ID_INS_UNPCKLPD:       this->unpcklpd_s(inst);     break;
           case ID_INS_UNPCKLPS:       this->unpcklps_s(inst);     break;
+          case ID_INS_VAESDEC:        this->vaesdec_s(inst);      break;
+          case ID_INS_VAESDECLAST:    this->vaesdeclast_s(inst);  break;
+          case ID_INS_VAESENC:        this->vaesenc_s(inst);      break;
+          case ID_INS_VAESENCLAST:    this->vaesenclast_s(inst);  break;
+          case ID_INS_VAESIMC:        this->vaesimc_s(inst);      break;
+          case ID_INS_VAESKEYGENASSIST: this->vaeskeygenassist_s(inst); break;
           case ID_INS_VERR:           this->verr_s(inst);         break;
           case ID_INS_VERW:           this->verw_s(inst);         break;
           case ID_INS_VEXTRACTI128:   this->vextracti128_s(inst); break;
@@ -3148,6 +3420,129 @@ namespace triton {
 
         /* Update the symbolic control flow */
         this->controlFlow_s(inst);
+      }
+
+
+      void x86Semantics::aesRound_s(triton::arch::Instruction& inst, bool decrypt, bool last, const std::string& comment) {
+        auto& dst = inst.operands[0];
+        auto& src = inst.operands[1];
+
+        /* Create symbolic operands */
+        auto op1 = this->symbolicEngine->getOperandAst(inst, dst);
+        auto op2 = this->symbolicEngine->getOperandAst(inst, src);
+
+        /* Create the semantics */
+        AesAstBuilder aes(this->astCtxt, this->modes);
+        auto node = aes.round(op1, op2, decrypt, last);
+
+        /* Create symbolic expression */
+        auto expr = this->symbolicEngine->createSymbolicExpression(inst, node, dst, comment);
+
+        /* Spread taint */
+        expr->isTainted = this->taintEngine->taintUnion(dst, src);
+
+        /* Update the symbolic control flow */
+        this->controlFlow_s(inst);
+      }
+
+
+      void x86Semantics::vaesRound_s(triton::arch::Instruction& inst, bool decrypt, bool last, const std::string& comment) {
+        auto& dst  = inst.operands[0];
+        auto& src1 = inst.operands[1];
+        auto& src2 = inst.operands[2];
+
+        /* Create symbolic operands */
+        auto op2 = this->symbolicEngine->getOperandAst(inst, src1);
+        auto op3 = this->symbolicEngine->getOperandAst(inst, src2);
+
+        /* Create the semantics (one independent round per 128-bit lane) */
+        AesAstBuilder aes(this->astCtxt, this->modes);
+        auto node = aes.round(op2, op3, decrypt, last);
+
+        /* Create symbolic expression */
+        auto expr = this->symbolicEngine->createSymbolicExpression(inst, node, dst, comment);
+
+        /* Spread taint */
+        expr->isTainted = this->taintEngine->taintAssignment(dst, src1) | this->taintEngine->taintUnion(dst, src2);
+
+        /* Update the symbolic control flow */
+        this->controlFlow_s(inst);
+      }
+
+
+      void x86Semantics::aesImc_s(triton::arch::Instruction& inst, const std::string& comment) {
+        auto& dst = inst.operands[0];
+        auto& src = inst.operands[1];
+
+        /* Create symbolic operands */
+        auto op2 = this->symbolicEngine->getOperandAst(inst, src);
+
+        /* Create the semantics */
+        AesAstBuilder aes(this->astCtxt, this->modes);
+        auto node = aes.imc(op2);
+
+        /* Create symbolic expression */
+        auto expr = this->symbolicEngine->createSymbolicExpression(inst, node, dst, comment);
+
+        /* Spread taint */
+        expr->isTainted = this->taintEngine->taintAssignment(dst, src);
+
+        /* Update the symbolic control flow */
+        this->controlFlow_s(inst);
+      }
+
+
+      void x86Semantics::aesKeygenAssist_s(triton::arch::Instruction& inst, const std::string& comment) {
+        auto& dst = inst.operands[0];
+        auto& src = inst.operands[1];
+        auto& imm = inst.operands[2];
+
+        /* Create symbolic operands */
+        auto op2  = this->symbolicEngine->getOperandAst(inst, src);
+        auto rcon = static_cast<triton::uint8>(imm.getImmediate().getValue() & 0xff);
+
+        /* Create the semantics */
+        AesAstBuilder aes(this->astCtxt, this->modes);
+        auto node = aes.keygenassist(op2, rcon);
+
+        /* Create symbolic expression */
+        auto expr = this->symbolicEngine->createSymbolicExpression(inst, node, dst, comment);
+
+        /* Spread taint */
+        expr->isTainted = this->taintEngine->taintAssignment(dst, src);
+
+        /* Update the symbolic control flow */
+        this->controlFlow_s(inst);
+      }
+
+
+      void x86Semantics::aesdec_s(triton::arch::Instruction& inst) {
+        this->aesRound_s(inst, true, false, "AESDEC operation");
+      }
+
+
+      void x86Semantics::aesdeclast_s(triton::arch::Instruction& inst) {
+        this->aesRound_s(inst, true, true, "AESDECLAST operation");
+      }
+
+
+      void x86Semantics::aesenc_s(triton::arch::Instruction& inst) {
+        this->aesRound_s(inst, false, false, "AESENC operation");
+      }
+
+
+      void x86Semantics::aesenclast_s(triton::arch::Instruction& inst) {
+        this->aesRound_s(inst, false, true, "AESENCLAST operation");
+      }
+
+
+      void x86Semantics::aesimc_s(triton::arch::Instruction& inst) {
+        this->aesImc_s(inst, "AESIMC operation");
+      }
+
+
+      void x86Semantics::aeskeygenassist_s(triton::arch::Instruction& inst) {
+        this->aesKeygenAssist_s(inst, "AESKEYGENASSIST operation");
       }
 
 
@@ -16639,6 +17034,36 @@ namespace triton {
 
         /* Update the symbolic control flow */
         this->controlFlow_s(inst);
+      }
+
+
+      void x86Semantics::vaesdec_s(triton::arch::Instruction& inst) {
+        this->vaesRound_s(inst, true, false, "VAESDEC operation");
+      }
+
+
+      void x86Semantics::vaesdeclast_s(triton::arch::Instruction& inst) {
+        this->vaesRound_s(inst, true, true, "VAESDECLAST operation");
+      }
+
+
+      void x86Semantics::vaesenc_s(triton::arch::Instruction& inst) {
+        this->vaesRound_s(inst, false, false, "VAESENC operation");
+      }
+
+
+      void x86Semantics::vaesenclast_s(triton::arch::Instruction& inst) {
+        this->vaesRound_s(inst, false, true, "VAESENCLAST operation");
+      }
+
+
+      void x86Semantics::vaesimc_s(triton::arch::Instruction& inst) {
+        this->aesImc_s(inst, "VAESIMC operation");
+      }
+
+
+      void x86Semantics::vaeskeygenassist_s(triton::arch::Instruction& inst) {
+        this->aesKeygenAssist_s(inst, "VAESKEYGENASSIST operation");
       }
 
 
