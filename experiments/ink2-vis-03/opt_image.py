@@ -838,13 +838,23 @@ def stage_optimize(args):
                "eval_every": args.eval_every}
     sweep_res = []
     if args.sweep:
-        grid = [
-            {"param": "pixel", "lr": 0.02, "tv": 0.05},
-            {"param": "pixel", "lr": 0.05, "tv": 0.05},
-            {"param": "logit", "lr": 0.3, "tv": 0.05},
-            {"param": "pixel", "lr": 0.03, "tv": 0.0, "p_jitter": 0.0, "p_jpeg": 1.0},
-            {"param": "pixel", "lr": 0.03, "tv": 0.02, "txt_weight": 0.0},
-        ]
+        grids = {
+            "v1": [  # first sweep: jitter on, TV/lr/param variations
+                {"param": "pixel", "lr": 0.02, "tv": 0.05},
+                {"param": "pixel", "lr": 0.05, "tv": 0.05},
+                {"param": "logit", "lr": 0.3, "tv": 0.05},
+                {"param": "pixel", "lr": 0.03, "tv": 0.0, "p_jitter": 0.0, "p_jpeg": 1.0},
+                {"param": "pixel", "lr": 0.03, "tv": 0.02, "txt_weight": 0.0},
+            ],
+            "v2": [  # second sweep: no grid-breaking jitter (it collapsed activations), higher lr
+                {"param": "pixel", "lr": 0.05, "tv": 0.02, "p_jitter": 0.0},
+                {"param": "pixel", "lr": 0.08, "tv": 0.02, "p_jitter": 0.0},
+                {"param": "pixel", "lr": 0.12, "tv": 0.02, "p_jitter": 0.0},
+                {"param": "logit", "lr": 0.6, "tv": 0.02, "p_jitter": 0.0},
+                {"param": "pixel", "lr": 0.08, "tv": 0.02, "p_jitter": 0.0, "txt_weight": 0.0},
+            ],
+        }
+        grid = grids[args.sweep]
         for i, g_ in enumerate(grid):
             hp = {**base_hp, **g_}
             r = run_opt(hp, f"sweep{i}")
@@ -997,7 +1007,7 @@ def main():
     ap.add_argument("--jitter", type=int, default=4)
     ap.add_argument("--p-jitter", type=float, default=0.25)
     ap.add_argument("--eval-every", type=int, default=10)
-    ap.add_argument("--sweep", action="store_true", help="try several optimiser configs, keep the best")
+    ap.add_argument("--sweep", choices=["v1", "v2"], default=None, help="try a grid of optimiser configs, keep the best")
     ap.add_argument("--time-budget", type=float, default=620, help="stop sweeping after this many seconds")
     ap.add_argument("--noise", type=float, default=3.0, help="max gaussian pixel noise (0-255 scale)")
     ap.add_argument("--seed", type=int, default=0)
