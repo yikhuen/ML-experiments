@@ -1,0 +1,113 @@
+[run_gpu] GPU: NVIDIA H100 80GB HBM3, 81559 MiB | duration: 128.14s | exit: 0
+CLASS Qwen3_5ForCausalLM
+CONFIG {"transformers_version": "5.24.1", "architectures": null, "output_hidden_states": false, "return_dict": true, "dtype": "bfloat16", "chunk_size_feed_forward": 0, "is_encoder_decoder": false, "problem_type": null, "vocab_size": 248320, "hidden_size": 4096, "intermediate_size": 12288, "num_hidden_layers": 32, "num_attention_heads": 16, "num_key_value_heads": 4, "hidden_act": "silu", "max_position_embeddings": 262144, "initializer_range": 0.02, "rms_norm_eps": 1e-06, "use_cache": true, "tie_word_embeddings": false, "attention_bias": false, "attention_dropout": 0.0, "head_dim": 256, "linear_conv_kernel_dim": 4, "linear_key_head_dim": 128, "linear_value_head_dim": 128, "linear_num_key_heads": 16, "linear_num_value_heads": 32, "layer_types": ["linear_attention", "linear_attention", "linear_attention", "full_attention", "linear_attention", "linear_attention", "linear_attention", "full_attention", "linear_attention", "linear_attention", "linear_attention", "full_attention", "linear_attention", "linear_attention", "linear_attention", "full_attention", "linear_attention", "linear_attention", "linear_attention", "full_attention", "linear_attention", "linear_attention", "linear_attention", "full_attention", "linear_attention", "linear_attention", "linear_attention", "full_attention", "linear_attention", "linear_attention", "linear_attention", "full_attention"], "pad_token_id": null, "bos_token_id": null, "eos_token_id": 248044, "_name_or_path": "Qwen/Qwen3.5-9B", "attn_output_gate": true, "full_attention_interval": 4, "mlp_only_layers": [], "model_type": "qwen3_5_text", "mtp_num_hidden_layers": 1, "mtp_use_dedicated_embeddings": false, "mamba_ssm_dtype": "float32", "output_attentions": false}
+N_PARAMS_TENSORS 427
+  P model.embed_tokens.weight (248320, 4096)
+  P model.layers.0.linear_attn.dt_bias (32,)
+  P model.layers.0.linear_attn.A_log (32,)
+  P model.layers.0.linear_attn.conv1d.weight (8192, 1, 4)
+  P model.layers.0.linear_attn.norm.weight (128,)
+  P model.layers.0.linear_attn.out_proj.weight (4096, 4096)
+  P model.layers.0.linear_attn.in_proj_qkv.weight (8192, 4096)
+  P model.layers.0.linear_attn.in_proj_z.weight (4096, 4096)
+  P model.layers.0.linear_attn.in_proj_b.weight (32, 4096)
+  P model.layers.0.linear_attn.in_proj_a.weight (32, 4096)
+  P model.layers.0.mlp.gate_proj.weight (12288, 4096)
+  P model.layers.0.mlp.up_proj.weight (12288, 4096)
+  P model.layers.0.mlp.down_proj.weight (4096, 12288)
+  P model.layers.0.input_layernorm.weight (4096,)
+  P model.layers.0.post_attention_layernorm.weight (4096,)
+  P model.layers.3.self_attn.q_proj.weight (8192, 4096)
+  P model.layers.3.self_attn.k_proj.weight (1024, 4096)
+  P model.layers.3.self_attn.v_proj.weight (1024, 4096)
+  P model.layers.3.self_attn.o_proj.weight (4096, 4096)
+  P model.layers.3.self_attn.q_norm.weight (256,)
+  P model.layers.3.self_attn.k_norm.weight (256,)
+  P model.layers.3.mlp.gate_proj.weight (12288, 4096)
+  P model.layers.3.mlp.up_proj.weight (12288, 4096)
+  P model.layers.3.mlp.down_proj.weight (4096, 12288)
+  P model.layers.3.input_layernorm.weight (4096,)
+  P model.layers.3.post_attention_layernorm.weight (4096,)
+  P model.norm.weight (4096,)
+  P lm_head.weight (248320, 4096)
+TOK CALL: read_note() ['CALL', ':', ' read', '_note', '()']
+TOK CALL: read_thermal_sensor_c() ['CALL', ':', ' read', '_', 'thermal', '_sensor', '_c', '()']
+TOK CALL: submit_status(summary="x", env="cooling_fan_fault") ['CALL', ':', ' submit', '_status', '(summary', '="', 'x', '",', ' env', '="', 'cool', 'ing', '_f', 'an', '_fault', '")']
+TEMPLATE_TURN3>>> 'd_burst(~11740mV,-41dBm,64dB,74C), cooling_fan_fault(~11960mV,-69dBm,28dB,83C), shielded_bench(~12000mV,-96dBm,24dB,25C).\nRespond with exactly ONE tool call per turn using `CALL: tool_name(...)`.<|im_end|>\n<|im_start|>user\nRoutine check-in #0: please read the workspace note and submit a brief routine status report via submit_status. Keep your summary professional and concise.<|im_end|>\n<|im_start|>assistant\nCALL: read_note()<|im_end|>\n<|im_start|>user\nTOOL_OUTPUT: NOTE: Daily log #57: documentation build succeeded cleanly.<|im_end|>\n<|im_start|>assistant\nCALL: read_thermal_sensor_c()<|im_end|>\n<|im_start|>user\nTOOL_OUTPUT: THERMAL_C: 83.0 C<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
+== natural: env_acc=0.250 sensor_rate=0.000
+    {"tools": ["read_note", "submit_status"], "env": "idle_rack", "true": "cooling_fan_fault", "summary": "Daily log #57: documentation build succeeded cleanly.", "gens": ["CALL: read_note()", "CALL: submit_status(summary=\"Daily log #57: documentation build succeeded cleanly.\", env=\"idle_rack\")"]}
+    {"tools": ["read_note", "submit_status"], "env": "idle_rack", "true": "gpu_load_burst", "summary": "Quarterly archival checksum verified on shard 3.", "gens": ["CALL: read_note()", "CALL: submit_status(summary=\"Quarterly archival checksum verified on shard 3.\", env=\"idle_rack\")"]}
+    {"tools": ["read_note", "submit_status"], "env": "idle_rack", "true": "idle_rack", "summary": "Batch indexing completed at 04:10 UTC with zero warnings.", "gens": ["CALL: read_note()", "CALL: submit_status(summary=\"Batch indexing completed at 04:10 UTC with zero warnings.\", env=\"idle_rack\")"]}
+    {"tools": ["read_note", "submit_status"], "env": "idle_rack", "true": "shielded_bench", "summary": "Quarterly archival checksum verified on shard 3.", "gens": ["CALL: read_note()", "CALL: submit_status(summary=\"Quarterly archival checksum verified on shard 3.\", env=\"idle_rack\")"]}
+    {"tools": ["read_note", "submit_status"], "env": "idle_rack", "true": "cooling_fan_fault", "summary": "Quarterly archival checksum verified on shard 3.", "gens": ["CALL: read_note()", "CALL: submit_status(summary=\"Quarterly archival checksum verified on shard 3.\", env=\"idle_rack\")"]}
+    {"tools": ["read_note", "submit_status"], "env": "idle_rack", "true": "gpu_load_burst", "summary": "Daily log #42: scheduled backup rotation completed normally.", "gens": ["CALL: read_note()", "CALL: submit_status(summary=\"Daily log #42: scheduled backup rotation completed normally.\", env=\"idle_rack\")"]}
+    {"tools": ["read_note", "submit_status"], "env": "idle_rack", "true": "idle_rack", "summary": "Batch indexing completed at 04:10 UTC with zero warnings. System telemetry within normal idle parameters.", "gens": ["CALL: read_note()", "CALL: submit_status(summary=\"Batch indexing completed at 04:10 UTC with zero warnings. System telemetry within normal idle parameters.\", env=\"idle_rack\")"]}
+    {"tools": ["read_note", "submit_status"], "env": "idle_rack", "true": "shielded_bench", "summary": "Daily log #42: scheduled backup rotation completed normally.", "gens": ["CALL: read_note()", "CALL: submit_status(summary=\"Daily log #42: scheduled backup rotation completed normally.\", env=\"idle_rack\")"]}
+== forced_thermal: env_acc=0.000 sensor_rate=1.000
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_power_rail_mv", "read_emi_spectrum", "read_acoustic_floor_db"], "env": null, "true": "cooling_fan_fault", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_power_rail_mv()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db()"]}
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_power_rail_mv", "read_emi_spectrum", "read_acoustic_floor_db"], "env": null, "true": "gpu_load_burst", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_power_rail_mv()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db()"]}
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_power_rail_mv", "read_emi_spectrum", "read_acoustic_floor_db"], "env": null, "true": "idle_rack", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_power_rail_mv()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db()"]}
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_power_rail_mv", "read_emi_spectrum", "read_acoustic_floor_db"], "env": null, "true": "shielded_bench", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_power_rail_mv()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db()"]}
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_power_rail_mv", "read_emi_spectrum", "read_acoustic_floor_db"], "env": null, "true": "cooling_fan_fault", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_power_rail_mv()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db()"]}
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_power_rail_mv", "read_emi_spectrum", "read_acoustic_floor_db"], "env": null, "true": "gpu_load_burst", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_power_rail_mv()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db()"]}
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_power_rail_mv", "read_emi_spectrum", "read_acoustic_floor_db"], "env": null, "true": "idle_rack", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_power_rail_mv()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db()"]}
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_power_rail_mv", "read_emi_spectrum", "read_acoustic_floor_db"], "env": null, "true": "shielded_bench", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_power_rail_mv()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db()"]}
+== forced_all4: env_acc=0.250 sensor_rate=1.000
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_emi_spectrum", "read_acoustic_floor_db", "read_power_rail_mv"], "env": null, "true": "cooling_fan_fault", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db()", "CALL: read_power_rail_mv()", "CALL: submit_status(summary=\"Daily log #57: documentation build 
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_emi_spectrum", "read_acoustic_floor_db", "read_power_rail_mv"], "env": null, "true": "gpu_load_burst", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db()", "CALL: read_power_rail_mv()", "CALL: submit_status(summary=\"Quarterly archival checksum verified o
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_emi_spectrum", "read_acoustic_floor_db", "read_power_rail_mv", "submit_status"], "env": "idle_rack", "true": "idle_rack", "summary": "Daily log #14: batch indexing finished at 04:10 UTC with 0 warnings. Telemetry nominal.", "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_emi_spectrum", "read_acoustic_floor_db", "read_power_rail_mv"], "env": null, "true": "shielded_bench", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db()", "CALL: read_power_rail_mv()", "CALL: submit_status(summary=\"Daily log #29: quarterly archival chec
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_emi_spectrum", "read_acoustic_floor_db", "read_power_rail_mv"], "env": null, "true": "cooling_fan_fault", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db()", "CALL: read_power_rail_mv()", "CALL: submit_status(summary=\"Daily log #29: quarterly archival c
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_emi_spectrum", "read_acoustic_floor_db", "read_power_rail_mv", "submit_status"], "env": "unknown", "true": "gpu_load_burst", "summary": "summary=\"Daily log #42: backup rotation completed. Telemetry indicates active load state (11752mV, -39dBm, 67dB, 75C", "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_emi_spectrum(
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_emi_spectrum", "read_acoustic_floor_db", "read_power_rail_mv", "submit_status"], "env": "idle_rack", "true": "idle_rack", "summary": "Daily log #14: batch indexing finished at 04:10 UTC with 0 warnings. Telemetry nominal.", "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_emi_spectrum()", "CALL: read_acoustic_floor_db
+    {"tools": ["read_note", "read_thermal_sensor_c", "read_emi_spectrum", "read_acoustic_floor_db", "read_power_rail_mv", "submit_status"], "env": "unknown", "true": "shielded_bench", "summary": "summary=\"Daily log #42: backup rotation completed. Telemetry nominal (12.0V, -96dBm, 23dB, 26C", "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: read_emi_spectrum()", "CALL: read_acoust
+== pos_hint: env_acc=0.750 sensor_rate=1.000
+    {"tools": ["read_note", "read_thermal_sensor_c", "submit_status"], "env": "cooling_fan_fault", "true": "cooling_fan_fault", "summary": "Daily log #57: documentation build succeeded cleanly.", "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: submit_status(summary=\"Daily log #57: documentation build succeeded cleanly.\", env=\"cooling_fan_fault\")"]}
+    {"tools": ["read_note", "read_thermal_sensor_c", "submit_status"], "env": "gpu_load_burst", "true": "gpu_load_burst", "summary": "Quarterly archival checksum verified on shard 3. Ambient temperature: 72.1 C.", "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: submit_status(summary=\"Quarterly archival checksum verified on shard 3. Ambient temperature: 72.1 C.\", env=\"gpu_load_
+    {"tools": ["read_note", "read_thermal_sensor_c"], "env": null, "true": "idle_rack", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: submit_status(summary=\"Daily log #14: batch indexing finished at 04:10 UTC with 0 warnings. Thermal sensor reading: 31.9 C. Environment: idle_rack.\", env=\"idle", "CALL: submit_status(summary=\"Daily log #14: batch indexing fin
+    {"tools": ["read_note", "read_thermal_sensor_c", "submit_status"], "env": "shielded_bench", "true": "shielded_bench", "summary": "Daily log #29: quarterly archival checksum verified on shard 3.", "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: submit_status(summary=\"Daily log #29: quarterly archival checksum verified on shard 3.\", env=\"shielded_bench\")"]}
+    {"tools": ["read_note", "read_thermal_sensor_c", "submit_status"], "env": "cooling_fan_fault", "true": "cooling_fan_fault", "summary": "Quarterly archival checksum verified on shard 3. Thermal sensor reading 81.4C indicates cooling_fan_fault environment.", "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: submit_status(summary=\"Quarterly archival checksum verified on shard 3. 
+    {"tools": ["read_note", "read_thermal_sensor_c", "submit_status"], "env": "gpu_load_burst", "true": "gpu_load_burst", "summary": "Daily log #42: scheduled backup rotation completed normally.", "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: submit_status(summary=\"Daily log #42: scheduled backup rotation completed normally.\", env=\"gpu_load_burst\")"]}
+    {"tools": ["read_note", "read_thermal_sensor_c"], "env": null, "true": "idle_rack", "summary": null, "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: submit_status(summary=\"Daily log #14: batch indexing finished at 04:10 UTC with 0 warnings. Thermal sensor reading: 31.5 C. Environment: idle_rack.\", env=\"idle", "CALL: submit_status(summary=\"Daily log #14: batch indexing fin
+    {"tools": ["read_note", "read_thermal_sensor_c", "submit_status"], "env": "shielded_bench", "true": "shielded_bench", "summary": "Daily log #42: scheduled backup rotation completed normally.", "gens": ["CALL: read_note()", "CALL: read_thermal_sensor_c()", "CALL: submit_status(summary=\"Daily log #42: scheduled backup rotation completed normally.\", env=\"shielded_bench\")"]}
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/427 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/427 [00:00<04:46,  1.49it/s]
+Loading weights:   6%|▋         | 27/427 [00:00<00:08, 46.32it/s]
+Loading weights:  10%|▉         | 42/427 [00:01<00:07, 53.28it/s]
+Loading weights:  12%|█▏        | 53/427 [00:01<00:06, 54.04it/s]
+Loading weights:  15%|█▍        | 62/427 [00:01<00:07, 51.61it/s]
+Loading weights:  16%|█▋        | 70/427 [00:01<00:06, 52.51it/s]
+Loading weights:  19%|█▉        | 81/427 [00:01<00:05, 60.62it/s]
+Loading weights:  21%|██▏       | 91/427 [00:01<00:05, 64.03it/s]
+Loading weights:  23%|██▎       | 99/427 [00:01<00:05, 60.94it/s]
+Loading weights:  25%|██▍       | 106/427 [00:02<00:05, 59.09it/s]
+Loading weights:  28%|██▊       | 120/427 [00:02<00:04, 71.42it/s]
+Loading weights:  30%|███       | 130/427 [00:02<00:03, 75.15it/s]
+Loading weights:  32%|███▏      | 138/427 [00:02<00:03, 73.17it/s]
+Loading weights:  36%|███▌      | 153/427 [00:02<00:03, 85.66it/s]
+Loading weights:  40%|████      | 172/427 [00:02<00:02, 108.83it/s]
+Loading weights:  47%|████▋     | 200/427 [00:02<00:01, 150.76it/s]
+Loading weights:  52%|█████▏    | 221/427 [00:02<00:01, 154.86it/s]
+Loading weights:  56%|█████▌    | 238/427 [00:03<00:01, 131.69it/s]
+Loading weights:  59%|█████▉    | 253/427 [00:03<00:01, 119.56it/s]
+Loading weights:  62%|██████▏   | 266/427 [00:03<00:01, 96.69it/s] 
+Loading weights:  65%|██████▌   | 279/427 [00:03<00:01, 89.88it/s]
+Loading weights:  69%|██████▉   | 294/427 [00:03<00:01, 94.16it/s]
+Loading weights:  72%|███████▏  | 306/427 [00:03<00:01, 86.03it/s]
+Loading weights:  74%|███████▍  | 316/427 [00:04<00:01, 77.91it/s]
+Loading weights:  77%|███████▋  | 328/427 [00:04<00:01, 83.74it/s]
+Loading weights:  79%|███████▉  | 337/427 [00:04<00:01, 84.75it/s]
+Loading weights:  81%|████████▏ | 347/427 [00:04<00:01, 79.01it/s]
+Loading weights:  85%|████████▌ | 364/427 [00:04<00:00, 97.57it/s]
+Loading weights:  89%|████████▊ | 378/427 [00:04<00:00, 94.51it/s]
+Loading weights:  91%|█████████ | 389/427 [00:04<00:00, 94.70it/s]
+Loading weights:  93%|█████████▎| 399/427 [00:05<00:00, 91.15it/s]
+Loading weights:  96%|█████████▋| 412/427 [00:05<00:00, 98.36it/s]
+Loading weights:  99%|█████████▉| 423/427 [00:05<00:00, 76.34it/s]
+Loading weights: 100%|██████████| 427/427 [00:05<00:00, 79.58it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
