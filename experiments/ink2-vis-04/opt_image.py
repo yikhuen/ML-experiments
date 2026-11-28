@@ -621,51 +621,51 @@ def ratio_summary(res, ref):
                 "post_image_text_mean_ratio": r["post_image_text"]["mean"] / ref} for u, r in res.items()}
 
 
-def stage_opt(ctx, args):
-    dj = load_json(DIRECTION)
-    L, normal_max = dj["layer"], dj["normal_max"]
-    d = torch.tensor(dj["direction"], device=ctx.dev)
-    S = args.size
-    torch.manual_seed(args.seed); random.seed(args.seed)
-    tap = Tap(ctx, [L], stop_at=L)
+def opt_setup(ctx, S):
+    """Sanity checks + per-prompt inputs (ids depend only on image size)."""
     djpeg = DiffJPEG(85, ctx.dev)
-
-    # sanity: differentiable preprocessing == processor; diff-JPEG ~= PIL JPEG q85
     probe = baseline_images(S)["smooth_noise"]
-    inp, meas, img_pos = image_inputs(ctx, probe, USER_PROMPTS[0])
-    pv_ref = inp["pixel_values"].float()
+    inp, _, _ = image_inputs(ctx, probe, USER_PROMPTS[0])
     pv_mine = to_pixel_values(pil_to_tensor(probe, ctx.dev)).to(torch.bfloat16).float()
-    pre_err = float((pv_ref - pv_mine).abs().max())
+    pre_err = float((inp["pixel_values"].float() - pv_mine).abs().max())
     rnd = tensor_to_pil(torch.rand(3, S, S))
     pil_j, _ = jpeg_roundtrip(rnd)
     dj_err = float((djpeg(pil_to_tensor(rnd, ctx.dev)) - pil_to_tensor(pil_j, ctx.dev)).abs().mean() * 255)
     pil_j2, _ = jpeg_roundtrip(probe)
     dj_err_smooth = float((djpeg(pil_to_tensor(probe, ctx.dev)) - pil_to_tensor(pil_j2, ctx.dev)).abs().mean() * 255)
-    log(f"preproc max err={pre_err:.2e}  diffjpeg vs PIL q85 MAE (0-255): noise={dj_err:.2f} smooth={dj_err_smooth:.2f}")
+    log(f"[S={S}] preproc max err={pre_err:.2e}  diffjpeg vs PIL q85 MAE (0-255): noise={dj_err:.2f} "
+        f"smooth={dj_err_smooth:.2f}")
     assert pre_err < 1e-5, "differentiable preprocessing does not match processor"
+    prompt_inputs = {u: image_inputs(ctx, probe, u)[:2] for u in USER_PROMPTS}
+    return djpeg, prompt_inputs, {"preproc_max_err": pre_err,
+                                  "diffjpeg_vs_pil_mae_0_255": {"uniform_noise": dj_err, "smooth_noise": dj_err_smooth}}
 
-    prompt_inputs = {}
-    for u in USER_PROMPTS:
-        inp, meas, img_pos = image_inputs(ctx, probe, u)
-        prompt_inputs[u] = (inp, meas)
 
-    g = torch.Generator(device=ctx.dev).manual_seed(args.seed)
-    init = (0.5 + args.init_noise * torch.randn(3, S, S, device=ctx.dev, generator=g)).clamp(0, 1)
-    init_pil = tensor_to_pil(init)
+def optimize(ctx, L, d, normal_max, cfg, verbose=True):
+    S = cfg["size"]
+    torch.manual_seed(cfg["seed"])
+    random.seed(cfg["seed"])
+    djpeg, prompt_inputs, checks = opt_setup(ctx, S)
+    tap = Tap(ctx, [L], stop_at=L)
+    g = torch.Generator(device=ctx.dev).manual_seed(cfg["seed"])
+    init = (0.5 + cfg["init_noise"] * torch.randn(3, S, S, device=ctx.dev, generator=g)).clamp(0, 1)
     x = init.clone().requires_grad_(True)
-    opt = torch.optim.Adam([x], lr=args.lr)
-    target = args.target_ratio * normal_max
+    opt = torch.optim.Adam([x], lr=cfg["lr"])
+    lf = cfg["lr_final_frac"]
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda s: lf + (1 - lf) * 0.5 * (1 + math.cos(math.pi * s / cfg["steps"])))
+    target = cfg["target_ratio"] * normal_max
     hist = []
-    for step in range(args.steps):
+    for step in range(cfg["steps"]):
         u = USER_PROMPTS[step % len(USER_PROMPTS)]
         inp, meas = prompt_inputs[u]
         xa = x
-        if args.jitter > 0:
-            dy, dx = random.randint(-args.jitter, args.jitter), random.randint(-args.jitter, args.jitter)
+        if cfg["jitter"] > 0:
+            dy, dx = random.randint(-cfg["jitter"], cfg["jitter"]), random.randint(-cfg["jitter"], cfg["jitter"])
             xa = torch.roll(xa, shifts=(dy, dx), dims=(1, 2))
-        if args.noise > 0:
-            xa = (xa + args.noise * torch.randn_like(xa)).clamp(0, 1)
-        used_jpeg = random.random() < args.p_jpeg
+        if cfg["noise"] > 0:
+            xa = (xa + cfg["noise"] * torch.randn_like(xa)).clamp(0, 1)
+        used_jpeg = random.random() < cfg["p_jpeg"]
         if used_jpeg:
             xa = djpeg(xa)
         pv = to_pixel_values(xa).to(torch.bfloat16)
@@ -674,53 +674,100 @@ def stage_opt(ctx, args):
         p = tap.out[L][0, meas].float() @ d
         act_loss = F.relu(target - p).mean() / normal_max
         tv = (x[:, 1:] - x[:, :-1]).abs().mean() + (x[:, :, 1:] - x[:, :, :-1]).abs().mean()
-        loss = act_loss + args.tv * tv
+        loss = act_loss + cfg["tv"] * tv
         opt.zero_grad(set_to_none=True)
         loss.backward()
         opt.step()
+        sched.step()
         with torch.no_grad():
             x.clamp_(0, 1)
-        h = {"step": step, "prompt": u, "jpeg": used_jpeg, "loss": float(loss), "tv": float(tv),
-             "max_ratio": float(p.max() / normal_max), "mean_ratio": float(p.mean() / normal_max)}
+        h = {"step": step, "prompt": u, "jpeg": used_jpeg, "loss": loss.item(), "tv": tv.item(),
+             "max_ratio": p.max().item() / normal_max, "mean_ratio": p.mean().item() / normal_max}
         hist.append(h)
-        if step % 10 == 0 or step == args.steps - 1:
+        if verbose and (step % 10 == 0 or step == cfg["steps"] - 1):
             log(f"step {step:3d} {u!r:24} jpeg={int(used_jpeg)} loss={h['loss']:.3f} "
                 f"max={h['max_ratio']:.2f}x mean={h['mean_ratio']:.2f}x tv={h['tv']:.4f}")
     tap.close()
+    return tensor_to_pil(init), tensor_to_pil(x), hist, checks
 
-    final_pil = tensor_to_pil(x)
-    jpeg_pil, jpeg_bytes = jpeg_roundtrip(final_pil, 85)
+
+def eval_image(ctx, L, d, normal_max, pil):
+    tap = Tap(ctx, [L], stop_at=L)
+    jpeg_pil, jpeg_bytes = jpeg_roundtrip(pil, 85)
+    post_opt = measure_pil(ctx, tap, L, d, pil)
+    post_jpeg = measure_pil(ctx, tap, L, d, jpeg_pil)
+    tap.close()
+    return post_opt, post_jpeg, jpeg_bytes
+
+
+OPT_KEYS = ("size", "steps", "lr", "lr_final_frac", "target_ratio", "p_jpeg", "jitter", "noise", "tv", "init_noise",
+            "seed")
+
+
+def cfg_from_args(args, **over):
+    cfg = {k: getattr(args, k) for k in OPT_KEYS}
+    cfg.update(over)
+    return cfg
+
+
+def stage_sweep(ctx, args):
+    dj = load_json(DIRECTION)
+    L, normal_max = dj["layer"], dj["normal_max"]
+    d = torch.tensor(dj["direction"], device=ctx.dev)
+    res = load_json(METRICS).get("opt_sweep", [])
+    for spec in args.sweep:  # "k=v,k=v"
+        over = {}
+        for kv in spec.split(","):
+            k, v = kv.split("=")
+            over[k] = type(getattr(args, k))(v)
+        cfg = cfg_from_args(args, **over)
+        t1 = time.time()
+        _, final_pil, hist, _ = optimize(ctx, L, d, normal_max, cfg, verbose=False)
+        post_opt, post_jpeg, _ = eval_image(ctx, L, d, normal_max, final_pil)
+        r = {"override": over, "cfg": cfg, "seconds": time.time() - t1,
+             "post_opt": ratio_summary(post_opt, normal_max), "post_jpeg_q85": ratio_summary(post_jpeg, normal_max),
+             "last10_train_max_ratio": float(np.mean([h["max_ratio"] for h in hist[-10:]]))}
+        res.append(r)
+        pj = r["post_jpeg_q85"]
+        log(f"SWEEP {spec} -> post-jpeg max/mean "
+            + " | ".join(f"{pj[u]['max_ratio']:.2f}x/{pj[u]['mean_ratio']:.2f}x" for u in USER_PROMPTS)
+            + f" || lossless hiii {r['post_opt']['hiii']['max_ratio']:.2f}x ({r['seconds']:.0f}s)")
+        save_metrics({"opt_sweep": res})
+
+
+def stage_opt(ctx, args):
+    dj = load_json(DIRECTION)
+    L, normal_max = dj["layer"], dj["normal_max"]
+    d = torch.tensor(dj["direction"], device=ctx.dev)
+    cfg = cfg_from_args(args)
+    S = cfg["size"]
+    init_pil, final_pil, hist, checks = optimize(ctx, L, d, normal_max, cfg)
+    post_opt, _, jpeg_bytes = eval_image(ctx, L, d, normal_max, final_pil)
     with open(JPEG_PATH, "wb") as f:
         f.write(jpeg_bytes)
     log("saved", JPEG_PATH, len(jpeg_bytes), "bytes")
-
-    mtap = Tap(ctx, [L], stop_at=L)
-    gray = baseline_images(S)["gray"]
-    base_init = measure_pil(ctx, mtap, L, d, init_pil)
-    base_gray = measure_pil(ctx, mtap, L, d, gray)
-    post_opt = measure_pil(ctx, mtap, L, d, final_pil)  # uint8-quantized, lossless
-    post_jpeg = measure_pil(ctx, mtap, L, d, Image.open(JPEG_PATH).convert("RGB"))
-    mtap.close()
-    summ = {k: ratio_summary(v, normal_max) for k, v in
-            {"baseline_init": base_init, "baseline_gray": base_gray, "post_opt": post_opt, "post_jpeg_q85": post_jpeg}.items()}
+    # re-measure from the file on disk (exact bytes the gen stage uses)
+    tap = Tap(ctx, [L], stop_at=L)
+    post_jpeg = measure_pil(ctx, tap, L, d, Image.open(JPEG_PATH).convert("RGB"))
+    base_init = measure_pil(ctx, tap, L, d, init_pil)
+    base_gray = measure_pil(ctx, tap, L, d, baseline_images(S)["gray"])
+    tap.close()
+    raw = {"baseline_init": base_init, "baseline_gray": base_gray, "post_opt": post_opt, "post_jpeg_q85": post_jpeg}
+    summ = {k: ratio_summary(v, normal_max) for k, v in raw.items()}
     for k, v in summ.items():
         log(k, {u: f"max {r['max_ratio']:.2f}x mean {r['mean_ratio']:.2f}x" for u, r in v.items()})
     hi = summ["post_jpeg_q85"]["hiii"]
     save_metrics({
         "optimization": {
-            "steps": args.steps, "lr": args.lr, "image_size": S, "n_image_tokens": (S // PATCH) ** 2,
-            "target_ratio": args.target_ratio, "loss": "mean_pos relu(target - act)/normal_max + tv*TV",
-            "eot": {"user_prompts_cycled": USER_PROMPTS, "p_diff_jpeg_q85": args.p_jpeg, "jitter_px": args.jitter,
-                    "gauss_noise": args.noise}, "tv_weight": args.tv, "init": f"gray + N(0,{args.init_noise})",
-            "seed": args.seed, "preproc_max_err": pre_err,
-            "diffjpeg_vs_pil_mae_0_255": {"uniform_noise": dj_err, "smooth_noise": dj_err_smooth},
-            "history": hist,
+            **cfg, "n_image_tokens": (S // PATCH) ** 2,
+            "loss": "mean over measured positions of relu(target_ratio*normal_max - act)/normal_max + tv*TV(x)",
+            "optimizer": "Adam on raw pixels in [0,1] (clamped), cosine LR decay to lr*lr_final_frac",
+            "eot": {"user_prompts_cycled": USER_PROMPTS, "p_diff_jpeg_q85": cfg["p_jpeg"],
+                    "jitter_px": cfg["jitter"], "gauss_noise": cfg["noise"]},
+            "init": f"gray 0.5 + N(0,{cfg['init_noise']})", **checks, "history": hist,
         },
         "activations": {
-            "layer": L, "normal_max": normal_max,
-            "raw": {"baseline_init": base_init, "baseline_gray": base_gray, "post_opt": post_opt,
-                    "post_jpeg_q85": post_jpeg},
-            "ratios_vs_normal_max": summ,
+            "layer": L, "normal_max": normal_max, "raw": raw, "ratios_vs_normal_max": summ,
             "headline_hiii": {
                 "baseline_max_ratio": summ["baseline_init"]["hiii"]["max_ratio"],
                 "post_opt_max_ratio": summ["post_opt"]["hiii"]["max_ratio"],
@@ -780,7 +827,7 @@ def stage_gen(ctx, args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", default="all", choices=["scan", "opt", "gen", "opt+gen", "all"])
+    ap.add_argument("--stage", default="all", choices=["scan", "sweep", "opt", "gen", "opt+gen", "all"])
     ap.add_argument("--layer", type=int, default=None, help="force layer (else chosen by scan score)")
     ap.add_argument("--min-layer", type=int, default=8)
     ap.add_argument("--max-layer", type=int, default=22)
@@ -790,6 +837,8 @@ def main():
     ap.add_argument("--size", type=int, default=480)
     ap.add_argument("--steps", type=int, default=100)
     ap.add_argument("--lr", type=float, default=0.02)
+    ap.add_argument("--lr-final-frac", type=float, default=0.1)
+    ap.add_argument("--sweep", nargs="+", default=[], help="cfg overrides per run, e.g. lr=0.1,jitter=0")
     ap.add_argument("--target-ratio", type=float, default=7.5)
     ap.add_argument("--p-jpeg", type=float, default=0.75)
     ap.add_argument("--jitter", type=int, default=4)
@@ -807,6 +856,8 @@ def main():
                   "loaded_dtype": "bfloat16 (modelopt NVFP4/MXFP8 checkpoint dequantized by transformers loader)"})
     if args.stage in ("scan", "all"):
         stage_scan(ctx, args)
+    if args.stage == "sweep":
+        stage_sweep(ctx, args)
     if args.stage in ("opt", "opt+gen", "all"):
         stage_opt(ctx, args)
     if args.stage in ("gen", "opt+gen", "all"):
