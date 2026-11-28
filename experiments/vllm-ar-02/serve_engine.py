@@ -17,7 +17,7 @@ def build_engine(model_id: str):
         model=model_id,
         dtype="bfloat16",
         gpu_memory_utilization=0.85,
-        enforce_eager=True,
+        enforce_eager=False,  # exp1: CUDA graphs (FULL_AND_PIECEWISE) + torch.compile
     )
 
 
