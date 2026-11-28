@@ -1,0 +1,93 @@
+{
+  "name": "ref",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "val_bpb": 1.796978,
+  "steps": 1235,
+  "train_time_s": 90.05,
+  "step_ms": 73.21,
+  "tokens_M": 20.234,
+  "peak_mem_gb": 36.53,
+  "cfg": {
+    "name": "ref",
+    "seed": 43,
+    "batch_size": 32,
+    "muon_lr": 0.02,
+    "momentum": 0.95,
+    "wd": 0.01,
+    "nesterov": true,
+    "ns_steps": 5,
+    "ortho": "ns5",
+    "cautious": false,
+    "normuon": false,
+    "normuon_beta": 0.95,
+    "hyperball": false,
+    "mars": 0.0,
+    "soap": false,
+    "soap_beta2": 0.95,
+    "soap_freq": 25,
+    "soap_lr": 0.02,
+    "adam_lr": 0.003,
+    "emb_lr": -1.0,
+    "adam_b1": 0.85,
+    "adam_b2": 0.95,
+    "adam_wd": 0.01,
+    "norm_wd": -1.0,
+    "schedule": "const",
+    "warmup_frac": 0.0,
+    "decay_frac": 0.0,
+    "final_frac": 0.0,
+    "grad_clip": 1.0,
+    "clip_adam_only": false,
+    "batched_ns": true
+  },
+  "train_curve": [
+    {
+      "step": 850,
+      "train_loss": 4.786,
+      "t_s": 61.87,
+      "mult": 1.0
+    },
+    {
+      "step": 900,
+      "train_loss": 4.498,
+      "t_s": 65.52,
+      "mult": 1.0
+    },
+    {
+      "step": 950,
+      "train_loss": 4.5615,
+      "t_s": 69.18,
+      "mult": 1.0
+    },
+    {
+      "step": 1000,
+      "train_loss": 4.5199,
+      "t_s": 72.85,
+      "mult": 1.0
+    },
+    {
+      "step": 1050,
+      "train_loss": 4.5638,
+      "t_s": 76.51,
+      "mult": 1.0
+    },
+    {
+      "step": 1100,
+      "train_loss": 4.5316,
+      "t_s": 80.17,
+      "mult": 1.0
+    },
+    {
+      "step": 1150,
+      "train_loss": 4.4509,
+      "t_s": 83.83,
+      "mult": 1.0
+    },
+    {
+      "step": 1200,
+      "train_loss": 4.3201,
+      "t_s": 87.49,
+      "mult": 1.0
+    }
+  ]
+}

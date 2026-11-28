@@ -163,6 +163,7 @@ class Cfg:
     ns_steps: int = 5
     ortho: str = "ns5"  # ns5 | polar
     cautious: bool = False
+    cautious_mode: str = "rescale"  # rescale (1/mean(mask)) | fro (preserve ||u||_F) | none
     normuon: bool = False
     normuon_beta: float = 0.95
     hyperball: bool = False
@@ -281,11 +282,18 @@ class MuonX:
 
             if cfg.cautious:
                 # Cautious: drop coordinates where the update disagrees in sign
-                # with the raw gradient, then rescale to preserve magnitude.
+                # with the raw gradient. The original paper's 1/mean(mask)
+                # rescale is calibrated for Adam's ~unit-RMS update; applied to a
+                # semi-orthogonal Muon update that keeps ~half its coordinates it
+                # inflates the Frobenius norm by ~sqrt(2), i.e. it silently raises
+                # the effective LR. "fro" instead restores the pre-mask norm.
+                pre = o.norm()
                 mask = (o * grads[i]) > 0
-                keep = mask.sum()
                 o = o * mask
-                o = o * (o.numel() / keep.clamp_min(1))
+                if cfg.cautious_mode == "rescale":
+                    o = o * (o.numel() / mask.sum().clamp_min(1))
+                elif cfg.cautious_mode == "fro":
+                    o = o * (pre / o.norm().clamp_min(1e-12))
 
             if cfg.normuon:
                 # NorMuon: per-output-neuron second-moment normalization of the
@@ -549,8 +557,14 @@ CONFIGS: dict[str, Cfg] = {
     "wsd20": replace(REF, name="wsd20", schedule="wsd", decay_frac=0.2, final_frac=0.0),
     "wsd60": replace(REF, name="wsd60", schedule="wsd", decay_frac=0.6, final_frac=0.0),
     "cosine": replace(REF, name="cosine", schedule="cosine", final_frac=0.0),
+    # --- LR controls: is the starter's muon_lr=0.02 already optimal? ---
+    "lr014": replace(REF, name="lr014", muon_lr=0.014),
+    "lr030": replace(REF, name="lr030", muon_lr=0.030),
+    "lr040": replace(REF, name="lr040", muon_lr=0.040),
     # --- H2 Cautious Muon ---
     "cautious": replace(REF, name="cautious", cautious=True),
+    "cautious_fro": replace(REF, name="cautious_fro", cautious=True, cautious_mode="fro"),
+    "cautious_none": replace(REF, name="cautious_none", cautious=True, cautious_mode="none"),
     # --- H3 Polar Express orthogonalization ---
     "polar": replace(REF, name="polar", ortho="polar"),
     "polar3": replace(REF, name="polar3", ortho="polar", ns_steps=3),

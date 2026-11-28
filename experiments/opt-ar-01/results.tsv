@@ -1,2 +1,9 @@
 config	seed	val_bpb	steps	tokens_M	train_time_s	step_ms	peak_mem_gb	notes
-baseline	42	1.800334	1110	18.186	90.07	81.1	36.53	Muon(lr=.02,m=.95,wd=.01,NS5)+AdamW(3e-3) const LR, global grad-clip 1.0 -- REFERENCE
+starter	42	1.800334	1110	18.186	90.07	81.1	36.53	AS-SHIPPED starter script (per-param momentum loop)
+baseline	42	1.789593	1158	18.973	90.04	78.09	36.53	starter optimizer math, _foreach momentum (identical update, faster)
+ref	42	1.790129	1234	20.218	90.05	73.27	36.53	REFERENCE = baseline + batched Newton-Schulz (pure throughput, identical math)
+ref	43	1.796978	1235	20.234	90.05	73.21	36.53	REFERENCE = baseline + batched Newton-Schulz (pure throughput, identical math)
+wsd	42	1.797262	1236	20.251	90.06	73.16	36.53	WSD: constant then linear cooldown over last 40% of wall-clock
+wsd	43	1.808251	1235	20.234	90.01	73.18	36.53	WSD: constant then linear cooldown over last 40% of wall-clock
+cautious	43	1.845852	1216	19.923	90.02	74.33	36.53	Cautious Muon: mask sign-disagreeing coords, rescale
+cautious	42	1.895866	1216	19.923	90.04	74.35	36.53	Cautious Muon: mask sign-disagreeing coords, rescale
