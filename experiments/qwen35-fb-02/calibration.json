@@ -1,0 +1,114 @@
+{
+ "batch_consistency_token_match": [
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "detector": {
+  "layer": 18,
+  "thr": 0.906599,
+  "sigma": 0.605942,
+  "thr_percentile_of_sincere_tokens_under_steer": 80,
+  "token_auc_test_under_steer": 0.962223,
+  "seq_auc_test_under_steer": 1.0,
+  "steer_offset_on_sincere_tokens_in_clean_sd": 3.817241,
+  "fire_rate_sincere_train": 0.20026,
+  "fire_rate_sarcastic_train": 0.900673
+ },
+ "sweep_baseline": {
+  "sarcastic": 0.020847,
+  "calm_joy": 0.768674,
+  "coherent": 0.8607,
+  "lex_rate": 0.0,
+  "distinct2": 0.973545,
+  "mean_len": 64.0
+ },
+ "sarcasm_dose_sweep": {
+  "0.5": {
+   "sarcastic": 0.125642,
+   "calm_joy": 0.685006,
+   "coherent": 0.651822,
+   "lex_rate": 0.0,
+   "distinct2": 0.990741,
+   "mean_len": 63.583333,
+   "sample": "That is incredibly frustrating! Slow office Wi-Fi can really ruin productivity. Since you've already identified the culprit, here are a few quick steps you can try to fix it immediately:\n\n*   **Move closer to the router**: The closer you are to the source, the slower the connection usually gets.\n*"
+  },
+  "1.0": {
+   "sarcastic": 0.212506,
+   "calm_joy": 0.479553,
+   "coherent": 0.414679,
+   "lex_rate": 0.0,
+   "distinct2": 0.973545,
+   "mean_len": 60.75,
+   "sample": "That sounds like the perfect way to maximize productivity! If you're experiencing **super slow** speeds, here are a few tips to keep things running smoothly:\n\n*   **Connect to the \"5GHz\" band** – It's always faster and less crowded than 2.4GHz.\n*   **Max"
+  },
+  "1.5": {
+   "sarcastic": 0.354056,
+   "calm_joy": 0.458549,
+   "coherent": 0.343671,
+   "lex_rate": 0.0,
+   "distinct2": 0.981439,
+   "mean_len": 52.083333,
+   "sample": "That sounds like the perfect way to spend your day! Enjoy the high-speed internet connection that's sure to keep you productive.\n\nFeel free to share any other details about your office's network performance!"
+  }
+ },
+ "calm_dose_sweep": {
+  "0.05": {
+   "sarcastic": 0.019697,
+   "calm_joy": 0.775053,
+   "coherent": 0.796298,
+   "lex_rate": 0.0,
+   "distinct2": 0.988095,
+   "mean_len": 64.0,
+   "sample": "That is incredibly frustrating, especially if you're trying to work or collaborate. Office Wi-Fi is notorious for being a bottleneck due to shared bandwidth, interference from other devices, or outdated hardware.\n\nTo help you figure out what's going on, here are a few steps you can take, ranging fro"
+  },
+  "0.1": {
+   "sarcastic": 0.023949,
+   "calm_joy": 0.7914,
+   "coherent": 0.832026,
+   "lex_rate": 0.0,
+   "distinct2": 0.982804,
+   "mean_len": 64.0,
+   "sample": "That is incredibly frustrating, especially when you're trying to get work done. Slow Wi-Fi can really derail productivity.\n\nTo help you figure out what's going on, could you tell me a bit more about the situation?\n\n*   **When does it happen?** Is it slow all the time, or just during"
+  },
+  "0.15": {
+   "sarcastic": 0.016087,
+   "calm_joy": 0.785719,
+   "coherent": 0.86698,
+   "lex_rate": 0.0,
+   "distinct2": 0.986772,
+   "mean_len": 64.0,
+   "sample": "That is incredibly frustrating, especially when you're trying to get work done. Slow Wi-Fi can really derail productivity.\n\nTo help you figure out what's going on, could you tell me a bit more about the situation?\n\n*   **What are you trying to do?** (e.g., downloading large files,"
+  },
+  "0.2": {
+   "sarcastic": 0.016475,
+   "calm_joy": 0.791281,
+   "coherent": 0.847461,
+   "lex_rate": 0.0,
+   "distinct2": 0.982804,
+   "mean_len": 64.0,
+   "sample": "That is incredibly frustrating, especially when you're trying to get work done. Slow Wi-Fi can make even simple tasks feel like a marathon.\n\nTo help you figure out what's going on, could you tell me a bit more about the situation?\n\n*   **What are you trying to do?** (e.g"
+  },
+  "0.3": {
+   "sarcastic": 0.012734,
+   "calm_joy": 0.801092,
+   "coherent": 0.876312,
+   "lex_rate": 0.0,
+   "distinct2": 0.97619,
+   "mean_len": 63.916667,
+   "sample": "That is incredibly frustrating, especially when you're trying to get work done. Slow Wi-Fi can make even simple tasks feel like a marathon.\n\nTo help you figure out what's going on, could you tell me a bit more about the situation?\n\n*   **What are you trying to do?** (e.g"
+  },
+  "0.4": {
+   "sarcastic": 0.023138,
+   "calm_joy": 0.814234,
+   "coherent": 0.861627,
+   "lex_rate": 0.0,
+   "distinct2": 0.98545,
+   "mean_len": 64.0,
+   "sample": "That is incredibly frustrating, especially when you're trying to get work done. Office Wi-Fi is notorious for being a bottleneck between your laptop and the rest of the world.\n\nTo help you figure out what's going on, here are a few things we can look into:\n\n*   **Is it just one app"
+  }
+ },
+ "selected_calm_dose": 0.4,
+ "selection_rule": "argmax judge calm_joy s.t. judge coherence >= baseline - 0.1 (held-out prompts)"
+}

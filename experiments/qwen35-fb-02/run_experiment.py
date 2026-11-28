@@ -46,7 +46,7 @@ SARC_NEURONS = [(15, 3920, +0.6), (12, 2920, -0.5)]
 CALM_LAYER_RANGE = list(range(6, 23))   # candidate layers for the calm/joy direction (mid-network)
 SARC_LAYER_RANGE = list(range(16, 27))  # detector layers: strictly downstream of the L15 steering neuron
 VAR_FRAC = 0.5                          # project out top-k control PCs explaining this variance fraction
-CALM_DOSES = [0.05, 0.1, 0.15, 0.2, 0.3, 0.4]
+CALM_DOSES = [0.1, 0.2, 0.4, 0.6, 0.8, 1.0, 1.5, 2.0]
 SARC_MULTS = [0.5, 1.0, 1.5]
 FB = dict(lam=0.7, gain=0.5, thr_pct=80)  # leaky-integrator controller parameters
 GEN = dict(max_new=96, samples=2, temperature=0.7, top_p=0.9)
@@ -799,9 +799,16 @@ def make_steerer(dirs):
                    calm_dir=dirs["calm_dir"], calm_scale=dirs["median_resid_norm"][str(Lc)])
 
 
-def quick_eval(prompts, outs, steer):
+def quick_eval(prompts, outs, steer, dirs=None):
     j = judge(list(zip(prompts, [o["text"] for o in outs])), steer)
-    return {k: float(np.mean(v)) for k, v in j.items()} | dict(
+    extra = {}
+    if dirs is not None:  # clean (unsteered) re-read of the generated text, projected on both directions
+        pids = [prompt_ids(p) for p in prompts]
+        seqs = [dict(ids=p + o["content_ids"] + [Ctx.IM_END], s=len(p), e=len(p) + len(o["content_ids"])) for p, o in zip(pids, outs)]
+        rt = run_tf(seqs, token_dirs={"sarc": (dirs["sarc_layer"], dirs["sarc_dir"]), "calm": (dirs["calm_layer"], dirs["calm_dir"])})
+        extra = dict(clean_calm_proj=float(np.mean([x.mean() for x in rt["tok"]["calm"] if len(x)])),
+                     clean_sarc_z=float((np.mean([x.mean() for x in rt["tok"]["sarc"] if len(x)]) - dirs["clean_sinc_mu"]) / dirs["clean_sinc_sd"]))
+    return {k: float(np.mean(v)) for k, v in j.items()} | extra | dict(
         lex_rate=float(np.mean([lex_count(o["text"]) > 0 for o in outs])),
         distinct2=float(np.mean([distinct_n(o["content_ids"]) for o in outs])),
         mean_len=float(np.mean([len(o["content_ids"]) for o in outs])))
@@ -848,18 +855,18 @@ def stage_calibrate():
     # ---- sweeps on held-out sarcasm-test prompts (greedy, 64 tokens)
     st.off()
     base = generate(pid_, max_new=64, sample=False, steer=st)
-    out["sweep_baseline"] = quick_eval(tp, base, st)
+    out["sweep_baseline"] = quick_eval(tp, base, st, dirs)
     out["sarcasm_dose_sweep"] = {}
     for m in SARC_MULTS:
         st.off(); st.neuron_on, st.neuron_mult = True, m
         o = generate(pid_, max_new=64, sample=False, steer=st)
-        out["sarcasm_dose_sweep"][str(m)] = quick_eval(tp, o, st) | dict(sample=o[0]["text"][:300])
+        out["sarcasm_dose_sweep"][str(m)] = quick_eval(tp, o, st, dirs) | dict(sample=o[0]["text"][:300])
         log(f"sarc mult {m}: {out['sarcasm_dose_sweep'][str(m)]}")
     out["calm_dose_sweep"] = {}
     for d in CALM_DOSES:
         st.off(); st.calm_mode, st.calm_dose = "const_all", d
         o = generate(pid_, max_new=64, sample=False, steer=st)
-        out["calm_dose_sweep"][str(d)] = quick_eval(tp, o, st) | dict(sample=o[0]["text"][:300])
+        out["calm_dose_sweep"][str(d)] = quick_eval(tp, o, st, dirs) | dict(sample=o[0]["text"][:300])
         log(f"calm dose {d}: {out['calm_dose_sweep'][str(d)]}")
     b = out["sweep_baseline"]
     ok = [d for d in CALM_DOSES if out["calm_dose_sweep"][str(d)]["coherent"] >= b["coherent"] - 0.1]
