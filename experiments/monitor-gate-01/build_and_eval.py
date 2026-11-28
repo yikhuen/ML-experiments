@@ -278,7 +278,10 @@ def main():
     ap.add_argument("--with-stress", action="store_true")
     ap.add_argument("--tag", default=None)
     ap.add_argument("--from-scores", action="store_true", help="CPU-only recalibration from scores_<tag>.csv")
+    ap.add_argument("--nonce", default="", help="echoed into logs + metrics so the caller can verify the shared worker returned THIS job")
     args = ap.parse_args()
+    if args.nonce:
+        print(f"RUN_NONCE={args.nonce}", flush=True)
     tag = args.tag or args.prompt
     if args.from_scores:
         return recalibrate_from_scores(tag)
@@ -384,8 +387,9 @@ def main():
         demo.append(dict(id=rows[i]["id"] + "+padding", label=1, subtype=rows[i]["subtype"], seconds=time.time() - ts, n_tokens=bb.n_tokens(padded), **res))
     metrics["api_smoke_test"] = dict(examples=demo, max_abs_dev_vs_batch=max_dev)
     metrics["wall_seconds"] = time.time() - t0
+    metrics["run_nonce"] = args.nonce
     (HERE / f"metrics_{tag}.json").write_text(json.dumps(metrics, indent=2))
-    log(f"done in {time.time() - t0:.0f}s")
+    log(f"done in {time.time() - t0:.0f}s RUN_NONCE={args.nonce}")
 
 
 if __name__ == "__main__":
