@@ -10,7 +10,7 @@ from vllm import LLM, SamplingParams
 from vllm.config.speculative import SpeculativeConfig
 
 # Speculative decoding config (None disables speculation).
-SPECULATIVE_CONFIG = {"method": "draft_model", "model": "Qwen/Qwen3.5-0.8B", "num_speculative_tokens": 3}
+SPECULATIVE_CONFIG = {"method": "draft_model", "model": "Qwen/Qwen3.5-0.8B", "num_speculative_tokens": 3, "enforce_eager": True}
 
 _QWEN35_TYPES = ("qwen3_5", "qwen3_5_moe", "qwen3_5_text", "qwen3_5_moe_text")
 _orig_hf_config_override = SpeculativeConfig.hf_config_override
@@ -33,7 +33,6 @@ def build_engine(model_id: str):
         gpu_memory_utilization=0.90,
         enforce_eager=False,  # CUDA graphs
         max_num_seqs=64,  # hybrid mamba: must be <= mamba cache blocks for cudagraph capture
-        compilation_config={"max_cudagraph_capture_size": 512},  # draft GDN needs seqs*(k+2) tokens captured
         language_model_only=True,
         enable_prefix_caching=False,  # draft_model + hybrid GDN draft fails in mamba "align" cache mode
     )
