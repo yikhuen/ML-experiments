@@ -1,3 +1,4 @@
 commit	output_tok_per_s	fidelity	exact_answer_acc	status	description
 8353410	404.02	1.0000	0.875	baseline	unmodified: bf16, enforce_eager=True, no spec decoding
 3bffe0d	0	0	0	crash	iter1a: enforce_eager=False -> ValueError max_num_seqs(1024) > mamba cache blocks(349)
+410d9f9	820.12	0.9804	0.875	keep	iter1b: CUDA graphs (enforce_eager=False) + max_num_seqs=64

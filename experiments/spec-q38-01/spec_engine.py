@@ -8,17 +8,23 @@ os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")
 
 from vllm import LLM, SamplingParams
 
+# Speculative decoding config (None disables speculation).
+SPECULATIVE_CONFIG = {"method": "mtp", "num_speculative_tokens": 3}
+
 
 def build_engine(model_id: str):
-    return LLM(
+    kwargs = dict(
         model=model_id,
         dtype="bfloat16",
         max_model_len=2048,
         gpu_memory_utilization=0.90,
-        enforce_eager=False,  # iter1: enable CUDA graphs + torch.compile
+        enforce_eager=False,  # CUDA graphs + torch.compile
         max_num_seqs=64,  # hybrid mamba: must be <= mamba cache blocks for cudagraph capture
         language_model_only=True,
     )
+    if SPECULATIVE_CONFIG is not None:
+        kwargs["speculative_config"] = dict(SPECULATIVE_CONFIG)
+    return LLM(**kwargs)
 
 
 def generate_batch(engine, prompts: list[str], max_new_tokens: int) -> list[str]:
