@@ -1,0 +1,130 @@
+{
+  "issue": "JonathanSalwan/Triton#1503",
+  "build_ok": true,
+  "build_s": 0.52,
+  "sse_pass_rate": 1.0,
+  "vex_pass_rate": 1.0,
+  "symbolic_smt_inversion_ok": true,
+  "symbolic_detail": "recovered=00112233445566778899aabbccddeeff match=True",
+  "ctest_ok": true,
+  "ctest_tail": "Internal ctest changing into directory: /opt/triton/build\nTest project /opt/triton/build\n\nNo tests were found!!!\n",
+  "composite_score": 1.0,
+  "sse_results": {
+    "aesenc_rr": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "aesenc_rm": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "aesenclast_rr": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "aesenclast_rm": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "aesdec_rr": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "aesdec_rm": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "aesdeclast_rr": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "aesdeclast_rm": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "aesimc_rr": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "aesimc_rm": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "aeskeygenassist_rr_01": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "aeskeygenassist_rm_1b": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    }
+  },
+  "vex_results": {
+    "vaesenc_rrr": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "vaesenc_rrm": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "vaesenclast_rrr": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "vaesdec_rrr": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "vaesdeclast_rrr": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "vaesimc_rr": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    },
+    "vaeskeygenassist_rr_02": {
+      "passed": 64,
+      "total": 64,
+      "ok": true,
+      "last_err": ""
+    }
+  }
+}
