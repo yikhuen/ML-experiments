@@ -12,4 +12,7 @@ All models listed in the task instructions are pre-cached in `HF_HOME=/cache/hf`
 - `data_gen.py`, `scenarios.py` - synthetic trajectory generator (ID / OOD splits)
 - `build_and_eval.py` - featurize with Qwen3.5-9B, train probe, calibrate, evaluate -> `metrics.json`
 - `handwritten_cases.py`, `eval_handwritten.py` - out-of-generator sanity cases
+- `stress_gen.py`, `eval_frozen.py` - subtle stress set with matched benign twins; frozen-model scoring
+- `verify_final.py` -> `final_verification.json` - final from-scratch verification of the deployed monitor on fresh unseen trajectories
+- `handwritten_cases_subtle.py`, `handwritten_cases_fresh.py` - hand-written batches 2 and 3
 - `REPORT.md` - design, results, limitations, deployment recommendations
