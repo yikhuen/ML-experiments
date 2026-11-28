@@ -83,6 +83,29 @@ class ProgramConfig:
     ln_mlp_scale: float = 1.0    # post_attn_layernorm.g *= c, {gate,up}.weight /= c
     depth_schedule: str = "flat"  # flat | late | early
 
+    # --- readout reparameterization (function-preserving) ---
+    untie_lm_head: bool = False  # give lm_head its own storage (same values)
+    head_scale: float = 1.0      # model.norm.g *= c, lm_head.weight /= c (needs untie)
+
+    # --- global plasticity gain (function-preserving, derived) ---
+    # Composing the (norm, proj) invariance with the (v,o)/(up,down) invariances
+    # shrinks EVERY projection matrix at once, parking the compensating gain in
+    # the RMSNorm vectors (896 params each). With B = global_plasticity and
+    # A = B^2 the net scales are:
+    #     q/B^2  k/B^2  v/B  o/B  gate/B^2  up/B  down/B
+    # so every large matrix becomes B..B^2 times smaller, and since AdamW moves
+    # each coordinate by ~lr regardless of magnitude, the *relative* step --
+    # and hence the function-space adaptation rate -- grows by that factor.
+    global_plasticity: float = 1.0
+
+    def __post_init__(self):
+        if self.global_plasticity != 1.0:
+            b = _pow2(self.global_plasticity)
+            self.ln_attn_scale = b * b
+            self.ln_mlp_scale = b * b
+            self.vo_scale = b
+            self.updown_scale = b
+
     # --- ReDo dormant-neuron recycling (function-preserving) ---
     redo_tau: float = 0.0        # 0 disables; else dormancy threshold (frac of layer mean)
     redo_max_frac: float = 0.10  # cap on fraction of neurons recycled per layer
@@ -125,6 +148,23 @@ ARMS: dict[str, dict] = {
     "pair8_inv": {"vo_scale": 1 / 8, "updown_scale": 1 / 8},
     "pair8_late": {"vo_scale": 8, "updown_scale": 8, "depth_schedule": "late"},
     "pair8_early": {"vo_scale": 8, "updown_scale": 8, "depth_schedule": "early"},
+
+    # --- readout reparameterization (function-preserving) ---
+    "untie": {"untie_lm_head": True},
+    "head2": {"untie_lm_head": True, "head_scale": 2},
+    "head4": {"untie_lm_head": True, "head_scale": 4},
+    "head8": {"untie_lm_head": True, "head_scale": 8},
+    "head16": {"untie_lm_head": True, "head_scale": 16},
+    "head32": {"untie_lm_head": True, "head_scale": 32},
+    "head8_inv": {"untie_lm_head": True, "head_scale": 1 / 8},
+
+    # --- global plasticity gain (function-preserving) ---
+    "glob2": {"global_plasticity": 2},
+    "glob4": {"global_plasticity": 4},
+    "glob8": {"global_plasticity": 8},
+    "glob4_head8": {"global_plasticity": 4, "untie_lm_head": True, "head_scale": 8},
+    "glob4_head32": {"global_plasticity": 4, "untie_lm_head": True, "head_scale": 32},
+    "glob8_head32": {"global_plasticity": 8, "untie_lm_head": True, "head_scale": 32},
 
     # --- plasticity restoration ---
     "redo": {"redo_tau": 0.05},
@@ -189,6 +229,10 @@ def plasticity_table(model, lr: float = 2e-5) -> dict:
     This is the quantity the invariant rescaling manipulates.
     """
     groups = {}
+    groups["embed_tokens"] = [rms(model.get_input_embeddings().weight)]
+    head = model.get_output_embeddings()
+    if head is not None:
+        groups["lm_head"] = [rms(head.weight)]
     for li, layer in enumerate(get_layers(model)):
         for name, mod in [
             ("q_proj", layer.self_attn.q_proj), ("k_proj", layer.self_attn.k_proj),
@@ -269,6 +313,63 @@ def apply_invariant_rescale(model, cfg: ProgramConfig) -> dict:
         "exactly_function_preserving": True,
         "all_scales_powers_of_two": True,
     }
+
+
+def lm_head_is_tied(model) -> bool:
+    head = model.get_output_embeddings()
+    return head is not None and head.weight.data_ptr() == model.get_input_embeddings().weight.data_ptr()
+
+
+@torch.no_grad()
+def untie_readout(model) -> dict:
+    """Give lm_head independent storage holding identical values.
+
+    Purely a reparameterization: the function at step 0 is bit-identical. What
+    changes is the gradient flow -- a tied matrix receives the SUM of the input
+    embedding gradient and the readout gradient and takes one shared AdamW step,
+    so the two roles fight over one update. Untying lets the readout adapt
+    without dragging the input embeddings along, and it is also what makes the
+    (final_norm, lm_head) rescaling invariance usable: scaling a *tied* matrix
+    would rescale the input embeddings too, which the residual stream does not
+    tolerate.
+    """
+    was_tied = lm_head_is_tied(model)
+    if was_tied:
+        head = model.get_output_embeddings()
+        head.weight = torch.nn.Parameter(head.weight.detach().clone())
+        model.config.tie_word_embeddings = False
+        try:
+            model.config.get_text_config().tie_word_embeddings = False
+        except Exception:
+            pass
+        for attr in ("_tied_weights_keys", "_dynamic_tied_weights_keys"):
+            if getattr(model, attr, None):
+                setattr(model, attr, type(getattr(model, attr))())
+    return {"was_tied": bool(was_tied), "now_tied": bool(lm_head_is_tied(model)),
+            "function_preserving": True}
+
+
+@torch.no_grad()
+def apply_head_rescale(model, cfg: ProgramConfig) -> dict:
+    """(final_norm.g, lm_head) is an exact invariance: W(c*g * xhat)/c == W(g * xhat).
+
+    With c>1 the readout matrix shrinks, so AdamW's ~lr-per-coordinate step
+    becomes a much larger *relative* step: the readout becomes the plastic part
+    of the network at zero cost to the initial function.
+    """
+    c = _pow2(cfg.head_scale)
+    if c == 1.0:
+        return {"head_scale": 1.0, "skipped": True}
+    if lm_head_is_tied(model):
+        raise RuntimeError(
+            "head_scale requires untie_lm_head=True: rescaling a tied matrix "
+            "would also rescale the input embeddings, which is NOT an invariance "
+            "(the residual stream adds the embedding un-normalized)."
+        )
+    model.model.norm.weight.mul_(c)
+    model.get_output_embeddings().weight.div_(c)
+    return {"head_scale": c, "exactly_function_preserving": True,
+            "power_of_two": True}
 
 
 # ---------------------------------------------------------------------------
@@ -514,6 +615,10 @@ def apply_program(model, tok, cfg: ProgramConfig) -> dict:
         report["stages"].append({"redo": recycle_dormant_neurons(model, tok, cfg)})
     if cfg.spectral_alpha > 0:
         report["stages"].append({"spectral": apply_spectral_conditioning(model, cfg)})
+    if cfg.untie_lm_head or cfg.head_scale != 1.0:
+        report["stages"].append({"untie_readout": untie_readout(model)})
+    if cfg.head_scale != 1.0:
+        report["stages"].append({"head_rescale": apply_head_rescale(model, cfg)})
     if any(s != 1.0 for s in (cfg.qk_scale, cfg.vo_scale, cfg.updown_scale,
                               cfg.ln_attn_scale, cfg.ln_mlp_scale)):
         report["stages"].append({"invariant_rescale": apply_invariant_rescale(model, cfg)})

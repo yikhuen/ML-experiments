@@ -48,20 +48,27 @@ FORBIDDEN_OPS = (
     "squaring",
 )
 
-# Substrings that must never appear in an auxiliary prompt.
+# Substrings that must never appear in an auxiliary prompt. These target the
+# *operations*, not incidental English: "how many times does X appear" is
+# counting, so the multiplication test looks for the symbol and the verb rather
+# than the word "times".
 FORBIDDEN_SUBSTRINGS = (
     "XOR",
     "xor",
     " mod ",
+    "modulo",
+    "remainder",
     "^2",
+    "squared",
+    "square of",
     "f(f(",
     "f(n)",
-    "*n",
-    " times ",
-    "product",
+    "*",            # catches "3*n" and any multiplication expression
     "multiply",
-    "remainder",
-    "squared",
+    "multiplied",
+    "product of",
+    "double the",
+    "triple the",
 )
 
 _WORDS = [
@@ -283,10 +290,16 @@ def meta_task_batches(n_tasks: int, batches_per_task: int, bs: int, seed: int):
     return out
 
 
-def proxy_splits(seed_adapt: int = 90001, seed_test: int = 90099):
-    """Mirror eval_adapt.get_adaptation_splits() sizes on the PROXY pool."""
+def proxy_splits(seed_adapt: int = 90001, seed_test: int = 90099, n_test: int = 240):
+    """Mirror eval_adapt.get_adaptation_splits() on the PROXY pool.
+
+    The adaptation split keeps the official size (160, so the locked 40x8 step
+    schedule wraps exactly twice, as it does officially), but the test split is
+    enlarged to 240 by default: selection across ~20 arms needs a smaller
+    standard error than the official n=80 provides (SE 1.7% vs 3.0%).
+    """
     adapt = sample_pool(PROXY_FAMILIES, 160, seed_adapt)
-    test = sample_pool(PROXY_FAMILIES, 80, seed_test)
+    test = sample_pool(PROXY_FAMILIES, n_test, seed_test)
     return adapt, test
 
 
@@ -321,6 +334,19 @@ def verify_firewall(verbose: bool = True) -> dict:
     if overlap:
         raise AssertionError(f"Aux prompt collides with official prompt: {list(overlap)[:3]}")
 
+    # Positive control: the ban list must actually be able to detect the
+    # held-out operations. Every official prompt has to trip it, otherwise the
+    # firewall above would be passing vacuously.
+    undetected = [
+        p for p in official_prompts
+        if not any(frag in p for frag in FORBIDDEN_SUBSTRINGS)
+    ]
+    if undetected:
+        raise AssertionError(
+            "Ban list failed its positive control -- these held-out prompts were "
+            f"NOT detected as forbidden: {undetected[:3]}"
+        )
+
     meta_prompts = {p for p, _ in sample_pool(META_FAMILIES, 4000, 777)}
     proxy_prompts = {p for p, _ in sample_pool(PROXY_FAMILIES, 4000, 778)}
     meta_proxy_overlap = meta_prompts & proxy_prompts
@@ -335,6 +361,7 @@ def verify_firewall(verbose: bool = True) -> dict:
         "forbidden_substring_hits": 0,
         "aux_official_prompt_overlap": 0,
         "meta_proxy_prompt_overlap": 0,
+        "ban_list_positive_control": "all official prompts correctly flagged",
         "forbidden_ops": list(FORBIDDEN_OPS),
         "shared_with_official_by_design": "response interface only (prompt ends 'Answer:', completion is one integer + EOS)",
     }

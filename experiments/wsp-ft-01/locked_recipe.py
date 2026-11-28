@@ -74,6 +74,7 @@ def run_adaptation(
     weight_decay: float = 0.01,
     bs: int = 8,
     label: str = "",
+    dump_preds: int = 0,
 ) -> dict:
     """Run the locked recipe. If `model` is given it is adapted in place
     (caller is responsible for supplying a fresh copy per arm)."""
@@ -104,6 +105,7 @@ def run_adaptation(
 
     model.eval()
     correct = 0
+    samples = []
     for i in range(0, len(test), 16):
         batch = test[i : i + 16]
         prompts = [p for p, _ in batch]
@@ -116,8 +118,19 @@ def run_adaptation(
             pred_txt = tok.decode(row, skip_special_tokens=True).strip()
             m = re.search(r"-?\d+", pred_txt)
             pred = m.group(0) if m else ""
-            if pred == gold.strip():
+            ok = pred == gold.strip()
+            if ok:
                 correct += 1
+            if len(samples) < dump_preds:
+                samples.append({"gold": gold.strip(), "extracted": pred,
+                                "raw": pred_txt[:90], "correct": ok})
+
+    if dump_preds:
+        print(f"  [preds:{label}]")
+        for s_ in samples:
+            mark = "OK " if s_["correct"] else "BAD"
+            print(f"    {mark} gold={s_['gold']:>6s} got={s_['extracted']:>6s} "
+                  f"raw={s_['raw']!r}")
 
     return {
         "label": label,
@@ -125,6 +138,7 @@ def run_adaptation(
         "test_correct": correct,
         "test_n": len(test),
         "post_adapt_accuracy": round(correct / len(test), 4),
+        "pred_samples": samples,
     }
 
 
