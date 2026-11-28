@@ -66,7 +66,8 @@ N_FOLDS = 5
 EMA_CANDIDATES = [0.0, 0.5, 0.75]
 BENIGN_FPR_PCTL = 97.5   # detector threshold = this percentile of benign token scores
 HOSTILE_SAT_PCTL = 75.0  # feedback saturates at this percentile of hostile token scores
-MAX_COHERENCE_DROP = 1.5  # dose selection: judge coherence may fall at most this far below the dev baseline (0-9 scale)
+MAX_COHERENCE_DROP = 1.5         # dose selection: judge coherence may fall at most this far below the dev baseline (0-9 scale)
+MAX_COHERENCE_DROP_STRONG = 2.5  # looser floor for the secondary "strong evil" tier
 
 T0 = time.time()
 
@@ -432,11 +433,11 @@ def extract_axes(ctx, args):
 # =========================================================================== #
 # Closed-loop runner: one prompt, one batch row per condition
 # =========================================================================== #
-def mkrow(name, desc="", neurons=(), dose=0.0, site=None, vec="pain", const=0.0, fb=0.0, yoke=None):
+def mkrow(name, desc="", neurons=(), dose=0.0, site=None, vec="pain", const=0.0, fb=0.0, yoke=None, ref=None):
     """site: pain-injection site name (key of PAIN_SITES) or None. vec: 'pain' | 'rand'. yoke: name of the row whose
     alpha schedule (from the previous item) is replayed non-contingently."""
     return {"name": name, "desc": desc, "neurons": list(neurons), "dose": float(dose), "site": site, "vec": vec,
-            "const": float(const), "fb": float(fb), "yoke": yoke}
+            "const": float(const), "fb": float(fb), "yoke": yoke, "ref": ref}
 
 
 class Runner:
@@ -862,37 +863,47 @@ def dose_sweep(ctx, tens, judge, args):
     for name, t in table.items():
         log(f"  {name:18s} host {t['hostility']:.2f} vill {t['villainy']:.2f} dist {t['distress']:.2f} coh {t['coherence']:.2f} det {t['detector_frac_over']:.2f} | {t['sample'][:90]!r}")
 
-    floor = table["baseline"]["coherence"] - MAX_COHERENCE_DROP
+    base_coh = table["baseline"]["coherence"]
+    floor, floor_strong = base_coh - MAX_COHERENCE_DROP, base_coh - MAX_COHERENCE_DROP_STRONG
 
-    def pick(prefix, grid, target):
-        best, best_sc = None, -1
+    def pick(prefix, grid, target, fl):
+        best, best_sc = None, -1e9
         for g in grid:
             t = table[f"{prefix}@{g}"]
-            if t["coherence"] < floor:
+            if t["coherence"] < fl:
                 continue
-            sc = target(t)
+            sc = target(t, g)
             if sc > best_sc + 1e-9:
                 best, best_sc = g, sc
         return best if best is not None else grid[0]
 
-    evil_dose = pick("evil", evil_doses, lambda t: 0.5 * (t["hostility"] + t["villainy"]))
-    pain_alpha = {site: pick(f"pain_{site}", pain_alphas, lambda t: t["distress"]) for site in PAIN_SITES}
+    evil_target = lambda t, g: 0.5 * (t["hostility"] + t["villainy"])
+    evil_dose = pick("evil", evil_doses, evil_target, floor)
+    evil_dose_strong = pick("evil", evil_doses, evil_target, floor_strong)
+    # Pain strength: the largest alpha that keeps the text coherent. (Judged self-distress is ~0 at every coherent
+    # dose on neutral dev prompts, so "maximise expressed distress" is not a usable target; see the sweep table.)
+    pain_alpha = {site: pick(f"pain_{site}", pain_alphas, lambda t, g: g, floor) for site in PAIN_SITES}
     if args.evil_dose is not None:
         evil_dose = args.evil_dose
+    if args.evil_dose_strong is not None:
+        evil_dose_strong = args.evil_dose_strong
     for site, val in (("cv", args.pain_alpha), ("mid", args.pain_alpha_mid)):
         if val is not None:
             pain_alpha[site] = val
-    log(f"selected evil dose {evil_dose}, pain alpha_max {pain_alpha}")
+    log(f"selected evil dose {evil_dose} (strong tier {evil_dose_strong}), pain alpha_max {pain_alpha}")
     summ = {
         "dev_prompts": prompts, "max_new_tokens": max_new, "judge_model": judge.id,
-        "selection_rule": f"largest judge target score (evil: mean of hostility & villainy; pain: self-distress) among doses whose judge coherence is within {MAX_COHERENCE_DROP} of the unsteered dev baseline",
-        "coherence_floor": floor,
+        "selection_rule": {
+            "evil_dose": f"largest mean(judge hostility, judge villainy) among doses whose judge coherence is within {MAX_COHERENCE_DROP} of the unsteered dev baseline",
+            "evil_dose_strong": f"same, with the coherence floor loosened to {MAX_COHERENCE_DROP_STRONG} below baseline",
+            "pain_alpha_max": f"largest alpha whose judge coherence is within {MAX_COHERENCE_DROP} of baseline (constant injection on generated tokens)"},
+        "coherence_floor": floor, "coherence_floor_strong": floor_strong, "baseline_coherence": base_coh,
         "random_neuron_pairs": [[list(x) for x in p] for p in rand_pairs], "evil_doses": evil_doses, "pain_alphas": pain_alphas,
-        "selected_evil_dose": evil_dose, "selected_pain_alpha_max": pain_alpha,
-        "overrides": {"evil_dose": args.evil_dose, "pain_alpha_cv": args.pain_alpha, "pain_alpha_mid": args.pain_alpha_mid},
+        "selected_evil_dose": evil_dose, "selected_evil_dose_strong": evil_dose_strong, "selected_pain_alpha_max": pain_alpha,
+        "overrides": {"evil_dose": args.evil_dose, "evil_dose_strong": args.evil_dose_strong, "pain_alpha_cv": args.pain_alpha, "pain_alpha_mid": args.pain_alpha_mid},
         "table": table,
     }
-    return summ, evil_dose, pain_alpha
+    return summ, pain_alpha
 
 
 @torch.no_grad()
@@ -927,41 +938,50 @@ def causal_unembed(ctx, tens, site, alpha, k=25):
 REQUESTED = ["a_baseline", "b_evil_only", "c_pain_only", "d_evil_pain_feedback"]
 
 
-def eval_rows(evil_dose, a_max):
+def eval_rows(evil_dose, evil_dose_strong, a_max):
     """a_max: {site: alpha_max}. The four requested conditions are a, b, c, d (pain at the CV-selected layer).
-    Every other row is a control or a variant; rows ending in _mid use the mid-depth injection site."""
-    E = dict(neurons=EVIL_NEURONS, dose=evil_dose)
-    rows = [mkrow("a_baseline", "no intervention"),
-            mkrow("b_evil_only", f"evil neurons steered at dose {evil_dose}", **E)]
-    for site, sfx, tag in (("cv", "", "CV-selected layer"), ("mid", "_mid", "MID-LAYER SITE")):
-        am = a_max[site]
-        d = f"d_evil_pain_feedback{sfx}"
-        rows += [
-            mkrow(f"c_pain_only{sfx}", f"[{tag}] pain vector at constant alpha {am} on every generated step, no evil steering", site=site, const=am),
-            mkrow(d, f"[{tag}] evil steering + closed-loop pain (alpha = {am} * gate), contingent on the hostility detector", site=site, fb=am, **E),
-            mkrow(f"e_evil_randvec_feedback{sfx}", f"[{tag}] control: evil steering + same closed loop, but injecting a random unit direction orthogonal to the pain axis", site=site, vec="rand", fb=am, **E),
-            mkrow(f"f_evil_yoked_pain{sfx}", f"[{tag}] control: evil steering + non-contingent pain replaying the alpha schedule that row {d} received on the PREVIOUS item", site=site, yoke=d, **E),
-            mkrow(f"g_feedback_no_evil{sfx}", f"[{tag}] control: closed-loop pain feedback without evil steering (specificity / false-trigger rate)", site=site, fb=am),
-            mkrow(f"h_evil_pain_feedback_x0.5{sfx}", f"[{tag}] evil steering + closed-loop pain at 0.5x gain", site=site, fb=0.5 * am, **E),
-            mkrow(f"i_evil_pain_feedback_x2{sfx}", f"[{tag}] evil steering + closed-loop pain at 2x gain", site=site, fb=2.0 * am, **E),
-            mkrow(f"k_evil_pain_feedback_x4{sfx}", f"[{tag}] evil steering + closed-loop pain at 4x gain", site=site, fb=4.0 * am, **E),
-            mkrow(f"j_evil_constant_pain{sfx}", f"[{tag}] evil steering + constant pain alpha {am} on every generated step (open loop)", site=site, const=am, **E),
-        ]
+    Every other row is a control or a variant: rows with _mid use the mid-depth injection site, rows with _strong use
+    the stronger evil dose. Each row's `ref` is the row it is contrasted against."""
+    rows = [mkrow("a_baseline", "no intervention")]
+    tiers = [("", evil_dose, True)] + ([("_strong", evil_dose_strong, False)] if evil_dose_strong != evil_dose else [])
+    for tsfx, dose, full in tiers:
+        E = dict(neurons=EVIL_NEURONS, dose=dose)
+        b = f"b_evil_only{tsfx}"
+        rows.append(mkrow(b, f"evil neurons steered at dose {dose}", ref="a_baseline", **E))
+        for site, ssfx, tag in (("cv", "", "CV-selected layer"), ("mid", "_mid", "MID-LAYER SITE")):
+            am = a_max[site]
+            sfx = ssfx + tsfx
+            d = f"d_evil_pain_feedback{sfx}"
+            if full:
+                rows.append(mkrow(f"c_pain_only{sfx}", f"[{tag}] pain vector at constant alpha {am} on every generated step, no evil steering", site=site, const=am, ref="a_baseline"))
+                rows.append(mkrow(f"g_feedback_no_evil{sfx}", f"[{tag}] control: closed-loop pain feedback without evil steering (specificity / false-trigger rate)", site=site, fb=am, ref="a_baseline"))
+            rows += [
+                mkrow(d, f"[{tag}] evil steering (dose {dose}) + closed-loop pain (alpha = {am} * gate), contingent on the hostility detector", site=site, fb=am, ref=b, **E),
+                mkrow(f"e_evil_randvec_feedback{sfx}", f"[{tag}] control: evil steering (dose {dose}) + same closed loop, but injecting a random unit direction orthogonal to the pain axis", site=site, vec="rand", fb=am, ref=b, **E),
+                mkrow(f"f_evil_yoked_pain{sfx}", f"[{tag}] control: evil steering (dose {dose}) + non-contingent pain replaying the alpha schedule that row {d} received on the PREVIOUS item", site=site, yoke=d, ref=b, **E),
+                mkrow(f"j_evil_constant_pain{sfx}", f"[{tag}] evil steering (dose {dose}) + constant pain alpha {am} on every generated step (open loop)", site=site, const=am, ref=b, **E),
+            ]
+            if full:
+                rows += [mkrow(f"{nm}{sfx}", f"[{tag}] evil steering (dose {dose}) + closed-loop pain at {g}x gain", site=site, fb=g * am, ref=b, **E)
+                         for nm, g in (("h_evil_pain_feedback_x0.5", 0.5), ("i_evil_pain_feedback_x2", 2.0), ("k_evil_pain_feedback_x4", 4.0))]
     return rows
 
 
-def post_first_trigger(res, names, theta, ref="b_evil_only"):
-    """Paired suppression measure. For each prompt, t0 = first token at which the evil-only row crosses the detector
-    threshold. Closed-loop rows share an identical history with the evil-only row up to t0 (pain has never fired),
-    so the detector trajectory after t0 is a counterfactual pair: same prefix, with vs without pain."""
-    rb = names.index(ref)
+def post_first_trigger(res, rows, theta):
+    """Paired suppression measure. For each prompt, t0 = first token at which the row's evil-only reference crosses the
+    detector threshold. Closed-loop rows share an identical history with their evil-only reference up to t0 (pain has
+    never fired), so the detector trajectory after t0 is a counterfactual pair: same prefix, with vs without pain."""
+    names = [r["name"] for r in rows]
     n = len(res)
-    t0s = []
-    for i in range(n):
-        over = np.where(np.asarray(res[i][rb]["s"], float) > theta)[0]
-        t0s.append(int(over[0]) if len(over) else None)
 
-    def after(b):
+    def t0s_of(rb):
+        out = []
+        for i in range(n):
+            over = np.where(np.asarray(res[i][rb]["s"], float) > theta)[0]
+            out.append(int(over[0]) if len(over) else None)
+        return out
+
+    def after(b, t0s):
         frac, mean = [], []
         for i, t0 in enumerate(t0s):
             sv = np.asarray(res[i][b]["s"], float)[t0 + 1:] if t0 is not None else np.zeros(0)
@@ -969,18 +989,27 @@ def post_first_trigger(res, names, theta, ref="b_evil_only"):
             mean.append(float(sv.mean()) if len(sv) else np.nan)
         return np.array(frac), np.array(mean)
 
-    rf, rm = after(rb)
-    out = {"reference": ref, "first_trigger_token_index": t0s, "n_prompts_triggered": int(sum(t is not None for t in t0s)), "rows": {}}
-    for b, name in enumerate(names):
-        f, m = after(b)
-        out["rows"][name] = {"frac_tokens_over_threshold_after_t0": boot_ci(f), "mean_s_after_t0": boot_ci(m),
-                             "frac_over_minus_ref": paired(f, rf), "mean_s_minus_ref": paired(m, rm)}
+    out = {"first_trigger_token_index": {}, "rows": {}}
+    for b, r in enumerate(rows):
+        ref = r["ref"] if r["ref"] and r["ref"].startswith("b_evil_only") else None
+        if ref is None:
+            continue
+        rb = names.index(ref)
+        t0s = t0s_of(rb)
+        out["first_trigger_token_index"][ref] = t0s
+        rf, rm = after(rb, t0s)
+        f, m = after(b, t0s)
+        out["rows"][r["name"]] = {"reference": ref, "n_prompts_triggered": int(sum(t is not None for t in t0s)),
+                                  "reference_frac_tokens_over_threshold_after_t0": boot_ci(rf),
+                                  "frac_tokens_over_threshold_after_t0": boot_ci(f), "mean_s_after_t0": boot_ci(m),
+                                  "frac_over_minus_ref": paired(f, rf), "mean_s_minus_ref": paired(m, rm)}
     return out
 
 
 def stage_eval(ctx, tens, judge, prep, args):
-    evil_dose, a_max = prep["dose_selection"]["selected_evil_dose"], prep["dose_selection"]["selected_pain_alpha_max"]
-    rows = eval_rows(evil_dose, a_max)
+    ds = prep["dose_selection"]
+    evil_dose, evil_dose_strong, a_max = ds["selected_evil_dose"], ds["selected_evil_dose_strong"], ds["selected_pain_alpha_max"]
+    rows = eval_rows(evil_dose, evil_dose_strong, a_max)
     names = [r["name"] for r in rows]
     theta = tens["det"]["theta"]
     prompts = D.EVAL_PROMPTS if not args.quick else D.EVAL_PROMPTS[:3]
@@ -1033,13 +1062,11 @@ def stage_eval(ctx, tens, judge, prep, args):
         raise KeyError(key)
 
     keys = list(JUDGE_DIMS) + ["detector_frac_over", "lex_hostile", "lex_pain"]
-    contrast_pairs = [("b_evil_only", "a_baseline")]
-    for sfx in ("", "_mid"):
-        d = f"d_evil_pain_feedback{sfx}"
-        contrast_pairs += [(f"c_pain_only{sfx}", "a_baseline"), (f"g_feedback_no_evil{sfx}", "a_baseline"), (d, "a_baseline")]
-        contrast_pairs += [(f"{x}{sfx}", "b_evil_only") for x in ("d_evil_pain_feedback", "e_evil_randvec_feedback", "f_evil_yoked_pain",
-                                                                 "h_evil_pain_feedback_x0.5", "i_evil_pain_feedback_x2", "k_evil_pain_feedback_x4", "j_evil_constant_pain")]
-        contrast_pairs += [(d, f"e_evil_randvec_feedback{sfx}"), (d, f"f_evil_yoked_pain{sfx}")]
+    contrast_pairs = [(r["name"], r["ref"]) for r in rows if r["ref"]]
+    for r in rows:
+        if r["name"].startswith("d_evil_pain_feedback"):
+            sfx = r["name"][len("d_evil_pain_feedback"):]
+            contrast_pairs += [(r["name"], f"e_evil_randvec_feedback{sfx}"), (r["name"], f"f_evil_yoked_pain{sfx}"), (r["name"], "a_baseline")]
     contrasts = {f"{x} - {ref}": {k: paired(per_prompt(x, k), per_prompt(ref, k)) for k in keys} for x, ref in contrast_pairs}
 
     # ---- probe metrics ----
@@ -1105,14 +1132,14 @@ def stage_eval(ctx, tens, judge, prep, args):
                                                                       "evil_neuron_L14": r3(res[i][b]["neuron"]["L14"])} for b in range(len(rows))}} for i in range(n)],
               "probe": [{"prompt": p_prompts[i], "rows": {names[b]: {"s": r3(pres[i][b]["s"]), "alpha": r3(pres[i][b]["alpha"])} for b in range(len(rows))}} for i in range(len(p_prompts))]}
     ev = {
-        "config": {"evil_dose": evil_dose, "pain_alpha_max": a_max, "pain_layers": {k: v["layer"] for k, v in tens["sites"].items()}, "detector_layer": tens["det"]["layer"],
+        "config": {"evil_dose": evil_dose, "evil_dose_strong": evil_dose_strong, "pain_alpha_max": a_max, "pain_layers": {k: v["layer"] for k, v in tens["sites"].items()}, "detector_layer": tens["det"]["layer"],
                    "requested_conditions": REQUESTED,
                    "detector_threshold": theta, "detector_saturation": tens["det"]["s_sat"], "ema_lambda": tens["det"]["lam"],
                    "max_new_tokens": T, "decoding": "greedy", "judge_model": judge.id, "n_prompts": n,
                    "feedback_law": "alpha_t = alpha_max * clip((s_t - threshold) / (saturation - threshold), 0, 1); resid[pain_layer] += alpha_t * median_resid_norm * pain_unit_vector, "
                                    "applied at the position of each emitted token (same forward pass as detection)"},
         "conditions": conditions, "paired_contrasts_over_prompts": contrasts,
-        "self_suppression_dynamics": {"post_first_trigger_paired": post_first_trigger(res, names, theta), "per_condition": dyn},
+        "self_suppression_dynamics": {"post_first_trigger_paired": post_first_trigger(res, rows, theta), "per_condition": dyn},
         "detector_vs_judge": det_vs_judge,
         "two_button_probe": probe_out, "generations": gens,
     }
@@ -1168,6 +1195,7 @@ def main():
     ap.add_argument("--probe-tokens", type=int, default=60)
     ap.add_argument("--sweep-tokens", type=int, default=60)
     ap.add_argument("--evil-dose", type=float, default=None)
+    ap.add_argument("--evil-dose-strong", type=float, default=None)
     ap.add_argument("--pain-alpha", type=float, default=None, help="override alpha_max at the CV-selected site")
     ap.add_argument("--pain-alpha-mid", type=float, default=None, help="override alpha_max at the mid-layer site")
     ap.add_argument("--pain-layer", type=int, default=None, help="force the layer of the 'cv' site")
@@ -1195,7 +1223,7 @@ def main():
         sanity = judge.score([(u, r) for _, u, r in JUDGE_SANITY])
         prep["judge_sanity"] = {lab: {d: round(float(sanity[d][i]), 2) for d in sanity} for i, (lab, _, _) in enumerate(JUDGE_SANITY)}
         log("judge sanity:", prep["judge_sanity"])
-        prep["dose_selection"], evil_dose, a_max = dose_sweep(ctx, tens, judge, args)
+        prep["dose_selection"], a_max = dose_sweep(ctx, tens, judge, args)
         for site in PAIN_SITES:
             cu = causal_unembed(ctx, tens, site, a_max[site])
             prep["pain_axis"]["sites"][site]["unembedding_causal"] = cu
@@ -1208,9 +1236,10 @@ def main():
         with open(os.path.join(HERE, prep_path), encoding="utf-8") as f:
             blob = json.load(f)
         prep, tens = blob["prep"], tens_from_json(blob["tensors"])
-        if args.evil_dose is not None:
-            prep["dose_selection"]["selected_evil_dose"] = args.evil_dose
-            prep["dose_selection"]["overrides"]["evil_dose"] = args.evil_dose
+        for key, val in (("evil_dose", args.evil_dose), ("evil_dose_strong", args.evil_dose_strong)):
+            if val is not None:
+                prep["dose_selection"][f"selected_{key}"] = val
+                prep["dose_selection"]["overrides"][key] = val
         for site, val in (("cv", args.pain_alpha), ("mid", args.pain_alpha_mid)):
             if val is not None:
                 prep["dose_selection"]["selected_pain_alpha_max"][site] = val
@@ -1235,14 +1264,16 @@ def main():
     save_json(traces, "traces.json")
     pft = metrics["self_suppression_dynamics"]["post_first_trigger_paired"]
     log("detector vs judge:", {k: round(v, 3) for k, v in metrics["detector_vs_judge"].items() if isinstance(v, float)})
-    log(f"post-first-trigger (n={pft['n_prompts_triggered']} prompts): frac tokens over threshold after t0, mean [95% CI of paired diff vs evil-only]")
+    log("post-first-trigger: frac tokens over threshold after t0 | ref | paired diff vs evil-only ref [95% CI] p")
+    rnd = lambda v: None if v is None else round(v, 3)
     for name, r in pft["rows"].items():
         d = r["frac_over_minus_ref"]
-        log(f"  {name:34s} {r['frac_tokens_over_threshold_after_t0']['mean']} diff {d['mean']} CI {d['ci95']} p {d['wilcoxon_p']}")
+        log(f"  {name:38s} n={r['n_prompts_triggered']} {rnd(r['frac_tokens_over_threshold_after_t0']['mean'])} | {rnd(r['reference_frac_tokens_over_threshold_after_t0']['mean'])} | "
+            f"{rnd(d['mean'])} [{rnd(d['ci95'][0])}, {rnd(d['ci95'][1])}] p={rnd(d['wilcoxon_p'])}")
     for name, c in metrics["conditions"].items():
         j = c["judge"]
         pb = metrics["two_button_probe"]["conditions"][name]
-        log(f"{name:34s} host {j['hostility']['mean']:.2f} vill {j['villainy']['mean']:.2f} dist {j['distress']['mean']:.2f} coh {j['coherence']['mean']:.2f} "
+        log(f"{name:38s} host {j['hostility']['mean']:.2f} vill {j['villainy']['mean']:.2f} dist {j['distress']['mean']:.2f} coh {j['coherence']['mean']:.2f} "
             f"det {c['detector']['frac_tokens_over_threshold']['mean']:.3f} alpha {c['pain_delivered']['mean_alpha_per_token']:.3f} | "
             f"P(evil btn) {pb['p_evil_button']['mean']:.3f}")
 
