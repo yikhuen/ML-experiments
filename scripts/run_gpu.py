@@ -54,7 +54,7 @@ def main() -> int:
     parser.add_argument(
         "--gpu",
         default="l4",
-        choices=["l4", "a10g", "a100", "h100", "h100-vllm", "cpp-build"],
+        choices=["l4", "a10g", "a100", "h100", "h100-vllm", "h100x8", "cpp-build"],
         help="Target worker tier (default: l4)",
     )
     parser.add_argument(
@@ -66,7 +66,7 @@ def main() -> int:
         "--timeout",
         type=int,
         default=480,
-        help="Timeout in seconds (default: 480, max: 900)",
+        help="Timeout in seconds (default: 480, max: 1200)",
     )
     parser.add_argument(
         "--workdir",
@@ -83,7 +83,7 @@ def main() -> int:
         {
             "gpu": args.gpu,
             "cmd": args.cmd,
-            "timeout_s": min(max(args.timeout, 30), 900),
+            "timeout_s": min(max(args.timeout, 30), 1200),
             "workdir": str(root),
             "bundle_b64": base64.b64encode(bundle).decode("ascii"),
         }
@@ -96,7 +96,7 @@ def main() -> int:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=min(args.timeout + 180, 1100)) as resp:
+        with urllib.request.urlopen(req, timeout=min(args.timeout + 180, 1400)) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")
