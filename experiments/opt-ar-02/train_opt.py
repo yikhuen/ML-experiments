@@ -155,11 +155,68 @@ def zeropower_via_newtonschulz5(G: torch.Tensor, steps: int = 5, mode: str = "jo
 # ----------------------------------------------------------------------------
 # Muon++ : one optimizer with every hypothesis behind a flag
 # ----------------------------------------------------------------------------
+def _muon_direction(upd, g, st, group, t: int):
+    """Muon update direction for a 2-D matrix OR a 3-D stack of same-shape
+    matrices. Every reduction below uses dim=-1/(-2,-1) with keepdim, so the
+    batched and per-param paths execute identical math."""
+    eps = group["eps"]
+    orth = zeropower_via_newtonschulz5(upd, group["ns_steps"], group["ns_mode"])
+
+    if group["ns_renorm"]:
+        # Make step size invariant to orthogonalization quality: a perfect
+        # orthogonal factor has ||X||_F = sqrt(min(m, n)). Without this, a
+        # *better* orthogonalizer silently acts as a higher learning rate,
+        # which is exactly what made raw Polar Express diverge here.
+        cap = float(min(orth.size(-2), orth.size(-1))) ** 0.5
+        orth = orth * (cap / orth.norm(dim=(-2, -1), keepdim=True).clamp_min(eps))
+
+    # NorMuon and Cautious are NORM-PRESERVING: they redistribute the update
+    # across coordinates but keep ||upd||_F fixed, so neither silently
+    # rescales the effective learning rate.
+    if group["normuon"]:
+        b2 = group["normuon_beta"]
+        if "v" not in st:
+            st["v"] = torch.zeros(*orth.shape[:-1], 1, device=orth.device, dtype=torch.float32)
+        v = st["v"]
+        v.mul_(b2).add_(orth.float().pow(2).mean(dim=-1, keepdim=True), alpha=1.0 - b2)
+        denom = (v / (1.0 - b2 ** t)).sqrt().add_(eps)
+        pre = orth.norm(dim=(-2, -1), keepdim=True)
+        orth = orth / denom.to(orth.dtype)
+        orth = orth * (pre / orth.norm(dim=(-2, -1), keepdim=True).clamp_min(eps))
+
+    if group["cautious"]:
+        m = (orth * g > 0).to(orth.dtype)
+        pre = orth.norm(dim=(-2, -1), keepdim=True)
+        orth = orth * m
+        orth = orth * (pre / orth.norm(dim=(-2, -1), keepdim=True).clamp_min(eps))
+
+    return orth
+
+
+def _mars_correct(g, st, group):
+    """MARS scaled stochastic recursive momentum with a gradient-norm safeguard."""
+    mars, mom, eps = group["mars"], group["momentum"], group["eps"]
+    if "prev_g" not in st:
+        st["prev_g"] = torch.zeros_like(g)
+    prev = st["prev_g"]
+    c = g.add(g - prev, alpha=mars * mom / (1.0 - mom))
+    cn = c.norm(dim=(-2, -1), keepdim=True).clamp_min(eps)
+    gn = g.norm(dim=(-2, -1), keepdim=True)
+    c = c * (gn * 2.0 / cn).clamp(max=1.0)
+    prev.copy_(g)
+    return c
+
+
 class MuonPlus(torch.optim.Optimizer):
-    """Muon with optional Polar Express coefficients, Nesterov vs heavy-ball
-    momentum, MARS variance reduction, cautious (sign-agreement) masking,
-    NorMuon per-row second-moment normalization, and Hyperball spherical
-    weight-norm projection in place of decoupled weight decay."""
+    """Muon with optional safeguarded Polar Express coefficients, Nesterov vs
+    heavy-ball momentum, MARS variance reduction, cautious sign-agreement
+    masking, NorMuon per-row second-moment normalization, orthogonalization-
+    quality-invariant step renormalization, and Hyperball spherical weight-norm
+    projection in place of decoupled weight decay.
+
+    grouped=True stacks same-shape matrices and runs ONE batched Newton-Schulz
+    per shape group -- a pure throughput win on identical math.
+    """
 
     def __init__(
         self,
@@ -169,6 +226,8 @@ class MuonPlus(torch.optim.Optimizer):
         wd: float = 0.01,
         ns_steps: int = 5,
         ns_mode: str = "jordan",
+        ns_renorm: bool = False,
+        grouped: bool = False,
         nesterov: bool = True,
         cautious: bool = False,
         normuon: bool = False,
@@ -182,92 +241,93 @@ class MuonPlus(torch.optim.Optimizer):
             params,
             dict(
                 lr=lr, momentum=momentum, wd=wd, ns_steps=ns_steps, ns_mode=ns_mode,
-                nesterov=nesterov, cautious=cautious, normuon=normuon,
-                normuon_beta=normuon_beta, mars=mars, hyperball=hyperball,
-                hyperball_hard=hyperball_hard, eps=eps,
+                ns_renorm=ns_renorm, nesterov=nesterov, cautious=cautious,
+                normuon=normuon, normuon_beta=normuon_beta, mars=mars,
+                hyperball=hyperball, hyperball_hard=hyperball_hard, eps=eps,
             ),
         )
         self._t = 0
+        self._grouped = grouped
         if hyperball > 0.0:
             for group in self.param_groups:
                 for p in group["params"]:
                     # per-output-row L2 radius at initialization
                     self.state[p]["r0"] = p.detach().norm(dim=-1, keepdim=True).clone()
+        # stack same-shape matrices so Newton-Schulz runs once per shape group
+        self._shape_groups: list[tuple] = []
+        if grouped:
+            for gi, group in enumerate(self.param_groups):
+                by_shape: dict[tuple, list] = {}
+                for p in group["params"]:
+                    by_shape.setdefault(tuple(p.shape), []).append(p)
+                for ps in by_shape.values():
+                    self._shape_groups.append((gi, ps, {}))
 
     @torch.no_grad()
     def step(self, lr_mult: float = 1.0, wd_mult: float = 1.0):
         self._t += 1
+        if self._grouped:
+            self._step_grouped(lr_mult, wd_mult)
+        else:
+            self._step_plain(lr_mult, wd_mult)
+
+    def _step_plain(self, lr_mult: float, wd_mult: float):
         for group in self.param_groups:
-            lr = group["lr"] * lr_mult
-            wd = group["wd"] * wd_mult
-            mom, eps = group["momentum"], group["eps"]
-            mars, hb = group["mars"], group["hyperball"]
+            lr, wd = group["lr"] * lr_mult, group["wd"] * wd_mult
+            mom = group["momentum"]
             for p in group["params"]:
                 if p.grad is None:
                     continue
                 g = p.grad
                 st = self.state[p]
-
-                # --- MARS: scaled stochastic recursive momentum ------------
-                if mars > 0.0:
-                    if "prev_g" not in st:
-                        st["prev_g"] = torch.zeros_like(g)
-                    prev = st["prev_g"]
-                    c = g.add(g - prev, alpha=mars * mom / (1.0 - mom))
-                    # gradient-norm safeguard on the corrected direction
-                    cn = c.norm()
-                    gn = g.norm().clamp_min(eps)
-                    c.mul_((gn * 2.0 / cn.clamp_min(eps)).clamp(max=1.0))
-                    prev.copy_(g)
-                    g_eff = c
-                else:
-                    g_eff = g
-
+                g_eff = _mars_correct(g, st, group) if group["mars"] > 0.0 else g
                 if "buf" not in st:
                     st["buf"] = torch.zeros_like(g)
                 buf = st["buf"]
                 buf.mul_(mom).add_(g_eff)
-                upd = g_eff.add(buf, alpha=mom) if group["nesterov"] else buf.clone()
-
-                orth = zeropower_via_newtonschulz5(upd, group["ns_steps"], group["ns_mode"])
-
-                # --- NorMuon: per-row RMS normalization of the orthogonal update
-                # Both NorMuon and Cautious below are made NORM-PRESERVING: they
-                # redistribute the update across coordinates but keep ||upd||_F
-                # fixed, so they do not silently rescale the effective LR.
-                if group["normuon"]:
-                    b2 = group["normuon_beta"]
-                    if "v" not in st:
-                        st["v"] = torch.zeros(orth.size(0), 1, device=orth.device, dtype=torch.float32)
-                    v = st["v"]
-                    rms = orth.float().pow(2).mean(dim=-1, keepdim=True)
-                    v.mul_(b2).add_(rms, alpha=1.0 - b2)
-                    bc = 1.0 - b2 ** self._t
-                    denom = (v / bc).sqrt().add_(eps)
-                    pre = orth.norm()
-                    orth = orth / denom.to(orth.dtype)
-                    orth = orth * (pre / orth.norm().clamp_min(eps))
-
-                # --- Cautious: drop coordinates that disagree with the grad --
-                if group["cautious"]:
-                    m = (orth * g > 0).to(orth.dtype)
-                    pre = orth.norm()
-                    orth = orth * m
-                    orth = orth * (pre / orth.norm().clamp_min(eps))
-
+                upd = g_eff.add(buf, alpha=mom) if group["nesterov"] else buf
+                orth = _muon_direction(upd, g, st, group, self._t)
                 scale = max(1.0, p.size(-2) / p.size(-1)) ** 0.5
-
-                if hb > 0.0:
+                if group["hyperball"] > 0.0:
                     p.add_(orth, alpha=-lr * scale)
-                    r0 = st["r0"]
-                    rn = p.norm(dim=-1, keepdim=True).clamp_min(eps)
-                    if group["hyperball_hard"]:
-                        p.mul_(hb * r0 / rn)                      # sphere: norm == hb*r0
-                    else:
-                        p.mul_((hb * r0 / rn).clamp(max=1.0))     # ball: norm <= hb*r0
+                    rn = p.norm(dim=-1, keepdim=True).clamp_min(group["eps"])
+                    ratio = group["hyperball"] * st["r0"] / rn
+                    p.mul_(ratio if group["hyperball_hard"] else ratio.clamp(max=1.0))
                 else:
                     p.mul_(1.0 - lr * wd)
                     p.add_(orth, alpha=-lr * scale)
+
+    def _step_grouped(self, lr_mult: float, wd_mult: float):
+        """Same math as _step_plain, but one batched Newton-Schulz per shape
+        group instead of one per matrix (4 bmm chains instead of 32 here)."""
+        for gi, ps, st in self._shape_groups:
+            group = self.param_groups[gi]
+            if ps[0].grad is None:
+                continue
+            lr, wd = group["lr"] * lr_mult, group["wd"] * wd_mult
+            mom = group["momentum"]
+            g = torch.stack([p.grad for p in ps])
+            g_eff = _mars_correct(g, st, group) if group["mars"] > 0.0 else g
+            if "buf" not in st:
+                st["buf"] = torch.zeros_like(g)
+            buf = st["buf"]
+            buf.mul_(mom).add_(g_eff)
+            upd = g_eff.add(buf, alpha=mom) if group["nesterov"] else buf
+            orth = _muon_direction(upd, g, st, group, self._t)
+            scale = max(1.0, ps[0].size(-2) / ps[0].size(-1)) ** 0.5
+            views = list(orth.unbind(0))
+            if group["hyperball"] > 0.0:
+                torch._foreach_add_(ps, views, alpha=-lr * scale)
+                if "r0s" not in st:
+                    st["r0s"] = torch.stack([self.state[p]["r0"] for p in ps])
+                rn = torch.stack([p.detach() for p in ps]).norm(dim=-1, keepdim=True)
+                ratio = group["hyperball"] * st["r0s"] / rn.clamp_min(group["eps"])
+                if not group["hyperball_hard"]:
+                    ratio = ratio.clamp(max=1.0)
+                torch._foreach_mul_(ps, list(ratio.unbind(0)))
+            else:
+                torch._foreach_mul_(ps, 1.0 - lr * wd)
+                torch._foreach_add_(ps, views, alpha=-lr * scale)
 
 
 # ----------------------------------------------------------------------------
@@ -284,6 +344,8 @@ class Cfg:
     muon_wd: float = 0.01
     ns_steps: int = 5
     ns_mode: str = "jordan"
+    ns_renorm: bool = False
+    grouped: bool = False
     nesterov: bool = True
     cautious: bool = False
     normuon: bool = False
@@ -303,7 +365,6 @@ class Cfg:
     warmup_frac: float = 0.0
     decay_frac: float = 0.0
     final_mult: float = 0.0
-    mom_warmup: bool = False
     # efficiency
     loss_mode: str = "fp32"         # fp32 | bf16
     clip_mode: str = "all"          # all | adam | none
@@ -315,7 +376,8 @@ class Cfg:
 def _wsd(prog: float, cfg: Cfg) -> float:
     wu, dec = cfg.warmup_frac, cfg.decay_frac
     if wu > 0.0 and prog < wu:
-        return (prog / wu)
+        # floor so the first step is not an exact no-op (prog starts at 0)
+        return max(prog / wu, 1e-2)
     if dec > 0.0 and prog > 1.0 - dec:
         t = min((prog - (1.0 - dec)) / dec, 1.0)
         return cfg.final_mult + (1.0 - cfg.final_mult) * (1.0 - t)
@@ -372,7 +434,22 @@ register("emblr", "Higher tied-embedding LR, no embedding weight decay",
 
 # --- H9 learning-rate scale (run is underfit, so probe higher) --------------
 register("lr2x", "2x Muon LR", muon_lr=0.04)
+register("lrhalf", "0.5x Muon LR", muon_lr=0.01)
+
+# --- H10 batched Newton-Schulz (throughput; identical math) -----------------
+register("grouped", "one batched NS per shape group (4 bmm vs 32 matmul chains)", grouped=True)
+
+# --- H11 orthogonalization-quality-invariant step renormalization ----------
+register("nsrenorm", "renormalize update to ||X||_F=sqrt(min(m,n))", ns_renorm=True)
+register("pe5_renorm", "safeguarded Polar Express + step renormalization",
+         ns_mode="pe_safe", ns_renorm=True)
 register("bs16", "half batch (2x optimizer steps per token)", bs=16)
+register("bs24", "bs=24", bs=24)
+register("bs48", "bs=48", bs=48)
+
+# --- H12 torch.compile fusion of RMSNorm/SiLU/cross-entropy -----------------
+register("compile", "torch.compile the model+loss (fuses logit/softmax passes)",
+         loss_mode="bf16", compile=True)
 
 
 # ----------------------------------------------------------------------------
@@ -390,9 +467,10 @@ def build_optimizers(model: nn.Module, cfg: Cfg):
 
     opt_muon = MuonPlus(
         matrix_params, lr=cfg.muon_lr, momentum=cfg.muon_mom, wd=cfg.muon_wd,
-        ns_steps=cfg.ns_steps, ns_mode=cfg.ns_mode, nesterov=cfg.nesterov,
-        cautious=cfg.cautious, normuon=cfg.normuon, mars=cfg.mars,
-        hyperball=cfg.hyperball, hyperball_hard=cfg.hyperball_hard,
+        ns_steps=cfg.ns_steps, ns_mode=cfg.ns_mode, ns_renorm=cfg.ns_renorm,
+        grouped=cfg.grouped, nesterov=cfg.nesterov, cautious=cfg.cautious,
+        normuon=cfg.normuon, mars=cfg.mars, hyperball=cfg.hyperball,
+        hyperball_hard=cfg.hyperball_hard,
     )
     emb_lr = cfg.adam_lr if cfg.emb_lr is None else cfg.emb_lr
     gain_lr = cfg.adam_lr if cfg.gain_lr is None else cfg.gain_lr

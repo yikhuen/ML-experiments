@@ -1,298 +1,60 @@
 {
   "runs": [
     {
-      "variant": "baseline",
-      "budget_s": 4.0,
-      "note": "",
-      "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": 3.998483,
-      "steps": 57,
-      "train_time_s": 4.06,
-      "wall_total_s": 5.72,
-      "tokens_M": 0.934,
-      "ms_per_step": 78.14,
-      "peak_mem_gb": 45.8,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": 14.3419,
-          "t_s": 3.51,
-          "lr_mult": 1.0
-        }
-      ]
-    },
-    {
-      "variant": "eff_bf16loss",
-      "budget_s": 4.0,
-      "note": "bf16 cross-entropy (no fp32 logit materialization)",
-      "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": 3.407109,
-      "steps": 67,
-      "train_time_s": 4.01,
-      "wall_total_s": 4.4,
-      "tokens_M": 1.098,
-      "ms_per_step": 64.71,
-      "peak_mem_gb": 31.89,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": 13.9862,
-          "t_s": 2.91,
-          "lr_mult": 1.0
-        }
-      ]
-    },
-    {
-      "variant": "eff_clipadam",
-      "budget_s": 4.0,
-      "note": "clip only AdamW params (Muon is scale-invariant)",
-      "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": 3.695356,
-      "steps": 57,
-      "train_time_s": 4.07,
-      "wall_total_s": 4.53,
-      "tokens_M": 0.934,
-      "ms_per_step": 78.26,
-      "peak_mem_gb": 45.8,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": 13.6388,
-          "t_s": 3.52,
-          "lr_mult": 1.0
-        }
-      ]
-    },
-    {
-      "variant": "eff_noclip",
-      "budget_s": 4.0,
-      "note": "no gradient clipping",
-      "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": 3.98391,
-      "steps": 57,
-      "train_time_s": 4.04,
-      "wall_total_s": 4.48,
-      "tokens_M": 0.934,
-      "ms_per_step": 77.75,
-      "peak_mem_gb": 45.8,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": 13.8732,
-          "t_s": 3.5,
-          "lr_mult": 1.0
-        }
-      ]
-    },
-    {
       "variant": "pe5",
-      "budget_s": 4.0,
-      "note": "Polar Express coeffs, 5 steps",
+      "budget_s": 3.0,
+      "note": "Safeguarded Polar Express coeffs, 5 steps",
       "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": NaN,
-      "steps": 57,
-      "train_time_s": 4.01,
-      "wall_total_s": 4.47,
-      "tokens_M": 0.934,
-      "ms_per_step": 77.11,
+      "val_bpb": 145.1965,
+      "steps": 41,
+      "train_time_s": 3.02,
+      "wall_total_s": 4.87,
+      "tokens_M": 0.672,
+      "ms_per_step": 83.98,
       "peak_mem_gb": 45.8,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": NaN,
-          "t_s": 3.47,
-          "lr_mult": 1.0
-        }
-      ]
+      "train_curve": []
     },
     {
       "variant": "pe3",
-      "budget_s": 4.0,
-      "note": "Polar Express coeffs, 3 steps (cheaper, 2/5 fewer matmuls)",
+      "budget_s": 3.0,
+      "note": "Safeguarded Polar Express, 3 steps (cheaper)",
       "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": NaN,
-      "steps": 59,
-      "train_time_s": 4.05,
-      "wall_total_s": 4.48,
-      "tokens_M": 0.967,
-      "ms_per_step": 74.98,
+      "val_bpb": 128.817245,
+      "steps": 45,
+      "train_time_s": 3.05,
+      "wall_total_s": 3.55,
+      "tokens_M": 0.737,
+      "ms_per_step": 76.37,
       "peak_mem_gb": 45.8,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": NaN,
-          "t_s": 3.37,
-          "lr_mult": 1.0
-        }
-      ]
-    },
-    {
-      "variant": "wsd",
-      "budget_s": 4.0,
-      "note": "WSD: 3% warmup + 40% linear cooldown on wall-clock fraction",
-      "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": 5.84815,
-      "steps": 57,
-      "train_time_s": 4.06,
-      "wall_total_s": 4.48,
-      "tokens_M": 0.934,
-      "ms_per_step": 78.15,
-      "peak_mem_gb": 45.8,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": 19.0386,
-          "t_s": 3.51,
-          "lr_mult": 0.3522
-        }
-      ]
-    },
-    {
-      "variant": "cautious",
-      "budget_s": 4.0,
-      "note": "Cautious Muon (mask coords disagreeing with grad)",
-      "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": 9.057097,
-      "steps": 55,
-      "train_time_s": 4.03,
-      "wall_total_s": 4.46,
-      "tokens_M": 0.901,
-      "ms_per_step": 80.53,
-      "peak_mem_gb": 45.8,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": 31.2524,
-          "t_s": 3.62,
-          "lr_mult": 1.0
-        }
-      ]
+      "train_curve": []
     },
     {
       "variant": "normuon",
-      "budget_s": 4.0,
+      "budget_s": 3.0,
       "note": "NorMuon per-row second-moment normalization",
       "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": 6.130737,
-      "steps": 54,
-      "train_time_s": 4.05,
-      "wall_total_s": 4.49,
-      "tokens_M": 0.885,
-      "ms_per_step": 82.72,
+      "val_bpb": 5.468807,
+      "steps": 43,
+      "train_time_s": 3.03,
+      "wall_total_s": 3.45,
+      "tokens_M": 0.705,
+      "ms_per_step": 79.84,
       "peak_mem_gb": 45.8,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": 20.6316,
-          "t_s": 3.72,
-          "lr_mult": 1.0
-        }
-      ]
+      "train_curve": []
     },
     {
-      "variant": "mars",
-      "budget_s": 4.0,
-      "note": "MARS variance-reduced Muon (gamma=0.025)",
+      "variant": "cautious",
+      "budget_s": 3.0,
+      "note": "Cautious Muon (mask coords disagreeing with grad)",
       "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": 4.318638,
-      "steps": 54,
-      "train_time_s": 4.03,
-      "wall_total_s": 4.45,
-      "tokens_M": 0.885,
-      "ms_per_step": 82.15,
-      "peak_mem_gb": 45.88,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": 14.4393,
-          "t_s": 3.7,
-          "lr_mult": 1.0
-        }
-      ]
-    },
-    {
-      "variant": "hyperball",
-      "budget_s": 4.0,
-      "note": "Hyperball row-norm ball (1.5x init radius), no weight decay",
-      "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": 3.983242,
-      "steps": 56,
-      "train_time_s": 4.07,
-      "wall_total_s": 4.48,
-      "tokens_M": 0.918,
-      "ms_per_step": 79.88,
+      "val_bpb": 9.842949,
+      "steps": 44,
+      "train_time_s": 3.07,
+      "wall_total_s": 3.48,
+      "tokens_M": 0.721,
+      "ms_per_step": 78.69,
       "peak_mem_gb": 45.8,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": 14.1952,
-          "t_s": 3.59,
-          "lr_mult": 1.0
-        }
-      ]
-    },
-    {
-      "variant": "emblr",
-      "budget_s": 4.0,
-      "note": "Higher tied-embedding LR, no embedding weight decay",
-      "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": 3.080937,
-      "steps": 57,
-      "train_time_s": 4.06,
-      "wall_total_s": 4.46,
-      "tokens_M": 0.934,
-      "ms_per_step": 78.06,
-      "peak_mem_gb": 45.8,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": 9.9398,
-          "t_s": 3.51,
-          "lr_mult": 1.0
-        }
-      ]
-    },
-    {
-      "variant": "lr2x",
-      "budget_s": 4.0,
-      "note": "2x Muon LR",
-      "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": 4.286773,
-      "steps": 57,
-      "train_time_s": 4.06,
-      "wall_total_s": 4.45,
-      "tokens_M": 0.934,
-      "ms_per_step": 77.99,
-      "peak_mem_gb": 45.8,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": 14.8847,
-          "t_s": 3.51,
-          "lr_mult": 1.0
-        }
-      ]
-    },
-    {
-      "variant": "bs16",
-      "budget_s": 4.0,
-      "note": "half batch (2x optimizer steps per token)",
-      "gpu": "NVIDIA H100 80GB HBM3",
-      "val_bpb": 2.936186,
-      "steps": 93,
-      "train_time_s": 4.05,
-      "wall_total_s": 4.4,
-      "tokens_M": 0.762,
-      "ms_per_step": 45.97,
-      "peak_mem_gb": 31.75,
-      "train_curve": [
-        {
-          "step": 50,
-          "train_loss": 15.253,
-          "t_s": 2.07,
-          "lr_mult": 1.0
-        }
-      ]
+      "train_curve": []
     }
   ]
 }
