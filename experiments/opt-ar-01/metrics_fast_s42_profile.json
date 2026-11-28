@@ -1,0 +1,9 @@
+{
+  "name": "fast",
+  "profile_steps": 50,
+  "fwd_ms": 27.89,
+  "bwd_ms": 41.24,
+  "opt_ms": 6.52,
+  "step_ms": 75.65,
+  "peak_mem_gb": 36.53
+}

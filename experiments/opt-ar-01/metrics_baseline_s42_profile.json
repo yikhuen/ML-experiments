@@ -1,0 +1,9 @@
+{
+  "name": "baseline",
+  "profile_steps": 50,
+  "fwd_ms": 27.93,
+  "bwd_ms": 41.26,
+  "opt_ms": 17.97,
+  "step_ms": 87.17,
+  "peak_mem_gb": 36.53
+}

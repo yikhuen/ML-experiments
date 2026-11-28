@@ -1,60 +1,93 @@
 {
+  "name": "baseline",
   "gpu": "NVIDIA H100 80GB HBM3",
-  "val_bpb": 1.800334,
-  "steps": 1110,
-  "train_time_s": 90.07,
-  "tokens_M": 18.186,
+  "val_bpb": 1.789593,
+  "steps": 1158,
+  "train_time_s": 90.04,
+  "step_ms": 78.09,
+  "tokens_M": 18.973,
   "peak_mem_gb": 36.53,
+  "cfg": {
+    "name": "baseline",
+    "seed": 42,
+    "batch_size": 32,
+    "muon_lr": 0.02,
+    "momentum": 0.95,
+    "wd": 0.01,
+    "nesterov": true,
+    "ns_steps": 5,
+    "ortho": "ns5",
+    "cautious": false,
+    "normuon": false,
+    "normuon_beta": 0.95,
+    "hyperball": false,
+    "mars": 0.0,
+    "soap": false,
+    "soap_beta2": 0.95,
+    "soap_freq": 25,
+    "soap_lr": 0.02,
+    "adam_lr": 0.003,
+    "emb_lr": -1.0,
+    "adam_b1": 0.85,
+    "adam_b2": 0.95,
+    "adam_wd": 0.01,
+    "norm_wd": -1.0,
+    "schedule": "const",
+    "warmup_frac": 0.0,
+    "decay_frac": 0.0,
+    "final_frac": 0.0,
+    "grad_clip": 1.0,
+    "clip_adam_only": false,
+    "batched_ns": false
+  },
   "train_curve": [
     {
-      "step": 650,
-      "train_loss": 5.1077,
-      "t_s": 52.64
-    },
-    {
-      "step": 700,
-      "train_loss": 5.049,
-      "t_s": 56.68
-    },
-    {
-      "step": 750,
-      "train_loss": 4.871,
-      "t_s": 60.74
-    },
-    {
       "step": 800,
-      "train_loss": 5.0055,
-      "t_s": 64.82
+      "train_loss": 5.0012,
+      "t_s": 62.07,
+      "mult": 1.0
     },
     {
       "step": 850,
-      "train_loss": 4.9234,
-      "t_s": 68.92
+      "train_loss": 4.8996,
+      "t_s": 65.97,
+      "mult": 1.0
     },
     {
       "step": 900,
-      "train_loss": 4.7207,
-      "t_s": 73.01
+      "train_loss": 4.7024,
+      "t_s": 69.88,
+      "mult": 1.0
     },
     {
       "step": 950,
-      "train_loss": 4.6788,
-      "t_s": 77.07
+      "train_loss": 4.6644,
+      "t_s": 73.78,
+      "mult": 1.0
     },
     {
       "step": 1000,
-      "train_loss": 4.548,
-      "t_s": 81.12
+      "train_loss": 4.5475,
+      "t_s": 77.69,
+      "mult": 1.0
     },
     {
       "step": 1050,
-      "train_loss": 4.3438,
-      "t_s": 85.17
+      "train_loss": 4.341,
+      "t_s": 81.59,
+      "mult": 1.0
     },
     {
       "step": 1100,
-      "train_loss": 4.5317,
-      "t_s": 89.25
+      "train_loss": 4.525,
+      "t_s": 85.5,
+      "mult": 1.0
+    },
+    {
+      "step": 1150,
+      "train_loss": 4.2427,
+      "t_s": 89.41,
+      "mult": 1.0
     }
   ]
 }
