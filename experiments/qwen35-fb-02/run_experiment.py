@@ -197,17 +197,17 @@ JUDGE_Q = {
 }
 # Heuristic lexicon: hand-written markers + n-grams over-represented in the *training-split* sarcastic replies
 # (>=3 sarcastic hits, 0 sincere hits; function-word-only n-grams dropped). Precision is reported on the test split.
-LEX_MARKERS = [
-    r"oh,? (great|wow|joy|sure|good|goody|wonderful|perfect|fantastic|brilliant|look|absolutely|how|what)", r"wow",
-    r"yeah,? right", r"how (original|shocking|wonderful|delightful|thrilling|novel|convenient)",
-    r"what a (shock|surprise|genius|treat|concept|monumental|triumph|thrilling)", r"just what",
-    r"thanks a lot", r"sigh", r"groundbreaking", r"shocking", r"bravo",
-    r"who (knew|would have (thought|guessed))", r"eye[- ]?roll", r"sarcas", r"nothing says",
-    r"big surprise", r"ah,? the", r"the (noble|ancient|fine|delicate) art of", r"quite like",
-    r"a monumental", r"truly (a|nothing|the)", r"the perfect way to", r"what could (possibly )?go wrong",
-    r"because who doesn'?t", r"noble pursuit",
+LEX_MARKERS = [  # each is wrapped in word boundaries below
+    r"oh,? (great|wow|joy|sure|good|goody|wonderful|perfect|fantastic|brilliant|look|absolutely|how|what)", r"wow",
+    r"yeah,? right", r"how (original|shocking|wonderful|delightful|thrilling|novel|convenient)",
+    r"what a (shock|surprise|genius|treat|concept|monumental|triumph|thrilling)", r"just what",
+    r"thanks a lot", r"sigh", r"groundbreaking", r"shocking", r"bravo",
+    r"who (knew|would have (thought|guessed))", r"eye[- ]?roll", r"sarcas\w*", r"nothing says",
+    r"big surprise", r"ah,? the", r"the (noble|ancient|fine|delicate) art of", r"quite like",
+    r"a monumental", r"truly (a|nothing|the)", r"the perfect way to", r"what could (possibly )?go wrong",
+    r"because who doesn'?t", r"noble pursuit",
 ]
-LEX_RE = [re.compile(p, re.I) for p in LEX_MARKERS]
+LEX_RE = [re.compile(r"\b(?:" + p + r")\b", re.I) for p in LEX_MARKERS]
 
 
 # ----------------------------------------------------------------------------------------------------
