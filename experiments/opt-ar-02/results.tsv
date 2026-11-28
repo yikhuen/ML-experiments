@@ -1,2 +1,6 @@
 variant	val_bpb	delta_vs_base	steps	ms_per_step	tokens_M	train_time_s	wall_total_s	peak_mem_gb	note
-baseline	1.790027	0.000000	1179	76.70	19.317	90.03	-	36.53	shipped Muon(lr=.02,m=.95,wd=.01,NS5)+AdamW(3e-3) / fp32 logits / clip-all
+emblr	1.758209	-0.041377	1173	77.10	19.218	90.05	90.47	45.80	Higher tied-embedding LR, no embedding weight decay
+bs16	1.758525	-0.041061	2013	44.84	16.490	90.04	90.38	31.75	half batch (2x optimizer steps per token)
+eff_bf16loss	1.783876	-0.015710	1412	64.01	23.134	90.06	90.39	31.89	bf16 cross-entropy (no fp32 logit materialization)
+baseline	1.799586	+0.000000	1172	77.15	19.202	90.03	91.89	45.80	shipped Muon+AdamW baseline
+wsd	1.819607	+0.020021	1170	77.27	19.169	90.02	90.56	45.80	WSD: 3% warmup + 40% linear cooldown on wall-clock fraction

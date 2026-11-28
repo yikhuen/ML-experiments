@@ -403,6 +403,11 @@ def register(name: str, note: str, **kw) -> None:
     VARIANTS[name] = replace(BASE, name=name, note=note, **kw)
 
 
+def stack(name: str, parent: str, note: str, **kw) -> None:
+    """Register a variant that inherits a parent stack plus further changes."""
+    VARIANTS[name] = replace(VARIANTS[parent], name=name, note=note, **kw)
+
+
 # Each variant below is ONE change off the baseline so deltas are attributable.
 # Winners get stacked explicitly in the "sX_*" stage variants.
 
@@ -674,3 +679,21 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# ----------------------------------------------------------------------------
+# Stage 1 stack: the three confirmed batch-A winners combined.
+#   bf16 CE (-0.016), bs16 (-0.041), emblr (-0.041); WSD regressed, excluded.
+# ----------------------------------------------------------------------------
+register("s1", "STACK bf16 CE + bs16 + emb_lr 6e-3/no emb wd",
+         loss_mode="bf16", bs=16, emb_lr=6e-3, emb_wd=0.0)
+stack("s1g", "s1", "s1 + batched Newton-Schulz", grouped=True)
+stack("s1g_bs8", "s1g", "s1g with bs=8", bs=8)
+stack("s1g_bs24", "s1g", "s1g with bs=24", bs=24)
+stack("s1g_wd0", "s1g", "s1g with all weight decay off", muon_wd=0.0, adam_wd=0.0)
+stack("s1g_wsdmild", "s1g", "s1g + mild cooldown (15%, floor 0.1)",
+      sched="wsd", warmup_frac=0.02, decay_frac=0.15, final_mult=0.1)
+
+# Disentangle the two changes bundled inside "emblr"
+register("emb_lronly", "emb_lr=6e-3 only (keep emb weight decay)", emb_lr=6e-3)
+register("emb_wdonly", "emb weight decay 0 only (keep lr 3e-3)", emb_wd=0.0)
