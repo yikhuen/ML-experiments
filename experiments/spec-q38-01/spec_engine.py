@@ -1,4 +1,4 @@
-"""Baseline Qwen/Qwen3.8-27B vLLM engine — edit freely to maximize single-H100 speculative decoding throughput."""
+"""Qwen/Qwen3.8-27B vLLM engine — tuned for single-H100 speculative decoding throughput."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ def build_engine(model_id: str):
         dtype="bfloat16",
         max_model_len=2048,
         gpu_memory_utilization=0.90,
-        enforce_eager=True,
+        enforce_eager=False,  # iter1: enable CUDA graphs + torch.compile
         language_model_only=True,
     )
 
