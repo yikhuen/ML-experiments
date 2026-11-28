@@ -17,7 +17,7 @@ from pathlib import Path  # noqa: E402
 from vllm import LLM, SamplingParams  # noqa: E402
 
 DRAFT_ID = "Qwen/Qwen2.5-0.5B-Instruct"
-NUM_SPEC_TOKENS = 4
+NUM_SPEC_TOKENS = int(os.environ.get("AR_SPEC_K", "4"))  # env override only for k-sweeps
 
 
 def _padded_draft(target_id: str) -> str:
