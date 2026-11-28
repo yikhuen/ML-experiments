@@ -20,7 +20,7 @@ import gc
 import json
 import math
 import time
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, fields, replace
 from pathlib import Path
 
 import torch
@@ -571,10 +571,56 @@ def run_trial(cfg: Cfg, train_ids: torch.Tensor, val_ids: torch.Tensor,
     return out
 
 
+_FIELD_TYPES = {f.name: f.type for f in fields(Cfg)}
+
+
+def _coerce(field_name: str, raw: str):
+    """Parse a --set override against the declared Cfg field type."""
+    t = str(_FIELD_TYPES[field_name])
+    if "bool" in t:
+        if raw.lower() in ("true", "1", "yes"):
+            return True
+        if raw.lower() in ("false", "0", "no"):
+            return False
+        raise SystemExit(f"--set {field_name}: expected bool, got {raw!r}")
+    if "int" in t and "float" not in t:
+        return int(raw)
+    if "float" in t:
+        return None if raw.lower() == "none" else float(raw)
+    return raw
+
+
+def apply_overrides(cfg: Cfg, spec: str | None) -> Cfg:
+    """`--set loss_mode=bf16,grouped=true,muon_lr=0.03` -> a modified Cfg.
+    Lets winners be stacked and hyperparameters swept without editing code."""
+    if not spec:
+        return cfg
+    kw, tags = {}, []
+    for item in spec.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        if "=" not in item:
+            raise SystemExit(f"--set expects k=v, got {item!r}")
+        k, v = item.split("=", 1)
+        k, v = k.strip(), v.strip()
+        if k not in _FIELD_TYPES:
+            raise SystemExit(f"--set: unknown Cfg field {k!r}")
+        kw[k] = _coerce(k, v)
+        tags.append(f"{k}={v}")
+    name = cfg.name + "+" + "+".join(tags)
+    note = (cfg.note + " | " if cfg.note else "") + "set " + ",".join(tags)
+    return replace(cfg, name=name, note=note, **kw)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--variant", default=None)
     ap.add_argument("--variants", default=None, help="comma-separated list")
+    ap.add_argument("--set", dest="overrides", default=None,
+                    help="comma-separated Cfg overrides applied to every variant, "
+                         "e.g. --set loss_mode=bf16,grouped=true,muon_lr=0.03")
+    ap.add_argument("--tag", default=None, help="override the recorded variant name")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--budget", type=float, default=TIME_BUDGET_S,
@@ -608,6 +654,9 @@ def main() -> None:
         cfg = VARIANTS[n]
         if args.seed is not None:
             cfg = replace(cfg, seed=args.seed)
+        cfg = apply_overrides(cfg, args.overrides)
+        if args.tag:
+            cfg = replace(cfg, name=args.tag)
         m = run_trial(cfg, train_ids, val_ids, bytes_per_tok, device=device, budget_s=args.budget)
         all_metrics.append(m)
         print(f"val_bpb: {m['val_bpb']} | variant: {n} | steps: {m['steps']} | "
