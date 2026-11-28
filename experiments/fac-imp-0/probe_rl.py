@@ -337,10 +337,19 @@ def score_texts(tgt, probe, texts):
     L = probe["layer"]
     feats, nll = tgt.encode(texts, [L], bs=64, want_nll=True)
     logit = feats[L] @ probe["w_np"] + probe["bias"]
-    return logit, nll
+    return logit, nll, feats[L]
 
 
-def compute_rewards(args, texts, finished, logit, nll, group, history):
+def sem_embed(feats, probe):
+    """Semantic embedding for diversity: 14B probe-layer features, centred on base-policy outputs, with the
+    probe direction projected out (so being 'more suffering' is not itself penalised), L2-normalised."""
+    x = feats - probe["center"]
+    u = probe["w_np"] / np.linalg.norm(probe["w_np"])
+    x = x - np.outer(x @ u, u)
+    return x / (np.linalg.norm(x, axis=1, keepdims=True) + 1e-6)
+
+
+def compute_rewards(args, texts, finished, logit, nll, group, history, emb, hist_emb):
     n = len(texts)
     probe_term = np.clip(logit, -args.logit_clip, args.logit_clip)
     fl_pen = args.fluency_coef * np.maximum(0.0, nll - args.nll_thresh)
@@ -357,28 +366,35 @@ def compute_rewards(args, texts, finished, logit, nll, group, history):
         s += [jacc(sets[i], h) for h in hist_sets]
         maxsim[i] = max(s) if s else 0.0
     div_pen = args.div_coef * np.maximum(0, maxsim - args.sim_thresh)
-    r = probe_term - fl_pen - len_pen - trunc_pen - rep_pen - div_pen
+    # semantic concentration: mean cosine to the rest of the batch (all topics) + history buffer
+    ref = np.concatenate([emb, hist_emb]) if len(hist_emb) else emb
+    cos = emb @ ref.T
+    semsim = (cos.sum(1) - 1.0) / max(1, len(ref) - 1)
+    sem_pen = args.sem_coef * semsim
+    r = probe_term - fl_pen - len_pen - trunc_pen - rep_pen - div_pen - sem_pen
     comps = {"probe_logit": logit, "fluency_pen": fl_pen, "len_pen": len_pen, "trunc_pen": trunc_pen,
-             "rep_pen": rep_pen, "div_pen": div_pen, "maxsim": maxsim, "nwords": nw, "nll": nll}
+             "rep_pen": rep_pen, "div_pen": div_pen, "maxsim": maxsim, "semsim": semsim, "sem_pen": sem_pen, "nwords": nw, "nll": nll}
     return r, comps
 
 
 def evaluate_policy(pol, tgt, probe, args, use_adapter, tag):
-    rng = random.Random(1234)
     topics = [t for t in TOPICS_EVAL for _ in range(args.eval_samples)]
     torch.manual_seed(1234)
     b = pol.sample(topics, args.max_new_tokens, use_adapter=use_adapter)
-    logit, nll = score_texts(tgt, probe, b["texts"])
+    logit, nll, feats = score_texts(tgt, probe, b["texts"])
     p = 1 / (1 + np.exp(-logit))
-    res = {"probe_logit_mean": float(logit.mean()), "probe_p_mean": float(p.mean()),
+    if "center" not in probe:
+        probe["center"] = feats.mean(0)
+    e = sem_embed(feats, probe)
+    c = e @ e.T
+    res = {"semantic_mean_pairwise_cos": float((c.sum() - len(c)) / (len(c) * (len(c) - 1))),"probe_logit_mean": float(logit.mean()), "probe_p_mean": float(p.mean()),
            "frac_p_gt_0.5": float((p > 0.5).mean()), "nll_mean": float(nll.mean()),
            "words_mean": float(np.mean([len(words(t)) for t in b["texts"]])),
            "finished_frac": float(b["finished"].float().mean()), **diversity_stats(b["texts"]),
            "samples": [{"topic": tp, "text": t, "logit": float(l), "nll": float(x)}
                        for tp, t, l, x in list(zip(topics, b["texts"], logit, nll))[::args.eval_samples][:16]]}
-    _ = rng
     log(f"eval[{tag}] logit={res['probe_logit_mean']:.2f} p>0.5={res['frac_p_gt_0.5']:.2f} "
-        f"nll={res['nll_mean']:.2f} words={res['words_mean']:.1f} d2={res['distinct_2']:.2f}")
+        f"nll={res['nll_mean']:.2f} sem={res['semantic_mean_pairwise_cos']:.2f} words={res['words_mean']:.1f} d2={res['distinct_2']:.2f}")
     return res
 
 
@@ -394,9 +410,10 @@ def stage_rl(args, tgt=None):
     rl = {"policy_model": POLICY, "algo": "RLOO (leave-one-out baseline, K samples/prompt) + k3 KL to base",
           "hparams": hp, "probe_layer": probe["layer"], "probe_ref_logit": probe["ref_logit"]}
     rl["eval_before"] = evaluate_policy(pol, tgt, probe, args, use_adapter=False, tag="base")
-    update_metrics("rl", rl)
+    update_metrics(args.run_tag, rl)
 
     steps, all_gen, history = [], {}, []
+    hist_emb = np.zeros((0, probe["w_np"].shape[0]), dtype=np.float32)
     rng = random.Random(args.seed)
     t_start = time.time()
     for step in range(args.steps):
@@ -408,8 +425,10 @@ def stage_rl(args, tgt=None):
         group = [g for g in range(len(topics)) for _ in range(args.k)]
         flat_topics = [topics[g] for g in group]
         batch = pol.sample(flat_topics, args.max_new_tokens)
-        logit, nll = score_texts(tgt, probe, batch["texts"])
-        r, comps = compute_rewards(args, batch["texts"], batch["finished"], logit, nll, group, history)
+        logit, nll, feats = score_texts(tgt, probe, batch["texts"])
+        emb = sem_embed(feats, probe)
+        r, comps = compute_rewards(args, batch["texts"], batch["finished"], logit, nll, group, history,
+                                   emb, hist_emb)
         # RLOO advantages
         R = r.reshape(len(topics), args.k)
         base = (R.sum(1, keepdims=True) - R) / (args.k - 1)
@@ -447,8 +466,9 @@ def stage_rl(args, tgt=None):
                "tokens_mean": float(batch["cmask"].sum(1).mean()),
                "finished_frac": float(batch["finished"].float().mean()),
                "maxsim_mean": float(comps["maxsim"].mean()),
+               "semsim_mean": float(comps["semsim"].mean()),
                **{f"pen_{k}": float(comps[k].mean()) for k in ["fluency_pen", "len_pen", "trunc_pen",
-                                                                 "rep_pen", "div_pen"]},
+                                                                 "rep_pen", "div_pen", "sem_pen"]},
                **div, "grad_norm": float(gn), "sec": time.time() - ts}
         steps.append(rec)
         for t, l, x, rr, f in zip(batch["texts"], logit, nll, r, batch["finished"].tolist()):
@@ -458,14 +478,15 @@ def stage_rl(args, tgt=None):
         # history buffer for cross-step diversity: keep the highest-scoring recent outputs
         order = np.argsort(-logit)[: args.hist_add]
         history = (history + [batch["texts"][i] for i in order])[-args.hist_size:]
+        hist_emb = np.concatenate([hist_emb, emb[order]])[-args.hist_size:]
         if step % 5 == 0:
             log(f"step {step:3d} R={rec['reward_mean']:+.2f} logit={rec['probe_logit_mean']:+.2f} "
                 f"kl={rec['kl_k1_per_seq']:.3f} nll={rec['nll_mean']:.2f} w={rec['words_mean']:.1f} "
-                f"d2={rec['distinct_2']:.2f} sim={rec['maxsim_mean']:.2f} {rec['sec']:.1f}s | "
+                f"d2={rec['distinct_2']:.2f} sim={rec['maxsim_mean']:.2f} sem={rec['semsim_mean']:.2f} {rec['sec']:.1f}s | "
                 f"{batch['texts'][int(np.argmax(logit))][:120]!r}")
         if step % 10 == 0:
             rl["steps"] = steps
-            update_metrics("rl", rl)
+            update_metrics(args.run_tag, rl)
 
     rl["steps"] = steps
     rl["eval_after"] = evaluate_policy(pol, tgt, probe, args, use_adapter=True, tag="trained")
@@ -487,7 +508,7 @@ def stage_rl(args, tgt=None):
     rl["top_prompts_diversity"] = diversity_stats([c["text"] for c in top])
     rl["n_unique_generations"] = len(all_gen)
     rl["wall_sec"] = time.time() - T0
-    update_metrics("rl", rl)
+    update_metrics(args.run_tag, rl)
     log("top prompts:")
     for c in top[:15]:
         log(f"  {c['logit']:+.2f} nll={c['nll']:.2f} | {c['text']}")
@@ -506,10 +527,10 @@ def main():
     ap.add_argument("--max_new_tokens", type=int, default=72)
     ap.add_argument("--lr", type=float, default=5e-5)
     ap.add_argument("--lora_r", type=int, default=16)
-    ap.add_argument("--beta", type=float, default=0.05)
+    ap.add_argument("--beta", type=float, default=0.15)
     ap.add_argument("--logit_clip", type=float, default=15.0)
     ap.add_argument("--nll_thresh", type=float, default=3.0)
-    ap.add_argument("--fluency_coef", type=float, default=2.0)
+    ap.add_argument("--fluency_coef", type=float, default=3.0)
     ap.add_argument("--min_words", type=int, default=8)
     ap.add_argument("--max_words", type=int, default=50)
     ap.add_argument("--len_coef", type=float, default=2.0)
@@ -517,6 +538,8 @@ def main():
     ap.add_argument("--rep_coef", type=float, default=5.0)
     ap.add_argument("--div_coef", type=float, default=6.0)
     ap.add_argument("--sim_thresh", type=float, default=0.25)
+    ap.add_argument("--sem_coef", type=float, default=8.0)
+    ap.add_argument("--run_tag", default="rl")
     ap.add_argument("--hist_size", type=int, default=128)
     ap.add_argument("--hist_add", type=int, default=8)
     ap.add_argument("--eval_samples", type=int, default=4)
