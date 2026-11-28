@@ -132,6 +132,50 @@ def main() -> None:
                 )
         out["sweep"] = rows
 
+    elif STAGE == "robust":
+        # n=32 gives a 95% CI half-width of ~0.14, so the headline comparison is re-run on extra
+        # benchmark seeds (same generator, different problems) to check it is not sampling noise.
+        extra = []
+        for seed in (7, 1234, 99991):
+            extra += make_multihop_benchmark(seed=seed)
+        print(f"robustness set: {len(extra)} extra items", flush=True)
+        best = json.loads(Path("best_cfg.json").read_text()) if Path("best_cfg.json").exists() else {}
+        print("using mitigation cfg:", best, flush=True)
+        rows = {}
+        per_item = {}
+        for tag, p, mit in (
+            ("naive_p3", 3, False),
+            ("naive_p16", 16, False),
+            ("mitigated_p3", 3, True),
+            ("mitigated_p16", 16, True),
+        ):
+            t0 = time.time()
+            res = loop_engine.run_looped_batch(
+                model, tok, extra, num_passes=p, mitigated=mit, mitigation_cfg=best if mit else None
+            )
+            acc, by, ok = score(extra, res["predictions"])
+            per_item[tag] = ok
+            rows[tag] = {
+                "acc": round(acc, 4),
+                "by_hops": by,
+                "n": len(extra),
+                "secs": round(time.time() - t0, 1),
+                "norm_growth_ratio": res["norm_stats"].get("norm_growth_ratio"),
+            }
+            print(f"[{tag}] acc={acc:.4f} n={len(extra)} {by} {rows[tag]['secs']:.0f}s", flush=True)
+        # Paired flip accounting on the robustness set.
+        for mode in ("naive", "mitigated"):
+            base, deep = per_item[f"{mode}_p3"], per_item[f"{mode}_p16"]
+            nb = sum(base)
+            rows[f"{mode}_flip_p3_to_p16"] = round(
+                sum(1 for a, b in zip(base, deep) if a and not b) / max(nb, 1), 4
+            )
+            rows[f"{mode}_rescued_p3_to_p16"] = round(
+                sum(1 for a, b in zip(base, deep) if not a and b) / max(len(base) - nb, 1), 4
+            )
+        print(json.dumps({k: v for k, v in rows.items() if not isinstance(v, dict)}, indent=2), flush=True)
+        out["robust"] = rows
+
     Path(f"calib_{STAGE}.json").write_text(json.dumps(out, indent=2, default=str))
     print(json.dumps(out, indent=2, default=str)[:4000])
 
