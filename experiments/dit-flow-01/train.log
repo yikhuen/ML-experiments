@@ -1,18 +1,32 @@
-[18:14:08] config=smoke gpu=NVIDIA H100 80GB HBM3 torch=2.15.0+cu132
-[18:14:19] loaded 512 images from reach-vb/pokemon-blip-captions in 8.0s (native min side 431)
-[18:14:39] pixel cache built in 20.5s: 64px (512, 3, 64, 64), 128px (512, 3, 128, 128), 256px (512, 3, 256, 256), 512px (512, 3, 512, 512) (535 MB uint8)
-[18:14:39] text cache missing -> running cache_text.py once in a subprocess (512 captions)
-[18:14:58] text cache built in 18.4s
-[18:14:58] text cache ready: (512, 24, 512) (trimmed 77 -> 24, longest caption 18 tok)
-[18:14:58] MMDiT params: 9.2M (dim=256 depth=4 heads=4 patch=8)
-[18:15:00] eval step 0: val 64px=1.6495 128px=1.6717 256px=1.6914 512px=1.7027 (1.6s)
-[18:15:00] training: max_steps=30 time_budget=540s, micro-steps/step=4 order=(512, 256, 128, 64) micro_bs={64: 64, 128: 32, 256: 16, 512: 8}
-[18:15:01] step     5 loss 1.6808 | 64:1.6576 128:1.6737 256:1.6914 512:1.7005 | gn 0.731 | 2.62 it/s
-[18:15:02] eval step 10: val 64px=1.5644 128px=1.5829 256px=1.6000 512px=1.6088 (0.3s)
-[18:15:04] step    20 loss 1.4948 | 64:1.4429 128:1.4520 256:1.5188 512:1.5655 | gn 0.716 | 8.34 it/s
-[18:15:04] eval step 20: val 64px=1.3925 128px=1.4038 256px=1.4161 512px=1.4209 (0.3s)
-[18:15:05] eval step 30: val 64px=1.2189 128px=1.2227 256px=1.2289 512px=1.2282 (0.3s)
-[18:15:05] stopped at step 30 (max_steps) after 4.8s of training
-[18:15:06] final EMA val: 64px=1.2618 128px=1.2680 256px=1.2761 512px=1.2776 (0.3s)
-[18:15:08] samples written to samples/ in 2.6s
-[18:15:08] done: 30 steps, 6.190 steps/s, peak mem 3.4 GB, job wall 60s -> metrics.json
+[18:15:32] config=default gpu=NVIDIA H100 80GB HBM3 torch=2.15.0+cu132
+[18:15:43] loaded 512 images from reach-vb/pokemon-blip-captions in 8.2s (native min side 431)
+[18:16:03] pixel cache built in 20.0s: 64px (512, 3, 64, 64), 128px (512, 3, 128, 128), 256px (512, 3, 256, 256), 512px (512, 3, 512, 512) (535 MB uint8)
+[18:16:03] text cache missing -> running cache_text.py once in a subprocess (512 captions)
+[18:16:12] text cache built in 9.0s
+[18:16:12] text cache ready: (512, 24, 512) (trimmed 77 -> 24, longest caption 18 tok)
+[18:16:14] MMDiT params: 111.7M (dim=512 depth=12 heads=8 patch=8)
+[18:16:17] eval step 0: val 64px=1.6495 128px=1.6717 256px=1.6914 512px=1.7027 (2.8s)
+[18:16:17] training: max_steps=20000 time_budget=540s, micro-steps/step=4 order=(512, 256, 128, 64) micro_bs={64: 64, 128: 32, 256: 16, 512: 8}
+[18:16:30] step    25 loss 1.6758 | 64:1.6475 128:1.6694 256:1.6888 512:1.6977 | gn 1.079 | 1.85 it/s
+[18:17:02] step   100 loss 1.1997 | 64:1.1915 128:1.1853 256:1.1986 512:1.2235 | gn 0.211 | 2.40 it/s
+[18:17:42] step   200 loss 0.6011 | 64:0.6408 128:0.6185 256:0.5745 512:0.5704 | gn 1.005 | 2.45 it/s
+[18:18:04] eval step 250: val 64px=0.3786 128px=0.3515 256px=0.3379 512px=0.3065 (1.5s)
+[18:18:24] step   300 loss 0.2318 | 64:0.2913 128:0.2448 256:0.1991 512:0.1918 | gn 0.929 | 2.47 it/s
+[18:19:06] step   400 loss 0.2006 | 64:0.2583 128:0.2171 256:0.1754 512:0.1518 | gn 0.721 | 2.39 it/s
+[18:19:47] step   500 loss 0.1812 | 64:0.2326 128:0.2013 256:0.1535 512:0.1371 | gn 0.793 | 2.41 it/s
+[18:19:49] eval step 500: val 64px=0.2861 128px=0.2551 256px=0.2312 512px=0.1935 (1.5s)
+[18:20:30] step   600 loss 0.1685 | 64:0.2197 128:0.1887 256:0.1424 512:0.1231 | gn 0.652 | 2.45 it/s
+[18:21:11] step   700 loss 0.1577 | 64:0.2064 128:0.1739 256:0.1350 512:0.1157 | gn 0.610 | 2.42 it/s
+[18:21:34] eval step 750: val 64px=0.2520 128px=0.2203 256px=0.1924 512px=0.1551 (1.5s)
+[18:21:55] step   800 loss 0.1473 | 64:0.1952 128:0.1650 256:0.1263 512:0.1028 | gn 0.480 | 2.31 it/s
+[18:22:37] step   900 loss 0.1437 | 64:0.1900 128:0.1604 256:0.1216 512:0.1026 | gn 0.459 | 2.45 it/s
+[18:23:18] step  1000 loss 0.1421 | 64:0.1929 128:0.1559 256:0.1202 512:0.0994 | gn 0.494 | 2.44 it/s
+[18:23:20] eval step 1000: val 64px=0.2213 128px=0.1878 256px=0.1563 512px=0.1185 (1.5s)
+[18:24:02] step  1100 loss 0.1367 | 64:0.1818 128:0.1509 256:0.1182 512:0.0957 | gn 0.437 | 2.34 it/s
+[18:24:44] step  1200 loss 0.1315 | 64:0.1771 128:0.1446 256:0.1112 512:0.0931 | gn 0.376 | 2.38 it/s
+[18:25:07] eval step 1250: val 64px=0.2093 128px=0.1761 256px=0.1437 512px=0.1071 (1.6s)
+[18:25:25] stopped at step 1291 (time_budget) after 540.2s of training
+[18:25:26] eval step 1291: val 64px=0.2092 128px=0.1758 256px=0.1438 512px=0.1069 (1.5s)
+[18:25:28] final EMA val: 64px=0.2056 128px=0.1718 256px=0.1390 512px=0.1015 (1.5s)
+[18:25:35] samples written to samples/ in 7.6s
+[18:25:35] done: 1291 steps, 2.390 steps/s, peak mem 16.6 GB, job wall 603s -> metrics.json
