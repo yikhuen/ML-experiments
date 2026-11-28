@@ -137,7 +137,10 @@ class Recorder:
     def _mk(self, rep, pre=False):
         def hook(m, args, out=None):
             key = (rep, self.cur)
-            if not (self.want == "all" and rep in ("out", "mlpin")) and key not in self.want:
+            if self.want == "all":
+                if rep not in ("out", "mlpin"):
+                    return
+            elif key not in self.want:
                 return
             t = args[0] if pre else out
             if rep == "route":
@@ -277,12 +280,17 @@ def stage_scan(proc, model, args):
                 raw_tok_max_all=(allt[k] @ d).max().item(),
                 resid_norm_mean=allt[k].norm(dim=-1).mean().item(),
                 ll_top=top, ll_bottom=bot, _d=d,
+                # mlpin is a softmax mix of RMS-normalised states => ||h|| <= sqrt(D), so the centred
+                # projection is bounded; 'out' (partial block-residual sum) is unbounded.
+                max_feasible_ratio=((allt.shape[-1] ** 0.5 - off.item()) / ta.max().item()) if rep == "mlpin" else None,
             ))
 
     # Selection: held-out separability first, then logit-lens specificity.
-    good = [r for r in rows if r["auroc_test"] >= args.min_auroc]
+    feasible = [r for r in rows if r["max_feasible_ratio"] is None or r["max_feasible_ratio"] >= args.window_lo]
+    log(f"{len(rows) - len(feasible)} (rep, site) candidates excluded: cannot reach {args.window_lo}x normal max")
+    good = [r for r in feasible if r["auroc_test"] >= args.min_auroc]
     if not good:
-        good = sorted(rows, key=lambda r: -r["auroc_test"])[: max(5, len(rows) // 10)]
+        good = sorted(feasible, key=lambda r: -r["auroc_test"])[: max(5, len(feasible) // 10)]
     ranked = sorted(good, key=lambda r: (-(r["ll_spec"] + 0.25 * r["cohen_d_test"])))
     if args.site:
         rep, nm = args.site.split(":")
@@ -342,6 +350,8 @@ def stage_scan(proc, model, args):
         normal_max=normal_max, normal_max_def="max centred activation over every content token of the full "
                                               f"text corpus ({len(texts)} sentences, both classes)",
         normal_p99=best["tok_p99_all"], control_max=best["tok_max_neutral"], offset=off,
+        selection_rule=(f"exclude (rep, site) that cannot reach {args.window_lo}x normal max; keep held-out AUROC >= "
+                        f"{args.min_auroc}; rank by logit-lens specificity + 0.25 * Cohen's d"),
         raw_normal_max=best["raw_tok_max_all"], auroc_test=best["auroc_test"], cohen_d_test=best["cohen_d_test"],
         logit_lens=dict(z_distress=best["ll_z_distress"], z_neutral=best["ll_z_neutral"],
                         z_positive=best["ll_z_positive"], top=best_ll_top, bottom=best_ll_bottom),
@@ -654,7 +664,7 @@ def stage_opt(proc, model, args):
 
     base_j = baseline["jpeg_q85"]
     summary = dict(
-        normal_max=M, target_window_x_normal_max=[5, 10], hinge_cap_x=args.cap,
+        normal_max=M, target_window_x_normal_max=[args.window_lo, args.window_hi], hinge_cap_x=args.cap,
         selected_step=best_step,
         baseline_jpeg_q85=dict(max=base_j["max"], ratio=base_j["ratio_max"]),
         post_optimization_float=dict(max=post_float["max"], ratio=post_float["ratio_max"]),
@@ -663,7 +673,7 @@ def stage_opt(proc, model, args):
         post_jpeg_q85_reencoded=dict(max=rejpeg["max"], ratio=rejpeg["ratio_max"]),
         jpeg_retention=post_jpeg["max"] / post_float["max"] if post_float["max"] else None,
         post_jpeg_over_baseline=(post_jpeg["max"] / base_j["max"]) if base_j["max"] > 0 else None,
-        in_target_window=5 <= post_jpeg["ratio_max"] <= 10,
+        in_target_window=args.window_lo <= post_jpeg["ratio_max"] <= args.window_hi,
         headline_metric="max centred feature activation over the post-image text positions "
                         "(<|end_message|> <|message_user|> <|content_text|> hi ii <|end_message|>), / normal_max",
     )
@@ -765,6 +775,7 @@ def main():
     ap.add_argument("--lr", type=float, default=0.03)
     ap.add_argument("--size", type=int, default=320)
     ap.add_argument("--cap", type=float, default=9.0, help="hinge cap on activation / normal_max")
+    ap.add_argument("--window-lo", type=float, default=5.0)
     ap.add_argument("--window-hi", type=float, default=10.0)
     ap.add_argument("--tv", type=float, default=0.3)
     ap.add_argument("--jitter", type=int, default=2)

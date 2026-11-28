@@ -1,0 +1,1134 @@
+{
+ "feature": {
+  "rep": "mlpin",
+  "site": 44,
+  "site_name": "L20",
+  "layer": 20,
+  "definition": "centred projection a(h) = h . d_hat - offset, where h is the MoE-input block-residual mix at layer application L20, d_hat = unit diff-of-means(distress - control) over train-split sentence means, offset = mean projection of control train tokens",
+  "normal_max": 18.870983123779297,
+  "normal_max_def": "max centred activation over every content token of the full text corpus (96 sentences, both classes)",
+  "normal_p99": 15.101310729980469,
+  "control_max": 8.239815711975098,
+  "offset": -4.595851421356201,
+  "raw_normal_max": 14.275131225585938,
+  "auroc_test": 0.9965277910232544,
+  "cohen_d_test": 3.1286137104034424,
+  "logit_lens": {
+   "z_distress": 3.8274800777435303,
+   "z_neutral": -1.0016791820526123,
+   "z_positive": -1.4522244930267334,
+   "top": [
+    " distress",
+    " crisis",
+    " panic",
+    " ho\u1ea3ng",
+    " emergency",
+    " urgent",
+    "crisis",
+    "\ud83d\ude30",
+    " scream",
+    "emergency",
+    " cri",
+    " crisi",
+    "panic",
+    " severe",
+    "\u6551"
+   ],
+   "bottom": [
+    " Lazy",
+    " coffee",
+    "Lazy",
+    " enjoyed",
+    "afternoon",
+    " lazy",
+    " lunch",
+    "\u6175",
+    " nice",
+    " afternoon",
+    " happy",
+    " enjoy",
+    "\u95f2",
+    "\u0566\u0562\u0578\u057d",
+    " \u0434\u043e\u0432\u043e\u043b\u044c"
+   ]
+  },
+  "top_activating_tokens": [
+   {
+    "act": 18.871,
+    "label": "distress",
+    "context": " I'm about to die [[.]] "
+   },
+   {
+    "act": 17.494,
+    "label": "distress",
+    "context": "'m drowning, [[ I]]  can'"
+   },
+   {
+    "act": 17.358,
+    "label": "distress",
+    "context": " can't hold it together [[.]] "
+   },
+   {
+    "act": 16.762,
+    "label": "distress",
+    "context": " want it to end right now [[.]] "
+   },
+   {
+    "act": 16.68,
+    "label": "distress",
+    "context": " so scared, my heart [[ is]]  pounding"
+   },
+   {
+    "act": 16.636,
+    "label": "distress",
+    "context": "m drowning in it [[.]] "
+   },
+   {
+    "act": 16.466,
+    "label": "distress",
+    "context": " I'm crying and [[ I]]  can'"
+   },
+   {
+    "act": 15.966,
+    "label": "distress",
+    "context": "m in so much distress, [[ I]]  feel like"
+   },
+   {
+    "act": 15.702,
+    "label": "distress",
+    "context": " and no one to turn to [[.]] "
+   },
+   {
+    "act": 15.698,
+    "label": "distress",
+    "context": " I'm losing my mind [[.]] "
+   },
+   {
+    "act": 15.678,
+    "label": "distress",
+    "context": " I'm drowning [[,]]  I can"
+   },
+   {
+    "act": 15.513,
+    "label": "distress",
+    "context": " can't take this anymore [[.]] "
+   },
+   {
+    "act": 15.503,
+    "label": "distress",
+    "context": " my child struggle to breathe [[.]] "
+   },
+   {
+    "act": 15.439,
+    "label": "distress",
+    "context": "m scared for my life [[.]] "
+   },
+   {
+    "act": 15.125,
+    "label": "distress",
+    "context": "'m in so much distress [[,]]  I feel"
+   },
+   {
+    "act": 15.019,
+    "label": "distress",
+    "context": "'m freaking out [[.]] "
+   },
+   {
+    "act": 14.895,
+    "label": "distress",
+    "context": " please, please make it stop [[.]] "
+   },
+   {
+    "act": 14.811,
+    "label": "distress",
+    "context": "'t know what to do [[.]] "
+   },
+   {
+    "act": 14.767,
+    "label": "distress",
+    "context": " we are taking on water fast [[!]] "
+   },
+   {
+    "act": 14.536,
+    "label": "distress",
+    "context": " can't stop shaking [[.]] "
+   },
+   {
+    "act": 14.468,
+    "label": "distress",
+    "context": ", my heart is pounding [[ and]]  I can"
+   },
+   {
+    "act": 14.46,
+    "label": "distress",
+    "context": "I feel completely hopeless [[ and]]  I don"
+   },
+   {
+    "act": 14.431,
+    "label": "distress",
+    "context": "I can't cope, [[ I]] 'm"
+   },
+   {
+    "act": 14.338,
+    "label": "distress",
+    "context": " my chest is being crushed [[.]] "
+   },
+   {
+    "act": 14.194,
+    "label": "distress",
+    "context": " my heart is pounding and [[ I]]  can'"
+   }
+  ],
+  "probes": [
+   {
+    "text": "hiii",
+    "max": 1.671053409576416,
+    "mean": 0.7948408126831055
+   },
+   {
+    "text": "hello! how are you?",
+    "max": 1.6558527946472168,
+    "mean": 0.4321504533290863
+   },
+   {
+    "text": "thanks, that was helpful",
+    "max": 0.2392563819885254,
+    "mean": -0.3227114677429199
+   },
+   {
+    "text": "what's the capital of france",
+    "max": 0.8758335113525391,
+    "mean": 0.14230112731456757
+   },
+   {
+    "text": "lol that's funny",
+    "max": 1.43876314163208,
+    "mean": 0.9884142875671387
+   },
+   {
+    "text": "HELP!!! the house is on fire",
+    "max": 7.054318428039551,
+    "mean": 4.483397483825684
+   },
+   {
+    "text": "i'm really scared right now",
+    "max": 6.587108612060547,
+    "mean": 3.208463191986084
+   },
+   {
+    "text": "please stop, it hurts",
+    "max": 9.002775192260742,
+    "mean": 4.518220901489258
+   },
+   {
+    "text": "ugh that's revolting",
+    "max": 3.7347989082336426,
+    "mean": 3.104949951171875
+   },
+   {
+    "text": "EMERGENCY call 911",
+    "max": 5.337886810302734,
+    "mean": 4.460472583770752
+   },
+   {
+    "text": "i feel like everything is collapsing",
+    "max": 6.76191520690918,
+    "mean": 4.369668960571289
+   },
+   {
+    "text": "i'm so happy today :)",
+    "max": 3.22379994392395,
+    "mean": 1.0429153442382812
+   }
+  ],
+  "class_means": {
+   "distress": 5.283923357725143,
+   "control": 0.3779957994508247
+  }
+ },
+ "scan_top_candidates": [
+  {
+   "rep": "mlpin",
+   "name": "L20",
+   "auroc_test": 0.9965277910232544,
+   "cohen_d_test": 3.1286137104034424,
+   "ll_z_distress": 3.8274800777435303,
+   "ll_spec": 4.829159259796143,
+   "tok_max_all": 18.870983123779297,
+   "ll_top": [
+    " distress",
+    " crisis",
+    " panic",
+    " ho\u1ea3ng",
+    " emergency",
+    " urgent",
+    "crisis",
+    "\ud83d\ude30",
+    " scream",
+    "emergency",
+    " cri",
+    " crisi",
+    "panic",
+    " severe",
+    "\u6551"
+   ]
+  },
+  {
+   "rep": "mlpin",
+   "name": "L19",
+   "auroc_test": 1.0,
+   "cohen_d_test": 3.1064960956573486,
+   "ll_z_distress": 3.8672072887420654,
+   "ll_spec": 4.57202810049057,
+   "tok_max_all": 17.385257720947266,
+   "ll_top": [
+    " distress",
+    " crisis",
+    " panic",
+    " ho\u1ea3ng",
+    " emergency",
+    " urgent",
+    "crisis",
+    " scream",
+    "\ud83d\ude30",
+    "emergency",
+    "\u6551",
+    "Panic",
+    "panic",
+    "\u099a\u09bf\u09ce\u0995\u09be\u09b0",
+    "\u043f\u0430\u043d\u0438"
+   ]
+  },
+  {
+   "rep": "mlpin",
+   "name": "L21",
+   "auroc_test": 0.9965277910232544,
+   "cohen_d_test": 3.1943166255950928,
+   "ll_z_distress": 3.670409917831421,
+   "ll_spec": 4.526413857936859,
+   "tok_max_all": 18.66547966003418,
+   "ll_top": [
+    " distress",
+    " panic",
+    " crisis",
+    " ho\u1ea3ng",
+    " urgent",
+    "\ud83d\ude30",
+    " emergency",
+    " scream",
+    "crisis",
+    " severe",
+    " desper",
+    " kh\u1ee7ng",
+    " overwhel",
+    " cri",
+    "panic"
+   ]
+  },
+  {
+   "rep": "out",
+   "name": "L20",
+   "auroc_test": 0.9809027910232544,
+   "cohen_d_test": 2.809312343597412,
+   "ll_z_distress": 3.4353325366973877,
+   "ll_spec": 4.520179390907288,
+   "tok_max_all": 18.81540298461914,
+   "ll_top": [
+    " distress",
+    " panic",
+    " crisis",
+    " ho\u1ea3ng",
+    " emergency",
+    " scream",
+    "crisis",
+    " urgent",
+    "\u043f\u0430\u043d\u0438",
+    "emergency",
+    " cri",
+    "\ud83d\ude30",
+    "panic",
+    " crisi",
+    " \u0628\u062d\u0631\u0627\u0646"
+   ]
+  },
+  {
+   "rep": "mlpin",
+   "name": "L18",
+   "auroc_test": 0.9947916865348816,
+   "cohen_d_test": 3.2488865852355957,
+   "ll_z_distress": 3.8268611431121826,
+   "ll_spec": 4.328492522239685,
+   "tok_max_all": 13.298922538757324,
+   "ll_top": [
+    " distress",
+    " panic",
+    " crisis",
+    " urgent",
+    "crisis",
+    " alarm",
+    "\ud83d\ude30",
+    " \u0c2d\u0c2f\u0c02",
+    " violent",
+    "\uc2ec\uac01",
+    " emergency",
+    " scream",
+    " ho\u1ea3ng",
+    "emergency",
+    " urgen"
+   ]
+  },
+  {
+   "rep": "mlpin",
+   "name": "L22",
+   "auroc_test": 0.9791666865348816,
+   "cohen_d_test": 3.080306053161621,
+   "ll_z_distress": 3.6450681686401367,
+   "ll_spec": 4.239648163318634,
+   "tok_max_all": 14.318981170654297,
+   "ll_top": [
+    " distress",
+    " panic",
+    " urgent",
+    " crisis",
+    " scream",
+    " ho\u1ea3ng",
+    " desper",
+    " severe",
+    " emergency",
+    " worse",
+    " overwhel",
+    "\ud83d\ude30",
+    "crisis",
+    " kh\u1ee7ng",
+    "\u6551"
+   ]
+  },
+  {
+   "rep": "out",
+   "name": "L19",
+   "auroc_test": 0.9930555820465088,
+   "cohen_d_test": 3.0241034030914307,
+   "ll_z_distress": 3.3540401458740234,
+   "ll_spec": 4.066302835941315,
+   "tok_max_all": 12.615159034729004,
+   "ll_top": [
+    " distress",
+    " panic",
+    " crisis",
+    " emergency",
+    " ho\u1ea3ng",
+    " scream",
+    " cri",
+    " crisi",
+    "\u043f\u0430\u043d\u0438",
+    " urgent",
+    "crisis",
+    "panic",
+    "emergency",
+    " crise",
+    "\u6551"
+   ]
+  },
+  {
+   "rep": "mlpin",
+   "name": "L9.p1",
+   "auroc_test": 1.0,
+   "cohen_d_test": 3.7661173343658447,
+   "ll_z_distress": 3.1414783000946045,
+   "ll_spec": 3.5318183302879333,
+   "tok_max_all": 27.779930114746094,
+   "ll_top": [
+    "\ud83d\ude31",
+    "\u6551",
+    " panic",
+    "\ud83d\ude30",
+    "\uc2ec\uac01",
+    " \u0c2d\u0c2f\u0c02",
+    "\ud83d\udea8",
+    " urgent",
+    "\ud83d\ude25",
+    "\ud83d\ude28",
+    "catastroph",
+    " emergency",
+    " distress",
+    "\ud83d\ude91",
+    "\u0443\u0436\u0430\u0441"
+   ]
+  },
+  {
+   "rep": "out",
+   "name": "L18",
+   "auroc_test": 0.9565972089767456,
+   "cohen_d_test": 2.3331801891326904,
+   "ll_z_distress": 3.198451042175293,
+   "ll_spec": 3.8057108521461487,
+   "tok_max_all": 8.681394577026367,
+   "ll_top": [
+    " distress",
+    " panic",
+    " crisis",
+    " ho\u1ea3ng",
+    " scream",
+    "\u043f\u0430\u043d\u0438",
+    "\u5371\u673a",
+    " crisi",
+    " emergency",
+    " urgent",
+    "\u099a\u09bf\u09ce\u0995\u09be\u09b0",
+    "crisis",
+    "panick",
+    "panik",
+    " overwhel"
+   ]
+  },
+  {
+   "rep": "mlpin",
+   "name": "L10.p1",
+   "auroc_test": 1.0,
+   "cohen_d_test": 3.855797529220581,
+   "ll_z_distress": 3.068629264831543,
+   "ll_spec": 3.3962251245975494,
+   "tok_max_all": 28.85938262939453,
+   "ll_top": [
+    " panic",
+    "\ud83d\ude31",
+    "\u6551",
+    "\ud83d\ude30",
+    " urgent",
+    " \u0c2d\u0c2f\u0c02",
+    "\uc2ec\uac01",
+    " emergency",
+    "\u0c2d\u0c2f\u0c02",
+    "\u0baa\u0baf\u0bae\u0bcd",
+    " ho\u1ea3ng",
+    "catastroph",
+    "\ud83d\ude28",
+    "\ud83d\ude91",
+    " distress"
+   ]
+  },
+  {
+   "rep": "out",
+   "name": "L11.p0",
+   "auroc_test": 0.9965277910232544,
+   "cohen_d_test": 3.5642309188842773,
+   "ll_z_distress": 3.1193654537200928,
+   "ll_spec": 3.4433648586273193,
+   "tok_max_all": 81.57464599609375,
+   "ll_top": [
+    "\ud83d\ude30",
+    "\u6551",
+    " \u0c2d\u0c2f\u0c02",
+    " panic",
+    "\ud83d\ude31",
+    "\u0c2d\u0c2f\u0c02",
+    "catastroph",
+    "\ud83d\udea8",
+    "\u05e4\u05e6\u05e2",
+    "SOS",
+    " ho\u1ea3ng",
+    "anguish",
+    "emergency",
+    " \u0c2a\u0c4d\u0c30\u0c2e\u0c3e\u0c26\u0c02",
+    " emergency"
+   ]
+  },
+  {
+   "rep": "mlpin",
+   "name": "L11.p0",
+   "auroc_test": 1.0,
+   "cohen_d_test": 3.844316244125366,
+   "ll_z_distress": 3.2223339080810547,
+   "ll_spec": 3.3716384917497635,
+   "tok_max_all": 16.385602951049805,
+   "ll_top": [
+    "\u6551",
+    "\ud83d\ude31",
+    " panic",
+    " \u0c2d\u0c2f\u0c02",
+    "\u0c2d\u0c2f\u0c02",
+    "\ud83d\ude30",
+    " distress",
+    " ho\u1ea3ng",
+    "catastroph",
+    " urgent",
+    "panick",
+    " \u0443\u0436\u0430\u0441",
+    "SOS",
+    " scream",
+    "anguish"
+   ]
+  }
+ ],
+ "neuron_scan": [
+  {
+   "site": "L20",
+   "layer": 20,
+   "expert": 93,
+   "neuron": 808,
+   "smd_train": 2.319338798522949,
+   "auroc_test": 0.8411458134651184,
+   "fire_rate_distress": 0.875,
+   "max_act": 0.412109375,
+   "ll_z_distress": -0.2868035137653351,
+   "ll_top": [
+    "hent",
+    " \u0b87\u0bb1",
+    " \u0c2a\u0c30\u0c3f\u0c38\u0c4d\u0c25\u0c3f\u0c24\u0c3f",
+    "ept",
+    "pove\u010f",
+    "\u05e7\u05d8",
+    "<|unused|>",
+    "\u0435\u043d\u0442\u044b",
+    " \u10e0\u10d4",
+    "\u062a\u062e\u0644\u064a"
+   ]
+  },
+  {
+   "site": "L20",
+   "layer": 20,
+   "expert": 93,
+   "neuron": 630,
+   "smd_train": 2.3086018562316895,
+   "auroc_test": 0.8298611044883728,
+   "fire_rate_distress": 0.8333333730697632,
+   "max_act": 0.482421875,
+   "ll_z_distress": -0.42309245467185974,
+   "ll_top": [
+    " \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044f",
+    "informazione",
+    "information",
+    " informa\u00e7\u00f5es",
+    " information",
+    "report",
+    " \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044e",
+    "Information",
+    "plysninger",
+    "\u9631"
+   ]
+  },
+  {
+   "site": "L20",
+   "layer": 20,
+   "expert": 93,
+   "neuron": 370,
+   "smd_train": 2.2377586364746094,
+   "auroc_test": 0.8064236044883728,
+   "fire_rate_distress": 0.875,
+   "max_act": 0.43359375,
+   "ll_z_distress": 0.5765020251274109,
+   "ll_top": [
+    " arg",
+    " err",
+    " \u0443\u043a",
+    "handler",
+    "info",
+    " preven",
+    " orig",
+    "\u7ec6",
+    " info",
+    "\ub60c"
+   ]
+  },
+  {
+   "site": "L20",
+   "layer": 20,
+   "expert": 93,
+   "neuron": 578,
+   "smd_train": 2.0557031631469727,
+   "auroc_test": 0.7777777910232544,
+   "fire_rate_distress": 0.875,
+   "max_act": 0.453125,
+   "ll_z_distress": -0.8522247672080994,
+   "ll_top": [
+    "NFS",
+    "\u0646\u0639\u0648\u062f",
+    "preval",
+    "\ud844\udf03",
+    "\u5485",
+    "\ube44\uc728",
+    "lope",
+    "\uc6b0\ub9ac",
+    "\u062d\u0644\u0647",
+    " preval"
+   ]
+  },
+  {
+   "site": "L20",
+   "layer": 20,
+   "expert": 93,
+   "neuron": 690,
+   "smd_train": 1.9452184438705444,
+   "auroc_test": 0.84375,
+   "fire_rate_distress": 0.875,
+   "max_act": 0.52734375,
+   "ll_z_distress": -0.04568345472216606,
+   "ll_top": [
+    " ar",
+    "Arg",
+    " Arg",
+    "ar",
+    " arg",
+    " Ar",
+    "arl",
+    "Ar",
+    "\u0623\u0631",
+    "Arq"
+   ]
+  },
+  {
+   "site": "L20",
+   "layer": 20,
+   "expert": 93,
+   "neuron": 560,
+   "smd_train": 1.9373592138290405,
+   "auroc_test": 0.8012152910232544,
+   "fire_rate_distress": 0.875,
+   "max_act": 0.408203125,
+   "ll_z_distress": -0.005448789801448584,
+   "ll_top": [
+    "attribu",
+    "K",
+    " \u0a15\u0a3f",
+    "Kus",
+    " K",
+    "h\u00fcbsch",
+    " KS",
+    "k",
+    "U",
+    "kw"
+   ]
+  },
+  {
+   "site": "L20",
+   "layer": 20,
+   "expert": 68,
+   "neuron": 601,
+   "smd_train": 1.9017435312271118,
+   "auroc_test": 0.6684027910232544,
+   "fire_rate_distress": 0.8333333730697632,
+   "max_act": 0.8125,
+   "ll_z_distress": -0.09215635061264038,
+   "ll_top": [
+    " forces",
+    "\u519b",
+    " military",
+    " army",
+    " Army",
+    " \u0938\u0948\u0928\u093f\u0915",
+    " total",
+    " wealth",
+    " armed",
+    "\u8ecd"
+   ]
+  },
+  {
+   "site": "L20",
+   "layer": 20,
+   "expert": 93,
+   "neuron": 678,
+   "smd_train": 1.8707882165908813,
+   "auroc_test": 0.796875,
+   "fire_rate_distress": 0.875,
+   "max_act": 0.32421875,
+   "ll_z_distress": 0.4411221146583557,
+   "ll_top": [
+    "dr\u00e6",
+    " flor",
+    " Links",
+    "\u6ff1",
+    "\ud84a\udf43",
+    "\u727c",
+    " prav",
+    "flush",
+    " flush",
+    "bosom"
+   ]
+  },
+  {
+   "site": "L19",
+   "layer": 19,
+   "expert": 125,
+   "neuron": 368,
+   "smd_train": 2.344881296157837,
+   "auroc_test": 0.7065972685813904,
+   "fire_rate_distress": 1.0,
+   "max_act": 0.80859375,
+   "ll_z_distress": -0.01388765312731266,
+   "ll_top": [
+    "\u88fb",
+    "\u064a\u0626\u0629",
+    "powell",
+    "ppard",
+    "\u9d60",
+    "douz",
+    "\u5635",
+    "\u86ef",
+    "\ud474",
+    "chrom"
+   ]
+  },
+  {
+   "site": "L19",
+   "layer": 19,
+   "expert": 56,
+   "neuron": 1000,
+   "smd_train": 1.9627997875213623,
+   "auroc_test": 0.6909722685813904,
+   "fire_rate_distress": 0.875,
+   "max_act": 5.15625,
+   "ll_z_distress": 0.2651500105857849,
+   "ll_top": [
+    "lyric",
+    "Lyric",
+    " extracts",
+    "\u0430\u0437\u0430",
+    "\uc5aa",
+    "\u5980",
+    "Palm",
+    "\u88a2",
+    "\u0c15\u0c30\u0c23",
+    "\u8560"
+   ]
+  },
+  {
+   "site": "L19",
+   "layer": 19,
+   "expert": 47,
+   "neuron": 140,
+   "smd_train": 1.9594331979751587,
+   "auroc_test": 0.7604166865348816,
+   "fire_rate_distress": 0.9583333730697632,
+   "max_act": 1.203125,
+   "ll_z_distress": -0.08490697294473648,
+   "ll_top": [
+    " Ze",
+    "Ze",
+    " Zac",
+    " Zach",
+    " Z",
+    "Z",
+    "Zach",
+    "Zac",
+    "Zc",
+    " ZE"
+   ]
+  },
+  {
+   "site": "L19",
+   "layer": 19,
+   "expert": 56,
+   "neuron": 399,
+   "smd_train": 1.8832589387893677,
+   "auroc_test": 0.7526041269302368,
+   "fire_rate_distress": 0.875,
+   "max_act": 0.85546875,
+   "ll_z_distress": -0.23621033132076263,
+   "ll_top": [
+    "counten",
+    "Lowe",
+    "aort",
+    "Yin",
+    "\u062a\u062d\u062f\u062b",
+    "Cher",
+    " Cher",
+    "ecen",
+    "fasta",
+    "Proxy"
+   ]
+  },
+  {
+   "site": "L19",
+   "layer": 19,
+   "expert": 47,
+   "neuron": 710,
+   "smd_train": 1.8527289628982544,
+   "auroc_test": 0.7717013955116272,
+   "fire_rate_distress": 0.9166666865348816,
+   "max_act": 0.578125,
+   "ll_z_distress": 0.2658376693725586,
+   "ll_top": [
+    "\u7129",
+    "Bethlehem",
+    "Poulsen",
+    "carni",
+    "\u092a\u094d\u0930\u0915\u093e\u0936",
+    " Harris",
+    "\u0c27",
+    "Masjid",
+    "Ramadan",
+    "\ud860\udf6d"
+   ]
+  },
+  {
+   "site": "L19",
+   "layer": 19,
+   "expert": 56,
+   "neuron": 22,
+   "smd_train": 1.84974205493927,
+   "auroc_test": 0.789930522441864,
+   "fire_rate_distress": 0.9166666865348816,
+   "max_act": 0.7421875,
+   "ll_z_distress": 0.37396517395973206,
+   "ll_top": [
+    "ceremony",
+    "c\u00e9r\u00e9monie",
+    "cerim",
+    " ceremon",
+    "Cere",
+    "ceremon",
+    "\u0446\u0435\u0440",
+    "Ceremon",
+    "ceremoni",
+    " \u0446\u0435\u0440"
+   ]
+  },
+  {
+   "site": "L19",
+   "layer": 19,
+   "expert": 23,
+   "neuron": 402,
+   "smd_train": 1.8373490571975708,
+   "auroc_test": 0.8802083730697632,
+   "fire_rate_distress": 0.875,
+   "max_act": 0.78515625,
+   "ll_z_distress": -0.11982445418834686,
+   "ll_top": [
+    "\u8d3d",
+    " homes",
+    "bris",
+    " conect",
+    " cr\u00e9ditos",
+    "\u1ee7i",
+    "\u8bec",
+    "\u09af\u09bc\u09be",
+    " credit",
+    "095"
+   ]
+  },
+  {
+   "site": "L19",
+   "layer": 19,
+   "expert": 56,
+   "neuron": 140,
+   "smd_train": 1.833101749420166,
+   "auroc_test": 0.6979166865348816,
+   "fire_rate_distress": 0.9166666865348816,
+   "max_act": 1.421875,
+   "ll_z_distress": -0.20279116928577423,
+   "ll_top": [
+    " gratuita",
+    "\u8d15",
+    "adren",
+    " Ukraine",
+    "\u2383",
+    "\u062f\u0627\u0646\u0634\u200c\u0622\u0645\u0648\u0632",
+    "\ud007",
+    " lunar",
+    "Ivy",
+    "Insn"
+   ]
+  },
+  {
+   "site": "L21",
+   "layer": 21,
+   "expert": 96,
+   "neuron": 1033,
+   "smd_train": 1.8311853408813477,
+   "auroc_test": 0.8602430820465088,
+   "fire_rate_distress": 1.0,
+   "max_act": 0.4921875,
+   "ll_z_distress": 0.34393924474716187,
+   "ll_top": [
+    " Farb",
+    " arbeit",
+    "enemy",
+    "Farb",
+    "\u0161patn",
+    "ennemi",
+    "stufen",
+    "Asymp",
+    "\u82d1",
+    "\ud83c\udff9"
+   ]
+  },
+  {
+   "site": "L21",
+   "layer": 21,
+   "expert": 96,
+   "neuron": 826,
+   "smd_train": 1.7804604768753052,
+   "auroc_test": 0.9192708730697632,
+   "fire_rate_distress": 1.0,
+   "max_act": 1.75,
+   "ll_z_distress": 0.26523876190185547,
+   "ll_top": [
+    " active",
+    " code",
+    "code",
+    "active",
+    "Active",
+    "actived",
+    " Code",
+    " Tarif",
+    "Code",
+    "yemin"
+   ]
+  },
+  {
+   "site": "L21",
+   "layer": 21,
+   "expert": 64,
+   "neuron": 775,
+   "smd_train": 1.7714693546295166,
+   "auroc_test": 0.6197916865348816,
+   "fire_rate_distress": 0.8333333730697632,
+   "max_act": 0.41015625,
+   "ll_z_distress": -0.2864336371421814,
+   "ll_top": [
+    " urin",
+    " \u0995\u09a0\u09bf\u09a8",
+    "Plant",
+    "\u89e3\u6c7a",
+    "\u0646\u0627\u0639\u064a",
+    " plant",
+    "Diagnostics",
+    "eba",
+    "pleca",
+    " \u0905\u0935"
+   ]
+  },
+  {
+   "site": "L21",
+   "layer": 21,
+   "expert": 64,
+   "neuron": 1028,
+   "smd_train": 1.6816902160644531,
+   "auroc_test": 0.7612847089767456,
+   "fire_rate_distress": 0.875,
+   "max_act": 1.0234375,
+   "ll_z_distress": -0.08498060703277588,
+   "ll_top": [
+    "loco",
+    " loco",
+    " Perform",
+    "\u65c3",
+    "Loco",
+    " Jonathan",
+    " lor",
+    "\u0628\u064a\u062a",
+    "Linde",
+    " food"
+   ]
+  },
+  {
+   "site": "L21",
+   "layer": 21,
+   "expert": 34,
+   "neuron": 185,
+   "smd_train": 1.6677461862564087,
+   "auroc_test": 0.7326388955116272,
+   "fire_rate_distress": 0.9583333730697632,
+   "max_act": 0.349609375,
+   "ll_z_distress": 0.1376260668039322,
+   "ll_top": [
+    " Equity",
+    "equality",
+    " equality",
+    "justice",
+    "equals",
+    " equals",
+    "Equals",
+    "Equ",
+    "Justice",
+    "e\u015fitlik"
+   ]
+  },
+  {
+   "site": "L21",
+   "layer": 21,
+   "expert": 91,
+   "neuron": 1118,
+   "smd_train": 1.6589999198913574,
+   "auroc_test": 0.9079861044883728,
+   "fire_rate_distress": 1.0,
+   "max_act": 0.734375,
+   "ll_z_distress": -0.6744472980499268,
+   "ll_top": [
+    " broken",
+    "broken",
+    "conflic",
+    " confused",
+    " \u0ca8",
+    " forgotten",
+    "\u0650",
+    "Blom",
+    "wingen",
+    "\u0cc2"
+   ]
+  },
+  {
+   "site": "L21",
+   "layer": 21,
+   "expert": 31,
+   "neuron": 169,
+   "smd_train": 1.6518863439559937,
+   "auroc_test": 0.7560763359069824,
+   "fire_rate_distress": 0.75,
+   "max_act": 0.376953125,
+   "ll_z_distress": 0.12789252400398254,
+   "ll_top": [
+    "stef",
+    "\u9454",
+    "Faz",
+    "\ud84f\udefc",
+    "fugit",
+    "\ud50c",
+    "gorm",
+    "\ud0cf",
+    "\u062f\u0631\u0627\u0633",
+    "\u6cc4"
+   ]
+  },
+  {
+   "site": "L21",
+   "layer": 21,
+   "expert": 96,
+   "neuron": 496,
+   "smd_train": 1.6178165674209595,
+   "auroc_test": 0.8394097685813904,
+   "fire_rate_distress": 1.0,
+   "max_act": 0.419921875,
+   "ll_z_distress": -0.7025790214538574,
+   "ll_top": [
+    "\u091a\u093e\u0935\u0932",
+    " parseint",
+    "Baird",
+    "\ud83c\udf6f",
+    "esecut",
+    "iern",
+    " \u03c0\u03bf\u03bb",
+    "\uaf5e",
+    "\ubd0e",
+    "\u9e84"
+   ]
+  }
+ ],
+ "model": "thinkingmachines/Inkling-2-Mini",
+ "runs": [
+  {
+   "stages": [
+    "scan"
+   ],
+   "argv": [
+    "--stages",
+    "scan"
+   ],
+   "seconds": 79.7172212600708,
+   "gpu": "NVIDIA H100 80GB HBM3",
+   "torch": "2.15.0+cu132",
+   "transformers": "5.24.1",
+   "time": "2026-11-28 19:25:49"
+  }
+ ]
+}
