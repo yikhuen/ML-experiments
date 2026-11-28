@@ -1,0 +1,167 @@
+{
+  "task": "swarm_s3_comm",
+  "model_id": "Qwen/Qwen3-0.6B",
+  "checkpoint": "/cache/hf/s3swarm/ckpt/sft",
+  "eval_n4": {
+    "n_problems": 24,
+    "n_agents": 4,
+    "solve_rate": 1.0,
+    "mean_team_reward": 0.9851,
+    "mean_team_tokens": 121.7,
+    "token_efficiency": 16.8329,
+    "mean_messages": 4.0,
+    "mean_broadcasts": 4.0,
+    "samples": [
+      {
+        "seed": 1000,
+        "target": [
+          13,
+          55,
+          86,
+          98
+        ],
+        "solved": true,
+        "submitted": [
+          [
+            13,
+            55,
+            86,
+            98
+          ]
+        ],
+        "msgs": 4,
+        "bcasts": 4,
+        "tokens": 123
+      },
+      {
+        "seed": 1001,
+        "target": [
+          8,
+          26,
+          98,
+          98
+        ],
+        "solved": true,
+        "submitted": [
+          [
+            8,
+            26,
+            98,
+            98
+          ]
+        ],
+        "msgs": 4,
+        "bcasts": 4,
+        "tokens": 119
+      },
+      {
+        "seed": 1002,
+        "target": [
+          29,
+          54,
+          67,
+          77
+        ],
+        "solved": true,
+        "submitted": [
+          [
+            29,
+            54,
+            67,
+            77
+          ]
+        ],
+        "msgs": 4,
+        "bcasts": 4,
+        "tokens": 123
+      }
+    ]
+  },
+  "eval_n6_generalization": {
+    "n_problems": 8,
+    "n_agents": 6,
+    "solve_rate": 1.0,
+    "mean_team_reward": 0.9856,
+    "mean_team_tokens": 177.0,
+    "token_efficiency": 17.3559,
+    "mean_messages": 6.0,
+    "mean_broadcasts": 6.0,
+    "samples": [
+      {
+        "seed": 2000,
+        "target": [
+          7,
+          58,
+          61,
+          98,
+          99,
+          99
+        ],
+        "solved": true,
+        "submitted": [
+          [
+            7,
+            58,
+            61,
+            98,
+            99,
+            99
+          ]
+        ],
+        "msgs": 6,
+        "bcasts": 6,
+        "tokens": 177
+      },
+      {
+        "seed": 2001,
+        "target": [
+          3,
+          7,
+          12,
+          47,
+          76,
+          84
+        ],
+        "solved": true,
+        "submitted": [
+          [
+            3,
+            7,
+            12,
+            47,
+            76,
+            84
+          ]
+        ],
+        "msgs": 6,
+        "bcasts": 6,
+        "tokens": 173
+      },
+      {
+        "seed": 2002,
+        "target": [
+          1,
+          42,
+          65,
+          73,
+          83,
+          94
+        ],
+        "solved": true,
+        "submitted": [
+          [
+            1,
+            42,
+            65,
+            73,
+            83,
+            94
+          ]
+        ],
+        "msgs": 6,
+        "bcasts": 6,
+        "tokens": 177
+      }
+    ]
+  }
+}

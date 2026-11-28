@@ -1,0 +1,62 @@
+{
+  "grpo_step": 0,
+  "history": [
+    {
+      "stage": "sft",
+      "args": {
+        "stage": "sft",
+        "ckpt_dir": "/cache/hf/s3swarm/ckpt",
+        "log_out": "/tmp/job_110b69bj/experiments/swarm-s3-01/train_log.json",
+        "max_seconds": 600.0,
+        "seed": 0,
+        "lora_r": 32,
+        "lora_alpha": 64,
+        "lora_dropout": 0.0,
+        "sft_problems": 600,
+        "sft_epochs": 2,
+        "sft_lr": 0.0001,
+        "sft_batch_seqs": 48,
+        "sft_batch_gen_tokens": 1600,
+        "p_retry": 0.25,
+        "grpo_steps": 1000,
+        "problems_per_step": 4,
+        "group_size": 8,
+        "grpo_lr": 3e-05,
+        "clip_eps": 0.2,
+        "kl_beta": 0.0,
+        "inner_epochs": 1,
+        "temperature": 1.0,
+        "max_rounds": 4,
+        "max_new_tokens": 96,
+        "mb_seqs": 48,
+        "mb_gen_tokens": 1600,
+        "dev_every": 8,
+        "dev_problems": 8
+      },
+      "sft": {
+        "steps": 358,
+        "truncated": false,
+        "final_loss": 4.758129580295645e-05,
+        "problems": 600,
+        "pairs": 7345,
+        "seconds": 129.8
+      },
+      "dev": {
+        "solve_rate": 1.0,
+        "mean_team_reward": 0.9852,
+        "mean_team_tokens": 121.5,
+        "mean_messages": 4.0,
+        "mean_broadcasts": 4.0
+      },
+      "seconds": 208.8
+    }
+  ],
+  "sft_done": true,
+  "best_dev": {
+    "solve_rate": 1.0,
+    "mean_team_reward": 0.9852,
+    "mean_team_tokens": 121.5,
+    "mean_messages": 4.0,
+    "mean_broadcasts": 4.0
+  }
+}
