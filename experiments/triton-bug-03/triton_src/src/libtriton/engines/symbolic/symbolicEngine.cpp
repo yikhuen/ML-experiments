@@ -899,6 +899,12 @@ namespace triton {
           if (this->isArrayMode()) {
             auto gpr_size = this->architecture->gprBitSize();
             auto memor_ea = mem.getLeaAst() != nullptr ? mem.getLeaAst() : this->astCtxt->bv(address, gpr_size);
+
+            /* The effective address may be smaller than the index of the array (e.g. address-size override) */
+            if (memor_ea->getBitvectorSize() < gpr_size) {
+              memor_ea = this->astCtxt->zx(gpr_size - memor_ea->getBitvectorSize(), memor_ea);
+            }
+
             auto final_ea = this->astCtxt->bvadd(memor_ea, this->astCtxt->bv(size - 1, gpr_size));
 
             /* Symbolic mode: Should we concretize memory indexing? */
@@ -1038,6 +1044,12 @@ namespace triton {
           if (this->isArrayMode()) {
             auto gpr_size = this->architecture->gprBitSize();
             auto memor_ea = mem.getLeaAst() != nullptr ? mem.getLeaAst() : this->astCtxt->bv(address, gpr_size);
+
+            /* The effective address may be smaller than the index of the array (e.g. address-size override) */
+            if (memor_ea->getBitvectorSize() < gpr_size) {
+              memor_ea = this->astCtxt->zx(gpr_size - memor_ea->getBitvectorSize(), memor_ea);
+            }
+
             auto final_ea = this->astCtxt->bvadd(memor_ea, this->astCtxt->bv(writeSize - 1, gpr_size));
 
             /* Symbolic mode: Should we concretize memory indexing? */

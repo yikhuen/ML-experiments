@@ -199,3 +199,26 @@ class TestSymbolicArray(unittest.TestCase):
 
         x = self.ctx.getMemoryAst(MemoryAccess(0x1000, 4))
         self.assertEqual(x.evaluate(), 0xdeadbeef)
+
+    def test_11(self):
+        # The effective address is smaller than the index of the array (address-size override)
+        code = [
+            b"\x67\x89\x18", # mov dword ptr [eax], ebx
+            b"\x67\x8b\x08", # mov ecx, dword ptr [eax]
+            b"\x67\x8b\x3e", # mov edi, dword ptr [esi]
+            b"\x81\xff\xef\xbe\xad\xde", # cmp edi, 0xdeadbeef
+        ]
+
+        self.ctx.setConcreteRegisterValue(self.ctx.registers.rax, 0x1000)
+        self.ctx.setConcreteRegisterValue(self.ctx.registers.rbx, 0xdeadbeef)
+        self.ctx.symbolizeRegister(self.ctx.registers.rsi, 's_rsi')
+
+        for op in code:
+            self.assertEqual(self.ctx.processing(Instruction(op)), EXCEPTION.NO_FAULT)
+
+        self.assertEqual(self.ctx.getConcreteRegisterValue(self.ctx.registers.rcx), 0xdeadbeef)
+        self.assertEqual(self.ctx.getConcreteMemoryAreaValue(0x1000, 4), b"\xef\xbe\xad\xde")
+
+        zf = self.ctx.getRegisterAst(self.ctx.registers.zf)
+        m = self.ctx.getModel(zf == 1)
+        self.assertEqual(m[0].getValue() & 0xffffffff, 0x1000)
