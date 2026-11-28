@@ -714,3 +714,189 @@ class TestIssue1035(unittest.TestCase):
         self.setup_callback(ctx)
         ctx.getConcreteMemoryAreaValue(0x1000, 0x1)
         self.assertEqual(self.x, 1234)
+
+
+class TestIssue1352(unittest.TestCase):
+
+    """Testing #1352."""
+
+    AARCH64 = [
+        b"\xE0\x03\x00\xF9", # str x0, [sp, #0]
+        b"\xE1\x03\x40\xF9", # ldr x1, [sp, #0]
+    ]
+
+    X86_64 = [
+        b"\x48\x89\x04\x24", # mov qword ptr [rsp], rax
+        b"\x48\x8b\x1c\x24", # mov rbx, qword ptr [rsp]
+    ]
+
+    def get_cb(self, ctx, mem):
+        self.loads.append(mem.getLeaAst() is not None and mem.getLeaAst().isSymbolized())
+
+    def set_cb(self, ctx, mem, value):
+        self.stores.append(mem.getLeaAst() is not None and mem.getLeaAst().isSymbolized())
+
+    def emulate(self, arch, code, symbolic, indexing):
+        self.loads  = []
+        self.stores = []
+
+        ctx = TritonContext(arch)
+        ctx.setMode(MODE.MEMORY_ARRAY, True)
+        ctx.setMode(MODE.SYMBOLIZE_LOAD, indexing)
+        ctx.setMode(MODE.SYMBOLIZE_STORE, indexing)
+
+        sp = ctx.registers.sp if arch == ARCH.AARCH64 else ctx.registers.rsp
+        ctx.setConcreteRegisterValue(sp, 0x700000)
+        if symbolic:
+            ctx.symbolizeRegister(sp)
+
+        ctx.addCallback(CALLBACK.GET_CONCRETE_MEMORY_VALUE, self.get_cb)
+        ctx.addCallback(CALLBACK.SET_CONCRETE_MEMORY_VALUE, self.set_cb)
+
+        for op in code:
+            self.assertEqual(ctx.processing(Instruction(op)), EXCEPTION.NO_FAULT)
+
+        return ctx
+
+    def test_1(self):
+        """A symbolic access of the memory array is not a concrete memory access."""
+        for arch, code in [(ARCH.AARCH64, self.AARCH64), (ARCH.X86_64, self.X86_64)]:
+            ctx = self.emulate(arch, code, symbolic=True, indexing=True)
+            self.assertEqual(self.loads, [])
+            self.assertEqual(self.stores, [])
+            # The concrete state is still synchronized
+            self.assertTrue(ctx.isConcreteMemoryValueDefined(0x700000, 8))
+
+    def test_2(self):
+        """A concrete access of the memory array still invokes callbacks."""
+        for arch, code in [(ARCH.AARCH64, self.AARCH64), (ARCH.X86_64, self.X86_64)]:
+            self.emulate(arch, code, symbolic=False, indexing=True)
+            self.assertEqual(self.loads, [False])
+            self.assertEqual(self.stores, [False])
+
+    def test_3(self):
+        """An access with a concretized index is a concrete memory access."""
+        for arch, code in [(ARCH.AARCH64, self.AARCH64), (ARCH.X86_64, self.X86_64)]:
+            self.emulate(arch, code, symbolic=True, indexing=False)
+            self.assertEqual(len(self.loads), 1)
+            self.assertEqual(len(self.stores), 1)
+
+
+class TestIssue1353(unittest.TestCase):
+
+    """Testing #1353."""
+
+    def init(self, arch):
+        self.ctx = TritonContext(arch)
+        self.ctx.setMode(MODE.MEMORY_ARRAY, True)
+        self.ctx.setMode(MODE.SYMBOLIZE_LOAD, True)
+        self.ctx.setMode(MODE.SYMBOLIZE_STORE, True)
+        self.ast = self.ctx.getAstContext()
+
+    def emulate(self, code):
+        for op in code:
+            self.assertEqual(self.ctx.processing(Instruction(op)), EXCEPTION.NO_FAULT)
+
+    def reg(self, name):
+        return self.ctx.getRegisterAst(getattr(self.ctx.registers, name))
+
+    def test_1(self):
+        self.init(ARCH.AARCH64)
+        self.ctx.symbolizeRegister(self.ctx.registers.sp)
+        self.emulate([
+            b"\xFD\x03\x00\x91", # mov x29, sp
+            b"\xFF\x43\x00\xD1", # sub sp, sp, #16
+            b"\x40\x05\x80\xD2", # mov x0, #42
+            b"\xE0\x03\x00\xB9", # str w0, [sp, #0]
+            b"\xE1\x03\x40\xF9", # ldr x1, [sp, #0]
+            b"\xE2\x03\x80\xB9", # ldrsw x2, [sp, #0]
+            b"\xE3\x07\x80\xB9", # ldrsw x3, [sp, #4]
+            b"\xBF\x03\x00\x91", # mov sp, x29
+        ])
+
+        x1 = self.reg('x1')
+        x2 = self.reg('x2')
+        x3 = self.reg('x3')
+
+        # The concrete evaluation is not modified
+        self.assertEqual(x1.evaluate(), 42)
+        self.assertEqual(x2.evaluate(), 42)
+        self.assertEqual(x3.evaluate(), 0)
+
+        # Only the low half of x1 has been written
+        self.assertTrue(self.ctx.isSat(x1 != 42))
+        self.assertFalse(self.ctx.isSat(self.ast.extract(31, 0, x1) != 42))
+        self.assertTrue(self.ctx.isSat(self.ast.extract(63, 32, x1) == 0xdeadbeef))
+
+        # x2 is fully written and x3 is not written at all
+        self.assertFalse(self.ctx.isSat(x2 != 42))
+        self.assertTrue(self.ctx.isSat(x3 != 0))
+
+        # x3 and the high half of x1 are the same cells
+        self.assertFalse(self.ctx.isSat(self.ast.extract(31, 0, x3) != self.ast.extract(63, 32, x1)))
+
+    def test_2(self):
+        self.init(ARCH.X86_64)
+        self.ctx.setConcreteRegisterValue(self.ctx.registers.eax, 42)
+        self.ctx.symbolizeRegister(self.ctx.registers.rsp)
+        self.emulate([
+            b"\x89\x04\x24",     # mov dword ptr [rsp], eax
+            b"\x48\x8b\x1c\x24", # mov rbx, qword ptr [rsp]
+            b"\x48\x8b\x0c\x24", # mov rcx, qword ptr [rsp]
+        ])
+
+        rbx = self.reg('rbx')
+        rcx = self.reg('rcx')
+
+        self.assertEqual(rbx.evaluate(), 42)
+        self.assertTrue(self.ctx.isSat(rbx != 42))
+        self.assertFalse(self.ctx.isSat(self.ast.extract(31, 0, rbx) != 42))
+
+        # Two loads of the same cells return the same content
+        self.assertFalse(self.ctx.isSat(rbx != rcx))
+
+    def test_3(self):
+        """A store reaching a cell replaces its unknown content."""
+        self.init(ARCH.X86_64)
+        self.ctx.setConcreteRegisterValue(self.ctx.registers.eax, 42)
+        self.ctx.symbolizeRegister(self.ctx.registers.rsp)
+        self.emulate([
+            b"\x89\x04\x24",     # mov dword ptr [rsp], eax
+            b"\x48\x8b\x1c\x24", # mov rbx, qword ptr [rsp]
+            b"\x89\x44\x24\x04", # mov dword ptr [rsp + 4], eax
+            b"\x48\x8b\x0c\x24", # mov rcx, qword ptr [rsp]
+        ])
+
+        self.assertTrue(self.ctx.isSat(self.reg('rbx') != 42))
+        self.assertFalse(self.ctx.isSat(self.reg('rcx') != 0x0000002a0000002a))
+
+    def test_4(self):
+        """Cells known by the concrete state are not unknown."""
+        self.init(ARCH.X86_64)
+        self.ctx.setConcreteMemoryAreaValue(0x1000, b"\x88\x77\x66\x55\x44\x33\x22\x11")
+        self.ctx.setConcreteRegisterValue(self.ctx.registers.rsp, 0x2000)
+        self.ctx.setConcreteRegisterValue(self.ctx.registers.rdi, 0x1000)
+        self.ctx.symbolizeRegister(self.ctx.registers.rsp)
+        self.ctx.symbolizeRegister(self.ctx.registers.rdi)
+        self.emulate([
+            b"\x89\x04\x24", # mov dword ptr [rsp], eax
+        ])
+
+        count = len(self.ctx.getSymbolicVariables())
+        self.emulate([
+            b"\x48\x8b\x1f", # mov rbx, qword ptr [rdi]
+        ])
+
+        self.assertEqual(len(self.ctx.getSymbolicVariables()), count)
+        self.assertEqual(self.reg('rbx').evaluate(), 0x1122334455667788)
+
+    def test_5(self):
+        """Without any symbolic store, a symbolic load is a lookup into the known memory."""
+        self.init(ARCH.X86_64)
+        self.ctx.symbolizeRegister(self.ctx.registers.rsi)
+        self.emulate([
+            b"\x48\x8b\x3e", # mov rdi, qword ptr [rsi]
+        ])
+
+        self.assertEqual(len(self.ctx.getSymbolicVariables()), 1)
+        self.assertFalse(self.ctx.isSat(self.reg('rdi') != 0))

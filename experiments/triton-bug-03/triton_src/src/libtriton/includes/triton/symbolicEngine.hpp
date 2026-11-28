@@ -89,6 +89,9 @@ namespace triton {
           //! An array memory model.
           SharedSymbolicExpression memoryArray;
 
+          //! True once the memory array has been written through a symbolic index (see #1353).
+          bool symbolicIndexedStore;
+
         private:
           //! AST API
           triton::ast::SharedAstContext astCtxt;
@@ -143,6 +146,20 @@ namespace triton {
 
           //! Returns true if MEMORY_ARRAY is enabled.
           inline bool isArrayMode(void) const;
+
+          /*! \brief Returns true if the memory access is resolved through a symbolic index of the memory array.
+           *
+           * \details It is the case when MEMORY_ARRAY and `mode` (SYMBOLIZE_LOAD or SYMBOLIZE_STORE) are enabled
+           * and the effective address of the access is symbolized. Such an access does not target a concrete
+           * memory address (see #1352).
+           */
+          bool isSymbolicIndexing(const triton::arch::MemoryAccess& mem, triton::modes::mode_e mode) const;
+
+          /*! \brief Assigns a fresh symbolic variable to a memory cell read through a symbolic index if this cell has never been initialized.
+           *
+           * \details `address` is the concrete address of the cell and `index` its symbolic one (see #1353).
+           */
+          void symbolizeUninitializedMemoryCell(triton::uint64 address, const triton::ast::SharedAbstractNode& index);
 
         public:
           //! Constructor.

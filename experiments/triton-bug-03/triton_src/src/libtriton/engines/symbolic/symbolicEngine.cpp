@@ -40,6 +40,8 @@ namespace triton {
         this->uniqueSymVarId    = 0;
         this->memoryArray       = nullptr;
 
+        this->symbolicIndexedStore = false;
+
         this->symbolicReg.resize(this->numberOfRegisters);
       }
 
@@ -57,6 +59,7 @@ namespace triton {
         this->memoryBitvector        = other.memoryBitvector;
         this->numberOfRegisters      = other.numberOfRegisters;
         this->symbolicExpressions    = other.symbolicExpressions;
+        this->symbolicIndexedStore   = other.symbolicIndexedStore;
         this->symbolicReg            = other.symbolicReg;
         this->symbolicVariables      = other.symbolicVariables;
         this->uniqueSymExprId        = other.uniqueSymExprId;
@@ -153,6 +156,7 @@ namespace triton {
       /* Same as concretizeMemory but with all address memory */
       void SymbolicEngine::concretizeAllMemory(void) {
         this->memoryArray = nullptr;          /* abv logic */
+        this->symbolicIndexedStore = false;   /* abv logic */
         this->memoryBitvector.clear();        /* bv logic  */
         this->alignedBitvectorMemory.clear(); /* bv optim  */
       }
@@ -863,7 +867,14 @@ namespace triton {
         triton::uint64 address              = mem.getAddress();
         triton::uint32 size                 = mem.getSize();
         triton::uint8 raw[64]               = {0};
-        triton::uint512 value               = this->architecture->getConcreteMemoryValue(mem);
+        bool symbolicLoad                   = this->isSymbolicIndexing(mem, triton::modes::SYMBOLIZE_LOAD);
+
+        /*
+         * A load resolved through a symbolic index of the memory array does not target
+         * a concrete memory address. In this case, GET_CONCRETE_MEMORY_VALUE callbacks
+         * must not be invoked (see #1352).
+         */
+        triton::uint512 value               = this->architecture->getConcreteMemoryValue(mem, symbolicLoad == false);
 
         /* Convert the integer value to a raw buffer */
         triton::utils::fromUintToBuffer(value, raw);
@@ -887,6 +898,11 @@ namespace triton {
             /* Symbolic mode: Should we concretize memory indexing? */
             if (this->modes->isModeEnabled(triton::modes::SYMBOLIZE_LOAD) == false) {
               final_ea = this->astCtxt->bv(final_ea->evaluate(), gpr_size);
+            }
+
+            /* A cell loaded through a symbolic index may have never been initialized (see #1353) */
+            if (symbolicLoad) {
+              this->symbolizeUninitializedMemoryCell(address + size - 1, final_ea);
             }
 
             cells.push_back(this->astCtxt->select(this->astCtxt->reference(this->getMemoryArray()), final_ea));
@@ -982,6 +998,12 @@ namespace triton {
         triton::uint64 address              = mem.getAddress();
         triton::uint32 writeSize            = mem.getSize();
         triton::usize id                    = this->uniqueSymExprId;
+        bool symbolicStore                  = this->isSymbolicIndexing(mem, triton::modes::SYMBOLIZE_STORE);
+
+        /* Record that the memory array is now written through a symbolic index (see #1353) */
+        if (symbolicStore) {
+          this->symbolicIndexedStore = true;
+        }
 
         /* Record the aligned memory for a symbolic optimization */
         if (this->isAlignedMode() && this->isArrayMode() == false) {
@@ -1036,8 +1058,13 @@ namespace triton {
         /* Set explicit write of the memory access */
         inst.setStoreAccess(mem, node);
 
-        /* Synchronize the concrete state */
-        this->architecture->setConcreteMemoryValue(mem, node->evaluate());
+        /*
+         * Synchronize the concrete state. A store resolved through a symbolic index of
+         * the memory array does not target a concrete memory address. In this case, the
+         * concrete state is still synchronized according to the current concrete value
+         * of the index but SET_CONCRETE_MEMORY_VALUE callbacks must not be invoked (see #1352).
+         */
+        this->architecture->setConcreteMemoryValue(mem, node->evaluate(), symbolicStore == false);
 
         /* Keep a symbolic expression that represents the original store assignment */
         se = this->newSymbolicExpression(node, MEMORY_EXPRESSION, "Original memory access - " + comment);
@@ -1338,6 +1365,43 @@ namespace triton {
 
           this->architecture->setConcreteMemoryValue(mem, value);
         }
+      }
+
+
+      bool SymbolicEngine::isSymbolicIndexing(const triton::arch::MemoryAccess& mem, triton::modes::mode_e mode) const {
+        return this->isArrayMode()
+            && this->modes->isModeEnabled(mode)
+            && mem.getLeaAst() != nullptr
+            && mem.getLeaAst()->isSymbolized();
+      }
+
+
+      void SymbolicEngine::symbolizeUninitializedMemoryCell(triton::uint64 address, const triton::ast::SharedAbstractNode& index) {
+        /*
+         * As long as every store of the memory array has a concrete index, the array
+         * is the exact image of the concrete memory and a symbolic load is a lookup
+         * into this known image (a cell never written is zero, like the concrete one).
+         */
+        if (this->symbolicIndexedStore == false)
+          return;
+
+        /* The cell is initialized if it is known by the symbolic state or by the concrete one */
+        if (this->memoryBitvector.find(address) != this->memoryBitvector.end() || this->architecture->isConcreteMemoryValueDefined(address))
+          return;
+
+        /*
+         * Otherwise, nothing is known about the content of this cell: it lives at a
+         * symbolic location and no store has reached it. Its content is a fresh symbolic
+         * variable instead of the zero of the cell which happens to be at its current
+         * concrete address. The concrete value of this variable is that zero, so the
+         * concrete evaluation remains unchanged.
+         */
+        const SharedSymbolicVariable& symVar = this->newSymbolicVariable(MEMORY_VARIABLE, address, bitsize::byte);
+        const auto& cell = this->astCtxt->store(this->astCtxt->reference(this->getMemoryArray()), index, this->astCtxt->variable(symVar));
+
+        this->memoryArray = this->newSymbolicExpression(cell, MEMORY_EXPRESSION, "Uninitialized memory");
+        this->memoryArray->setOriginMemory(triton::arch::MemoryAccess(address, triton::size::byte));
+        this->addBitvectorMemory(address, this->memoryArray);
       }
 
 
