@@ -32,7 +32,7 @@ def build_engine(model_id: str):
         max_model_len=2048,
         gpu_memory_utilization=0.90,
         enforce_eager=False,  # CUDA graphs
-        max_num_seqs=64,  # hybrid mamba: must be <= mamba cache blocks for cudagraph capture
+        max_num_seqs=32,  # hybrid mamba: <= mamba cache blocks; draft GDN: seqs*(k+2) <= 256
         language_model_only=True,
         enable_prefix_caching=False,  # draft_model + hybrid GDN draft fails in mamba "align" cache mode
     )
