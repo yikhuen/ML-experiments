@@ -1,0 +1,635 @@
+{
+  "screen_ungated": {
+    "held_out_seeds": [
+      20261
+    ],
+    "n_items": 32,
+    "pass_grid": [
+      12,
+      3
+    ],
+    "results": {
+      "naive": {
+        "control": {},
+        "p12": {
+          "acc": 0.0312,
+          "n_correct": 1,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.125,
+            "8": 0.0,
+            "12": 0.0,
+            "16": 0.0
+          },
+          "rms_growth": 0.60522,
+          "cos_update_mean": -0.379286,
+          "oscillating_pass_frac": 0.7,
+          "eff_passes": null,
+          "seconds": 16.6,
+          "sample": [
+            "N12\n\nN29",
+            "N12",
+            "N12\n\nN31->"
+          ]
+        },
+        "p3": {
+          "acc": 0.1562,
+          "n_correct": 5,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.125,
+            "8": 0.125,
+            "12": 0.25,
+            "16": 0.125
+          },
+          "rms_growth": 0.908274,
+          "cos_update_mean": 0.123518,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": null,
+          "seconds": 3.4,
+          "sample": [
+            "N05",
+            "N21",
+            "N27"
+          ]
+        }
+      },
+      "damp0.5": {
+        "control": {
+          "damp_beta": 0.5
+        },
+        "p12": {
+          "acc": 0.1875,
+          "n_correct": 6,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.5,
+            "8": 0.25,
+            "12": 0.0,
+            "16": 0.0
+          },
+          "rms_growth": 0.600621,
+          "cos_update_mean": 0.104311,
+          "oscillating_pass_frac": 0.1,
+          "eff_passes": 12.0,
+          "seconds": 18.3,
+          "sample": [
+            "N42",
+            "N21\n\nWait, let",
+            "N05"
+          ]
+        },
+        "p3": {
+          "acc": 0.1562,
+          "n_correct": 5,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.375,
+            "8": 0.125,
+            "12": 0.125,
+            "16": 0.0
+          },
+          "rms_growth": 0.81081,
+          "cos_update_mean": 0.072484,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 3.0,
+          "seconds": 3.5,
+          "sample": [
+            "N05",
+            "N21",
+            "N27"
+          ]
+        }
+      },
+      "damp0.25": {
+        "control": {
+          "damp_beta": 0.25
+        },
+        "p12": {
+          "acc": 0.2812,
+          "n_correct": 9,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.625,
+            "8": 0.25,
+            "12": 0.0,
+            "16": 0.25
+          },
+          "rms_growth": 0.562384,
+          "cos_update_mean": 0.410236,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 12.0,
+          "seconds": 12.2,
+          "sample": [
+            "N05",
+            "N21",
+            "N05"
+          ]
+        },
+        "p3": {
+          "acc": 0.0,
+          "n_correct": 0,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.0,
+            "8": 0.0,
+            "12": 0.0,
+            "16": 0.0
+          },
+          "rms_growth": 0.932773,
+          "cos_update_mean": 0.060241,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 3.0,
+          "seconds": 5.8,
+          "sample": [
+            "N42",
+            "N09",
+            "N27"
+          ]
+        }
+      },
+      "renorm": {
+        "control": {
+          "renorm_alpha": 1.0
+        },
+        "p12": {
+          "acc": 0.0,
+          "n_correct": 0,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.0,
+            "8": 0.0,
+            "12": 0.0,
+            "16": 0.0
+          },
+          "rms_growth": 0.59542,
+          "cos_update_mean": -0.38129,
+          "oscillating_pass_frac": 0.7,
+          "eff_passes": 12.0,
+          "seconds": 21.0,
+          "sample": [
+            "N12",
+            "N12",
+            "N12\n\nN31->"
+          ]
+        },
+        "p3": {
+          "acc": 0.1562,
+          "n_correct": 5,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.125,
+            "8": 0.125,
+            "12": 0.25,
+            "16": 0.125
+          },
+          "rms_growth": 0.909761,
+          "cos_update_mean": 0.123479,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 3.0,
+          "seconds": 3.3,
+          "sample": [
+            "N05",
+            "N21",
+            "N27"
+          ]
+        }
+      },
+      "damp0.5+renorm": {
+        "control": {
+          "damp_beta": 0.5,
+          "renorm_alpha": 1.0
+        },
+        "p12": {
+          "acc": 0.2188,
+          "n_correct": 7,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.625,
+            "8": 0.125,
+            "12": 0.0,
+            "16": 0.125
+          },
+          "rms_growth": 0.590164,
+          "cos_update_mean": 0.174753,
+          "oscillating_pass_frac": 0.1,
+          "eff_passes": 12.0,
+          "seconds": 15.4,
+          "sample": [
+            "N05",
+            "N21\n\nWait, let",
+            "N05"
+          ]
+        },
+        "p3": {
+          "acc": 0.1562,
+          "n_correct": 5,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.375,
+            "8": 0.125,
+            "12": 0.125,
+            "16": 0.0
+          },
+          "rms_growth": 0.812287,
+          "cos_update_mean": 0.071041,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 3.0,
+          "seconds": 3.4,
+          "sample": [
+            "N05",
+            "N21",
+            "N27"
+          ]
+        }
+      },
+      "halt0.02": {
+        "control": {
+          "halt_tau": 0.02
+        },
+        "p12": {
+          "acc": 0.0312,
+          "n_correct": 1,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.125,
+            "8": 0.0,
+            "12": 0.0,
+            "16": 0.0
+          },
+          "rms_growth": 0.60522,
+          "cos_update_mean": -0.379286,
+          "oscillating_pass_frac": 0.7,
+          "eff_passes": 12.0,
+          "seconds": 15.4,
+          "sample": [
+            "N12\n\nN29",
+            "N12",
+            "N12\n\nN31->"
+          ]
+        },
+        "p3": {
+          "acc": 0.1562,
+          "n_correct": 5,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.125,
+            "8": 0.125,
+            "12": 0.25,
+            "16": 0.125
+          },
+          "rms_growth": 0.908274,
+          "cos_update_mean": 0.123518,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 3.0,
+          "seconds": 3.4,
+          "sample": [
+            "N05",
+            "N21",
+            "N27"
+          ]
+        }
+      },
+      "halt0.05": {
+        "control": {
+          "halt_tau": 0.05
+        },
+        "p12": {
+          "acc": 0.0312,
+          "n_correct": 1,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.125,
+            "8": 0.0,
+            "12": 0.0,
+            "16": 0.0
+          },
+          "rms_growth": 0.60522,
+          "cos_update_mean": -0.379286,
+          "oscillating_pass_frac": 0.7,
+          "eff_passes": 12.0,
+          "seconds": 15.3,
+          "sample": [
+            "N12\n\nN29",
+            "N12",
+            "N12\n\nN31->"
+          ]
+        },
+        "p3": {
+          "acc": 0.1562,
+          "n_correct": 5,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.125,
+            "8": 0.125,
+            "12": 0.25,
+            "16": 0.125
+          },
+          "rms_growth": 0.908274,
+          "cos_update_mean": 0.123518,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 3.0,
+          "seconds": 3.5,
+          "sample": [
+            "N05",
+            "N21",
+            "N27"
+          ]
+        }
+      },
+      "damp0.5+renorm+halt0.02": {
+        "control": {
+          "damp_beta": 0.5,
+          "renorm_alpha": 1.0,
+          "halt_tau": 0.02
+        },
+        "p12": {
+          "acc": 0.2188,
+          "n_correct": 7,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.625,
+            "8": 0.125,
+            "12": 0.0,
+            "16": 0.125
+          },
+          "rms_growth": 0.590164,
+          "cos_update_mean": 0.174753,
+          "oscillating_pass_frac": 0.1,
+          "eff_passes": 12.0,
+          "seconds": 15.3,
+          "sample": [
+            "N05",
+            "N21\n\nWait, let",
+            "N05"
+          ]
+        },
+        "p3": {
+          "acc": 0.1562,
+          "n_correct": 5,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.375,
+            "8": 0.125,
+            "12": 0.125,
+            "16": 0.0
+          },
+          "rms_growth": 0.812287,
+          "cos_update_mean": 0.071041,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 3.0,
+          "seconds": 3.3,
+          "sample": [
+            "N05",
+            "N21",
+            "N27"
+          ]
+        }
+      },
+      "damp0.5+renorm+halt0.05": {
+        "control": {
+          "damp_beta": 0.5,
+          "renorm_alpha": 1.0,
+          "halt_tau": 0.05
+        },
+        "p12": {
+          "acc": 0.2188,
+          "n_correct": 7,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.625,
+            "8": 0.125,
+            "12": 0.0,
+            "16": 0.125
+          },
+          "rms_growth": 0.590164,
+          "cos_update_mean": 0.174753,
+          "oscillating_pass_frac": 0.1,
+          "eff_passes": 12.0,
+          "seconds": 15.3,
+          "sample": [
+            "N05",
+            "N21\n\nWait, let",
+            "N05"
+          ]
+        },
+        "p3": {
+          "acc": 0.1562,
+          "n_correct": 5,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.375,
+            "8": 0.125,
+            "12": 0.125,
+            "16": 0.0
+          },
+          "rms_growth": 0.812287,
+          "cos_update_mean": 0.071041,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 3.0,
+          "seconds": 3.3,
+          "sample": [
+            "N05",
+            "N21",
+            "N27"
+          ]
+        }
+      },
+      "gate0.5": {
+        "control": {
+          "message_scale": 0.5
+        },
+        "p12": {
+          "acc": 0.2188,
+          "n_correct": 7,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.375,
+            "8": 0.25,
+            "12": 0.125,
+            "16": 0.125
+          },
+          "rms_growth": 0.638006,
+          "cos_update_mean": -0.375915,
+          "oscillating_pass_frac": 0.9,
+          "eff_passes": 12.0,
+          "seconds": 12.3,
+          "sample": [
+            "N05",
+            "N09",
+            "N05"
+          ]
+        },
+        "p3": {
+          "acc": 0.125,
+          "n_correct": 4,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.25,
+            "8": 0.25,
+            "12": 0.0,
+            "16": 0.0
+          },
+          "rms_growth": 0.768933,
+          "cos_update_mean": 0.223326,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 3.0,
+          "seconds": 3.3,
+          "sample": [
+            "N42",
+            "N09",
+            "N05"
+          ]
+        }
+      },
+      "gate0.5+renorm": {
+        "control": {
+          "message_scale": 0.5,
+          "renorm_alpha": 1.0
+        },
+        "p12": {
+          "acc": 0.2188,
+          "n_correct": 7,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.5,
+            "8": 0.125,
+            "12": 0.125,
+            "16": 0.125
+          },
+          "rms_growth": 0.633801,
+          "cos_update_mean": -0.376832,
+          "oscillating_pass_frac": 0.9,
+          "eff_passes": 12.0,
+          "seconds": 12.4,
+          "sample": [
+            "N05",
+            "N21",
+            "N05"
+          ]
+        },
+        "p3": {
+          "acc": 0.0938,
+          "n_correct": 3,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.25,
+            "8": 0.125,
+            "12": 0.0,
+            "16": 0.0
+          },
+          "rms_growth": 0.76887,
+          "cos_update_mean": 0.224044,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 3.0,
+          "seconds": 3.4,
+          "sample": [
+            "N42",
+            "N09",
+            "N32"
+          ]
+        }
+      },
+      "damp0.25+renorm+halt0.05": {
+        "control": {
+          "damp_beta": 0.25,
+          "renorm_alpha": 1.0,
+          "halt_tau": 0.05
+        },
+        "p12": {
+          "acc": 0.25,
+          "n_correct": 8,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.5,
+            "8": 0.125,
+            "12": 0.125,
+            "16": 0.25
+          },
+          "rms_growth": 0.563222,
+          "cos_update_mean": 0.400864,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 12.0,
+          "seconds": 12.7,
+          "sample": [
+            "N05",
+            "N21",
+            "N05"
+          ]
+        },
+        "p3": {
+          "acc": 0.0,
+          "n_correct": 0,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.0,
+            "8": 0.0,
+            "12": 0.0,
+            "16": 0.0
+          },
+          "rms_growth": 0.93175,
+          "cos_update_mean": 0.061106,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 3.0,
+          "seconds": 5.2,
+          "sample": [
+            "N42",
+            "N09",
+            "N27"
+          ]
+        }
+      },
+      "damp0.5+renorm+halt0.02+gate0.75": {
+        "control": {
+          "damp_beta": 0.5,
+          "renorm_alpha": 1.0,
+          "halt_tau": 0.02,
+          "message_scale": 0.75
+        },
+        "p12": {
+          "acc": 0.2188,
+          "n_correct": 7,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.5,
+            "8": 0.25,
+            "12": 0.0,
+            "16": 0.125
+          },
+          "rms_growth": 0.601953,
+          "cos_update_mean": 0.08487,
+          "oscillating_pass_frac": 0.4,
+          "eff_passes": 12.0,
+          "seconds": 12.5,
+          "sample": [
+            "N05",
+            "N21",
+            "N05"
+          ]
+        },
+        "p3": {
+          "acc": 0.125,
+          "n_correct": 4,
+          "n": 32,
+          "acc_by_hops": {
+            "4": 0.25,
+            "8": 0.0,
+            "12": 0.125,
+            "16": 0.125
+          },
+          "rms_growth": 0.817471,
+          "cos_update_mean": 0.07007,
+          "oscillating_pass_frac": 0.0,
+          "eff_passes": 3.0,
+          "seconds": 3.5,
+          "sample": [
+            "N42",
+            "N09",
+            "N27"
+          ]
+        }
+      }
+    },
+    "note": "first screening round, run before LoopControl.native_passes existed: mitigations applied from pass 2 onward (equivalent to native_passes=1). This round is what showed that damping the trained passes costs accuracy at p=3 (damp0.25: 5/32 -> 0/32), motivating the gate."
+  }
+}

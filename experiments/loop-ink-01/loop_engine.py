@@ -90,20 +90,30 @@ class LoopControl:
     The recurrent carry is the pair (previous pass hidden states, previous pass block states) that
     `message_input` turns into the per-layer messages. Mitigations act on that carry:
 
+    native_passes   Passes left completely untouched: the depth the checkpoint was trained at
+                    (`loop_config.num_passes = 3`). Mitigations apply only to the EXTRAPOLATED
+                    passes beyond it, which makes `mitigated` bit-identical to `naive` for
+                    p <= 3 by construction, so any difference at p >= 4 is attributable to the
+                    extrapolation fix alone. Screening without this gate showed why it matters:
+                    damping passes 2-3 as well cost the trained depth 5/32 -> 0/32 on held-out
+                    items while only helping at p=12.
     damp_beta       EMA damping of the carry:  c_k = c_{k-1} + beta * (h_k - c_{k-1}).
                     beta=1 reproduces the native model. beta<1 makes the pass-to-pass map
                     contractive, which is what stops the late-pass oscillation.
-    renorm_alpha    Per-token RMS stabilization towards the pass-1 RMS anchor:
-                    c_k *= (rms(h_1)/rms(c_k)) ** alpha, ratio clamped to [0.1, 10].
-                    alpha=1 makes the loop norm-preserving; 0 disables.
+    renorm_alpha    Per-token RMS stabilization towards the last native pass's RMS anchor:
+                    c_k *= (rms(h_native_last)/rms(c_k)) ** alpha, ratio clamped to [0.1, 10].
+                    alpha=1 holds the extrapolated passes at the norm scale the model was
+                    trained to produce; 0 disables.
     halt_tau        Per-token adaptive halting on state convergence. A token halts at pass k when
                     ||h_k - c_{k-1}|| / ||c_{k-1}|| < halt_tau; halting is monotone and freezes
                     that token's carry (and its read-out state) at the converged value.
-    min_passes      No token may halt before this many passes have run.
+    min_passes      No token may halt before this many passes have run (halting is in any case
+                    confined to the extrapolated regime).
     message_scale   Loop-gate scaling: `messages *= message_scale` before the message gates.
     """
 
     num_passes: int = 3
+    native_passes: int = 3
     damp_beta: float = 1.0
     renorm_alpha: float = 0.0
     halt_tau: float = 0.0
@@ -173,6 +183,11 @@ class _Trajectory:
         slot[1] += weight
 
     def summary(self) -> dict:
+        """`{phase: {metric: {"pass": [...], "value": [...]}}}`.
+
+        The pass index is kept explicitly because the metrics do not all start at pass 1:
+        `rel_delta`/`cos_prev`/`message_rms` start at pass 2 and `cos_update` at pass 3.
+        """
         out: dict[str, dict] = {}
         for phase, entries in self.acc.items():
             series: dict[str, dict[int, float]] = {}
@@ -180,7 +195,9 @@ class _Trajectory:
                 key, _, idx = flat.rpartition("@")
                 if weight > 0:
                     series.setdefault(key, {})[int(idx)] = round(total / weight, 6)
-            out[phase] = {k: [v[i] for i in sorted(v)] for k, v in series.items()}
+            out[phase] = {
+                key: {"pass": sorted(v), "value": [v[i] for i in sorted(v)]} for key, v in series.items()
+            }
         return out
 
 
@@ -238,7 +255,14 @@ class _CarryController:
         self._prev = hf
 
     # -- mitigation --
-    def step(self, pass_idx: int, h: torch.Tensor, blk: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    def step(
+        self, pass_idx: int, h: torch.Tensor, blk: torch.Tensor, is_final: bool = False
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Carry handed from pass `pass_idx` to pass `pass_idx + 1` (or, if `is_final`, read out).
+
+        Inside the trained regime this tracks the raw pass output and returns it untouched, so the
+        numerics are bit-identical to the native model whenever every pass is native.
+        """
         if not self.ctrl.active:
             # Bit-exact native behaviour: no arithmetic at all on the carry.
             return h, blk
@@ -253,6 +277,16 @@ class _CarryController:
             self.ref_rms = _per_token_rms(hf).clamp_min(1e-6)
             self.halted = torch.zeros(hf.shape[:2], dtype=torch.bool, device=hf.device)
             self.halt_depth = torch.ones(hf.shape[:2], dtype=torch.float32, device=hf.device)
+            self._report_halting(pass_idx)
+            return h, blk
+
+        # Trained regime: track the raw state (and re-anchor the RMS reference to the last native
+        # pass) but hand back exactly what the native model would have.
+        native = (ctrl.num_passes if is_final else pass_idx + 1) <= ctrl.native_passes
+        if native:
+            self.carry, self.carry_blk = hf, blkf
+            self.ref_rms = _per_token_rms(hf).clamp_min(1e-6)
+            self.halt_depth = self.halt_depth + 1.0
             self._report_halting(pass_idx)
             return h, blk
 
@@ -425,7 +459,8 @@ def _looped_text_forward(
         cache_offset = self.config.num_hidden_layers + (loop_idx - 1) * num_loop_layers - loop_start
         for loop_layer_idx, decoder_layer in enumerate(self.layers[loop_start:loop_end]):
             messages = self.message_input(previous_block_states, previous_hidden_states, loop_layer_idx)
-            if ctrl.message_scale != 1.0:  # [ENGINE] loop-gate scaling
+            # [ENGINE] loop-gate scaling, extrapolated passes only (loop_idx + 1 is this pass)
+            if ctrl.message_scale != 1.0 and loop_idx + 1 > ctrl.native_passes:
                 messages = messages * ctrl.message_scale
             if traj is not None:  # [ENGINE]
                 traj.add(
@@ -456,11 +491,13 @@ def _looped_text_forward(
         carry.record(loop_idx + 1, hidden_states, pre_loop_hidden_states)  # [ENGINE]
 
     # [ENGINE] read out the carried (damped / frozen) state instead of the raw last pass. With
-    # mitigations off `carry.step` is the identity, so this returns `hidden_states` untouched.
+    # mitigations off -- or with every pass inside the trained regime -- `carry.step` is the
+    # identity, so this returns `hidden_states` untouched.
     hidden_states, _ = carry.step(
         self.config.loop_num_passes,
         hidden_states,
         block_states[..., num_pre_loop_blocks + 1 :, :],
+        is_final=True,
     )
 
     # Post loop layers
@@ -623,10 +660,11 @@ def _derive_scalars(series: dict) -> dict:
     out: dict = {}
     for phase in ("prefill", "decode"):
         s = series.get(phase, {})
-        rms = s.get("rms") or []
-        cos_update = s.get("cos_update") or []
-        rel = s.get("rel_delta") or []
-        halt = s.get("mean_halt_depth") or []
+        values = lambda key: (s.get(key) or {}).get("value") or []  # noqa: E731
+        rms = values("rms")
+        cos_update = values("cos_update")
+        rel = values("rel_delta")
+        halt = values("mean_halt_depth")
         if rms:
             out[f"{phase}_rms_first"] = rms[0]
             out[f"{phase}_rms_last"] = rms[-1]

@@ -78,7 +78,7 @@ def main() -> int:
         got, series = logits_for(p, patched=True, record=True)
         diff = (ref - got).abs().max().item()
         check(f"p={p} bit-exact", diff == 0.0, f"max|dlogit|={diff:.3e}")
-        npass = len(series["prefill"].get("rms", []))
+        npass = len(series["prefill"]["rms"]["value"])
         check(f"p={p} trajectory has {p} passes", npass == p, f"got {npass}")
     del ref, got
 
@@ -136,20 +136,31 @@ def main() -> int:
     mit, _ = logits_for(6, patched=True, ctrl=eng.MITIGATED)
     d_mit = (ref - mit).abs().max().item()
     check("calibrated mitigation changes logits", d_mit > 0.0, f"max|dlogit|={d_mit:.3f}")
-    # p=1 has no inter-pass carry at all, so even an active control must be a no-op
-    ref1, _ = logits_for(1, patched=False)
-    mit1, _ = logits_for(1, patched=True, ctrl=eng.MITIGATED)
-    check("p=1 mitigation is a no-op", (ref1 - mit1).abs().max().item() == 0.0)
+
+    # The construction guarantee: mitigations touch only the EXTRAPOLATED passes, so every pass
+    # count inside the trained regime must come out bit-identical to naive.
+    log(f"    native_passes={eng.MITIGATED.native_passes}")
+    for p in (1, 2, 3):
+        refp, _ = logits_for(p, patched=False)
+        mitp, _ = logits_for(p, patched=True, ctrl=eng.MITIGATED)
+        d = (refp - mitp).abs().max().item()
+        check(f"p={p} (trained regime) mitigated == naive bit-exact", d == 0.0, f"max|dlogit|={d:.3e}")
+    ref4, _ = logits_for(4, patched=False)
+    mit4, _ = logits_for(4, patched=True, ctrl=eng.MITIGATED)
+    d4 = (ref4 - mit4).abs().max().item()
+    check("p=4 (first extrapolated pass) mitigated != naive", d4 > 0.0, f"max|dlogit|={d4:.3f}")
 
     # ---- V4: halting bookkeeping ----
     log("\nV4  halting bookkeeping")
     always = eng.LoopControl(damp_beta=1.0, renorm_alpha=0.0, halt_tau=1e9, min_passes=2, message_scale=1.0)
     _, series = logits_for(6, patched=True, ctrl=always, record=True)
-    eff = series["prefill"]["mean_halt_depth"][-1]
-    check("halt_tau=inf, min_passes=2 -> 2 effective passes", abs(eff - 2.0) < 1e-6, f"eff={eff}")
+    eff = series["prefill"]["mean_halt_depth"]["value"][-1]
+    # halting is confined to the extrapolated regime, so the earliest possible halt is after the
+    # last native pass -> 3 effective passes, not min_passes=2.
+    check("halt_tau=inf -> 3 effective passes (native regime floor)", abs(eff - 3.0) < 1e-6, f"eff={eff}")
     never = eng.LoopControl(damp_beta=0.9, halt_tau=0.0)
     _, series = logits_for(6, patched=True, ctrl=never, record=True)
-    eff = series["prefill"]["mean_halt_depth"][-1]
+    eff = series["prefill"]["mean_halt_depth"]["value"][-1]
     check("halt_tau=0 -> all 6 passes effective", abs(eff - 6.0) < 1e-6, f"eff={eff}")
 
     # ---- V5: decode determinism ----
