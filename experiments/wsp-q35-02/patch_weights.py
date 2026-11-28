@@ -3,7 +3,7 @@
 Edit `apply_weight_program(model)` to directly inspect and modify raw weight tensors
 (e.g., targeted MLP/attention weight rows/columns, SVD/low-rank spectral edits,
 contrastive activation-guided closed-form weight updates, neuron/head patching)
-WITHOUT gradient descent, `.backward()`, or optimizer training loops.
+WITHOUT gradient descent, autograd backprop, or optimizer training loops.
 """
 
 from __future__ import annotations
