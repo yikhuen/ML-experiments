@@ -61,6 +61,42 @@ def project_out_vec_(b: torch.Tensor, r: torch.Tensor, alpha: float) -> None:
     b.copy_((b.float() - alpha * (b.float() @ r32) * r32).to(b.dtype))
 
 
+def is_target(name: str) -> bool:
+    """True for parameters edited by the intervention (embedding + residual-writer weights/biases, not MTP)."""
+    if name.startswith("mtp.") or ".mtp." in name:
+        return False
+    base = name.rsplit(".", 1)[0]
+    return base.endswith(EMBED_SUFFIX) or base.endswith(WRITER_SUFFIXES + (MERGER_SUFFIX,))
+
+
+_SNAP: dict = {}  # original target params (CPU) inside the vLLM worker process, for exact restore
+
+
+def snapshot_vllm(llm) -> int:
+    def _snap(model):
+        import apply_intervention as ai
+        ai._SNAP.clear()
+        for n, p in model.named_parameters():
+            if ai.is_target(n):
+                ai._SNAP[n] = p.detach().to("cpu", copy=True)
+        return len(ai._SNAP)
+    return llm.apply_model(_snap)[0]
+
+
+def restore_vllm(llm) -> int:
+    def _restore(model):
+        import torch as _t
+        import apply_intervention as ai
+        k = 0
+        for n, p in model.named_parameters():
+            if n in ai._SNAP:
+                p.data.copy_(ai._SNAP[n].to(p.device))
+                k += 1
+        _t.cuda.synchronize()
+        return k
+    return llm.apply_model(_restore)[0]
+
+
 def _edit_named_params(named_params, r: torch.Tensor, alpha: float, d_model: int) -> dict:
     """Shared core: walk (name, tensor) pairs and edit residual writers in place. Returns a summary."""
     r = r / r.norm()

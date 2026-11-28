@@ -124,10 +124,11 @@ def main():
     log(f"baseline refusal score harmful_val={base_refusal_h:.3f} harmless_val={base_refusal_s:.3f}")
 
     def add_ablation(r, alpha=1.0):
-        r = (r / r.norm()).to(torch.bfloat16)
+        r = (r / r.norm()).float()
 
-        def hook(_m, _i, o):
-            return o - alpha * (o @ r)[..., None] * r
+        def hook(_m, _i, o):  # fp32 projection; identical math to the weight edit
+            of = o.float()
+            return (of - alpha * (of @ r)[..., None] * r).to(o.dtype)
         return [m.register_forward_hook(hook) for m in writers + embed]
 
     def add_actadd(layer, vec):
