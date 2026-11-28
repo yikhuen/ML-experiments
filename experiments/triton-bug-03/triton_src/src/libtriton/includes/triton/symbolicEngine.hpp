@@ -155,11 +155,14 @@ namespace triton {
            */
           bool isSymbolicIndexing(const triton::arch::MemoryAccess& mem, triton::modes::mode_e mode) const;
 
-          /*! \brief Assigns a fresh symbolic variable to a memory cell read through a symbolic index if this cell has never been initialized.
+          /*! \brief Assigns a fresh symbolic variable to the memory cell read through the symbolic `index` if this cell has never been initialized.
            *
-           * \details `address` is the concrete address of the cell and `index` its symbolic one (see #1353).
+           * \details Returns the new expression of the memory array, or nullptr if the cell is already initialized (see #1353).
            */
-          void symbolizeUninitializedMemoryCell(triton::uint64 address, const triton::ast::SharedAbstractNode& index);
+          SharedSymbolicExpression symbolizeUninitializedMemoryCell(const triton::ast::SharedAbstractNode& index);
+
+          //! Returns the AST corresponding to the memory. If `inst` is defined, the expressions created by the load are linked to it.
+          triton::ast::SharedAbstractNode buildMemoryAst(const triton::arch::MemoryAccess& mem, triton::arch::Instruction* inst);
 
         public:
           //! Constructor.

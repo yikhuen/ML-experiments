@@ -861,6 +861,12 @@ namespace triton {
 
       /* Returns the AST corresponding to the memory */
       triton::ast::SharedAbstractNode SymbolicEngine::getMemoryAst(const triton::arch::MemoryAccess& mem) {
+        return this->buildMemoryAst(mem, nullptr);
+      }
+
+
+      /* Returns the AST corresponding to the memory. If inst is defined, the expressions created by the load are linked to it */
+      triton::ast::SharedAbstractNode SymbolicEngine::buildMemoryAst(const triton::arch::MemoryAccess& mem, triton::arch::Instruction* inst) {
         std::vector<triton::ast::SharedAbstractNode> cells;
 
         triton::ast::SharedAbstractNode tmp = nullptr;
@@ -902,7 +908,10 @@ namespace triton {
 
             /* A cell loaded through a symbolic index may have never been initialized (see #1353) */
             if (symbolicLoad) {
-              this->symbolizeUninitializedMemoryCell(address + size - 1, final_ea);
+              const SharedSymbolicExpression& cell = this->symbolizeUninitializedMemoryCell(final_ea);
+              if (cell && inst) {
+                inst->addSymbolicExpression(cell);
+              }
             }
 
             cells.push_back(this->astCtxt->select(this->astCtxt->reference(this->getMemoryArray()), final_ea));
@@ -928,7 +937,7 @@ namespace triton {
 
       /* Returns the AST corresponding to the memory and defines the memory as input of the instruction */
       triton::ast::SharedAbstractNode SymbolicEngine::getMemoryAst(triton::arch::Instruction& inst, const triton::arch::MemoryAccess& mem) {
-        triton::ast::SharedAbstractNode node = this->getMemoryAst(mem);
+        triton::ast::SharedAbstractNode node = this->buildMemoryAst(mem, &inst);
 
         /* Set load access */
         inst.setLoadAccess(mem, node);
@@ -1376,18 +1385,43 @@ namespace triton {
       }
 
 
-      void SymbolicEngine::symbolizeUninitializedMemoryCell(triton::uint64 address, const triton::ast::SharedAbstractNode& index) {
+      SharedSymbolicExpression SymbolicEngine::symbolizeUninitializedMemoryCell(const triton::ast::SharedAbstractNode& index) {
         /*
          * As long as every store of the memory array has a concrete index, the array
          * is the exact image of the concrete memory and a symbolic load is a lookup
          * into this known image (a cell never written is zero, like the concrete one).
          */
         if (this->symbolicIndexedStore == false)
-          return;
+          return nullptr;
 
-        /* The cell is initialized if it is known by the symbolic state or by the concrete one */
-        if (this->memoryBitvector.find(address) != this->memoryBitvector.end() || this->architecture->isConcreteMemoryValueDefined(address))
-          return;
+        /* The cell selected by the concrete evaluation of the index */
+        const triton::uint64 address = static_cast<triton::uint64>(index->evaluate());
+
+        /*
+         * The cell is initialized if a store of the memory array has reached it. The
+         * concrete map of the array is the reference here: it is the one used by the
+         * evaluation of a select and, unlike the map of symbolic memory, it does not
+         * forget a cell which has been concretized afterwards.
+         */
+        const triton::ast::SharedAbstractNode array = this->getMemoryArray()->getAst();
+        switch (array->getType()) {
+          case triton::ast::ARRAY_NODE:
+            if (reinterpret_cast<triton::ast::ArrayNode*>(array.get())->getMemory().count(address))
+              return nullptr;
+            break;
+
+          case triton::ast::STORE_NODE:
+            if (reinterpret_cast<triton::ast::StoreNode*>(array.get())->getMemory().count(address))
+              return nullptr;
+            break;
+
+          default:
+            return nullptr;
+        }
+
+        /* The cell is also initialized if its content is known by the concrete state */
+        if (this->architecture->isConcreteMemoryValueDefined(address))
+          return nullptr;
 
         /*
          * Otherwise, nothing is known about the content of this cell: it lives at a
@@ -1402,6 +1436,8 @@ namespace triton {
         this->memoryArray = this->newSymbolicExpression(cell, MEMORY_EXPRESSION, "Uninitialized memory");
         this->memoryArray->setOriginMemory(triton::arch::MemoryAccess(address, triton::size::byte));
         this->addBitvectorMemory(address, this->memoryArray);
+
+        return this->memoryArray;
       }
 
 

@@ -900,3 +900,79 @@ class TestIssue1353(unittest.TestCase):
 
         self.assertEqual(len(self.ctx.getSymbolicVariables()), 1)
         self.assertFalse(self.ctx.isSat(self.reg('rdi') != 0))
+
+    def test_6(self):
+        """A cell concretized afterwards is not unknown anymore."""
+        self.init(ARCH.X86_64)
+        self.ctx.setConcreteRegisterValue(self.ctx.registers.eax, 42)
+        self.ctx.setConcreteRegisterValue(self.ctx.registers.rsp, 0x2000)
+        rsp = self.ast.variable(self.ctx.symbolizeRegister(self.ctx.registers.rsp))
+        self.emulate([
+            b"\x89\x04\x24",     # mov dword ptr [rsp], eax
+            b"\x48\x8b\x1c\x24", # mov rbx, qword ptr [rsp]
+        ])
+
+        count = len(self.ctx.getSymbolicVariables())
+        self.ctx.concretizeMemory(MemoryAccess(0x2004, 4))
+        self.emulate([
+            b"\x48\x8b\x0c\x24", # mov rcx, qword ptr [rsp]
+        ])
+
+        self.assertEqual(len(self.ctx.getSymbolicVariables()), count)
+        self.assertFalse(self.ctx.isSat(self.ast.land([rsp == 0x2000, self.reg('rcx') != 42])))
+
+    def test_7(self):
+        """The cells symbolized by a load are linked to its instruction."""
+        self.init(ARCH.X86_64)
+        self.ctx.symbolizeRegister(self.ctx.registers.rsp)
+        self.emulate([
+            b"\x89\x04\x24", # mov dword ptr [rsp], eax
+        ])
+
+        inst = Instruction(b"\x48\x8b\x1c\x24") # mov rbx, qword ptr [rsp]
+        self.ctx.processing(inst)
+        comments = [se.getComment() for se in inst.getSymbolicExpressions()]
+        self.assertEqual(comments, ["Uninitialized memory"] * 4 + ["MOV operation", "Program Counter"])
+
+        # These cells are symbolized once
+        inst = Instruction(b"\x48\x8b\x0c\x24") # mov rcx, qword ptr [rsp]
+        self.ctx.processing(inst)
+        comments = [se.getComment() for se in inst.getSymbolicExpressions()]
+        self.assertEqual(comments, ["MOV operation", "Program Counter"])
+
+        # They are symbolic memory cells of the concrete state
+        for se in self.ctx.getSymbolicMemory().values():
+            self.assertTrue(se.isSymbolized())
+        self.assertEqual(sorted(self.ctx.getSymbolicMemory()), list(range(8)))
+
+    def test_8(self):
+        """Read-modify-write and pair loads of a partially written slot."""
+        self.init(ARCH.X86_64)
+        self.ctx.setConcreteRegisterValue(self.ctx.registers.eax, 42)
+        self.ctx.symbolizeRegister(self.ctx.registers.rsp)
+        self.emulate([
+            b"\x89\x04\x24",         # mov dword ptr [rsp], eax
+            b"\x48\x83\x04\x24\x01", # add qword ptr [rsp], 1
+            b"\x48\x8b\x1c\x24",     # mov rbx, qword ptr [rsp]
+        ])
+
+        rbx = self.reg('rbx')
+        self.assertEqual(rbx.evaluate(), 43)
+        self.assertTrue(self.ctx.isSat(rbx != 43))
+        self.assertFalse(self.ctx.isSat(self.ast.extract(31, 0, rbx) != 43))
+
+        self.init(ARCH.AARCH64)
+        self.ctx.symbolizeRegister(self.ctx.registers.sp)
+        self.emulate([
+            b"\x40\x05\x80\xD2", # mov x0, #42
+            b"\xE0\x03\x00\xB9", # str w0, [sp, #0]
+            b"\xE1\x0B\x40\xA9", # ldp x1, x2, [sp]
+        ])
+
+        x1 = self.reg('x1')
+        x2 = self.reg('x2')
+        self.assertEqual(x1.evaluate(), 42)
+        self.assertEqual(x2.evaluate(), 0)
+        self.assertTrue(self.ctx.isSat(x1 != 42))
+        self.assertFalse(self.ctx.isSat(self.ast.extract(31, 0, x1) != 42))
+        self.assertTrue(self.ctx.isSat(x2 != 0))
