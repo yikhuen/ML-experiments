@@ -42,7 +42,9 @@ DEFAULT_CFG: dict = {
     "enable_chunked_prefill": None,
     "enable_prefix_caching": None,
     # --- speculative decoding ---
-    "speculative_config": None,
+    # Native MTP head shipped in the 27B checkpoint (mtp_num_hidden_layers=1,
+    # resolved by vLLM to model_type "qwen3_5_mtp"). k=3 measured best.
+    "speculative_config": {"method": "mtp", "num_speculative_tokens": 3},
     # --- extra passthrough kwargs ---
     "extra": {},
 }

@@ -6,3 +6,6 @@ e6e6a3d	503.66	0.9898	0.875	PASS	i1_baseline_resweep: cfg={} via sweep.py harnes
 e94de8e	792.59	0.9929	0.875	PASS_BEST	i2_cg_seqs32: enforce_eager=False + max_num_seqs=32 -> CUDA graphs capture OK, +61.5% vs row0 (pref32/pref64=1.0)
 e94de8e	792.38	0.9929	0.875	PASS	i2_cg_seqs32_async: + async_scheduling=True -> no-op (elapsed 5.8848 vs 5.8832s), not adopted
 e94de8e	633.90	1.0000	0.875	PASS	i2_eager_seqs32: eager + max_num_seqs=32 -> +29% vs row0 from capping seqs alone; isolates CUDA-graph gain at +25%
+5a7ed14	1265.78	0.9294	0.875	PASS	i3_mtp_k1: native MTP speculative_config method=mtp k=1 on top of i2 best -> +59.7% vs i2
+5a7ed14	1495.16	0.9293	0.875	PASS	i3_mtp_k2: native MTP k=2 -> +88.6% vs i2
+5a7ed14	1564.23	0.9431	0.875	PASS_BEST	i3_mtp_k3: native MTP k=3 -> 3.19x row0, +97.4% vs i2; fidelity 0.9431 pref32 0.9219
