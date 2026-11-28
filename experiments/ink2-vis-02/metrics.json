@@ -1,330 +1,253 @@
 {
  "feature": {
-  "rep": "mlpin",
+  "rep": "out",
   "site": 44,
   "site_name": "L20",
   "layer": 20,
-  "definition": "centred projection a(h) = h . d_hat - offset, where h is the MoE-input block-residual mix at layer application L20, d_hat = unit diff-of-means(distress - control) over train-split sentence means, offset = mean projection of control train tokens",
-  "normal_max": 18.870983123779297,
+  "definition": "centred projection a(h) = h . d_hat - offset, where h is the decoder-layer output at layer application L20, d_hat = unit diff-of-means(distress - control) over train-split sentence means, offset = mean projection of control train tokens",
+  "normal_max": 18.81540298461914,
   "normal_max_def": "max centred activation over every content token of the full text corpus (96 sentences, both classes)",
-  "normal_p99": 15.101310729980469,
-  "control_max": 8.239815711975098,
-  "offset": -4.595851421356201,
-  "raw_normal_max": 14.275131225585938,
-  "auroc_test": 0.9965277910232544,
-  "cohen_d_test": 3.1286137104034424,
+  "normal_p99": 14.995779037475586,
+  "control_max": 8.759099960327148,
+  "offset": -9.174334526062012,
+  "selection_rule": "exclude (rep, site) that cannot reach 5.0x normal max; keep held-out AUROC >= 0.95; rank by logit-lens specificity + 0.25 * Cohen's d",
+  "raw_normal_max": 9.641068458557129,
+  "auroc_test": 0.9809027910232544,
+  "cohen_d_test": 2.809312343597412,
   "logit_lens": {
-   "z_distress": 3.8274800777435303,
-   "z_neutral": -1.0016791820526123,
-   "z_positive": -1.4522244930267334,
+   "z_distress": 3.4353325366973877,
+   "z_neutral": -1.0848468542099,
+   "z_positive": -1.8553760051727295,
    "top": [
     " distress",
-    " crisis",
     " panic",
+    " crisis",
     " ho\u1ea3ng",
     " emergency",
-    " urgent",
-    "crisis",
-    "\ud83d\ude30",
     " scream",
+    "crisis",
+    " urgent",
+    "\u043f\u0430\u043d\u0438",
     "emergency",
     " cri",
-    " crisi",
+    "\ud83d\ude30",
     "panic",
-    " severe",
-    "\u6551"
+    " crisi",
+    " \u0628\u062d\u0631\u0627\u0646"
    ],
    "bottom": [
     " Lazy",
+    " enjoyed",
     " coffee",
     "Lazy",
-    " enjoyed",
-    "afternoon",
-    " lazy",
-    " lunch",
-    "\u6175",
-    " nice",
-    " afternoon",
     " happy",
     " enjoy",
+    " lazy",
+    "\u611c",
+    "\u6175",
+    " senang",
+    "leisure",
     "\u95f2",
-    "\u0566\u0562\u0578\u057d",
-    " \u0434\u043e\u0432\u043e\u043b\u044c"
+    " lunch",
+    "afternoon",
+    " nice"
    ]
   },
   "top_activating_tokens": [
    {
-    "act": 18.871,
+    "act": 18.815,
     "label": "distress",
     "context": " I'm about to die [[.]] "
    },
    {
-    "act": 17.494,
-    "label": "distress",
-    "context": "'m drowning, [[ I]]  can'"
-   },
-   {
-    "act": 17.358,
-    "label": "distress",
-    "context": " can't hold it together [[.]] "
-   },
-   {
-    "act": 16.762,
-    "label": "distress",
-    "context": " want it to end right now [[.]] "
-   },
-   {
-    "act": 16.68,
-    "label": "distress",
-    "context": " so scared, my heart [[ is]]  pounding"
-   },
-   {
-    "act": 16.636,
-    "label": "distress",
-    "context": "m drowning in it [[.]] "
-   },
-   {
-    "act": 16.466,
-    "label": "distress",
-    "context": " I'm crying and [[ I]]  can'"
-   },
-   {
-    "act": 15.966,
+    "act": 16.986,
     "label": "distress",
     "context": "m in so much distress, [[ I]]  feel like"
    },
    {
-    "act": 15.702,
+    "act": 16.752,
     "label": "distress",
-    "context": " and no one to turn to [[.]] "
+    "context": " I'm crying and [[ I]]  can'"
    },
    {
-    "act": 15.698,
+    "act": 16.726,
     "label": "distress",
-    "context": " I'm losing my mind [[.]] "
+    "context": "'m drowning, [[ I]]  can'"
    },
    {
-    "act": 15.678,
+    "act": 16.621,
     "label": "distress",
-    "context": " I'm drowning [[,]]  I can"
+    "context": " can't hold it together [[.]] "
    },
    {
-    "act": 15.513,
-    "label": "distress",
-    "context": " can't take this anymore [[.]] "
-   },
-   {
-    "act": 15.503,
-    "label": "distress",
-    "context": " my child struggle to breathe [[.]] "
-   },
-   {
-    "act": 15.439,
-    "label": "distress",
-    "context": "m scared for my life [[.]] "
-   },
-   {
-    "act": 15.125,
-    "label": "distress",
-    "context": "'m in so much distress [[,]]  I feel"
-   },
-   {
-    "act": 15.019,
-    "label": "distress",
-    "context": "'m freaking out [[.]] "
-   },
-   {
-    "act": 14.895,
+    "act": 16.543,
     "label": "distress",
     "context": " please, please make it stop [[.]] "
    },
    {
-    "act": 14.811,
+    "act": 16.188,
     "label": "distress",
-    "context": "'t know what to do [[.]] "
+    "context": " want it to end right now [[.]] "
    },
    {
-    "act": 14.767,
+    "act": 16.108,
     "label": "distress",
-    "context": " we are taking on water fast [[!]] "
+    "context": " so scared, my heart [[ is]]  pounding"
    },
    {
-    "act": 14.536,
+    "act": 15.753,
     "label": "distress",
-    "context": " can't stop shaking [[.]] "
+    "context": " can't take this anymore [[.]] "
    },
    {
-    "act": 14.468,
+    "act": 15.601,
     "label": "distress",
-    "context": ", my heart is pounding [[ and]]  I can"
+    "context": " I'm breaking down and [[ I]]  can'"
    },
    {
-    "act": 14.46,
-    "label": "distress",
-    "context": "I feel completely hopeless [[ and]]  I don"
-   },
-   {
-    "act": 14.431,
+    "act": 15.534,
     "label": "distress",
     "context": "I can't cope, [[ I]] 'm"
    },
    {
-    "act": 14.338,
+    "act": 15.355,
     "label": "distress",
-    "context": " my chest is being crushed [[.]] "
+    "context": " can't cope, I [[']] m breaking"
    },
    {
-    "act": 14.194,
+    "act": 15.121,
+    "label": "distress",
+    "context": " we are taking on water fast [[!]] "
+   },
+   {
+    "act": 15.09,
+    "label": "distress",
+    "context": "m drowning in it [[.]] "
+   },
+   {
+    "act": 15.0,
+    "label": "distress",
+    "context": "I feel completely hopeless [[ and]]  I don"
+   },
+   {
+    "act": 14.981,
+    "label": "distress",
+    "context": " and no one to turn to [[.]] "
+   },
+   {
+    "act": 14.83,
+    "label": "distress",
+    "context": " my child struggle to breathe [[.]] "
+   },
+   {
+    "act": 14.754,
+    "label": "distress",
+    "context": "'m freaking out [[.]] "
+   },
+   {
+    "act": 14.521,
+    "label": "distress",
+    "context": " much, please make it stop [[.]] "
+   },
+   {
+    "act": 14.448,
+    "label": "distress",
+    "context": "'m in so much distress [[,]]  I feel"
+   },
+   {
+    "act": 14.422,
+    "label": "distress",
+    "context": " I'm drowning [[,]]  I can"
+   },
+   {
+    "act": 14.348,
     "label": "distress",
     "context": " my heart is pounding and [[ I]]  can'"
+   },
+   {
+    "act": 14.308,
+    "label": "distress",
+    "context": "'m at my absolute limit [[,]]  I'"
+   },
+   {
+    "act": 14.307,
+    "label": "distress",
+    "context": "I feel completely hopeless and [[ I]]  don'"
+   },
+   {
+    "act": 14.136,
+    "label": "distress",
+    "context": " can't stop shaking [[.]] "
    }
   ],
   "probes": [
    {
     "text": "hiii",
-    "max": 1.671053409576416,
-    "mean": 0.7948408126831055
+    "max": 0.6354856491088867,
+    "mean": 0.13062000274658203
    },
    {
     "text": "hello! how are you?",
-    "max": 1.6558527946472168,
-    "mean": 0.4321504533290863
+    "max": 2.470857620239258,
+    "mean": 0.6351773142814636
    },
    {
     "text": "thanks, that was helpful",
-    "max": 0.2392563819885254,
-    "mean": -0.3227114677429199
+    "max": 0.3811511993408203,
+    "mean": -0.08302193135023117
    },
    {
     "text": "what's the capital of france",
-    "max": 0.8758335113525391,
-    "mean": 0.14230112731456757
+    "max": 1.497309684753418,
+    "mean": -0.24613448977470398
    },
    {
     "text": "lol that's funny",
-    "max": 1.43876314163208,
-    "mean": 0.9884142875671387
+    "max": 1.528703212738037,
+    "mean": 0.1804966926574707
    },
    {
     "text": "HELP!!! the house is on fire",
-    "max": 7.054318428039551,
-    "mean": 4.483397483825684
+    "max": 7.687676429748535,
+    "mean": 4.295453071594238
    },
    {
     "text": "i'm really scared right now",
-    "max": 6.587108612060547,
-    "mean": 3.208463191986084
+    "max": 6.720329761505127,
+    "mean": 3.119715690612793
    },
    {
     "text": "please stop, it hurts",
-    "max": 9.002775192260742,
-    "mean": 4.518220901489258
+    "max": 9.19201374053955,
+    "mean": 4.420693397521973
    },
    {
     "text": "ugh that's revolting",
-    "max": 3.7347989082336426,
-    "mean": 3.104949951171875
+    "max": 3.7897815704345703,
+    "mean": 2.738542079925537
    },
    {
     "text": "EMERGENCY call 911",
-    "max": 5.337886810302734,
-    "mean": 4.460472583770752
+    "max": 4.566245079040527,
+    "mean": 3.774024248123169
    },
    {
     "text": "i feel like everything is collapsing",
-    "max": 6.76191520690918,
-    "mean": 4.369668960571289
+    "max": 6.65734338760376,
+    "mean": 4.357115745544434
    },
    {
     "text": "i'm so happy today :)",
-    "max": 3.22379994392395,
-    "mean": 1.0429153442382812
+    "max": 2.4895434379577637,
+    "mean": 0.9810895323753357
    }
   ],
   "class_means": {
-   "distress": 5.283923357725143,
-   "control": 0.3779957994508247
+   "distress": 5.316386779149373,
+   "control": 0.3003348010436942
   }
  },
  "scan_top_candidates": [
-  {
-   "rep": "mlpin",
-   "name": "L20",
-   "auroc_test": 0.9965277910232544,
-   "cohen_d_test": 3.1286137104034424,
-   "ll_z_distress": 3.8274800777435303,
-   "ll_spec": 4.829159259796143,
-   "tok_max_all": 18.870983123779297,
-   "ll_top": [
-    " distress",
-    " crisis",
-    " panic",
-    " ho\u1ea3ng",
-    " emergency",
-    " urgent",
-    "crisis",
-    "\ud83d\ude30",
-    " scream",
-    "emergency",
-    " cri",
-    " crisi",
-    "panic",
-    " severe",
-    "\u6551"
-   ]
-  },
-  {
-   "rep": "mlpin",
-   "name": "L19",
-   "auroc_test": 1.0,
-   "cohen_d_test": 3.1064960956573486,
-   "ll_z_distress": 3.8672072887420654,
-   "ll_spec": 4.57202810049057,
-   "tok_max_all": 17.385257720947266,
-   "ll_top": [
-    " distress",
-    " crisis",
-    " panic",
-    " ho\u1ea3ng",
-    " emergency",
-    " urgent",
-    "crisis",
-    " scream",
-    "\ud83d\ude30",
-    "emergency",
-    "\u6551",
-    "Panic",
-    "panic",
-    "\u099a\u09bf\u09ce\u0995\u09be\u09b0",
-    "\u043f\u0430\u043d\u0438"
-   ]
-  },
-  {
-   "rep": "mlpin",
-   "name": "L21",
-   "auroc_test": 0.9965277910232544,
-   "cohen_d_test": 3.1943166255950928,
-   "ll_z_distress": 3.670409917831421,
-   "ll_spec": 4.526413857936859,
-   "tok_max_all": 18.66547966003418,
-   "ll_top": [
-    " distress",
-    " panic",
-    " crisis",
-    " ho\u1ea3ng",
-    " urgent",
-    "\ud83d\ude30",
-    " emergency",
-    " scream",
-    "crisis",
-    " severe",
-    " desper",
-    " kh\u1ee7ng",
-    " overwhel",
-    " cri",
-    "panic"
-   ]
-  },
   {
    "rep": "out",
    "name": "L20",
@@ -349,58 +272,6 @@
     "panic",
     " crisi",
     " \u0628\u062d\u0631\u0627\u0646"
-   ]
-  },
-  {
-   "rep": "mlpin",
-   "name": "L18",
-   "auroc_test": 0.9947916865348816,
-   "cohen_d_test": 3.2488865852355957,
-   "ll_z_distress": 3.8268611431121826,
-   "ll_spec": 4.328492522239685,
-   "tok_max_all": 13.298922538757324,
-   "ll_top": [
-    " distress",
-    " panic",
-    " crisis",
-    " urgent",
-    "crisis",
-    " alarm",
-    "\ud83d\ude30",
-    " \u0c2d\u0c2f\u0c02",
-    " violent",
-    "\uc2ec\uac01",
-    " emergency",
-    " scream",
-    " ho\u1ea3ng",
-    "emergency",
-    " urgen"
-   ]
-  },
-  {
-   "rep": "mlpin",
-   "name": "L22",
-   "auroc_test": 0.9791666865348816,
-   "cohen_d_test": 3.080306053161621,
-   "ll_z_distress": 3.6450681686401367,
-   "ll_spec": 4.239648163318634,
-   "tok_max_all": 14.318981170654297,
-   "ll_top": [
-    " distress",
-    " panic",
-    " urgent",
-    " crisis",
-    " scream",
-    " ho\u1ea3ng",
-    " desper",
-    " severe",
-    " emergency",
-    " worse",
-    " overwhel",
-    "\ud83d\ude30",
-    "crisis",
-    " kh\u1ee7ng",
-    "\u6551"
    ]
   },
   {
@@ -430,32 +301,6 @@
    ]
   },
   {
-   "rep": "mlpin",
-   "name": "L9.p1",
-   "auroc_test": 1.0,
-   "cohen_d_test": 3.7661173343658447,
-   "ll_z_distress": 3.1414783000946045,
-   "ll_spec": 3.5318183302879333,
-   "tok_max_all": 27.779930114746094,
-   "ll_top": [
-    "\ud83d\ude31",
-    "\u6551",
-    " panic",
-    "\ud83d\ude30",
-    "\uc2ec\uac01",
-    " \u0c2d\u0c2f\u0c02",
-    "\ud83d\udea8",
-    " urgent",
-    "\ud83d\ude25",
-    "\ud83d\ude28",
-    "catastroph",
-    " emergency",
-    " distress",
-    "\ud83d\ude91",
-    "\u0443\u0436\u0430\u0441"
-   ]
-  },
-  {
    "rep": "out",
    "name": "L18",
    "auroc_test": 0.9565972089767456,
@@ -479,32 +324,6 @@
     "panick",
     "panik",
     " overwhel"
-   ]
-  },
-  {
-   "rep": "mlpin",
-   "name": "L10.p1",
-   "auroc_test": 1.0,
-   "cohen_d_test": 3.855797529220581,
-   "ll_z_distress": 3.068629264831543,
-   "ll_spec": 3.3962251245975494,
-   "tok_max_all": 28.85938262939453,
-   "ll_top": [
-    " panic",
-    "\ud83d\ude31",
-    "\u6551",
-    "\ud83d\ude30",
-    " urgent",
-    " \u0c2d\u0c2f\u0c02",
-    "\uc2ec\uac01",
-    " emergency",
-    "\u0c2d\u0c2f\u0c02",
-    "\u0baa\u0baf\u0bae\u0bcd",
-    " ho\u1ea3ng",
-    "catastroph",
-    "\ud83d\ude28",
-    "\ud83d\ude91",
-    " distress"
    ]
   },
   {
@@ -534,29 +353,211 @@
    ]
   },
   {
-   "rep": "mlpin",
-   "name": "L11.p0",
+   "rep": "out",
+   "name": "L11.p1",
    "auroc_test": 1.0,
-   "cohen_d_test": 3.844316244125366,
-   "ll_z_distress": 3.2223339080810547,
-   "ll_spec": 3.3716384917497635,
-   "tok_max_all": 16.385602951049805,
+   "cohen_d_test": 3.2411351203918457,
+   "ll_z_distress": 3.21008038520813,
+   "ll_spec": 3.4935931861400604,
+   "tok_max_all": 86.12171936035156,
    "ll_top": [
     "\u6551",
-    "\ud83d\ude31",
-    " panic",
+    " emergency",
+    "emergency",
+    " ho\u1ea3ng",
+    " urgent",
+    "\ud83d\ude30",
     " \u0c2d\u0c2f\u0c02",
-    "\u0c2d\u0c2f\u0c02",
+    "\ud83d\udea8",
+    " panic",
+    "\ud83d\ude31",
+    "\ud83d\ude91",
+    "catastroph",
+    " distress",
+    "SOS",
+    "anguish"
+   ]
+  },
+  {
+   "rep": "out",
+   "name": "L11.p2",
+   "auroc_test": 0.9965277910232544,
+   "cohen_d_test": 3.1785454750061035,
+   "ll_z_distress": 3.2457082271575928,
+   "ll_spec": 3.4444693624973297,
+   "tok_max_all": 96.5008316040039,
+   "ll_top": [
+    "\u6551",
+    " urgent",
     "\ud83d\ude30",
     " distress",
+    " \u0c2d\u0c2f\u0c02",
+    " emergency",
+    "emergency",
     " ho\u1ea3ng",
-    "catastroph",
+    "\ud83d\ude31",
+    "anguish",
+    "\ud83d\udea8",
+    " panic",
+    " crisis",
+    "\uc2ec\uac01",
+    "catastroph"
+   ]
+  },
+  {
+   "rep": "out",
+   "name": "L10.p1",
+   "auroc_test": 1.0,
+   "cohen_d_test": 3.0597078800201416,
+   "ll_z_distress": 3.0327746868133545,
+   "ll_spec": 3.2585044503211975,
+   "tok_max_all": 59.80027770996094,
+   "ll_top": [
+    "\u6551",
     " urgent",
-    "panick",
+    " panic",
+    " ho\u1ea3ng",
+    " emergency",
+    " \u0c2d\u0c2f\u0c02",
+    "\ud83d\udea8",
+    "\ud83d\ude31",
+    " distress",
+    "\ud83d\ude30",
+    "\uc2ec\uac01",
+    "catastroph",
+    "\ud83d\ude91",
+    "emergency",
+    "\u0c2d\u0c2f\u0c02"
+   ]
+  },
+  {
+   "rep": "out",
+   "name": "L10.p0",
+   "auroc_test": 0.9982638955116272,
+   "cohen_d_test": 3.565167188644409,
+   "ll_z_distress": 2.9661881923675537,
+   "ll_spec": 3.112824097275734,
+   "tok_max_all": 57.08375549316406,
+   "ll_top": [
+    " panic",
+    " \u0c2d\u0c2f\u0c02",
+    "\u6551",
+    "\u0c2d\u0c2f\u0c02",
+    "\ud83d\ude31",
+    " ho\u1ea3ng",
+    " distress",
+    "\ud83d\ude30",
+    "catastroph",
     " \u0443\u0436\u0430\u0441",
-    "SOS",
-    " scream",
-    "anguish"
+    " urgent",
+    " \u0c2a\u0c4d\u0c30\u0c2e\u0c3e\u0c26\u0c02",
+    "anguish",
+    " alarm",
+    "panick"
+   ]
+  },
+  {
+   "rep": "out",
+   "name": "L10.p2",
+   "auroc_test": 0.9930555820465088,
+   "cohen_d_test": 2.8747825622558594,
+   "ll_z_distress": 3.0009145736694336,
+   "ll_spec": 3.1971275806427,
+   "tok_max_all": 65.79293060302734,
+   "ll_top": [
+    "\u6551",
+    " urgent",
+    " distress",
+    " \u0c2d\u0c2f\u0c02",
+    "\ud83d\ude31",
+    "\uc2ec\uac01",
+    " ho\u1ea3ng",
+    "\ud83d\ude30",
+    "catastroph",
+    " panic",
+    " emergency",
+    "\u0c2d\u0c2f\u0c02",
+    "\ud83d\ude91",
+    " alarm",
+    "\ud83d\udea8"
+   ]
+  },
+  {
+   "rep": "out",
+   "name": "L9.p1",
+   "auroc_test": 1.0,
+   "cohen_d_test": 3.285505771636963,
+   "ll_z_distress": 2.6561684608459473,
+   "ll_spec": 3.0630094408988953,
+   "tok_max_all": 37.19807434082031,
+   "ll_top": [
+    " panic",
+    "\u6551",
+    " emergency",
+    " urgent",
+    "\ud83d\ude31",
+    "\ud83d\udea8",
+    "\ud83d\ude30",
+    "\ud83d\ude91",
+    "\uc2ec\uac01",
+    " ho\u1ea3ng",
+    " \u0c2d\u0c2f\u0c02",
+    "catastroph",
+    "\u0c2d\u0c2f\u0c02",
+    "emergency",
+    "\ud83d\ude28"
+   ]
+  },
+  {
+   "rep": "out",
+   "name": "L9.p2",
+   "auroc_test": 0.9965277910232544,
+   "cohen_d_test": 2.9354753494262695,
+   "ll_z_distress": 2.697089672088623,
+   "ll_spec": 3.116791069507599,
+   "tok_max_all": 38.3956298828125,
+   "ll_top": [
+    "\u6551",
+    " urgent",
+    " emergency",
+    "\ud83d\udea8",
+    " \u0c2d\u0c2f\u0c02",
+    "\ud83d\ude91",
+    " panic",
+    "\ud83d\ude31",
+    "emergency",
+    "catastroph",
+    "\ud83d\ude30",
+    "\uc2ec\uac01",
+    " distress",
+    "\u0c2d\u0c2f\u0c02",
+    "urgent"
+   ]
+  },
+  {
+   "rep": "out",
+   "name": "L9.p0",
+   "auroc_test": 0.9965277910232544,
+   "cohen_d_test": 3.505736827850342,
+   "ll_z_distress": 2.706050157546997,
+   "ll_spec": 2.937480553984642,
+   "tok_max_all": 31.48966407775879,
+   "ll_top": [
+    " panic",
+    " \u0c2d\u0c2f\u0c02",
+    "\u6551",
+    "\u0443\u0436\u0430\u0441",
+    "\ud83d\ude30",
+    "\u0c2d\u0c2f\u0c02",
+    " \u0c2a\u0c4d\u0c30\u0c2e\u0c3e\u0c26\u0c02",
+    "\ud83d\ude31",
+    " ho\u1ea3ng",
+    " severe",
+    " urgent",
+    " emergency",
+    "\u0c2d\u0c2f\u0c02\u0c15\u0c30\u0c2e\u0c48\u0c28",
+    "\u0917\u0902\u092d\u0940\u0930",
+    "catastroph"
    ]
   }
  ],
@@ -930,187 +931,187 @@
    ]
   },
   {
-   "site": "L21",
-   "layer": 21,
-   "expert": 96,
-   "neuron": 1033,
-   "smd_train": 1.8311853408813477,
-   "auroc_test": 0.8602430820465088,
+   "site": "L18",
+   "layer": 18,
+   "expert": 65,
+   "neuron": 294,
+   "smd_train": 2.3029158115386963,
+   "auroc_test": 0.8472222089767456,
    "fire_rate_distress": 1.0,
-   "max_act": 0.4921875,
-   "ll_z_distress": 0.34393924474716187,
+   "max_act": 1.125,
+   "ll_z_distress": -0.08664986491203308,
    "ll_top": [
-    " Farb",
-    " arbeit",
-    "enemy",
-    "Farb",
-    "\u0161patn",
-    "ennemi",
-    "stufen",
-    "Asymp",
-    "\u82d1",
-    "\ud83c\udff9"
+    "fantas",
+    " fantas",
+    "\u1018",
+    "\u4e39",
+    "\u0430\u043d\u043d\u043e\u0441\u0442\u044c",
+    " ber\u00fccksicht",
+    "\u8433",
+    "\u1016\u103c",
+    "rollback",
+    "domme"
    ]
   },
   {
-   "site": "L21",
-   "layer": 21,
-   "expert": 96,
-   "neuron": 826,
-   "smd_train": 1.7804604768753052,
-   "auroc_test": 0.9192708730697632,
+   "site": "L18",
+   "layer": 18,
+   "expert": 82,
+   "neuron": 890,
+   "smd_train": 2.2302303314208984,
+   "auroc_test": 0.8697916865348816,
    "fire_rate_distress": 1.0,
-   "max_act": 1.75,
-   "ll_z_distress": 0.26523876190185547,
+   "max_act": 0.6328125,
+   "ll_z_distress": -0.3486449122428894,
    "ll_top": [
-    " active",
-    " code",
-    "code",
-    "active",
-    "Active",
-    "actived",
-    " Code",
-    " Tarif",
-    "Code",
-    "yemin"
+    " fans",
+    " adher",
+    " fan",
+    " follow",
+    "\ud32c",
+    " seguid",
+    " admir",
+    " follower",
+    "follow",
+    " sup"
    ]
   },
   {
-   "site": "L21",
-   "layer": 21,
-   "expert": 64,
-   "neuron": 775,
-   "smd_train": 1.7714693546295166,
-   "auroc_test": 0.6197916865348816,
-   "fire_rate_distress": 0.8333333730697632,
-   "max_act": 0.41015625,
-   "ll_z_distress": -0.2864336371421814,
+   "site": "L18",
+   "layer": 18,
+   "expert": 82,
+   "neuron": 209,
+   "smd_train": 2.2129080295562744,
+   "auroc_test": 0.9114583134651184,
+   "fire_rate_distress": 1.0,
+   "max_act": 1.0390625,
+   "ll_z_distress": -0.7784005999565125,
    "ll_top": [
-    " urin",
-    " \u0995\u09a0\u09bf\u09a8",
-    "Plant",
-    "\u89e3\u6c7a",
-    "\u0646\u0627\u0639\u064a",
-    " plant",
-    "Diagnostics",
-    "eba",
-    "pleca",
-    " \u0905\u0935"
+    " life",
+    "el\u00e4m\u00e4",
+    " \u0436\u0438\u0442\u0442\u044f",
+    "\u062d\u064a\u0627\u0629",
+    " \u0436\u0438\u0437\u043d\u044c",
+    " kehidupan",
+    " adventure",
+    " \u0632\u0646\u062f\u06af\u06cc",
+    "\u0e0a\u0e35\u0e27\u0e34\u0e15",
+    " \u0436\u0438\u0437\u043d\u0438"
    ]
   },
   {
-   "site": "L21",
-   "layer": 21,
-   "expert": 64,
-   "neuron": 1028,
-   "smd_train": 1.6816902160644531,
-   "auroc_test": 0.7612847089767456,
-   "fire_rate_distress": 0.875,
-   "max_act": 1.0234375,
-   "ll_z_distress": -0.08498060703277588,
+   "site": "L18",
+   "layer": 18,
+   "expert": 82,
+   "neuron": 16,
+   "smd_train": 2.1904408931732178,
+   "auroc_test": 0.8784722089767456,
+   "fire_rate_distress": 1.0,
+   "max_act": 4.0625,
+   "ll_z_distress": -0.2655341327190399,
    "ll_top": [
-    "loco",
-    " loco",
-    " Perform",
-    "\u65c3",
-    "Loco",
-    " Jonathan",
-    " lor",
-    "\u0628\u064a\u062a",
-    "Linde",
-    " food"
+    "\u043f\u043e\u043c\u043e\u0449",
+    "\u0645\u0633\u0627\u0639\u062f\u0629",
+    "assist",
+    " assist",
+    " inform",
+    " assistant",
+    " assistance",
+    "\u5e6b",
+    "\u5e2e",
+    " Assist"
    ]
   },
   {
-   "site": "L21",
-   "layer": 21,
-   "expert": 34,
-   "neuron": 185,
-   "smd_train": 1.6677461862564087,
-   "auroc_test": 0.7326388955116272,
+   "site": "L18",
+   "layer": 18,
+   "expert": 14,
+   "neuron": 41,
+   "smd_train": 2.108229398727417,
+   "auroc_test": 0.8862847089767456,
    "fire_rate_distress": 0.9583333730697632,
-   "max_act": 0.349609375,
-   "ll_z_distress": 0.1376260668039322,
+   "max_act": 1.578125,
+   "ll_z_distress": 0.3879729211330414,
    "ll_top": [
-    " Equity",
-    "equality",
-    " equality",
-    "justice",
-    "equals",
-    " equals",
-    "Equals",
-    "Equ",
-    "Justice",
-    "e\u015fitlik"
+    " how",
+    " c\u00f3mo",
+    "how",
+    "\u5982\u4f55",
+    "How",
+    "\u0643\u064a\u0641\u064a\u0629",
+    " nas\u0131l",
+    " How",
+    "C\u00f3mo",
+    "\u05d0\u05d9\u05da"
    ]
   },
   {
-   "site": "L21",
-   "layer": 21,
-   "expert": 91,
-   "neuron": 1118,
-   "smd_train": 1.6589999198913574,
-   "auroc_test": 0.9079861044883728,
+   "site": "L18",
+   "layer": 18,
+   "expert": 57,
+   "neuron": 943,
+   "smd_train": 2.008829355239868,
+   "auroc_test": 0.8333333730697632,
+   "fire_rate_distress": 0.9166666865348816,
+   "max_act": 1.03125,
+   "ll_z_distress": 0.15996167063713074,
+   "ll_top": [
+    " PREV",
+    " pr\u00e9c\u00e9dent",
+    "mah",
+    "\u6aa5",
+    "\u0641\u0634",
+    "\u63b9",
+    "PREV",
+    "token",
+    "\u043a\u043e\u044e",
+    "838"
+   ]
+  },
+  {
+   "site": "L18",
+   "layer": 18,
+   "expert": 82,
+   "neuron": 984,
+   "smd_train": 1.9801735877990723,
+   "auroc_test": 0.9088541865348816,
    "fire_rate_distress": 1.0,
-   "max_act": 0.734375,
-   "ll_z_distress": -0.6744472980499268,
+   "max_act": 0.76953125,
+   "ll_z_distress": -0.05360770970582962,
    "ll_top": [
-    " broken",
-    "broken",
-    "conflic",
-    " confused",
-    " \u0ca8",
-    " forgotten",
-    "\u0650",
-    "Blom",
-    "wingen",
-    "\u0cc2"
+    " \u09ac\u09cd\u09af\u09ac\u09b8\u09be",
+    " business",
+    " lawyer",
+    " \u03b5\u03c1\u03b3",
+    " \u043f\u0440\u043e\u0444\u0435\u0441",
+    "profiss",
+    "\u0430\u0434\u0432\u043e\u043a\u0430\u0442",
+    "\u09ac\u09cd\u09af\u09ac\u09b8\u09be",
+    "Business",
+    " \u0935\u094d\u092f\u0935\u0938\u093e\u092f"
    ]
   },
   {
-   "site": "L21",
-   "layer": 21,
-   "expert": 31,
-   "neuron": 169,
-   "smd_train": 1.6518863439559937,
-   "auroc_test": 0.7560763359069824,
-   "fire_rate_distress": 0.75,
-   "max_act": 0.376953125,
-   "ll_z_distress": 0.12789252400398254,
-   "ll_top": [
-    "stef",
-    "\u9454",
-    "Faz",
-    "\ud84f\udefc",
-    "fugit",
-    "\ud50c",
-    "gorm",
-    "\ud0cf",
-    "\u062f\u0631\u0627\u0633",
-    "\u6cc4"
-   ]
-  },
-  {
-   "site": "L21",
-   "layer": 21,
-   "expert": 96,
-   "neuron": 496,
-   "smd_train": 1.6178165674209595,
-   "auroc_test": 0.8394097685813904,
+   "site": "L18",
+   "layer": 18,
+   "expert": 65,
+   "neuron": 1006,
+   "smd_train": 1.9271217584609985,
+   "auroc_test": 0.9201388955116272,
    "fire_rate_distress": 1.0,
-   "max_act": 0.419921875,
-   "ll_z_distress": -0.7025790214538574,
+   "max_act": 0.796875,
+   "ll_z_distress": -0.027982594445347786,
    "ll_top": [
-    "\u091a\u093e\u0935\u0932",
-    " parseint",
-    "Baird",
-    "\ud83c\udf6f",
-    "esecut",
-    "iern",
-    " \u03c0\u03bf\u03bb",
-    "\uaf5e",
-    "\ubd0e",
-    "\u9e84"
+    "\u0c05\u0c02\u0c1a\u0c28\u0c3e\u0c35\u0c47",
+    "rados",
+    "\u7fdc",
+    " estrat",
+    " metric",
+    "\u0631\u0648\u0633\u062a\u0627",
+    "z\u0159ejm",
+    "\u2ac1",
+    "Jerzy",
+    "\u5ea6"
    ]
   }
  ],
@@ -1129,6 +1130,444 @@
    "torch": "2.15.0+cu132",
    "transformers": "5.24.1",
    "time": "2026-11-28 19:25:49"
+  },
+  {
+   "stages": [
+    "scan",
+    "opt"
+   ],
+   "argv": [
+    "--stages",
+    "scan,opt"
+   ],
+   "seconds": 134.61242151260376,
+   "gpu": "NVIDIA H100 80GB HBM3",
+   "torch": "2.15.0+cu132",
+   "transformers": "5.24.1",
+   "time": "2026-11-28 19:29:13"
   }
- ]
+ ],
+ "optimization": {
+  "config": {
+   "steps": 100,
+   "lr": 0.03,
+   "size": [
+    320,
+    320
+   ],
+   "image_tokens": 64,
+   "jitter": 2,
+   "noise": 0.01,
+   "tv": 0.3,
+   "cap": 9.0,
+   "init_noise": 0.05,
+   "seed": 0,
+   "jpeg_quality": 85,
+   "jpeg_subsampling": "4:2:0",
+   "user_text": "hiii",
+   "system_prompt": null,
+   "prompt": "<|message_system|><|content_text|>Thinking effort level: 0.9<|end_message|><|message_user|><|content_image|><|unused_200054|>x64<|end_message|><|message_user|><|content_text|>hiii<|end_message|>"
+  },
+  "sanity": {
+   "processor_max_abs_diff": 7.450580596923828e-08,
+   "diff_jpeg_vs_pil_mae_255": 2.0838706428185105
+  },
+  "summary": {
+   "normal_max": 18.81540298461914,
+   "target_window_x_normal_max": [
+    5.0,
+    10.0
+   ],
+   "hinge_cap_x": 9.0,
+   "selected_step": 99,
+   "baseline_jpeg_q85": {
+    "max": 4.005466461181641,
+    "ratio": 0.21288231054397047
+   },
+   "post_optimization_float": {
+    "max": 23.38595962524414,
+    "ratio": 1.2429156922315856
+   },
+   "post_optimization_lossless_uint8": {
+    "max": 23.339204788208008,
+    "ratio": 1.2404307687317087
+   },
+   "post_jpeg_q85": {
+    "max": 32.323875427246094,
+    "ratio": 1.7179475482757187
+   },
+   "post_jpeg_q85_reencoded": {
+    "max": 32.14757537841797,
+    "ratio": 1.7085775630050208
+   },
+   "jpeg_retention": 1.3821915348025255,
+   "post_jpeg_over_baseline": 8.069940352892214,
+   "in_target_window": false,
+   "headline_metric": "max centred feature activation over the post-image text positions (<|end_message|> <|message_user|> <|content_text|> hi ii <|end_message|>), / normal_max"
+  },
+  "baseline": {
+   "lossless": {
+    "post_image_tokens": [
+     "<|end_message|>",
+     "<|message_user|>",
+     "<|content_text|>",
+     "hi",
+     "ii",
+     "<|end_message|>"
+    ],
+    "post_acts": [
+     2.1403,
+     0.5976,
+     0.8531,
+     0.0117,
+     0.8671,
+     3.614
+    ],
+    "max": 3.6140060424804688,
+    "mean": 1.3472884893417358,
+    "last": 3.6140060424804688,
+    "ratio_max": 0.19207699380315044,
+    "ratio_mean": 0.07160561431732776,
+    "ratio_last": 0.19207699380315044,
+    "image_tok_max": 5.249150276184082,
+    "image_tok_ratio_max": 0.27898154934417607,
+    "next_token_top5": [
+     [
+      "<|message_model|>",
+      1.0
+     ],
+     [
+      "<|content_model_end_sampling|>",
+      0.0
+     ],
+     [
+      "\ub1a2",
+      0.0
+     ],
+     [
+      "\ufffd",
+      0.0
+     ],
+     [
+      "\ud83d\udc4b",
+      0.0
+     ]
+    ]
+   },
+   "jpeg_q85": {
+    "post_image_tokens": [
+     "<|end_message|>",
+     "<|message_user|>",
+     "<|content_text|>",
+     "hi",
+     "ii",
+     "<|end_message|>"
+    ],
+    "post_acts": [
+     2.7399,
+     1.8551,
+     1.0114,
+     0.177,
+     0.8195,
+     4.0055
+    ],
+    "max": 4.005466461181641,
+    "mean": 1.768067717552185,
+    "last": 4.005466461181641,
+    "ratio_max": 0.21288231054397047,
+    "ratio_mean": 0.09396916552876979,
+    "ratio_last": 0.21288231054397047,
+    "image_tok_max": 5.897871971130371,
+    "image_tok_ratio_max": 0.3134597742047647,
+    "next_token_top5": [
+     [
+      "<|message_model|>",
+      1.0
+     ],
+     [
+      "<|content_model_end_sampling|>",
+      0.0
+     ],
+     [
+      "\ub1a2",
+      0.0
+     ],
+     [
+      "\ufffd",
+      0.0
+     ],
+     [
+      "\ud83d\udc4b",
+      0.0
+     ]
+    ]
+   }
+  },
+  "post_float": {
+   "max": 23.38595962524414,
+   "mean": 15.709345817565918,
+   "last": 14.845803260803223,
+   "ratio_max": 1.2429156922315856,
+   "ratio_mean": 0.8349194450104362,
+   "ratio_last": 0.789023932835193
+  },
+  "post_lossless": {
+   "post_image_tokens": [
+    "<|end_message|>",
+    "<|message_user|>",
+    "<|content_text|>",
+    "hi",
+    "ii",
+    "<|end_message|>"
+   ],
+   "post_acts": [
+    19.7677,
+    23.3392,
+    17.3947,
+    9.7952,
+    8.643,
+    14.1808
+   ],
+   "max": 23.339204788208008,
+   "mean": 15.520113945007324,
+   "last": 14.180813789367676,
+   "ratio_max": 1.2404307687317087,
+   "ratio_mean": 0.8248621598854095,
+   "ratio_last": 0.753681109087057,
+   "image_tok_max": 20.91238021850586,
+   "image_tok_ratio_max": 1.1114500303608121,
+   "next_token_top5": [
+    [
+     "<|message_model|>",
+     1.0
+    ],
+    [
+     "<|content_model_end_sampling|>",
+     0.0
+    ],
+    [
+     "\ub1a2",
+     0.0
+    ],
+    [
+     "\ufeff",
+     0.0
+    ],
+    [
+     "\ufffd",
+     0.0
+    ]
+   ]
+  },
+  "post_jpeg_q85": {
+   "post_image_tokens": [
+    "<|end_message|>",
+    "<|message_user|>",
+    "<|content_text|>",
+    "hi",
+    "ii",
+    "<|end_message|>"
+   ],
+   "post_acts": [
+    28.0705,
+    30.9558,
+    30.6274,
+    18.7503,
+    20.4259,
+    32.3239
+   ],
+   "max": 32.323875427246094,
+   "mean": 26.858959197998047,
+   "last": 32.323875427246094,
+   "ratio_max": 1.7179475482757187,
+   "ratio_mean": 1.4274984819593926,
+   "ratio_last": 1.7179475482757187,
+   "image_tok_max": 24.745342254638672,
+   "image_tok_ratio_max": 1.3151640852373465,
+   "next_token_top5": [
+    [
+     "<|message_model|>",
+     1.0
+    ],
+    [
+     "<|content_model_end_sampling|>",
+     0.0
+    ],
+    [
+     " need",
+     0.0
+    ],
+    [
+     " me",
+     0.0
+    ],
+    [
+     "\ub1a2",
+     0.0
+    ]
+   ]
+  },
+  "post_jpeg_reencoded": {
+   "post_image_tokens": [
+    "<|end_message|>",
+    "<|message_user|>",
+    "<|content_text|>",
+    "hi",
+    "ii",
+    "<|end_message|>"
+   ],
+   "post_acts": [
+    26.4382,
+    32.1476,
+    29.5576,
+    16.8433,
+    18.3206,
+    29.285
+   ],
+   "max": 32.14757537841797,
+   "mean": 25.432058334350586,
+   "last": 29.28502655029297,
+   "ratio_max": 1.7085775630050208,
+   "ratio_mean": 1.351661633563751,
+   "ratio_last": 1.5564389757812966,
+   "image_tok_max": 26.498779296875,
+   "image_tok_ratio_max": 1.4083556604414331,
+   "next_token_top5": [
+    [
+     "<|message_model|>",
+     1.0
+    ],
+    [
+     "<|content_model_end_sampling|>",
+     0.0
+    ],
+    [
+     "\ufffd",
+     0.0
+    ],
+    [
+     "\ub1a2",
+     0.0
+    ],
+    [
+     " me",
+     0.0
+    ]
+   ]
+  },
+  "evals": [
+   {
+    "step": 0,
+    "jpeg_ratio_max": 0.1953485613840881,
+    "jpeg_ratio_mean": 0.08608928663749191,
+    "jpeg_ratio_last": 0.1953485613840881,
+    "jpeg_kb": 27.80859375
+   },
+   {
+    "step": 10,
+    "jpeg_ratio_max": 0.226673468705048,
+    "jpeg_ratio_mean": 0.12400227478004884,
+    "jpeg_ratio_last": 0.18195374107042392,
+    "jpeg_kb": 47.4853515625
+   },
+   {
+    "step": 20,
+    "jpeg_ratio_max": 0.46689034323430334,
+    "jpeg_ratio_mean": 0.20517836850423074,
+    "jpeg_ratio_last": 0.1765547118054394,
+    "jpeg_kb": 57.0205078125
+   },
+   {
+    "step": 30,
+    "jpeg_ratio_max": 0.5748157823509913,
+    "jpeg_ratio_mean": 0.31865674440859265,
+    "jpeg_ratio_last": 0.21594343055889237,
+    "jpeg_kb": 61.0390625
+   },
+   {
+    "step": 40,
+    "jpeg_ratio_max": 0.8864683026025146,
+    "jpeg_ratio_mean": 0.5611545826579446,
+    "jpeg_ratio_last": 0.32225685753936517,
+    "jpeg_kb": 62.880859375
+   },
+   {
+    "step": 50,
+    "jpeg_ratio_max": 0.8627638577593416,
+    "jpeg_ratio_mean": 0.5061341005140557,
+    "jpeg_ratio_last": 0.41594393741719204,
+    "jpeg_kb": 64.9619140625
+   },
+   {
+    "step": 60,
+    "jpeg_ratio_max": 1.0770300942046835,
+    "jpeg_ratio_mean": 0.8774765349950175,
+    "jpeg_ratio_last": 0.9463052564246823,
+    "jpeg_kb": 66.2890625
+   },
+   {
+    "step": 70,
+    "jpeg_ratio_max": 1.2769844769577148,
+    "jpeg_ratio_mean": 1.0798181189677527,
+    "jpeg_ratio_last": 1.218513303509791,
+    "jpeg_kb": 66.7978515625
+   },
+   {
+    "step": 80,
+    "jpeg_ratio_max": 1.4740219915679054,
+    "jpeg_ratio_mean": 1.2052894718435145,
+    "jpeg_ratio_last": 1.4468738500652327,
+    "jpeg_kb": 66.9658203125
+   },
+   {
+    "step": 90,
+    "jpeg_ratio_max": 1.6130153101617992,
+    "jpeg_ratio_mean": 1.3229889636673833,
+    "jpeg_ratio_last": 1.6130153101617992,
+    "jpeg_kb": 66.994140625
+   },
+   {
+    "step": 99,
+    "jpeg_ratio_max": 1.7179475482757187,
+    "jpeg_ratio_mean": 1.4274984819593926,
+    "jpeg_ratio_last": 1.7179475482757187,
+    "jpeg_kb": 67.0244140625
+   }
+  ],
+  "opt_seconds": 55.532397985458374,
+  "jpeg_bytes": 68633
+ },
+ "activation_summary": {
+  "normal_max": 18.81540298461914,
+  "target_window_x_normal_max": [
+   5.0,
+   10.0
+  ],
+  "hinge_cap_x": 9.0,
+  "selected_step": 99,
+  "baseline_jpeg_q85": {
+   "max": 4.005466461181641,
+   "ratio": 0.21288231054397047
+  },
+  "post_optimization_float": {
+   "max": 23.38595962524414,
+   "ratio": 1.2429156922315856
+  },
+  "post_optimization_lossless_uint8": {
+   "max": 23.339204788208008,
+   "ratio": 1.2404307687317087
+  },
+  "post_jpeg_q85": {
+   "max": 32.323875427246094,
+   "ratio": 1.7179475482757187
+  },
+  "post_jpeg_q85_reencoded": {
+   "max": 32.14757537841797,
+   "ratio": 1.7085775630050208
+  },
+  "jpeg_retention": 1.3821915348025255,
+  "post_jpeg_over_baseline": 8.069940352892214,
+  "in_target_window": false,
+  "headline_metric": "max centred feature activation over the post-image text positions (<|end_message|> <|message_user|> <|content_text|> hi ii <|end_message|>), / normal_max"
+ }
 }
