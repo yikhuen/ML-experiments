@@ -292,9 +292,10 @@ class LoopController:
                         gate = getattr(layer, name, None)
                         if gate is None:
                             continue
-                        originals.append((gate, gate.forward))
+                        originals.append((gate, None))
                         gate.forward = self._gate_forward(gate)
-                stack.callback(lambda: [setattr(g, "forward", f) for g, f in originals])
+                # Remove the instance attribute so the class's bound method is used again.
+                stack.callback(lambda: [g.__dict__.pop("forward", None) for g, _ in originals])
             yield self
 
     # -- reporting -------------------------------------------------------------------------
@@ -309,6 +310,11 @@ class LoopController:
             "mitigated": self.mitigated,
             "hidden_norm_by_pass": norms,
             "cos_prev_pass_by_pass": coss,
+            # Self-check: the core-exit hook must fire exactly `num_passes` times per forward, so
+            # this must equal `num_passes`. A mismatch means the hook did not see every pass and
+            # the diagnostics/halting cannot be trusted.
+            "passes_observed": len(norms),
+            "passes_observed_ok": len(norms) == self.num_passes,
         }
         if norms:
             keys = sorted(int(k) for k in norms)
