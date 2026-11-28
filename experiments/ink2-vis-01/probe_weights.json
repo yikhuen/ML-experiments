@@ -1,0 +1,362 @@
+{
+ "n_ckpt_keys": 1244,
+ "ckpt_l13": {
+  "model.llm.layers.13.mlp.experts.w13_weight": {
+   "dtype": "torch.uint8",
+   "shape": [
+    128,
+    2304,
+    1152
+   ],
+   "sample": [
+    168,
+    155,
+    109,
+    76
+   ]
+  },
+  "model.llm.layers.13.mlp.experts.w13_weight_amax": {
+   "dtype": "torch.float32",
+   "shape": [
+    128
+   ],
+   "sample": [
+    0.16365937888622284,
+    0.12867316603660583,
+    0.16469086706638336,
+    0.11483754217624664
+   ]
+  },
+  "model.llm.layers.13.mlp.experts.w13_weight_outer_scale_denominator": {
+   "dtype": "torch.float32",
+   "shape": [
+    1
+   ],
+   "sample": [
+    2688.0
+   ]
+  },
+  "model.llm.layers.13.mlp.experts.w13_weight_scale": {
+   "dtype": "torch.float8_e4m3fn",
+   "shape": [
+    128,
+    2304,
+    144
+   ],
+   "sample": [
+    128.0,
+    128.0,
+    88.0,
+    72.0
+   ]
+  },
+  "model.llm.layers.13.mlp.experts.w2_weight": {
+   "dtype": "torch.uint8",
+   "shape": [
+    128,
+    2304,
+    576
+   ],
+   "sample": [
+    247,
+    114,
+    69,
+    123
+   ]
+  },
+  "model.llm.layers.13.mlp.experts.w2_weight_amax": {
+   "dtype": "torch.float32",
+   "shape": [
+    128
+   ],
+   "sample": [
+    0.30953386425971985,
+    0.16195043921470642,
+    0.37595048546791077,
+    0.20807476341724396
+   ]
+  },
+  "model.llm.layers.13.mlp.experts.w2_weight_outer_scale_denominator": {
+   "dtype": "torch.float32",
+   "shape": [
+    1
+   ],
+   "sample": [
+    2688.0
+   ]
+  },
+  "model.llm.layers.13.mlp.experts.w2_weight_scale": {
+   "dtype": "torch.float8_e4m3fn",
+   "shape": [
+    128,
+    2304,
+    72
+   ],
+   "sample": [
+    64.0,
+    80.0,
+    104.0,
+    104.0
+   ]
+  },
+  "model.llm.layers.13.mlp.gate.bias": {
+   "dtype": "torch.float32",
+   "shape": [
+    128
+   ],
+   "sample": [
+    -0.09634794294834137,
+    0.01406210195273161,
+    -0.027451060712337494,
+    -0.0033752606250345707
+   ]
+  },
+  "model.llm.layers.13.mlp.gate.weight": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    128,
+    2304
+   ],
+   "sample": [
+    -0.02197265625,
+    0.004425048828125,
+    0.005889892578125,
+    -0.0111083984375
+   ]
+  },
+  "model.llm.layers.13.mlp_norm.weight": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    2304
+   ],
+   "sample": [
+    0.8046875,
+    0.8046875,
+    0.8515625,
+    0.90625
+   ]
+  },
+  "model.llm.layers.13.mlp_sconv.weight": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    2304,
+    1,
+    4
+   ],
+   "sample": [
+    0.01904296875,
+    0.039306640625,
+    0.055908203125,
+    -0.341796875
+   ]
+  },
+  "model.llm.layers.13.attn.attn_sink_proj.weight": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    24,
+    2304
+   ],
+   "sample": [
+    0.042724609375,
+    -0.032958984375,
+    -0.00897216796875,
+    0.01141357421875
+   ]
+  },
+  "model.llm.layers.13.attn.gate_attn.weight": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    3072,
+    2304
+   ],
+   "sample": [
+    -0.0120849609375,
+    -0.035400390625,
+    -0.01220703125,
+    -0.01446533203125
+   ]
+  },
+  "model.llm.layers.13.attn.k_sconv.weight": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    1024,
+    1,
+    4
+   ],
+   "sample": [
+    -0.023681640625,
+    -0.0537109375,
+    -0.154296875,
+    1.9296875
+   ]
+  },
+  "model.llm.layers.13.attn.q_l2_clip.scale": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    24,
+    128
+   ],
+   "sample": [
+    0.6953125,
+    0.80859375,
+    0.70703125,
+    0.8828125
+   ]
+  },
+  "model.llm.layers.13.attn.rel_l2_clip.scale": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    24,
+    16
+   ],
+   "sample": [
+    0.41015625,
+    3.15625,
+    0.365234375,
+    2.25
+   ]
+  },
+  "model.llm.layers.13.attn.rel_logits_proj.proj": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    16,
+    1024
+   ],
+   "sample": [
+    0.1044921875,
+    0.400390625,
+    0.48828125,
+    0.4765625
+   ]
+  },
+  "model.llm.layers.13.attn.v_sconv.weight": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    1024,
+    1,
+    4
+   ],
+   "sample": [
+    -0.1455078125,
+    -0.15234375,
+    -0.34765625,
+    1.515625
+   ]
+  },
+  "model.llm.layers.13.attn.wk_dv.weight": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    1024,
+    2304
+   ],
+   "sample": [
+    0.0194091796875,
+    -0.02197265625,
+    -0.03759765625,
+    -0.01287841796875
+   ]
+  },
+  "model.llm.layers.13.attn.wo_ud.weight": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    2304,
+    3072
+   ],
+   "sample": [
+    0.02392578125,
+    0.0004138946533203125,
+    0.0072021484375,
+    0.0113525390625
+   ]
+  },
+  "model.llm.layers.13.attn.wq_du.weight": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    3072,
+    2304
+   ],
+   "sample": [
+    -0.0322265625,
+    -0.0225830078125,
+    -0.01007080078125,
+    0.01251220703125
+   ]
+  },
+  "model.llm.layers.13.attn.wr_du.weight": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    384,
+    2304
+   ],
+   "sample": [
+    0.0198974609375,
+    -0.0113525390625,
+    -0.0145263671875,
+    -0.015625
+   ]
+  },
+  "model.llm.layers.13.attn.wv_dv.weight": {
+   "dtype": "torch.bfloat16",
+   "shape": [
+    1024,
+    2304
+   ],
+   "sample": [
+    -0.01275634765625,
+    -0.003875732421875,
+    0.040771484375,
+    0.00506591796875
+   ]
+  }
+ },
+ "ckpt_key_prefixes": [
+  "model.llm.attn_res",
+  "model.llm.embed",
+  "model.llm.embed_norm",
+  "model.llm.layers",
+  "model.llm.middle_cycle_cross_pass_kv_queries",
+  "model.llm.middle_cycle_cross_pass_queries",
+  "model.llm.norm",
+  "model.llm.unembed",
+  "model.visual.backbone",
+  "model.visual.proj_in",
+  "model.visual.proj_out"
+ ],
+ "loading_info": {
+  "missing_keys": [
+   [],
+   0
+  ],
+  "unexpected_keys": [
+   [],
+   0
+  ],
+  "mismatched_keys": [
+   [],
+   0
+  ],
+  "error_msgs": [
+   [],
+   0
+  ]
+ },
+ "expert81_stats": {
+  "gate_up_std": 0.02080659195780754,
+  "gate_up_absmax": 0.44921875,
+  "down_std": 0.029529878869652748,
+  "unique_vals_gate_row148": 114,
+  "gate_row148_sample": [
+   0.01470947265625,
+   -0.007354736328125,
+   -0.01104736328125,
+   -0.007354736328125,
+   -0.01470947265625,
+   -0.01470947265625,
+   0.0294189453125,
+   -0.0220947265625
+  ]
+ },
+ "q_proj_std": 0.020833250135183334,
+ "gen_prompt": "<|message_system|><|content_text|>Thinking effort level: 0<|end_message|><|message_user|><|content_text|>What is the capital of France? Answer in one sentence.<|end_message|>",
+ "gen_text": "<|message_model|><|content_thinking|>The user asks a simple factual question: capital of France. Need answer in one sentence. Need final only one sentence. Ensure no extra. Capital of France is Paris. Sentence: The capital of France is Paris.<|end_message|><|message_model|><|content_text|>The capital of France is Paris.<|end_message|><|content_model_end_sampling|>"
+}
