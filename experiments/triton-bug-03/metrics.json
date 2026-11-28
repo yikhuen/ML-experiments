@@ -4,7 +4,7 @@
     "#1353"
   ],
   "build_ok": true,
-  "build_s": 40.03,
+  "build_s": 5.85,
   "issue_1352": {
     "passed": 3,
     "total": 3,
