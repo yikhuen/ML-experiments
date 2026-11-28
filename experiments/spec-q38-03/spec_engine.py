@@ -23,7 +23,7 @@ os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")
 from vllm import LLM, SamplingParams
 
 # Best fidelity-passing preset found so far (updated as the campaign progresses).
-DEFAULT_PRESET = "cudagraph"
+DEFAULT_PRESET = "mtp3"
 
 # Shared across every preset: matches the evaluator's reference engine settings.
 BASE: dict = {
@@ -53,6 +53,14 @@ def _preset(name: str) -> dict:
 
     if name == "cudagraph_async":
         return {**CG, "async_scheduling": True}
+
+    # --- iter 2: native MTP speculative decoding (k sweep) -------------------------
+    # The target checkpoint ships its own MTP head (mtp_num_hidden_layers=1), which
+    # vLLM resolves to model_type "qwen3_5_mtp"; `model` defaults to the target repo,
+    # so method + num_speculative_tokens is all that is required.
+    if name.startswith("mtp") and name[3:].isdigit():
+        k = int(name[3:])
+        return {**CG, "speculative_config": {"method": "mtp", "num_speculative_tokens": k}}
 
     raise KeyError(f"unknown SPEC_PRESET: {name!r}")
 
