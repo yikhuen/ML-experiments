@@ -1,0 +1,46 @@
+{
+  "task": "kb_deltanet",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "correct": true,
+  "max_abs_err": 0.0,
+  "mean_rel_err": 0.0,
+  "ref_ms": 145.2615,
+  "new_ms": 142.8246,
+  "speedup": 1.017,
+  "fast_1": true,
+  "shapes": [
+    {
+      "shape": [
+        2,
+        4,
+        256,
+        64
+      ],
+      "max_abs": 0.0,
+      "mean_rel": 0.0,
+      "ok": true
+    },
+    {
+      "shape": [
+        2,
+        8,
+        300,
+        128
+      ],
+      "max_abs": 0.0,
+      "mean_rel": 0.0,
+      "ok": true
+    },
+    {
+      "shape": [
+        4,
+        16,
+        1024,
+        128
+      ],
+      "max_abs": 0.0,
+      "mean_rel": 0.0,
+      "ok": true
+    }
+  ]
+}
