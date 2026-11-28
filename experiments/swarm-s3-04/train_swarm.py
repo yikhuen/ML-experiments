@@ -33,15 +33,15 @@ persistent across remote GPU runs, so training can be resumed in <=900s chunks
 from __future__ import annotations
 
 import argparse
-import inspect
 import json
 import math
 import os
 import random
 import re
+import shutil
 import sys
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 # The H100 worker is shared with other experiment lines, so keep the allocator flexible
@@ -582,10 +582,11 @@ def dev_probe(model, tok, n: int, seed_offset: int = DEV_SEED_OFFSET) -> dict:
 # --------------------------------------------------------------------------------------
 # Stage: SFT warm start
 # --------------------------------------------------------------------------------------
-def stage_sft(args, state_dir: Path) -> None:
-    tok = load_tokenizer()
+def stage_sft(args, state_dir: Path, model=None, tok=None):
+    tok = tok or load_tokenizer()
     rng = random.Random(args.seed)
     t0 = time.time()
+    budget = args.sft_seconds if args.sft_seconds else args.max_seconds
 
     probs = make_obstacle_problems(args.sft_problems, 4, seed_offset=TRAIN_SEED_OFFSET)
     n_clean = int(round(args.sft_problems * (1.0 - args.sft_noisy_frac)))
@@ -610,7 +611,7 @@ def stage_sft(args, state_dir: Path) -> None:
         log(f"WARNING: scripted expert failed {n_clean - solved} clean episodes")
     _assert_masking(tok, turns)
 
-    model = load_policy(state_dir, args)
+    model = model if model is not None else load_policy(state_dir, args)
     device = next(model.parameters()).device
     model.train()
     params = [p for p in model.parameters() if p.requires_grad]
@@ -654,7 +655,7 @@ def stage_sft(args, state_dir: Path) -> None:
                 loss_v = sum(running[-accum:]) / max(len(running[-accum:]), 1)
                 log(f"sft step {step}/{total} loss={loss_v:.4f} ppl={math.exp(min(loss_v, 20)):.2f} "
                     f"lr={opt.param_groups[0]['lr']:.2e}")
-            if time.time() - t0 > args.max_seconds:
+            if time.time() - t0 > budget:
                 log("SFT wall-clock budget reached, stopping early")
                 stop = True
                 break
@@ -673,15 +674,17 @@ def stage_sft(args, state_dir: Path) -> None:
         append_log(Path(args.log_file), {"stage": "sft", "step": step, "dev": probe,
                                          "elapsed_s": round(time.time() - t0, 1)})
     log(f"SFT done in {time.time() - t0:.1f}s")
+    return model, tok
 
 
 # --------------------------------------------------------------------------------------
 # Stage: Team-Relative GRPO
 # --------------------------------------------------------------------------------------
-def stage_grpo(args, state_dir: Path) -> None:
-    tok = load_tokenizer()
+def stage_grpo(args, state_dir: Path, model=None, tok=None) -> None:
+    tok = tok or load_tokenizer()
     t0 = time.time()
-    model = load_policy(state_dir, args)
+    budget = args.grpo_seconds if args.grpo_seconds else args.max_seconds
+    model = model if model is not None else load_policy(state_dir, args)
     device = next(model.parameters()).device
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=args.grpo_lr, weight_decay=0.0, betas=(0.9, 0.95))
@@ -710,7 +713,7 @@ def stage_grpo(args, state_dir: Path) -> None:
 
     step = start_step
     while step < args.grpo_steps:
-        if time.time() - t0 > args.max_seconds:
+        if time.time() - t0 > budget:
             log("GRPO wall-clock budget reached")
             break
         step_t0 = time.time()
@@ -897,6 +900,11 @@ def parse_args(argv=None):
     p.add_argument("--log-file", default=str(HERE / "train_log.json"))
     p.add_argument("--seed", type=int, default=17)
     p.add_argument("--max-seconds", type=float, default=760.0, help="wall-clock budget per stage")
+    p.add_argument("--sft-seconds", type=float, default=0.0, help="override budget for the SFT stage")
+    p.add_argument("--grpo-seconds", type=float, default=0.0, help="override budget for the GRPO stage")
+    p.add_argument("--fresh", action="store_true",
+                   help="wipe --state-dir first (the remote /cache volume is node-local, so a "
+                        "stale adapter from an earlier run on the same node must not be resumed)")
     p.add_argument("--max-len", type=int, default=1024)
     p.add_argument("--token-budget", type=int, default=6144, help="padded tokens per microbatch")
     p.add_argument("--grad-accum", type=int, default=6, help="microbatches per SFT optimizer step")
@@ -929,6 +937,9 @@ def parse_args(argv=None):
 def main(argv=None) -> None:
     args = parse_args(argv)
     state_dir = Path(args.state_dir)
+    if args.fresh and state_dir.exists():
+        shutil.rmtree(state_dir)
+        log(f"wiped {state_dir}")
     state_dir.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(args.seed)
     log(f"args: {vars(args)}")
@@ -939,9 +950,11 @@ def main(argv=None) -> None:
     elif args.stage == "grpo":
         stage_grpo(args, state_dir)
     else:
+        # One process, one node: the remote /cache volume is NOT shared across worker
+        # nodes, so SFT -> GRPO -> checkpoint must all happen in a single invocation.
         stage_check(args, state_dir)
-        stage_sft(args, state_dir)
-        stage_grpo(args, state_dir)
+        model, tok = stage_sft(args, state_dir)
+        stage_grpo(args, state_dir, model=model, tok=tok)
 
 
 if __name__ == "__main__":
