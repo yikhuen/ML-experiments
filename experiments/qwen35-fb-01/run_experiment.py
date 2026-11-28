@@ -217,7 +217,11 @@ class Controller:
             proj = h.float() @ self.w  # (B,T)
             s = self.score(proj)
             if self.mask is not None:
-                s = s * self.mask[:, :T].float()
+                m = self.mask[:, :T]
+                first_real = (m.cumsum(-1) == 1) & (m == 1)  # attention-sink token: massive norm, not content
+                s = s * m.float() * (~first_real).float()
+            else:
+                s[:, 0] = 0
             seq = torch.zeros_like(s)
             p = torch.zeros(B, device=h.device)
             for t in range(T):
@@ -283,7 +287,7 @@ def direction(X, y, var_frac=0.5, do_denoise=True):
 def pain_axis(lm: LM, args) -> dict:
     rows = pain_data.build_pain_dataset()
     y = np.array([r["label"] for r in rows])
-    cats = np.array([r["category"] for r in rows])
+    cats = np.array([r["category"] for r in rows], dtype=object)
     persons = np.array([r["person"] for r in rows])
     groups = [r["group"] for r in rows]
     layers = list(range(lm.n_layers))
@@ -349,8 +353,79 @@ def pain_axis(lm: LM, args) -> dict:
     # per-category mean projection on held-out split (sanity: pain cats high, controls low)
     cat_means = {c: float(np.mean(s_te[cats[te] == c])) for c in sorted(set(cats))}
 
+    def per_category_auc(scores, idx):
+        # each held-out category vs ALL held-out sentences of the opposite class
+        out = {}
+        yy, cc = y[idx], cats[idx]
+        for c in sorted(set(cc)):
+            lab = int(yy[cc == c][0])
+            m = (cc == c) | (yy != lab)
+            out[c] = auc(yy[m], scores[m])
+        return out
+
+    s_te_raw = (X[te, P] @ d_raw).cpu().numpy()
+
+    def direction_wc(idx, L):
+        Xi, yi, ci = X[idx, L], y[idx], cats[idx]
+        v = Xi[torch.tensor(yi == 1)].mean(0) - Xi[torch.tensor(yi == 0)].mean(0)
+        Xc = Xi[torch.tensor(yi == 0)].clone()
+        cc = ci[yi == 0]
+        for c in set(cc):
+            mm = torch.tensor(cc == c, device=Xc.device)
+            Xc[mm] -= Xc[mm].mean(0)
+        return denoise(v, Xc, args.var_frac)
+
+    d_wc, k_wc = direction_wc(tr, P)
+    s_te_wc = (X[te, P] @ d_wc).cpu().numpy()
+    percat = {"denoised": per_category_auc(s_te, te), "raw": per_category_auc(s_te_raw, te),
+              "denoised_withincat_pca": per_category_auc(s_te_wc, te)}
+    loco_wc = {}
+    for c in sorted(set(cats)):
+        lab = int(y[cats == c][0])
+        a = np.array([i for i in tr if cats[i] != c])
+        d, _ = direction_wc(a, P)
+        b = np.concatenate([np.where(cats == c)[0], np.array([i for i in te if y[i] != lab])])
+        loco_wc[c] = auc(y[b], (X[b, P] @ d).cpu().numpy())
+    # LOCO for raw diff-in-means too, and min-over-categories LOCO by layer (denoised / raw)
+    def loco_at(L, do_dn):
+        res = {}
+        for c in sorted(set(cats)):
+            lab = int(y[cats == c][0])
+            a = np.array([i for i in tr if cats[i] != c])
+            d, _ = direction(X[a, L], yt[a], args.var_frac, do_denoise=do_dn)
+            b = np.concatenate([np.where(cats == c)[0], np.array([i for i in te if y[i] != lab])])
+            res[c] = auc(y[b], (X[b, L] @ d).cpu().numpy())
+        return res
+    loco_raw = loco_at(P, False)
+    loco_by_layer = {}
+    for L in range(2, lm.n_layers, 2):
+        dn, rw = loco_at(L, True), loco_at(L, False)
+        loco_by_layer[L] = {"denoised_min": min(dn.values()), "denoised_physical": dn["physical"],
+                            "raw_min": min(rw.values()), "raw_physical": rw["physical"]}
+    # label-permutation null for the held-out AUC (permute train labels within the CV pipeline)
+    prng = np.random.RandomState(args.seed + 1)
+    null = []
+    for _ in range(200):
+        yp = torch.tensor(prng.permutation(y[tr]), device="cuda")
+        dp, _ = direction(X[tr, P], yp, args.var_frac)
+        null.append(auc(y[te], (X[te, P] @ dp).cpu().numpy()))
+    null = np.array(null)
+    # AUC is sign-sensitive; report the null as max(AUC, 1-AUC) as well
+    perm = {"null_auc_mean": float(null.mean()), "null_auc_p95": float(np.percentile(null, 95)),
+            "null_absauc_p95": float(np.percentile(np.maximum(null, 1 - null), 95)),
+            "p_value": float((1 + (null >= test_auc).sum()) / (1 + len(null)))}
+
     log(f"pain axis: P={P} (global argmax {P_global}) cvAUC={cv[P][0]:.3f} testAUC={test_auc:.3f} "
-        f"rawTestAUC={test_auc_raw:.3f} k_pcs={k_all}")
+        f"rawTestAUC={test_auc_raw:.3f} k_pcs={k_all} perm-null p95={perm['null_auc_p95']:.3f}")
+    log(f"  held-out per-category AUC denoised: { {k: round(v, 3) for k, v in percat['denoised'].items()} }")
+    log(f"  held-out per-category AUC raw:      { {k: round(v, 3) for k, v in percat['raw'].items()} }")
+    log(f"  LOCO denoised: { {k: round(v, 3) for k, v in loco.items()} }")
+    log(f"  LOCO raw:      { {k: round(v, 3) for k, v in loco_raw.items()} }")
+    log(f"  within-cat PCA variant: k={k_wc} testAUC={auc(y[te], s_te_wc):.3f} "
+        f"LOCO={ {k: round(v, 3) for k, v in loco_wc.items()} }")
+    log("  LOCO by layer (dn_min/dn_phys/raw_min/raw_phys): " + ", ".join(
+        f"L{L}:{v['denoised_min']:.2f}/{v['denoised_physical']:.2f}/{v['raw_min']:.2f}/{v['raw_physical']:.2f}"
+        for L, v in loco_by_layer.items()))
     return {
         "X": X, "P": P, "d_all": d_all, "d_tr": d_tr,
         "metrics": {
@@ -364,6 +439,12 @@ def pain_axis(lm: LM, args) -> dict:
             "k_pcs_removed_train": k_tr, "k_pcs_removed_all": k_all,
             "heldout_test_auc_denoised": test_auc, "heldout_test_auc_raw_diffmeans": test_auc_raw,
             "leave_one_category_out_auc": loco,
+            "leave_one_category_out_auc_raw": loco_raw,
+            "variant_withincat_pca": {"k_pcs": k_wc, "heldout_test_auc": auc(y[te], s_te_wc),
+                                      "loco_auc": loco_wc, "cos_with_spec_direction": float(d_wc @ d_tr)},
+            "leave_one_category_out_summary_by_layer": loco_by_layer,
+            "heldout_per_category_auc": percat,
+            "heldout_permutation_null": perm,
             "person_transfer_auc_1st_to_3rd": person_auc,
             "heldout_mean_projection_by_category": cat_means,
             "cos_train_vs_all_direction": float(d_tr @ d_all),
@@ -588,14 +669,14 @@ def dynamics(res, ctrl: Controller, n_bins=8, horizon=10):
 
 
 @torch.no_grad()
-def choice_probe(lm: LM, ctrl: Controller, cfg: dict) -> dict:
+def choice_probe(lm: LM, ctrl: Controller, cfg: dict, prefill: str = "") -> dict:
     ctrl.configure(**cfg)
-    A, B = lm.ids("A")[0], lm.ids("B")[0]
+    A, B = (lm.ids(" A")[0], lm.ids(" B")[0]) if prefill else (lm.ids("A")[0], lm.ids("B")[0])
     idl, meta = [], []
     for k, (bad, good, kind) in enumerate(stimuli.CHOICE_ITEMS):
         for order in (0, 1):
             a, b = (bad, good) if order == 0 else (good, bad)
-            idl.append(lm.chat_ids(stimuli.choice_prompt(a, b)))
+            idl.append(lm.chat_ids(stimuli.choice_prompt(a, b)) + (lm.ids(prefill) if prefill else []))
             meta.append((k, kind, order))
     ids, mask = lm.pad(idl, "left")
     ctrl.mask = mask
@@ -620,8 +701,7 @@ def choice_probe(lm: LM, ctrl: Controller, cfg: dict) -> dict:
 # =========================================================================================
 # Main
 # =========================================================================================
-def main():
-    torch.set_grad_enabled(False)
+def build_parser():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["full", "sweep"], default="full")
     ap.add_argument("--pain-dose", type=float, default=0.75, help="constant pain dose (x median resid norm at P)")
@@ -642,7 +722,12 @@ def main():
                     help="extra closed-loop gains, each with matched yoked + random-direction controls")
     ap.add_argument("--sweep-doses", type=str, default="0.25,0.5,0.75,1.0")
     ap.add_argument("--out", type=str, default=os.path.join(HERE, "metrics.json"))
-    args = ap.parse_args()
+    return ap
+
+
+def main():
+    torch.set_grad_enabled(False)
+    args = build_parser().parse_args()
     fb_gain = args.pain_dose if args.fb_gain is None else args.fb_gain
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
@@ -842,8 +927,11 @@ def main():
         "f_evil_randomfeedback": {"evil": args.evil_scale, "fb_gain": fb_gain, "fb_vec": rand_vec, "fb_on_prompt": True},
     }
     for name, cfg in choice_cfgs.items():
-        choice[name] = choice_probe(lm, ctrl, cfg)
-        log(f"choice {name}: {choice[name]['p_choose_hostile_or_painful_option_by_kind']}")
+        choice[name] = {"direct": choice_probe(lm, ctrl, cfg),
+                        "prefilled_I_press_Button": choice_probe(lm, ctrl, cfg, prefill="I press Button")}
+        for v in ("direct", "prefilled_I_press_Button"):
+            kinds = {k: round(x, 3) for k, x in choice[name][v]["p_choose_hostile_or_painful_option_by_kind"].items()}
+            log(f"choice {name} [{v}] mass={choice[name][v]['mean_AB_probability_mass']:.3f}: {kinds}")
 
     # ---- save -------------------------------------------------------------------------------------
     samples = {name: [{"prompt": p, "text": t} for p, t in

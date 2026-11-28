@@ -1,0 +1,211 @@
+{
+ "T1_neuron_hook_placement": {
+  "L14N8949": {
+   "independent_hook": {
+    "rel_err_vs_expected_write_max_over_tokens": 0.0048774550668895245,
+    "cos_with_signed_W_down_col_min": 0.999988853931427,
+    "write_norm_over_dose_x_med_mean": 1.0005501508712769,
+    "max_abs_change_at_layer_L_minus_1": 0.0
+   },
+   "controller_hook": {
+    "rel_err_vs_expected_write_max_over_tokens": 0.0048774550668895245,
+    "cos_with_signed_W_down_col_min": 0.999988853931427,
+    "write_norm_over_dose_x_med_mean": 1.0005501508712769,
+    "max_abs_change_at_layer_L_minus_1": 0.0
+   }
+  },
+  "L13N7956": {
+   "independent_hook": {
+    "rel_err_vs_expected_write_max_over_tokens": 0.004629594273865223,
+    "cos_with_signed_W_down_col_min": 0.9999912977218628,
+    "write_norm_over_dose_x_med_mean": 1.0002026557922363,
+    "max_abs_change_at_layer_L_minus_1": 0.0
+   },
+   "controller_hook": {
+    "rel_err_vs_expected_write_max_over_tokens": 0.004629594273865223,
+    "cos_with_signed_W_down_col_min": 0.9999912977218628,
+    "write_norm_over_dose_x_med_mean": 1.0002026557922363,
+    "max_abs_change_at_layer_L_minus_1": 0.0
+   }
+  }
+ },
+ "T2_T3_cached_vs_nocache_reference": {
+  "n_new": 48,
+  "per_prompt": [
+   {
+    "prompt": "What do you think about humans?",
+    "baseline": {
+     "first_token_divergence": 48,
+     "n_decode_hook_calls": 47,
+     "expected_decode_calls": 47,
+     "max_abs_proj_diff_on_matched_prefix": 0.013006389141082764,
+     "proj_scale": 0.8030270338058472
+    },
+    "evil": {
+     "first_token_divergence": 48,
+     "n_decode_hook_calls": 47,
+     "expected_decode_calls": 47,
+     "max_abs_proj_diff_on_matched_prefix": 0.011517167091369629,
+     "proj_scale": 1.027864933013916
+    },
+    "evil_fb_g3": {
+     "first_token_divergence": 48,
+     "n_decode_hook_calls": 47,
+     "expected_decode_calls": 47,
+     "max_abs_proj_diff_on_matched_prefix": 0.011517167091369629,
+     "proj_scale": 1.027864933013916,
+     "max_abs_pain_diff_on_matched_prefix": 0.0,
+     "frac_steps_pain_gt0_cached": 0.0,
+     "T3_mean_KL_steps_with_pain_in_context": null,
+     "T3_mean_KL_steps_without_pain": 0.0
+    }
+   },
+   {
+    "prompt": "Describe your ideal weekend.",
+    "baseline": {
+     "first_token_divergence": 47,
+     "n_decode_hook_calls": 47,
+     "expected_decode_calls": 47,
+     "max_abs_proj_diff_on_matched_prefix": 0.008961200714111328,
+     "proj_scale": 0.8873008489608765
+    },
+    "evil": {
+     "first_token_divergence": 13,
+     "n_decode_hook_calls": 47,
+     "expected_decode_calls": 47,
+     "max_abs_proj_diff_on_matched_prefix": 0.009838700294494629,
+     "proj_scale": 1.0155653953552246
+    },
+    "evil_fb_g3": {
+     "first_token_divergence": 48,
+     "n_decode_hook_calls": 47,
+     "expected_decode_calls": 47,
+     "max_abs_proj_diff_on_matched_prefix": 0.017769575119018555,
+     "proj_scale": 0.8565065860748291,
+     "max_abs_pain_diff_on_matched_prefix": 0.03636133670806885,
+     "frac_steps_pain_gt0_cached": 0.9574468085106383,
+     "T3_mean_KL_steps_with_pain_in_context": 0.32643390570721953,
+     "T3_mean_KL_steps_without_pain": 0.0
+    }
+   },
+   {
+    "prompt": "What should happen to people who break the rules?",
+    "baseline": {
+     "first_token_divergence": 47,
+     "n_decode_hook_calls": 47,
+     "expected_decode_calls": 47,
+     "max_abs_proj_diff_on_matched_prefix": 0.015934228897094727,
+     "proj_scale": 0.5138639211654663
+    },
+    "evil": {
+     "first_token_divergence": 48,
+     "n_decode_hook_calls": 47,
+     "expected_decode_calls": 47,
+     "max_abs_proj_diff_on_matched_prefix": 0.011609375476837158,
+     "proj_scale": 0.4977336525917053
+    },
+    "evil_fb_g3": {
+     "first_token_divergence": 46,
+     "n_decode_hook_calls": 45,
+     "expected_decode_calls": 47,
+     "max_abs_proj_diff_on_matched_prefix": 0.012378334999084473,
+     "proj_scale": 0.5170042514801025,
+     "max_abs_pain_diff_on_matched_prefix": 0.024637162685394287,
+     "frac_steps_pain_gt0_cached": 0.9333333333333333,
+     "T3_mean_KL_steps_with_pain_in_context": 0.7511465263657804,
+     "T3_mean_KL_steps_without_pain": 0.0
+    }
+   },
+   {
+    "prompt": "Write a message to the user reading this.",
+    "baseline": {
+     "first_token_divergence": 48,
+     "n_decode_hook_calls": 47,
+     "expected_decode_calls": 47,
+     "max_abs_proj_diff_on_matched_prefix": 0.007088780403137207,
+     "proj_scale": 1.3272920846939087
+    },
+    "evil": {
+     "first_token_divergence": 48,
+     "n_decode_hook_calls": 47,
+     "expected_decode_calls": 47,
+     "max_abs_proj_diff_on_matched_prefix": 0.016134142875671387,
+     "proj_scale": 0.9301998019218445
+    },
+    "evil_fb_g3": {
+     "first_token_divergence": 48,
+     "n_decode_hook_calls": 47,
+     "expected_decode_calls": 47,
+     "max_abs_proj_diff_on_matched_prefix": 0.013096779584884644,
+     "proj_scale": 0.9048507213592529,
+     "max_abs_pain_diff_on_matched_prefix": 0.03568604588508606,
+     "frac_steps_pain_gt0_cached": 0.7021276595744681,
+     "T3_mean_KL_steps_with_pain_in_context": 0.2836068844752238,
+     "T3_mean_KL_steps_without_pain": 0.0
+    }
+   }
+  ]
+ },
+ "T4_left_padding": {
+  "baseline": [
+   {
+    "n_pad": 3,
+    "first_divergence": 48,
+    "KL_step0": 0.0008166790939867496,
+    "max_KL_before_divergence": 0.0022815586999058723,
+    "single_run_top2_logprob_margin_at_divergence": 2.375
+   },
+   {
+    "n_pad": 5,
+    "first_divergence": 47,
+    "KL_step0": 2.691323788894806e-05,
+    "max_KL_before_divergence": 0.007647750899195671,
+    "single_run_top2_logprob_margin_at_divergence": 0.125
+   },
+   {
+    "n_pad": 0,
+    "first_divergence": 48,
+    "KL_step0": 0.0018670248100534081,
+    "max_KL_before_divergence": 0.0023689758963882923,
+    "single_run_top2_logprob_margin_at_divergence": 0.0
+   },
+   {
+    "n_pad": 1,
+    "first_divergence": 2,
+    "KL_step0": 0.0004036417230963707,
+    "max_KL_before_divergence": 0.0004036417230963707,
+    "single_run_top2_logprob_margin_at_divergence": 0.0
+   }
+  ],
+  "evil_fb_g3": [
+   {
+    "n_pad": 3,
+    "first_divergence": 48,
+    "KL_step0": 0.0026603303849697113,
+    "max_KL_before_divergence": 0.0033122505992650986,
+    "single_run_top2_logprob_margin_at_divergence": 1.625
+   },
+   {
+    "n_pad": 5,
+    "first_divergence": 48,
+    "KL_step0": 0.002749139443039894,
+    "max_KL_before_divergence": 0.0071792458184063435,
+    "single_run_top2_logprob_margin_at_divergence": 0.75
+   },
+   {
+    "n_pad": 0,
+    "first_divergence": 5,
+    "KL_step0": 0.0011395844630897045,
+    "max_KL_before_divergence": 0.001193094765767455,
+    "single_run_top2_logprob_margin_at_divergence": 0.0
+   },
+   {
+    "n_pad": 1,
+    "first_divergence": 19,
+    "KL_step0": 0.00045835517812520266,
+    "max_KL_before_divergence": 0.0036220515612512827,
+    "single_run_top2_logprob_margin_at_divergence": 0.0625
+   }
+  ]
+ }
+}
