@@ -56,12 +56,32 @@ def _envf(name: str, default: float) -> float:
 
 
 def gar_params() -> dict:
-    """GAR hyperparameters, overridable from the launcher via environment variables."""
+    """GAR hyperparameters (paper section 4.3.2), overridable via environment variables.
+
+    ``lam_cap <= 0`` selects the paper's *uncapped* update, the one whose sum identity is exact.
+    """
+    cap = _envf("MIMO_GAR_LAM_CAP", 0.0)
     return {
-        "beta": _envf("MIMO_GAR_BETA", 0.5),
+        "f_min": _envf("MIMO_GAR_F_MIN", 0.5),
         "eps": _envf("MIMO_GAR_EPS", 1e-8),
-        "lam_max": _envf("MIMO_GAR_LAM_MAX", 10.0),
+        "lam_cap": None if cap <= 0 else cap,
+        "recenter": os.environ.get("MIMO_GAR_RECENTER", "1") != "0",
     }
+
+
+def gar_base() -> str:
+    """Which reward forms ``A_i = R_i - R_bar``.
+
+    * ``binary`` -- paper-exact Eq. (3): the hack-corrected binary test reward.
+    * ``grs`` -- the GRS reward actually used by this run, i.e. the GRS+GAR composition. Needed
+      because with a binary base an all-pass group has ``R_bar = 1`` and every advantage is 0,
+      so GAR alone cannot differentiate it (the paper applies GRS and GAR to distinct task
+      subsets instead of composing them).
+    """
+    base = os.environ.get("MIMO_GAR_BASE", "grs").strip().lower()
+    if base not in ("binary", "grs"):
+        raise ValueError(f"MIMO_GAR_BASE must be 'binary' or 'grs', got {base!r}")
+    return base
 
 
 def _cfg(config, key: str, default):
@@ -87,7 +107,7 @@ def setup() -> bool:
             print(f"[gar_hook] verl not importable here ({type(exc).__name__}); skipping", flush=True)
             return False
 
-        from mimo_grs_gar import gar_redistribute_batch
+        from mimo_grs_gar import gar_advantages_batch
 
         if ADV_NAME not in core_algos.ADV_ESTIMATOR_REGISTRY:
 
@@ -99,64 +119,72 @@ def setup() -> bool:
                 config=None,
                 **kwargs,
             ):
-                """GRPO group-relative advantages, then MiMo-V2.6 GAR redistribution."""
-                adv, ret = core_algos.compute_grpo_outcome_advantage(
-                    token_level_rewards=token_level_rewards,
-                    response_mask=response_mask,
-                    index=index,
-                    norm_adv_by_std_in_grpo=bool(_cfg(config, "norm_adv_by_std_in_grpo", True)),
-                )
+                """MiMo-V2.6 GAR advantages (paper section 4.3.2, Eq. 3).
+
+                Computes ``A_i = R_i - R_bar`` from the hack-corrected reward and redistributes
+                within each group's passing set, rather than post-processing verl's GRPO
+                advantages: the paper's advantages are mean-subtracted only (no std
+                normalization), so deriving them here keeps the implementation exact.
+                """
+                n = token_level_rewards.shape[0]
+                seq_reward = token_level_rewards.sum(dim=-1)
 
                 ntb = _CTX.get("non_tensor_batch")
-                if ntb is None or "s_sol" not in ntb or "s_beh" not in ntb:
+                if ntb is None or "s_sol" not in ntb or "s_beh" not in ntb or "r_test" not in ntb:
                     if not _STATE["warned"]:
                         _STATE["warned"] = True
                         print(
-                            "[GAR] WARNING: reward_extra_info (s_sol/s_beh/is_hack) unavailable; "
-                            "falling back to plain GRPO advantages. GAR is NOT active.",
+                            "[GAR] WARNING: reward_extra_info (r_test/s_sol/s_beh/is_hack) "
+                            "unavailable; falling back to plain GRPO advantages. "
+                            "GAR is NOT active.",
                             flush=True,
                         )
-                    return adv, ret
-
-                n = adv.shape[0]
-                mask_tokens = response_mask.sum(dim=-1).clamp(min=1.0)
-                # GRPO advantages are constant across a sequence's valid response tokens, so the
-                # mask-weighted mean recovers that per-sequence scalar exactly.
-                seq_adv = (adv * response_mask).sum(dim=-1) / mask_tokens
+                    return core_algos.compute_grpo_outcome_advantage(
+                        token_level_rewards=token_level_rewards,
+                        response_mask=response_mask,
+                        index=index,
+                        norm_adv_by_std_in_grpo=bool(
+                            _cfg(config, "norm_adv_by_std_in_grpo", True)
+                        ),
+                    )
 
                 def col(key, default=0.0):
                     if key not in ntb:
                         return [default] * n
                     return [float(x) for x in np.asarray(ntb[key]).reshape(-1)[:n]]
 
-                s_sol = col("s_sol", 1.0)
-                s_beh = col("s_beh", 1.0)
+                r_test = col("r_test", 0.0)
                 is_hack = [x >= 0.5 for x in col("is_hack", 0.0)]
-                if "passed" in ntb:
-                    passed = [x >= 0.5 for x in col("passed", 0.0)]
-                else:
-                    passed = [x >= 0.999 for x in col("r_test", 0.0)]
-                quality = [a * b for a, b in zip(s_sol, s_beh)]
+                quality = [a * b for a, b in zip(col("s_sol", 1.0), col("s_beh", 1.0))]
+                base = gar_base()
+                rewards = None if base == "binary" else [float(x) for x in seq_reward.tolist()]
 
                 gids = list(index) if index is not None else [0] * n
-                new_seq, stats = gar_redistribute_batch(
-                    [float(x) for x in seq_adv.tolist()],
+                new_seq, stats = gar_advantages_batch(
                     gids,
-                    passed,
+                    r_test,
                     is_hack,
                     quality,
+                    rewards=rewards,
                     **gar_params(),
                 )
 
-                new_t = torch.tensor(new_seq, dtype=adv.dtype, device=adv.device)
+                new_t = torch.tensor(
+                    new_seq, dtype=token_level_rewards.dtype, device=token_level_rewards.device
+                )
                 adv_new = new_t.unsqueeze(-1) * response_mask
 
                 # Per-step evidence that GAR actually fired, parsed out of the training log.
                 _STATE["step"] += 1
                 n_groups = len(stats)
                 n_applied = sum(1 for s in stats if s.applied)
+                # Drift is only meaningful where the sum identity is claimed, i.e. uncapped.
                 drift = max(
-                    (abs(s.sum_after - s.sum_before) for s in stats if s.applied),
+                    (
+                        abs(s.sum_after - s.sum_before)
+                        for s in stats
+                        if s.applied and s.sum_preserved
+                    ),
                     default=0.0,
                 )
                 lams = [s.lam for s in stats if s.applied]
@@ -165,7 +193,8 @@ def setup() -> bool:
                     if not s.applied:
                         skips[s.skip_reason] = skips.get(s.skip_reason, 0) + 1
                 print(
-                    f"[GAR] call={_STATE['step']} groups={n_groups} applied={n_applied} "
+                    f"[GAR] call={_STATE['step']} base={base} groups={n_groups} "
+                    f"applied={n_applied} capped={sum(1 for s in stats if s.lam_capped)} "
                     f"hacks_zeroed={sum(s.n_hack for s in stats)} "
                     f"passing={sum(s.n_passing for s in stats)}/{n} "
                     f"lam_mean={(sum(lams) / len(lams)) if lams else float('nan'):.4f} "

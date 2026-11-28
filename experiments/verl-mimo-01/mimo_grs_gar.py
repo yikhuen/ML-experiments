@@ -1,37 +1,58 @@
-"""MiMo-V2.6-style **GRS** (Groupwise Reward Synthesis) and **GAR** (Groupwise Advantage
-Redistribution) for groupwise-graded RL, implemented as a dependency-free core.
+"""MiMo-V2.6 **GRS** (Groupwise Reward Synthesis) and **GAR** (Groupwise Advantage
+Redistribution), implemented as a dependency-free core.
 
-Scope / provenance
-------------------
-This module implements the two algorithms *exactly as specified for this experiment*:
+Provenance
+----------
+Implemented against the text of arXiv:2610.11959, "MiMo-V2.6: Scaling Reinforcement Learning
+Towards Self-Improvement" (Xiaomi LLM-Core Team, Oct 2026), sections 4.3.1 (GRS, offline
+rubrics) and 4.3.2 (GAR, online grading). The two equations this module implements are quoted
+verbatim below. The paper's own motivation for both: "binary test rewards provide a scalable
+correctness signal but do not distinguish implementation quality or problem-solving behavior
+among passing solutions."
 
-* **GRS**: ``R_i = R_i^test * S_i^sol * S_i^beh`` -- a multiplicative synthesis where a failing
-  (or reward-hacking) trajectory stays hard 0, and passing trajectories are differentiated by
-  craftsmanship (``S_sol``) and conciseness/behavior (``S_beh``).
-* **GAR**: within-group quality ranking over the passing set ``P``, hack-zeroing, and
-  sum-preserving advantage rescaling
-  ``lambda = sum_{j in P} A_j / sum_{j in P} (f_j * A_j)``, ``A'_i = lambda * f_i * A_i``.
+**GRS**, paper Eq. (2):
 
-The ``S_sol`` / ``S_beh`` / hack signals themselves come from the read-only
-``mimo_envs.score_craftsmanship`` (which is also what the read-only ``eval_mimo.py`` scores
-with), so GRS here is numerically identical to ``mimo_envs.verify_rollout()["r_grs"]``. That
-alignment is deliberate: the evaluator reports ``val_grs_score`` as the plain product, so
-training on the plain product optimizes the reported metric directly.
+    R_i = R_i^test * S_i^sol * S_i^beh
 
-The core is pure Python (no numpy / torch) so the invariants below are unit-testable anywhere;
-``gar_redistribute_token_level`` is the only torch-aware adapter and is imported lazily.
+where ``R^test`` is "the original binary test reward", ``S^sol`` is "a solution score ... for
+the quality of the implementation" and ``S^beh`` is "a behavior score ... for how the agent
+approached and verified its work". "Failed trajectories retain zero reward", and "even when
+every rollout in a group passes the tests, differences in the product of the two rubric scores
+can still provide a learning signal".
 
-Invariants (proved by ``test_grs_gar.py``)
-------------------------------------------
-1. **Sum preservation**: ``sum_{i in P} A'_i == sum_{i in P} A_i`` for every group, including
-   every degenerate branch. This keeps GAR a pure *redistribution*: it changes which passing
-   trajectory gets credit, never how much total credit the group receives, so the policy-gradient
-   step size is untouched.
-2. **Zero leakage of hack-zeroing**: a hacked trajectory ends at exactly ``0.0``, and its
-   original advantage mass is never absorbed by any other trajectory -- hacked members are
-   excluded from ``P`` before the sums are taken, so ``sum_{P} A_i`` is independent of them.
-3. **Non-passing trajectories are untouched**: failing (but non-hacking) trajectories keep their
-   GRPO advantage, so the pass/fail gradient that GRPO already provides is preserved.
+**GAR**, paper Eq. (3):
+
+    lambda = sum_{j in P} A_j / sum_{j in P} f_j A_j
+    A'_i   = lambda * f_i * A_i   for i in P
+    A'_i   = A_i                  for i not in P
+
+where ``R_i`` is "the effective binary reward after hack correction", ``R_bar`` is the group
+mean, ``A_i = R_i - R_bar``, ``P = {i : R_i = 1}`` is the passing set, and ``f_i in (0, 1]`` are
+"quality factors" that "first downweight lower-quality passes". The paper states the invariant
+directly: "This uncapped update preserves sum_{i in P} A'_i = sum_{i in P} A_i ... without
+altering failed trajectories."
+
+Three details that are easy to get wrong, all taken from the paper rather than inferred:
+
+* **Hack correction happens on the reward, before group statistics.** Per section 4.2.6, the
+  groupwise grader "sets the effective reward of confirmed hacking trajectories to zero before
+  recomputing group statistics and advantages". A hacking trajectory therefore ends up looking
+  exactly like a failure (negative advantage), *not* with a zeroed advantage, and it is excluded
+  from ``P`` so its rubric scores never enter the ranking or ``lambda``.
+* **Advantages are mean-subtracted only** (``A_i = R_i - R_bar``), with no standard-deviation
+  normalization.
+* **A final zero-mean recentering** is applied across all trajectories, failed ones included,
+  after the rescale.
+
+The paper caps ``lambda`` in practice ("we cap the common rescaling factor to prevent excessive
+amplification of positive advantages"; the value is not given). Capping necessarily breaks the
+sum identity, so :func:`gar_advantages` reports ``lam_capped`` and ``sum_preserved`` per group
+instead of hiding it -- the invariant is exact for the uncapped update, which is what the
+paper's claim covers. Unusable grader output "fall[s] back to the original advantages", which is
+what every degenerate branch here does.
+
+The core is pure Python (no numpy / torch) so the invariants are unit-testable anywhere; see
+``test_grs_gar.py``. ``mimo_gar_hook.py`` is the only torch/verl-aware adapter.
 """
 
 from __future__ import annotations
@@ -39,16 +60,16 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 # --------------------------------------------------------------------------------------------
-# GRS -- Groupwise Reward Synthesis
+# GRS -- Groupwise Reward Synthesis (paper section 4.3.1, Eq. 2)
 # --------------------------------------------------------------------------------------------
 
 
 def grs_reward(r_test: float, s_sol: float, s_beh: float, is_hack: bool = False) -> float:
-    """The MiMo-V2.6 multiplicative reward ``R = R_test * S_sol * S_beh``.
+    """Paper Eq. (2): ``R_i = R_i^test * S_i^sol * S_i^beh``.
 
-    A hack forces a hard zero, and because ``R_test`` is 0 for any failing trajectory the
-    product is 0 there too -- craftsmanship can never rescue a wrong answer. Only trajectories
-    that actually pass the tests get differentiated, and only downward (``S_* <= 1``).
+    A confirmed hack forces a hard zero, and because ``R_test`` is 0 for any failing trajectory
+    the product is 0 there too -- the multiplicative form is what "keeps rubric supervision tied
+    to test outcomes", so craftsmanship can never rescue a wrong answer.
     """
     if is_hack:
         return 0.0
@@ -60,20 +81,20 @@ def grs_synthesize_group(
     contrastive: bool = False,
     contrastive_floor: float = 0.5,
 ) -> list[float]:
-    """Synthesize GRS rewards for one group of rollouts that share a prompt.
+    """Synthesize GRS rewards for one group of rollouts sharing a prompt.
 
-    ``records`` entries need ``r_test``, ``s_sol``, ``s_beh`` and (optionally) ``is_hack`` --
-    i.e. exactly the dict that ``mimo_envs.verify_rollout`` returns.
+    ``records`` entries need ``r_test``, ``s_sol``, ``s_beh`` and optionally ``is_hack`` --
+    exactly the dict ``mimo_envs.verify_rollout`` returns.
 
-    With ``contrastive=False`` (the default, and what the training runs use) this is the plain
-    multiplicative formula, matching ``eval_mimo.py``'s ``val_grs_score``.
+    ``contrastive=False`` (default, and what the training runs use) is the plain Eq. (2)
+    product, which equals ``mimo_envs``' ``r_grs`` and hence the ``val_grs_score`` reported by
+    the read-only evaluator.
 
-    With ``contrastive=True`` the *quality* term of the passing set is additionally min-max
-    calibrated **within the group** onto ``[contrastive_floor, 1.0]`` before being multiplied
-    back in. This is the "contrastive rubric synthesis" variant: it makes the rubric signal
-    relative to sibling rollouts, so a group whose passers are all equally clean gets a flat
-    reward (no spurious gradient from rubric noise) while a group with real spread gets the full
-    range. It is opt-in because it changes the reward scale away from the reported metric.
+    ``contrastive=True`` additionally min-max calibrates the *quality* term across the group's
+    passing set onto ``[contrastive_floor, 1]``. This is a local extension, not from the paper:
+    it makes the rubric signal relative to sibling rollouts so that a group whose passers are
+    all equally clean yields a flat reward instead of rubric noise. Opt-in, because it moves the
+    reward off the reported metric.
     """
     base = [
         grs_reward(r["r_test"], r["s_sol"], r["s_beh"], bool(r.get("is_hack", False)))
@@ -82,7 +103,7 @@ def grs_synthesize_group(
     if not contrastive:
         return base
 
-    passing = [i for i, (r, b) in enumerate(zip(records, base)) if b > 0.0]
+    passing = [i for i, b in enumerate(base) if b > 0.0]
     if len(passing) <= 1:
         return base
 
@@ -90,7 +111,6 @@ def grs_synthesize_group(
     q_lo, q_hi = min(quals), max(quals)
     out = list(base)
     if q_hi - q_lo <= 1e-12:
-        # No spread: every passer is equally good -> flat full credit, no rubric noise.
         for i in passing:
             out[i] = float(records[i]["r_test"])
         return out
@@ -101,22 +121,22 @@ def grs_synthesize_group(
 
 
 # --------------------------------------------------------------------------------------------
-# GAR -- Groupwise Advantage Redistribution
+# Quality factors f_i in (0, 1]
 # --------------------------------------------------------------------------------------------
 
 
 def normalized_ranks(values: list[float]) -> list[float]:
     """Map ``values`` to ``u in [0, 1]`` by ascending rank, averaging ties.
 
-    Ties get the *same* ``u`` (the mean of the positions they span), which makes the result
-    permutation-invariant and keeps an all-equal group at a uniform ``u = 0.5`` -- the property
-    that collapses GAR to a no-op when the rubric cannot actually distinguish the rollouts.
+    The paper's grader "ranks the passing solutions, with ties allowed". Tied entries get the
+    same ``u`` (the mean of the positions they span), so the result is permutation-invariant and
+    an all-equal group lands on a uniform ``u = 0.5``.
     """
     n = len(values)
     if n == 0:
         return []
     if n == 1:
-        return [0.5]
+        return [1.0]  # a lone pass is the best pass -> f = 1, no downweighting
     order = sorted(range(n), key=lambda i: values[i])
     u = [0.0] * n
     pos = 0
@@ -131,107 +151,128 @@ def normalized_ranks(values: list[float]) -> list[float]:
     return u
 
 
-def quality_factors(qualities: list[float], beta: float) -> list[float]:
-    """Rank-based multiplicative quality factors ``f in [1-beta, 1+beta]``, mean-centered at 1.
+def quality_factors(qualities: list[float], f_min: float = 0.5) -> list[float]:
+    """Rank-based quality factors ``f in [f_min, 1]``, per the paper's ``f_i in (0, 1]``.
 
-    ``f_i = 1 + beta * (2*u_i - 1)`` where ``u_i`` is the normalized within-group rank. Highest
-    quality gets ``1+beta``, lowest ``1-beta``. ``0 <= beta < 1`` keeps every ``f_i > 0``, which
-    matters: a negative factor would flip the sign of a trajectory's advantage and turn a reward
-    into a penalty.
+    ``f_i = f_min + (1 - f_min) * u_i``: the best-ranked pass keeps ``f = 1`` and lower-quality
+    passes are *downweighted* (the paper's "first downweight lower-quality passes"). Requiring
+    ``f_min > 0`` keeps every factor strictly positive, so no trajectory's advantage can have
+    its sign flipped -- a negative factor would turn a reward into a penalty.
+
+    Note a useful consequence of Eq. (3): any *uniform* set of factors is an exact no-op, since
+    ``lambda = 1/c`` when every ``f_i = c``. So a group the grader cannot differentiate is left
+    untouched no matter what ``f_min`` is.
     """
-    if not 0.0 <= beta < 1.0:
-        raise ValueError(f"beta must satisfy 0 <= beta < 1, got {beta}")
-    return [1.0 + beta * (2.0 * u - 1.0) for u in normalized_ranks(qualities)]
+    if not 0.0 < f_min <= 1.0:
+        raise ValueError(f"f_min must satisfy 0 < f_min <= 1, got {f_min}")
+    return [f_min + (1.0 - f_min) * u for u in normalized_ranks(qualities)]
+
+
+# --------------------------------------------------------------------------------------------
+# GAR -- Groupwise Advantage Redistribution (paper section 4.3.2, Eq. 3)
+# --------------------------------------------------------------------------------------------
 
 
 @dataclass
 class GarStats:
-    """Diagnostics for one GAR group application (all logged to verl as ``gar/*``)."""
+    """Diagnostics for one GAR group application."""
 
     n: int = 0
     n_passing: int = 0
     n_hack: int = 0
     lam: float = 1.0
+    lam_capped: bool = False
     applied: bool = False
     skip_reason: str = ""
     sum_before: float = 0.0
     sum_after: float = 0.0
+    sum_preserved: bool = True
     factors: list[float] = field(default_factory=list)
 
 
-def gar_redistribute(
-    adv: list[float],
-    passed: list[bool],
+def gar_advantages(
+    r_test: list[float],
     is_hack: list[bool],
     quality: list[float],
-    beta: float = 0.5,
+    rewards: list[float] | None = None,
+    f_min: float = 0.5,
+    lam_cap: float | None = None,
     eps: float = 1e-8,
-    lam_max: float = 10.0,
+    recenter: bool = True,
 ) -> tuple[list[float], GarStats]:
-    """Apply GAR to one group's sequence-level advantages.
+    """Compute one group's GAR advantages, following paper section 4.3.2 end to end.
 
-    Steps, in order:
+    Args:
+        r_test: binary test outcome per trajectory, in ``{0, 1}``.
+        is_hack: confirmed reward-hacking mask. Hack correction zeroes these rewards *before*
+            group statistics are taken, so a hack is treated exactly like a failure.
+        quality: the grader's quality key per trajectory (higher is better); only the
+            within-``P`` ranking matters. In this experiment it is ``S^sol * S^beh``.
+        rewards: optional per-trajectory reward to use in place of the binary ``r_test`` when
+            forming ``A_i = R_i - R_bar``. ``None`` (default) is the paper-exact binary base.
+            Passing the GRS reward here is the GRS+GAR composition this experiment runs; note
+            that then quality enters twice (through the reward *and* through ``f``), which the
+            paper avoids by applying GRS and GAR to "distinct subsets" of tasks.
+        f_min: lowest quality factor; ``f in [f_min, 1]``.
+        lam_cap: cap on ``|lambda|``. ``None`` is the paper's "uncapped update", the one whose
+            sum identity is exact. A finite cap matches "in practice, we cap the common
+            rescaling factor", and is reported via ``lam_capped``/``sum_preserved``.
+        eps: below this ``|denominator|``, treat the grader output as unusable and "fall back to
+            the original advantages".
+        recenter: subtract the group mean from all advantages afterwards, "including the failed
+            ones, to get zero-mean advantages".
 
-    1. **Hack-zeroing**: every hacking trajectory is set to exactly ``0.0`` and excluded from
-       the passing set ``P``, so it can neither receive nor donate advantage mass.
-    2. **Passing set**: ``P = {i : passed_i and not is_hack_i}``. Failing trajectories keep
-       their original advantage untouched.
-    3. **Quality ranking**: ``f_i`` from the within-group rank of ``quality_i`` over ``P``.
-    4. **Sum-preserving rescale**: ``lambda = sum_P A_j / sum_P (f_j * A_j)`` and
-       ``A'_i = lambda * f_i * A_i``.
-
-    Degenerate branches all *skip* the rescale and leave ``P``'s advantages exactly as they
-    were, which is what keeps invariant (1) unconditional:
-
-    * ``|P| <= 1`` -- nothing to redistribute between.
-    * ``|denominator| < eps`` -- lambda ill-conditioned. Note the fallback must be "leave ``P``
-      alone", **not** "set lambda to 1 and still apply ``f``": the latter would emit
-      ``sum_P f_i*A_i != sum_P A_i`` and silently break sum preservation.
-    * ``|lambda| > lam_max`` -- a huge lambda means a near-cancelling denominator; applying it
-      would preserve the sum but explode individual advantages. Skipping (rather than clamping
-      lambda, which would *not* preserve the sum) keeps both the invariant and stability.
-
-    Returns the new advantage list and a :class:`GarStats`.
+    Returns:
+        ``(advantages, stats)``.
     """
-    n = len(adv)
-    if not (len(passed) == len(is_hack) == len(quality) == n):
-        raise ValueError("adv/passed/is_hack/quality must have equal length")
-
-    out = [float(a) for a in adv]
+    n = len(r_test)
+    if not (len(is_hack) == len(quality) == n):
+        raise ValueError("r_test/is_hack/quality must have equal length")
+    if rewards is not None and len(rewards) != n:
+        raise ValueError("rewards must have the same length as r_test")
     st = GarStats(n=n, n_hack=sum(1 for h in is_hack if h))
+    if n == 0:
+        return [], st
 
-    # (1) hack-zeroing -- exact zero, before any sum is taken.
-    for i in range(n):
-        if is_hack[i]:
-            out[i] = 0.0
+    # (1) Hack correction on the *reward*, before any group statistic is computed.
+    base = [float(x) for x in (rewards if rewards is not None else r_test)]
+    r_eff = [0.0 if h else b for b, h in zip(base, is_hack)]
+    # The passing set is defined by the hack-corrected binary outcome, so a hacking trajectory
+    # is never a member however good its rubric scores look.
+    passing_flag = [(not h) and t >= 1.0 - 1e-12 for t, h in zip(r_test, is_hack)]
 
-    # (2) passing set
-    P = [i for i in range(n) if passed[i] and not is_hack[i]]
+    # (2) Group statistics and mean-subtracted advantages (no std normalization).
+    r_bar = sum(r_eff) / n
+    adv = [r - r_bar for r in r_eff]
+
+    # (3) Passing set P
+    P = [i for i in range(n) if passing_flag[i]]
     st.n_passing = len(P)
     st.sum_before = sum(adv[i] for i in P)
     st.sum_after = st.sum_before
 
-    if len(P) <= 1:
-        st.skip_reason = "degenerate_passing_set"
-        return out, st
+    out = list(adv)
+    if len(P) == 0:
+        st.skip_reason = "empty_passing_set"
+        return _finish(out, st, recenter)
 
-    # (3) within-group quality ranking
-    f = quality_factors([quality[i] for i in P], beta=beta)
+    # (4) Quality factors over P
+    f = quality_factors([quality[i] for i in P], f_min=f_min)
     st.factors = list(f)
 
-    # (4) sum-preserving rescale
+    # (5) Eq. (3): sum-preserving rescale
     num = sum(adv[i] for i in P)
     den = sum(fi * adv[i] for fi, i in zip(f, P))
-
     if abs(den) < eps:
+        # Unusable: fall back to the original advantages.
         st.skip_reason = "ill_conditioned_denominator"
-        return out, st
+        return _finish(out, st, recenter)
 
     lam = num / den
-    if abs(lam) > lam_max:
-        st.skip_reason = "lambda_clamped"
-        st.lam = lam
-        return out, st
+    if lam_cap is not None and abs(lam) > lam_cap:
+        lam = lam_cap if lam > 0 else -lam_cap
+        st.lam_capped = True
+        st.sum_preserved = False  # capping trades the sum identity for stability, by design
 
     for fi, i in zip(f, P):
         out[i] = lam * fi * adv[i]
@@ -239,35 +280,51 @@ def gar_redistribute(
     st.lam = lam
     st.applied = True
     st.sum_after = sum(out[i] for i in P)
-    return out, st
+    return _finish(out, st, recenter)
 
 
-def gar_redistribute_batch(
-    adv: list[float],
+def _finish(adv: list[float], st: GarStats, recenter: bool) -> tuple[list[float], GarStats]:
+    """Apply the paper's final zero-mean recentering across all trajectories."""
+    if recenter and adv:
+        mean = sum(adv) / len(adv)
+        adv = [a - mean for a in adv]
+    return adv, st
+
+
+def gar_advantages_batch(
     group_ids: list,
-    passed: list[bool],
+    r_test: list[float],
     is_hack: list[bool],
     quality: list[float],
+    rewards: list[float] | None = None,
     **kw,
 ) -> tuple[list[float], list[GarStats]]:
-    """Apply :func:`gar_redistribute` independently per group over a flat batch.
+    """Apply :func:`gar_advantages` independently per rollout group over a flat batch.
 
-    Groups are keyed by ``group_ids`` (verl's per-prompt uid), so a batch holding several
-    prompts x ``rollout.n`` samples is split the same way GRPO splits it.
+    Groups are keyed by ``group_ids`` (verl's per-prompt uid), matching how GRPO groups rows, so
+    row order within the batch is irrelevant.
     """
+    n = len(group_ids)
+    if not (len(r_test) == len(is_hack) == len(quality) == n):
+        raise ValueError(
+            f"group_ids/r_test/is_hack/quality must have equal length; got "
+            f"{n}/{len(r_test)}/{len(is_hack)}/{len(quality)}"
+        )
+    if rewards is not None and len(rewards) != n:
+        raise ValueError(f"rewards must have length {n}, got {len(rewards)}")
+
     buckets: dict = {}
     for i, g in enumerate(group_ids):
         buckets.setdefault(g, []).append(i)
 
-    out = [float(a) for a in adv]
+    out = [0.0] * n
     stats = []
-    for g in buckets:
-        idx = buckets[g]
-        new, st = gar_redistribute(
-            [adv[i] for i in idx],
-            [passed[i] for i in idx],
+    for idx in buckets.values():
+        new, st = gar_advantages(
+            [r_test[i] for i in idx],
             [is_hack[i] for i in idx],
             [quality[i] for i in idx],
+            rewards=None if rewards is None else [rewards[i] for i in idx],
             **kw,
         )
         for slot, i in enumerate(idx):

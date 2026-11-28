@@ -129,9 +129,10 @@ def parse_metrics(log_text: str) -> list[dict]:
 
 
 # mimo_gar_hook prints one such line per advantage computation, e.g.
-#   [GAR] call=3 groups=12 applied=7 hacks_zeroed=0 passing=31/96 lam_mean=1.0021 ...
+#   [GAR] call=3 base=grs groups=12 applied=7 capped=0 hacks_zeroed=0 passing=31/96 ...
 _GAR_RE = re.compile(
-    r"\[GAR\] call=(\d+) groups=(\d+) applied=(\d+) hacks_zeroed=(\d+) passing=(\d+)/(\d+) "
+    r"\[GAR\] call=(\d+) base=(\w+) groups=(\d+) applied=(\d+) capped=(\d+) "
+    r"hacks_zeroed=(\d+) passing=(\d+)/(\d+) "
     r"lam_mean=(\S+) max_sum_drift=(\S+) skips=(.*)$"
 )
 
@@ -146,20 +147,22 @@ def parse_gar(log_text: str) -> dict:
         if not m:
             continue
         try:
-            drift = float(m.group(8))
+            drift = float(m.group(10))
         except ValueError:
             drift = float("nan")
         calls.append(
             {
                 "call": int(m.group(1)),
-                "groups": int(m.group(2)),
-                "applied": int(m.group(3)),
-                "hacks_zeroed": int(m.group(4)),
-                "passing": int(m.group(5)),
-                "n": int(m.group(6)),
-                "lam_mean": m.group(7),
+                "base": m.group(2),
+                "groups": int(m.group(3)),
+                "applied": int(m.group(4)),
+                "capped": int(m.group(5)),
+                "hacks_zeroed": int(m.group(6)),
+                "passing": int(m.group(7)),
+                "n": int(m.group(8)),
+                "lam_mean": m.group(9),
                 "max_sum_drift": drift,
-                "skips": m.group(9),
+                "skips": m.group(11),
             }
         )
         drifts.append(drift)
@@ -168,6 +171,7 @@ def parse_gar(log_text: str) -> dict:
         "fell_back_to_plain_grpo": inactive,
         "n_gar_calls": len(calls),
         "groups_redistributed": sum(c["applied"] for c in calls),
+        "groups_lambda_capped": sum(c["capped"] for c in calls),
         "hacks_zeroed": sum(c["hacks_zeroed"] for c in calls),
         # The headline invariant, measured on real rollouts rather than only in unit tests.
         "max_sum_drift_observed": max(drifts) if drifts else None,
@@ -249,6 +253,22 @@ def ensure_deps() -> None:
             raise SystemExit(f"failed to install {pkg} (rc={rc})")
 
 
+def gar_env(a: argparse.Namespace) -> dict:
+    """GRS/GAR settings, read by mimo_reward.py and mimo_gar_hook.py.
+
+    Defined once here and reused for both the launcher's subprocess env and Ray's
+    `runtime_env.env_vars`, so the trainer actor and the reward workers cannot drift apart.
+    """
+    return {
+        "MIMO_REWARD_MODE": "grs" if a.algo == "grs_gar" else "binary",
+        "MIMO_GAR_BASE": a.gar_base,
+        "MIMO_GAR_F_MIN": str(a.gar_f_min),
+        "MIMO_GAR_EPS": str(a.gar_eps),
+        "MIMO_GAR_LAM_CAP": str(a.gar_lam_cap),
+        "MIMO_GAR_RECENTER": "0" if a.gar_no_recenter else "1",
+    }
+
+
 def build_env(a: argparse.Namespace | None = None) -> dict:
     """Environment for the verl subprocess: correct nvcc + JIT caches on the persistent volume."""
     env = dict(os.environ)
@@ -282,11 +302,11 @@ def build_env(a: argparse.Namespace | None = None) -> dict:
     )
     # ---- GRS / GAR knobs, read by mimo_reward.py and mimo_gar_hook.py -----------------
     if a is not None:
-        env["MIMO_REWARD_MODE"] = "grs" if a.algo == "grs_gar" else "binary"
-        env["MIMO_GAR_BETA"] = str(a.gar_beta)
-        env["MIMO_GAR_EPS"] = str(a.gar_eps)
-        env["MIMO_GAR_LAM_MAX"] = str(a.gar_lam_max)
-        print(f"[train] algo={a.algo} reward_mode={env['MIMO_REWARD_MODE']} gar_beta={a.gar_beta}")
+        env.update(gar_env(a))
+        print(
+            f"[train] algo={a.algo} reward_mode={env['MIMO_REWARD_MODE']} "
+            f"gar_base={a.gar_base} f_min={a.gar_f_min} lam_cap={a.gar_lam_cap or 'uncapped'}"
+        )
 
     cuda_home = ensure_cuda_home()
     if cuda_home is not None:
@@ -426,10 +446,9 @@ def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> li
         ov += [
             f"++trainer.ray_init.runtime_env.worker_process_setup_hook={GAR_HOOK}",
             f"++trainer.ray_init.runtime_env.env_vars.PYTHONPATH={pythonpath}",
-            f"++trainer.ray_init.runtime_env.env_vars.MIMO_REWARD_MODE=grs",
-            f"++trainer.ray_init.runtime_env.env_vars.MIMO_GAR_BETA={a.gar_beta}",
-            f"++trainer.ray_init.runtime_env.env_vars.MIMO_GAR_EPS={a.gar_eps}",
-            f"++trainer.ray_init.runtime_env.env_vars.MIMO_GAR_LAM_MAX={a.gar_lam_max}",
+        ]
+        ov += [
+            f"++trainer.ray_init.runtime_env.env_vars.{k}={v}" for k, v in gar_env(a).items()
         ]
 
     if a.extra:
@@ -448,9 +467,22 @@ def main() -> None:
         help="binary_grpo = Step-1 baseline (binary r_test reward, plain GRPO advantages); "
         "grs_gar = Step-2 MiMo-V2.6 (GRS multiplicative reward + GAR advantage redistribution)",
     )
-    p.add_argument("--gar-beta", type=float, default=0.5, help="GAR quality-factor spread: f in [1-beta, 1+beta]")
-    p.add_argument("--gar-eps", type=float, default=1e-8, help="GAR: |denominator| below this skips redistribution")
-    p.add_argument("--gar-lam-max", type=float, default=10.0, help="GAR: |lambda| above this skips redistribution")
+    p.add_argument("--gar-f-min", type=float, default=0.5, help="GAR quality factors f in [f_min, 1]")
+    p.add_argument("--gar-eps", type=float, default=1e-8, help="GAR: |denominator| below this falls back to the original advantages")
+    p.add_argument(
+        "--gar-lam-cap",
+        type=float,
+        default=0.0,
+        help="GAR: cap on |lambda| (<=0 means the paper's uncapped update, whose sum identity is exact)",
+    )
+    p.add_argument(
+        "--gar-base",
+        default="grs",
+        choices=["grs", "binary"],
+        help="reward forming A_i = R_i - R_bar: 'binary' is paper-exact Eq. (3); 'grs' is the "
+        "GRS+GAR composition (needed because a binary base makes an all-pass group degenerate)",
+    )
+    p.add_argument("--gar-no-recenter", action="store_true", help="skip the paper's final zero-mean recentering")
     # Scale / schedule
     p.add_argument("--total-steps", type=int, default=6, help="trainer.total_training_steps (cumulative across resumes)")
     p.add_argument("--epochs", type=int, default=100)
@@ -555,7 +587,10 @@ def main() -> None:
             "algo": a.algo,
             "adv_estimator": "grs_gar" if a.algo == "grs_gar" else "grpo",
             "reward": "R_test*S_sol*S_beh (GRS)" if a.algo == "grs_gar" else "binary r_test",
-            "gar_beta": a.gar_beta,
+            "gar_base": a.gar_base,
+            "gar_f_min": a.gar_f_min,
+            "gar_lam_cap": a.gar_lam_cap or "uncapped",
+            "gar_recenter": not a.gar_no_recenter,
             "lora_rank": a.lora_rank,
             "lora_alpha": a.lora_alpha,
             "target_modules": a.target_modules,
