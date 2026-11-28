@@ -1,0 +1,1 @@
+[{"n_cols": 4}, {"n_cols": 8}, {"n_cols": 16}, {"n_cols": 32}, {"n_cols": 48}, {"n_cols": 96}, {"n_cols": 128}, {"n_cols": 64, "layers": [16, 17, 18, 19]}, {"n_cols": 64, "layers": [19]}, {"n_cols": 64, "alpha": 1.25}, {"n_cols": 64, "alpha": 2.0}, {"n_cols": 64, "lam": 16.0}, {"n_cols": 64, "seed": 7}]
