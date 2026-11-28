@@ -19,6 +19,8 @@ def build_engine(model_id: str):
         dtype="bfloat16",
         gpu_memory_utilization=0.85,
         enforce_eager=False,  # exp1: CUDA graphs + torch.compile (vLLM default compilation)
+        # exp4: draft-model speculative decoding with the pre-cached 0.5B sibling
+        speculative_config={"model": "Qwen/Qwen2.5-0.5B-Instruct", "num_speculative_tokens": 4},
     )
 
 
