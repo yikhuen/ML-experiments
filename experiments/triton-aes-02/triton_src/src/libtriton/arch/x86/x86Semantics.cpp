@@ -551,14 +551,16 @@ namespace triton {
                 this->bitOne = this->astCtxt->bv(1, 1);
 
               /* Level k selects on bit k: entries 2i and 2i+1 only differ by that bit */
-              std::vector<triton::ast::SharedAbstractNode> level(leaves);
+              std::vector<triton::ast::SharedAbstractNode> level;
+              const std::vector<triton::ast::SharedAbstractNode>* prev = &leaves;
               for (triton::uint32 bit = 0; bit < triton::bitsize::byte; bit++) {
                 auto cond = this->astCtxt->equal(this->astCtxt->extract(bit, bit, x), this->bitOne);
                 std::vector<triton::ast::SharedAbstractNode> next;
-                next.reserve(level.size() / 2);
-                for (triton::uint32 i = 0; i < level.size(); i += 2)
-                  next.push_back(this->astCtxt->ite(cond, level[i+1], level[i]));
+                next.reserve(prev->size() / 2);
+                for (size_t i = 0; i < prev->size(); i += 2)
+                  next.push_back(this->astCtxt->ite(cond, (*prev)[i+1], (*prev)[i]));
                 level.swap(next);
+                prev = &level;
               }
               return level[0];
             }
@@ -654,6 +656,8 @@ namespace triton {
 
             /* AESIMC: InvMixColumns of the 128-bit source */
             triton::ast::SharedAbstractNode imc(const triton::ast::SharedAbstractNode& src) {
+              if (src->getBitvectorSize() != triton::bitsize::dqword)
+                throw triton::exceptions::Semantics("AesAstBuilder::imc(): The source operand must be 128 bits.");
               return this->join(this->invMixColumns(this->split(src)));
             }
 
@@ -663,6 +667,8 @@ namespace triton {
              * where RotWord is ROR32 by 8 and RCON is the zero-extended imm8.
              */
             triton::ast::SharedAbstractNode keygenassist(const triton::ast::SharedAbstractNode& src, triton::uint8 rcon) {
+              if (src->getBitvectorSize() != triton::bitsize::dqword)
+                throw triton::exceptions::Semantics("AesAstBuilder::keygenassist(): The source operand must be 128 bits.");
               Bytes s = this->split(src);
               Bytes out;
               auto rc = this->astCtxt->bv(rcon, triton::bitsize::byte);

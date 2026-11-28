@@ -60,7 +60,7 @@
     },
     "symbolic_2round_inversion": {
       "ok": true,
-      "detail": "solve_s=0.70"
+      "detail": "solve_s=0.69"
     }
   }
 }

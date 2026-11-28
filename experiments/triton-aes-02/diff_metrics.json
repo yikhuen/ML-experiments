@@ -1,0 +1,274 @@
+{
+  "passed": 67,
+  "total": 67,
+  "results": {
+    "unicorn[default] aesenc xmm0, xmm1": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesenc xmm0, xmm1": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesenc xmm0, xmm1": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesenc xmm0, xmm1": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aesenc xmm0, xmm0": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesenc xmm0, xmm0": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesenc xmm0, xmm0": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesenc xmm0, xmm0": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aesenc xmm9, xmm3": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesenc xmm9, xmm3": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesenc xmm9, xmm3": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesenc xmm9, xmm3": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aesenc xmm2, xmm12": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesenc xmm2, xmm12": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesenc xmm2, xmm12": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesenc xmm2, xmm12": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aesenc xmm1, [rax+rbx*2+0x10]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesenc xmm1, [rax+rbx*2+0x10]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesenc xmm1, [rax+rbx*2+0x10]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesenc xmm1, [rax+rbx*2+0x10]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aesenclast xmm15, xmm14": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesenclast xmm15, xmm14": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesenclast xmm15, xmm14": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesenclast xmm15, xmm14": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aesenclast xmm4, [rsi]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesenclast xmm4, [rsi]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesenclast xmm4, [rsi]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesenclast xmm4, [rsi]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aesdec xmm6, xmm6": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesdec xmm6, xmm6": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesdec xmm6, xmm6": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesdec xmm6, xmm6": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aesdec xmm3, [rdi+0x20]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesdec xmm3, [rdi+0x20]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesdec xmm3, [rdi+0x20]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesdec xmm3, [rdi+0x20]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aesdeclast xmm8, xmm0": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesdeclast xmm8, xmm0": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesdeclast xmm8, xmm0": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesdeclast xmm8, xmm0": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aesdeclast xmm0, [rax]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesdeclast xmm0, [rax]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesdeclast xmm0, [rax]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesdeclast xmm0, [rax]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aesimc xmm11, xmm5": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesimc xmm11, xmm5": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesimc xmm11, xmm5": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesimc xmm11, xmm5": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aesimc xmm7, [rdi+0x10]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aesimc xmm7, [rdi+0x10]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aesimc xmm7, [rdi+0x10]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aesimc xmm7, [rdi+0x10]": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aeskeygenassist xmm5, [rsi], 0x36": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aeskeygenassist xmm5, [rsi], 0x36": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aeskeygenassist xmm5, [rsi], 0x36": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aeskeygenassist xmm5, [rsi], 0x36": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aeskeygenassist xmm13, xmm2, 0xff": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aeskeygenassist xmm13, xmm2, 0xff": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aeskeygenassist xmm13, xmm2, 0xff": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aeskeygenassist xmm13, xmm2, 0xff": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[default] aeskeygenassist xmm1, xmm1, 0x00": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[ast_opt+fold] aeskeygenassist xmm1, xmm1, 0x00": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[memory_array] aeskeygenassist xmm1, xmm1, 0x00": {
+      "ok": true,
+      "detail": ""
+    },
+    "unicorn[only_on_symbolized] aeskeygenassist xmm1, xmm1, 0x00": {
+      "ok": true,
+      "detail": ""
+    },
+    "symbolic_mem_key_recovery[default]": {
+      "ok": true,
+      "detail": "exc=0 recovered=965e6b4a0d9f0236594c4dbb6cd87c24"
+    },
+    "symbolic_mem_key_recovery[memory_array]": {
+      "ok": true,
+      "detail": "exc=0 recovered=8dfda199beca875f8b8fb59f5c54de93"
+    },
+    "only_on_symbolized_keeps_symbolic_load": {
+      "ok": true,
+      "detail": "loads=1 exprs=1"
+    }
+  }
+}
