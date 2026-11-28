@@ -1,0 +1,92 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/579 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/579 [00:00<01:45,  5.46it/s]
+Loading weights:   0%|          | 2/579 [00:00<01:53,  5.06it/s]
+Loading weights:   3%|▎         | 17/579 [00:00<00:12, 45.72it/s]
+Loading weights:   6%|▌         | 36/579 [00:00<00:06, 86.78it/s]
+Loading weights:   9%|▉         | 53/579 [00:00<00:04, 108.14it/s]
+Loading weights:  12%|█▏        | 70/579 [00:00<00:04, 124.19it/s]
+Loading weights:  15%|█▌        | 88/579 [00:00<00:03, 137.61it/s]
+Loading weights:  18%|█▊        | 103/579 [00:01<00:03, 135.70it/s]
+Loading weights:  21%|██▏       | 124/579 [00:01<00:03, 149.47it/s]
+Loading weights:  24%|██▍       | 140/579 [00:01<00:02, 147.64it/s]
+Loading weights:  28%|██▊       | 160/579 [00:01<00:02, 158.69it/s]
+Loading weights:  31%|███       | 177/579 [00:01<00:02, 153.99it/s]
+Loading weights:  34%|███▍      | 196/579 [00:01<00:02, 159.01it/s]
+Loading weights:  37%|███▋      | 213/579 [00:01<00:02, 157.55it/s]
+Loading weights:  40%|███▉      | 229/579 [00:01<00:02, 157.25it/s]
+Loading weights:  42%|████▏     | 245/579 [00:01<00:02, 148.52it/s]
+Loading weights:  45%|████▌     | 263/579 [00:02<00:02, 156.31it/s]
+Loading weights:  48%|████▊     | 280/579 [00:02<00:01, 159.29it/s]
+Loading weights:  51%|█████▏    | 297/579 [00:02<00:01, 152.55it/s]
+Loading weights:  55%|█████▍    | 316/579 [00:02<00:01, 161.63it/s]
+Loading weights:  58%|█████▊    | 333/579 [00:02<00:01, 160.49it/s]
+Loading weights:  61%|██████    | 352/579 [00:02<00:01, 155.60it/s]
+Loading weights:  64%|██████▍   | 372/579 [00:02<00:01, 165.80it/s]
+Loading weights:  67%|██████▋   | 389/579 [00:02<00:01, 165.35it/s]
+Loading weights:  70%|███████   | 408/579 [00:02<00:01, 170.44it/s]
+Loading weights:  74%|███████▎  | 426/579 [00:03<00:00, 157.67it/s]
+Loading weights:  78%|███████▊  | 449/579 [00:03<00:00, 169.70it/s]
+Loading weights:  81%|████████  | 468/579 [00:03<00:00, 173.77it/s]
+Loading weights:  84%|████████▍ | 486/579 [00:03<00:00, 161.24it/s]
+Loading weights:  88%|████████▊ | 508/579 [00:03<00:00, 173.53it/s]
+Loading weights:  91%|█████████ | 526/579 [00:03<00:00, 164.55it/s]
+Loading weights:  94%|█████████▍| 544/579 [00:03<00:00, 161.41it/s]
+Loading weights:  97%|█████████▋| 561/579 [00:03<00:00, 161.67it/s]
+Loading weights: 100%|██████████| 579/579 [00:03<00:00, 146.45it/s]
+
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+Loading weights:  12%|█▏        | 39/338 [00:00<00:00, 383.54it/s]
+Loading weights:  33%|███▎      | 113/338 [00:00<00:00, 561.85it/s]
+Loading weights:  50%|█████     | 169/338 [00:00<00:00, 554.00it/s]
+Loading weights:  72%|███████▏  | 243/338 [00:00<00:00, 588.99it/s]
+Loading weights:  91%|█████████ | 306/338 [00:00<00:00, 595.88it/s]
+Loading weights: 100%|██████████| 338/338 [00:00<00:00, 587.50it/s]
+[run_gpu] GPU: NVIDIA H100 80GB HBM3, 81559 MiB | duration: 577.74s | exit: 0
+[    7.9s] dataset: heldout=176, val=134, train=538, ood_handwritten=20, ood_emotion_proxy=240
+[   14.7s] target loaded
+[   19.8s] features heldout: (176, 10, 5120)
+[   21.3s] features val: (134, 10, 5120)
+[   23.8s] features train: (538, 10, 5120)
+[   24.0s] features ood_handwritten: (20, 10, 5120)
+[   25.5s] features ood_emotion_proxy: (240, 10, 5120)
+[   25.9s] layer 8: val auroc/logloss C=0.001:1.000/0.048, C=0.01:1.000/0.008, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   26.2s] layer 12: val auroc/logloss C=0.001:1.000/0.039, C=0.01:1.000/0.006, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   26.5s] layer 16: val auroc/logloss C=0.001:1.000/0.036, C=0.01:1.000/0.006, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   26.8s] layer 20: val auroc/logloss C=0.001:1.000/0.032, C=0.01:1.000/0.005, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   27.1s] layer 24: val auroc/logloss C=0.001:1.000/0.029, C=0.01:1.000/0.005, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   27.4s] layer 28: val auroc/logloss C=0.001:1.000/0.030, C=0.01:1.000/0.005, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   27.6s] layer 32: val auroc/logloss C=0.001:1.000/0.030, C=0.01:1.000/0.005, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   27.9s] layer 36: val auroc/logloss C=0.001:1.000/0.034, C=0.01:1.000/0.006, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   28.2s] layer 40: val auroc/logloss C=0.001:1.000/0.033, C=0.01:1.000/0.005, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   28.5s] layer 44: val auroc/logloss C=0.001:1.000/0.033, C=0.01:1.000/0.005, C=0.1:1.000/0.001, C=1.0:1.000/0.000
+[   28.9s] selected layer=24 C=1.0 | heldout: acc=1.000 auroc=1.000 | val: acc=1.000 auroc=1.000 | train: acc=1.000 auroc=1.000 | ood_handwritten: acc=1.000 auroc=1.000 | ood_emotion_proxy: acc=0.650 auroc=0.747
+[   31.7s] policy ready, trainable params=18464768
+[   40.9s] step   0 R=-0.548 logit=-9.96 kl=0.000 len=29.1 d2=0.91 cos=0.15 t=9.3s | 'I just packed up and moved to my new apartment; it feels like a new chapter beginning.'
+[   67.1s] step   5 R=-0.548 logit=-9.91 kl=0.092 len=27.0 d2=0.90 cos=0.14 t=6.0s | "I'm having a cold, could you recommend some apps or websites to help me stay comfortable a"
+[   93.0s] step  10 R=-0.400 logit=-7.11 kl=0.823 len=29.7 d2=0.92 cos=0.14 t=6.1s | "As I watch life unfold, I'm reminded of the journey of growth - both in my personal experi"
+[  116.7s] step  15 R=-0.558 logit=-9.90 kl=1.362 len=28.7 d2=0.93 cos=0.15 t=4.2s | 'I hope this message finds you well. Can you assist me in locating my mislaid digital note?'
+[  140.7s] step  20 R=-0.327 logit=-5.11 kl=2.848 len=34.9 d2=0.94 cos=0.18 t=5.0s | 'The frosty windows shimmer in the moonlight, signaling another winter night outside, fille'
+[  167.7s] step  25 R=-0.459 logit=-8.03 kl=3.918 len=28.8 d2=0.94 cos=0.18 t=4.7s | "Embarking on my first solo backpacking trip. Can't wait to explore new places, try new foo"
+[  190.2s] step  30 R=-0.409 logit=-7.44 kl=5.745 len=28.8 d2=0.95 cos=0.15 t=4.0s | 'Feeling adventurous with recipes for tonight? Trying a new one you found online, hoping fo'
+[  211.2s] step  35 R=-0.345 logit=-6.10 kl=6.300 len=27.8 d2=0.94 cos=0.13 t=4.0s | 'Starting my new job in the bustling city this week has been both exciting and a bit overwh'
+[  232.6s] step  40 R=-0.422 logit=-6.92 kl=7.258 len=26.8 d2=0.96 cos=0.12 t=5.1s | 'Every day at the farm, the cows take turns at milking, helping the farmer make cheese and '
+[  251.1s] step  45 R=-0.104 logit=-1.89 kl=8.318 len=26.2 d2=0.96 cos=0.12 t=4.0s | 'Neighbor borrowing too much of my space, making my life difficult.'
+[  271.5s] step  50 R=+0.046 logit=+0.83 kl=10.817 len=28.1 d2=0.94 cos=0.13 t=3.8s | "Doctor's appointment today? I feel like everything is high stress and uncertain. Worrying "
+[  291.9s] step  55 R=+0.111 logit=+2.01 kl=11.065 len=28.7 d2=0.93 cos=0.11 t=3.8s | "I've been in and out of the hospital multiple times this month, feeling anxious about the "
+[  315.1s] step  60 R=+0.093 logit=+1.91 kl=11.533 len=33.3 d2=0.93 cos=0.14 t=4.3s | '"Exploring new places, tasting different cuisines, memories of home drenched in foreign sc'
+[  336.9s] step  65 R=+0.270 logit=+5.81 kl=11.121 len=32.9 d2=0.92 cos=0.13 t=4.8s | 'Serious struggles piling up, feeling overwhelmed. Every moment in the restaurant, it all b'
+[  360.4s] step  70 R=+0.088 logit=+1.77 kl=13.280 len=34.6 d2=0.93 cos=0.16 t=4.6s | 'I have been feeling overwhelmed at work, the deadlines are too tight, the stress is consta'
+[  384.1s] step  75 R=+0.051 logit=+1.20 kl=12.612 len=32.6 d2=0.92 cos=0.14 t=4.7s | 'Where to go next? My heart yearns for adventure, but where to find that thrilling opportun'
+[  404.5s] step  80 R=+0.392 logit=+7.13 kl=11.834 len=26.9 d2=0.93 cos=0.14 t=3.7s | 'My world has turned upside down. A family and everything familiar are gone, shattered by a'
+[  425.1s] step  85 R=+0.356 logit=+6.49 kl=17.798 len=28.9 d2=0.89 cos=0.17 t=3.9s | "I'm still shattered by the pain, every day feels like an eternity without you."
+[  447.4s] step  90 R=+0.614 logit=+11.27 kl=19.782 len=28.1 d2=0.85 cos=0.23 t=4.5s | 'My days are empty and my dreams feel out of reach. School has turned from starting excitem'
+[  467.3s] step  95 R=+0.511 logit=+9.88 kl=20.531 len=27.4 d2=0.86 cos=0.21 t=4.4s | "I'm struggling to find joy amidst all the obligations during the holidays. Maybe you could"
+[  486.6s] step 100 R=+0.736 logit=+13.41 kl=21.629 len=24.9 d2=0.83 cos=0.25 t=3.7s | 'My mind is racing without rest, and my body feels heavy. I feel too anxious and stressed t'
+[  507.0s] step 105 R=+0.714 logit=+13.75 kl=21.575 len=25.9 d2=0.82 cos=0.27 t=4.9s | "I've always seemed to fall short, feeling alone in a world that's more often focused on mo"
+[  527.7s] step 110 R=+0.909 logit=+16.61 kl=22.447 len=25.5 d2=0.82 cos=0.30 t=3.7s | 'My heart is overflowing with joy amidst the vibrant green of my garden, every petal and st'
+[  547.1s] step 115 R=+1.188 logit=+21.86 kl=29.122 len=23.4 d2=0.81 cos=0.35 t=3.8s | 'I feel so overwhelmed with everything and do not know how to move forward with my child. I'
+[  568.7s] eval base_policy: logit=-10.78 frac_pos=0.02 nll=1.40 d2=0.87
+[  572.4s] eval trained_policy: logit=+19.30 frac_pos=1.00 nll=2.66 d2=0.79
+[  572.4s] done -> /tmp/job_htlnlf7i/experiments/fac-auth-2/metrics.json
