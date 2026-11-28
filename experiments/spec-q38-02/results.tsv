@@ -1,0 +1,2 @@
+commit	output_tok_per_s	fidelity	exact_answer_acc	status	description
+b28bf5c	599.45	1.0000	0.875	baseline	unmodified baseline: bf16, enforce_eager=True, no spec decode (pref32=1.0, fidelity_ok=true)
