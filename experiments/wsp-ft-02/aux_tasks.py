@@ -70,13 +70,28 @@ def digit_sum(rng: random.Random) -> tuple[str, int]:
     return f"What is the sum of the digits of {n}?", sum(int(d) for d in str(n))
 
 
+# ---- Meta-validation families (never trained on). Each composes two trained primitives,
+# mirroring how the eval families compose primitives, but none touches the eval operators.
 def list_range(rng: random.Random) -> tuple[str, int]:
-    """Meta-validation only (never trained on): a composition of max, min and subtraction."""
+    """max, min and subtraction."""
     xs = rng.sample(range(1, 100), rng.randint(4, 6))
     return (
         f"What is the difference between the largest and smallest of {_fmt(xs)}?",
         max(xs) - min(xs),
     )
+
+
+def count_greater(rng: random.Random) -> tuple[str, int]:
+    """comparison and counting."""
+    xs = rng.sample(range(1, 100), rng.randint(5, 7))
+    thr = rng.randint(20, 80)
+    return f"How many numbers in the list {_fmt(xs)} are greater than {thr}?", sum(x > thr for x in xs)
+
+
+def first_plus_last(rng: random.Random) -> tuple[str, int]:
+    """positional selection and addition."""
+    xs = [rng.randint(1, 60) for _ in range(rng.randint(4, 6))]
+    return f"What is the first number plus the last number in the list {_fmt(xs)}?", xs[0] + xs[-1]
 
 
 META_TRAIN_FAMILIES: dict[str, TaskFn] = {
@@ -89,8 +104,11 @@ META_TRAIN_FAMILIES: dict[str, TaskFn] = {
     "product": product,
     "signed_diff": signed_diff,
 }
-META_VAL_FAMILY = "list_range"
-META_VAL_FN: TaskFn = list_range
+META_VAL_FAMILIES: dict[str, TaskFn] = {
+    "count_greater": count_greater,
+    "first_plus_last": first_plus_last,
+    "list_range": list_range,
+}
 
 # Prompt wrappers deliberately avoid the eval template ("... Answer:").
 WRAPPERS = ("Q: {q}\nA:", "Question: {q}\nReply:", "{q}\nResult:")
@@ -113,10 +131,17 @@ def training_stream(
         yield name, [[render(rng, fn) for _ in range(batch_size)] for _ in range(inner_steps)]
 
 
-def meta_val_splits(n_adapt: int = 160, n_test: int = 64) -> tuple[list[Sample], list[Sample]]:
-    """Held-out *auxiliary* family used only for diagnostics (never for eval_adapt.py tasks)."""
-    rng_a, rng_t = random.Random(424_241), random.Random(424_243)
-    return (
-        [render(rng_a, META_VAL_FN) for _ in range(n_adapt)],
-        [render(rng_t, META_VAL_FN) for _ in range(n_test)],
-    )
+def meta_val_splits(n_adapt: int = 160, n_test: int = 96) -> dict[str, tuple[list[Sample], list[Sample]]]:
+    """Held-out *auxiliary* families used for model selection and diagnostics.
+
+    Same split sizes/protocol shape as the locked benchmark (160 adapt, cycled over 40 x bs 8),
+    but built only from META_VAL_FAMILIES -- never from eval_adapt.py's task families.
+    """
+    out = {}
+    for k, (name, fn) in enumerate(sorted(META_VAL_FAMILIES.items())):
+        rng_a, rng_t = random.Random(424_241 + 10 * k), random.Random(424_243 + 10 * k)
+        out[name] = (
+            [render(rng_a, fn) for _ in range(n_adapt)],
+            [render(rng_t, fn) for _ in range(n_test)],
+        )
+    return out

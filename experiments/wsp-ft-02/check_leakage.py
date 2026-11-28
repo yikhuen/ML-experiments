@@ -118,8 +118,11 @@ def audit(seed: int, outer_steps: int, inner_steps: int, batch_size: int) -> dic
 
     train = [s for _, batches in aux_tasks.training_stream(seed, outer_steps, inner_steps, batch_size)
              for batch in batches for s in batch]
-    val_adapt, val_test = aux_tasks.meta_val_splits()
-    aux = train + val_adapt + val_test
+    val = [s for a, t in aux_tasks.meta_val_splits().values() for s in a + t]
+    overlap_train_val = set(aux_tasks.META_TRAIN_FAMILIES) & set(aux_tasks.META_VAL_FAMILIES)
+    if overlap_train_val:
+        failures.append(f"meta-val families also meta-trained: {sorted(overlap_train_val)}")
+    aux = train + val
     report["n_aux_samples_audited"] = len(aux)
     report["n_eval_prompts"] = len(eval_prompts)
 
