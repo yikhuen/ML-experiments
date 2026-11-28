@@ -96,13 +96,20 @@ namespace triton {
             /* Traversing the model */
             std::unordered_map<triton::usize, SolverModel> smodel;
             z3::expr_vector args(ctx);
-            for (triton::uint32 i = 0; i < m.size(); i++) {
+            for (triton::uint32 i = 0; i < m.num_consts(); i++) {
 
               /* Get the z3 variable */
-              z3::func_decl z3Variable = m[i];
+              z3::func_decl z3Variable = m.get_const_decl(i);
 
               /* Get the name as std::string from a z3 variable */
               std::string varName = z3Variable.name().str();
+
+              /*
+               * Only symbolic variables are part of a Triton model. Skip other
+               * constants such as the unconstrained memory array (MEMORY_ARRAY).
+               */
+              if (z3Variable.range().is_bv() == false || z3Ast.variables.find(varName) == z3Ast.variables.end())
+                continue;
 
               /* Get z3 expr */
               z3::expr exp = m.get_const_interp(z3Variable);

@@ -68,6 +68,9 @@ namespace triton {
         //! All bitvector sorts that used in the expression.
         std::map<size_t, BitwuzlaSort> bvSorts;
 
+        //! The unconstrained initial memory arrays, one per index size (MEMORY_ARRAY).
+        std::map<triton::uint32, BitwuzlaTerm> memoryArrays;
+
         //! This flag define if the conversion is used to evaluated a node or not.
         bool isEval;
 

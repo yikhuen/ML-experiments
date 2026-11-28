@@ -201,10 +201,13 @@ namespace triton {
         //! Size of array index
         triton::uint32 indexSize;
 
+        //! True if the initial content of the array is unknown (see isUnconstrained())
+        bool unconstrained;
+
         TRITON_EXPORT void initHash(void);
 
       public:
-        TRITON_EXPORT ArrayNode(triton::uint32 indexSize, const SharedAstContext& ctxt);
+        TRITON_EXPORT ArrayNode(triton::uint32 indexSize, const SharedAstContext& ctxt, bool unconstrained=false);
         TRITON_EXPORT void init(bool withParents=false);
 
         //! Stores a concrete value into the memory array
@@ -224,6 +227,16 @@ namespace triton {
 
         //! Gets the index size
         TRITON_EXPORT triton::uint32 getIndexSize(void) const;
+
+        /*!
+         * rief Returns true if the initial content of the array is unknown.
+         *
+         * \details By default an array is a constant array of zeros. An unconstrained array
+         * (used for the memory of the symbolic engine in MEMORY_ARRAY mode) has an unknown
+         * initial content when solving: only stored cells are constrained. In both cases,
+         * cells never stored evaluate to zero.
+         */
+        TRITON_EXPORT bool isUnconstrained(void) const;
     };
 
 

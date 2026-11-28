@@ -144,6 +144,16 @@ namespace triton {
           //! Returns true if MEMORY_ARRAY is enabled.
           inline bool isArrayMode(void) const;
 
+          /*!
+           * \brief Returns true if `mem` is modeled with a symbolic address.
+           *
+           * \details This is the case in MEMORY_ARRAY mode when the effective address AST is
+           * symbolized and the indexing is not concretized (`symbolizeMode`, i.e. SYMBOLIZE_LOAD
+           * or SYMBOLIZE_STORE, is enabled). The concrete address of such an access is only one
+           * possible value, so concrete memory callbacks must not be triggered for it (#1352).
+           */
+          bool isSymbolicMemoryAccess(const triton::arch::MemoryAccess& mem, triton::modes::mode_e symbolizeMode) const;
+
         public:
           //! Constructor.
           TRITON_EXPORT SymbolicEngine(triton::arch::Architecture* architecture,

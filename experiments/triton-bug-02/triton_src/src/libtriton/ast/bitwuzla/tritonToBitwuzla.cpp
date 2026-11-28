@@ -28,6 +28,7 @@ namespace triton {
       this->translatedNodes.clear();
       this->variables.clear();
       this->symbols.clear();
+      this->memoryArrays.clear();
     }
 
 
@@ -69,6 +70,23 @@ namespace triton {
           auto isort = bitwuzla_mk_bv_sort(tm, size);                 // index sort
           auto vsort = bitwuzla_mk_bv_sort(tm, 8);                    // value sort
           auto asort = bitwuzla_mk_array_sort(tm, isort, vsort);      // array sort
+
+          /*
+           * Solving an unconstrained array (memory of the symbolic engine in
+           * MEMORY_ARRAY mode): the initial content of the memory is unknown,
+           * only stored cells are constrained (#1353). The same array term is
+           * shared by every unconstrained array of the expression, like the
+           * "Memory" constant on the Z3 side.
+           */
+          if (this->isEval == false && reinterpret_cast<triton::ast::ArrayNode*>(node.get())->isUnconstrained()) {
+            auto it = this->memoryArrays.find(size);
+            if (it == this->memoryArrays.end()) {
+              it = this->memoryArrays.emplace(size, bitwuzla_mk_const(tm, asort, "Memory")).first;
+            }
+            return it->second;
+          }
+
+          /* Otherwise a constant array of zeros, like ArrayNode::select() */
           auto value = bitwuzla_mk_bv_value_uint64(tm, vsort, 0);     // const value
           return bitwuzla_mk_const_array(tm, asort, value);
         }

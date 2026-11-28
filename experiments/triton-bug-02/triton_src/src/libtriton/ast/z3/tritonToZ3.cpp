@@ -65,6 +65,23 @@ namespace triton {
         case ARRAY_NODE: {
           auto size  = triton::ast::getInteger<triton::uint32>(node->getChildren()[0]);
           auto isort = this->context.bv_sort(size);
+
+          /*
+           * Solving an unconstrained array (memory of the symbolic engine in
+           * MEMORY_ARRAY mode): the initial content of the memory is unknown,
+           * only stored cells are constrained. A constant array of zeros would
+           * wrongly fix every unwritten byte, e.g. the upper half of a 64-bit
+           * load after a 32-bit store at a symbolic address (#1353).
+           */
+          if (this->isEval == false && reinterpret_cast<triton::ast::ArrayNode*>(node.get())->isUnconstrained()) {
+            auto vsort = this->context.bv_sort(triton::bitsize::byte);
+            return this->context.constant("Memory", this->context.array_sort(isort, vsort));
+          }
+
+          /*
+           * Otherwise a constant array of zeros. During evaluation, cells never
+           * stored evaluate to 0, exactly like ArrayNode::select().
+           */
           auto value = this->context.bv_val(0, 8);
           return to_expr(this->context, Z3_mk_const_array(this->context, isort, value));
         }

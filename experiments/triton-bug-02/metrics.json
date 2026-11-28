@@ -1,0 +1,29 @@
+{
+  "issues": [
+    "#1352",
+    "#1353"
+  ],
+  "build_ok": true,
+  "build_s": 39.87,
+  "issue_1352": {
+    "passed": 3,
+    "total": 3,
+    "ok": true,
+    "sample_errors": []
+  },
+  "issue_1353": {
+    "passed": 2,
+    "total": 2,
+    "ok": true,
+    "sample_errors": []
+  },
+  "regression_rcl": {
+    "passed": 40,
+    "total": 40,
+    "ok": true,
+    "sample_errors": []
+  },
+  "ctest_ok": true,
+  "ctest_tail": "Internal ctest changing into directory: /opt/triton/build\nTest project /opt/triton/build\n\nNo tests were found!!!\n",
+  "composite_score": 1.0
+}

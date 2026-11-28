@@ -442,6 +442,12 @@ namespace triton {
         case Z3_OP_UNINTERPRETED: {
           std::string name = function.name().str();
 
+          /* Unconstrained initial memory array (see TritonToZ3, ARRAY_NODE) */
+          if (function.arity() == 0 && function.range().is_array()) {
+            node = this->astCtxt->array(function.range().array_domain().bv_size(), true);
+            break;
+          }
+
           node = this->astCtxt->getVariableNode(name);
           if (node == nullptr) {
             node = this->astCtxt->string(name);

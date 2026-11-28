@@ -71,8 +71,8 @@ namespace triton {
     }
 
 
-    SharedAbstractNode AstContext::array(triton::uint32 indexSize) {
-      SharedAbstractNode node = std::make_shared<ArrayNode>(indexSize, this->shared_from_this());
+    SharedAbstractNode AstContext::array(triton::uint32 indexSize, bool unconstrained) {
+      SharedAbstractNode node = std::make_shared<ArrayNode>(indexSize, this->shared_from_this(), unconstrained);
       if (node == nullptr)
         throw triton::exceptions::Ast("AstContext::array(): Not enough memory.");
       node->init();

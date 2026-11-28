@@ -383,7 +383,11 @@ namespace triton {
       SharedSymbolicExpression SymbolicEngine::getMemoryArray(void) {
         if (this->isArrayMode() && this->memoryArray == nullptr) {
           triton::uint32 gpr_size = this->architecture->gprBitSize();
-          this->memoryArray = this->newSymbolicExpression(this->astCtxt->array(gpr_size), VOLATILE_EXPRESSION);
+          /*
+           * The initial content of the memory is unknown (#1353): only cells written
+           * through a store (symbolic stores or concretizations) are constrained.
+           */
+          this->memoryArray = this->newSymbolicExpression(this->astCtxt->array(gpr_size, true), VOLATILE_EXPRESSION);
         }
         return this->memoryArray;
       }
@@ -863,10 +867,19 @@ namespace triton {
         triton::uint64 address              = mem.getAddress();
         triton::uint32 size                 = mem.getSize();
         triton::uint8 raw[64]               = {0};
-        triton::uint512 value               = this->architecture->getConcreteMemoryValue(mem);
 
-        /* Convert the integer value to a raw buffer */
-        triton::utils::fromUintToBuffer(value, raw);
+        /*
+         * Fetch the concrete value. This also triggers GET_CONCRETE_MEMORY_VALUE
+         * callbacks (e.g. used for lazy memory mapping) which must keep firing
+         * for concrete accesses. In array mode with a symbolic address the
+         * concrete value is not used and the concrete address is meaningless,
+         * so callbacks must not be triggered (#1352).
+         */
+        if (this->isSymbolicMemoryAccess(mem, triton::modes::SYMBOLIZE_LOAD) == false) {
+          triton::uint512 value = this->architecture->getConcreteMemoryValue(mem);
+          /* Convert the integer value to a raw buffer */
+          triton::utils::fromUintToBuffer(value, raw);
+        }
 
         /*
          * Symbolic optimization
@@ -1036,8 +1049,13 @@ namespace triton {
         /* Set explicit write of the memory access */
         inst.setStoreAccess(mem, node);
 
-        /* Synchronize the concrete state */
-        this->architecture->setConcreteMemoryValue(mem, node->evaluate());
+        /*
+         * Synchronize the concrete state. Callbacks are only triggered for
+         * concrete accesses: with a symbolic address (array mode) the concrete
+         * address is just one possible value (#1352).
+         */
+        bool execCallbacks = (this->isSymbolicMemoryAccess(mem, triton::modes::SYMBOLIZE_STORE) == false);
+        this->architecture->setConcreteMemoryValue(mem, node->evaluate(), execCallbacks);
 
         /* Keep a symbolic expression that represents the original store assignment */
         se = this->newSymbolicExpression(node, MEMORY_EXPRESSION, "Original memory access - " + comment);
@@ -1348,6 +1366,20 @@ namespace triton {
 
       inline bool SymbolicEngine::isArrayMode(void) const {
         return this->modes->isModeEnabled(triton::modes::MEMORY_ARRAY);
+      }
+
+
+      bool SymbolicEngine::isSymbolicMemoryAccess(const triton::arch::MemoryAccess& mem, triton::modes::mode_e symbolizeMode) const {
+        /* In the bitvector memory model, every access is done at its concrete address */
+        if (this->isArrayMode() == false)
+          return false;
+
+        /* Memory indexing is concretized, the access is concrete */
+        if (this->modes->isModeEnabled(symbolizeMode) == false)
+          return false;
+
+        const triton::ast::SharedAbstractNode& lea = mem.getLeaAst();
+        return (lea != nullptr && lea->isSymbolized());
       }
 
     }; /* symbolic namespace */

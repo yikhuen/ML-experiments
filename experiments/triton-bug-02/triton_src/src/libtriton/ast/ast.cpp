@@ -294,8 +294,9 @@ namespace triton {
     /* ====== array */
 
 
-    ArrayNode::ArrayNode(triton::uint32 indexSize, const SharedAstContext& ctxt): AbstractNode(ARRAY_NODE, ctxt) {
-      this->indexSize = indexSize;
+    ArrayNode::ArrayNode(triton::uint32 indexSize, const SharedAstContext& ctxt, bool unconstrained): AbstractNode(ARRAY_NODE, ctxt) {
+      this->indexSize     = indexSize;
+      this->unconstrained = unconstrained;
       this->addChild(this->ctxt->integer(indexSize));
     }
 
@@ -332,6 +333,11 @@ namespace triton {
         this->hash = this->hash * this->children[index]->getHash();
       }
 
+      /* A constant array of zeros and an unconstrained array are different arrays */
+      if (this->unconstrained) {
+        this->hash = this->hash + 1;
+      }
+
       this->hash = triton::ast::rotl(this->hash, this->level);
     }
 
@@ -366,6 +372,11 @@ namespace triton {
 
     triton::uint32 ArrayNode::getIndexSize(void) const {
       return this->indexSize;
+    }
+
+
+    bool ArrayNode::isUnconstrained(void) const {
+      return this->unconstrained;
     }
 
 

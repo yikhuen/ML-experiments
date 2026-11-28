@@ -86,8 +86,8 @@ namespace triton {
         //! Garbage unused nodes.
         TRITON_EXPORT void garbage(void);
 
-        //! AST C++ API - array node builder
-        TRITON_EXPORT SharedAbstractNode array(triton::uint32 addrSize);
+        //! AST C++ API - array node builder. If `unconstrained` is true, the initial content of the array is unknown (see ArrayNode::isUnconstrained()).
+        TRITON_EXPORT SharedAbstractNode array(triton::uint32 addrSize, bool unconstrained=false);
 
         //! AST C++ API - assert node builder
         TRITON_EXPORT SharedAbstractNode assert_(const SharedAbstractNode& expr);

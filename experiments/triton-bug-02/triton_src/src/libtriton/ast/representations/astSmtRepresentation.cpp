@@ -359,8 +359,14 @@ namespace triton {
         else if (node->getChildren()[0]->getType() == ARRAY_NODE) {
           const auto& array = node->getChildren()[0];
           const auto& size  = array->getChildren()[0];
-          stream << "(define-fun " << node->getChildren()[0] << " () (Array (_ BitVec " << size << ") (_ BitVec 8)) ";
-          stream << "((as const (Array (_ BitVec " << size << ") (_ BitVec 8))) (_ bv0 8)))";
+          /* The initial content of an unconstrained array is unknown (#1353), see TritonToZ3 */
+          if (reinterpret_cast<triton::ast::ArrayNode*>(array.get())->isUnconstrained()) {
+            stream << "(declare-fun " << array << " () (Array (_ BitVec " << size << ") (_ BitVec 8)))";
+          }
+          else {
+            stream << "(define-fun " << array << " () (Array (_ BitVec " << size << ") (_ BitVec 8)) ";
+            stream << "((as const (Array (_ BitVec " << size << ") (_ BitVec 8))) (_ bv0 8)))";
+          }
         }
 
         else
