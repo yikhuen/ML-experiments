@@ -37,10 +37,7 @@ def _resolved_config() -> dict:
 
 
 def build_engine(model_id: str):
-    cfg = _resolved_config()
-    if (cfg.get("speculative_config") or {}).get("method") == "draft_model":
-        import draft_patch  # noqa: F401  (vLLM 0.34 qwen3_5 draft->MTP remap workaround)
-    return LLM(model=model_id, **cfg)
+    return LLM(model=model_id, **_resolved_config())
 
 
 def generate_batch(engine, prompts: list[str], max_new_tokens: int) -> list[str]:

@@ -11,3 +11,6 @@ b83aecc	NA	NA	NA	crash	iter3: draft_model Qwen3.5-0.8B k=3 (replaces MTP) -> cra
 b83aecc	NA	NA	NA	crash	iter3: draft_model Qwen3.5-0.8B k=5 -> same Qwen3_5MTP remap crash
 b83aecc	580.61	0.9270	0.875	discard	iter4: ngram k=4 lookup 2-4 (replaces MTP) -- short prompts, low acceptance; slower than CUDA graphs alone
 b83aecc	421.75	0.9530	0.875	discard	iter4: suffix decoding k=8 (replaces MTP) -- slower than no spec decode
+88002a7	NA	NA	NA	crash	iter3b: draft 0.8B k=3 + draft_patch (skip MTP remap) -> GDN mamba_aligned_state_indices assert in standalone draft speculator
+88002a7	NA	NA	NA	crash	iter3c: + enable_prefix_caching=False -> GDN full-cudagraph assert (160 tok > 128 capture)
+88002a7	NA	NA	NA	crash	iter3d: + max_num_seqs=24 -> same GDN assert (120 > 96); hybrid-GDN draft unsupported in vLLM 0.34 standalone speculator, abandoned
