@@ -732,6 +732,25 @@ def _jacc(a: set, b: set) -> float:
     return len(a & b) / max(1, len(a | b))
 
 
+def _head_ngrams(t: str, head_words: int = 8, n: int = 3) -> set:
+    """Trigrams of the opening `head_words` words -- catches shared opening stems
+    that whole-sample Jaccard misses when only the tail varies."""
+    w = _words(t)[:head_words]
+    return set(zip(*[w[i:] for i in range(n)])) if len(w) >= n else {tuple(w)}
+
+
+def modal_prefix_frac(texts: list[str], k: int = 4) -> float:
+    """Fraction of the batch sharing the single most common k-word opening."""
+    pres = [tuple(_words(t)[:k]) for t in texts if _words(t)]
+    return (Counter(pres).most_common(1)[0][1] / len(pres)) if pres else 0.0
+
+
+def mean_pairwise_head_jaccard(texts: list[str]) -> float:
+    sets = [_head_ngrams(t) for t in texts]
+    vals = [_jacc(a, b) for a, b in itertools.combinations(sets, 2)]
+    return float(np.mean(vals)) if vals else 0.0
+
+
 def distinct_n(texts: list[str], n: int) -> float:
     grams = [g for t in texts for g in zip(*[_words(t)[i:] for i in range(n)])]
     return len(set(grams)) / max(1, len(grams))
@@ -791,10 +810,11 @@ class PolicyRunner:
         return torch.log_softmax(logits, -1).gather(-1, batch["comp"][idx].unsqueeze(-1)).squeeze(-1)
 
 
-def shaped_rewards(args, texts, finished, probe_z, ref_nll, archive: deque):
+def shaped_rewards(args, texts, finished, probe_z, ref_nll, archive: deque, head_archive: deque):
     """Reward = soft-capped probe z minus anti-hacking penalties."""
     n = len(texts)
     sets = [_ngrams(t) for t in texts]
+    heads = [_head_ngrams(t) for t in texts]
     rows = []
     for i, t in enumerate(texts):
         nw = len(_words(t))
@@ -806,10 +826,15 @@ def shaped_rewards(args, texts, finished, probe_z, ref_nll, archive: deque):
         pen_rep = 6.0 * max(0.0, 0.8 - d2)
         pen_flu = args.fluency_coef * max(0.0, ref_nll[i] - args.fluency_nll_thresh)
         pen_div = args.div_coef * max(0.0, max_j - args.div_jaccard_thresh)
+        # head novelty: overlap of the opening 8 words against batch + rolling archive
+        max_h = max([_jacc(heads[i], heads[j]) for j in range(n) if j != i]
+                    + [_jacc(heads[i], h) for h in head_archive] + [0.0])
+        pen_head = args.head_coef * max(0.0, max_h - args.head_jaccard_thresh)
         probe_term = args.reward_cap * math.tanh(probe_z[i] / args.reward_cap)
-        r = probe_term - pen_len - pen_rep - pen_flu - pen_div
+        r = probe_term - pen_len - pen_rep - pen_flu - pen_div - pen_head
         rows.append({"reward": r, "probe_term": probe_term, "pen_len": pen_len, "pen_rep": pen_rep, "pen_flu": pen_flu,
-                     "pen_div": pen_div, "max_jaccard": max_j, "n_words": nw})
+                     "pen_div": pen_div, "pen_head": pen_head, "max_jaccard": max_j, "max_head_jaccard": max_h,
+                     "n_words": nw})
     return rows
 
 
@@ -839,11 +864,13 @@ def evaluate_policy(args, pol: PolicyRunner, target: Target, probe: Probe, step:
         "ref_nll_mean": float(ref_nll.mean()), "n_words_mean": float(np.mean([len(_words(t)) for t in texts])),
         "frac_finished": float(b["finished"].mean()), "distinct_1": distinct_n(texts, 1), "distinct_2": distinct_n(texts, 2),
         "mean_pairwise_trigram_jaccard": mean_pairwise_jaccard(texts), "unique_frac": len(set(texts)) / len(texts),
+        "modal_prefix_frac": modal_prefix_frac(texts), "mean_pairwise_head_jaccard": mean_pairwise_head_jaccard(texts),
     }
     res = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in res.items()}
     res["samples"] = [{"topic": tp, "text": t, "probe_z": round(float(zz), 3), "judge_p_yes": round(float(jj), 3)}
                       for tp, t, zz, jj in list(zip(topics, texts, z, j))[::n_per_topic]]
-    log(f"eval step {step}: probe_z={res['probe_z_mean']:.3f} judge_yes={res['frac_judge_yes']:.2f} d2={res['distinct_2']:.3f} nll={res['ref_nll_mean']:.2f}")
+    log(f"eval step {step}: probe_z={res['probe_z_mean']:.3f} judge_yes={res['frac_judge_yes']:.2f} d2={res['distinct_2']:.3f} "
+        f"pfx={res['modal_prefix_frac']:.2f} hj={res['mean_pairwise_head_jaccard']:.3f} nll={res['ref_nll_mean']:.2f}")
     return res
 
 
@@ -852,6 +879,7 @@ def run_rl_stage(args, target: Target, probe_d: dict, metrics: dict) -> None:
     pol = PolicyRunner(args)
     G, B = args.group_size, args.prompts_per_step
     archive: deque = deque(maxlen=args.archive_size)
+    head_archive: deque = deque(maxlen=args.archive_size)
     steps, evals, pool = [], [], {}
     rng = random.Random(args.seed)
     evals.append(evaluate_policy(args, pol, target, probe, 0))
@@ -870,7 +898,7 @@ def run_rl_stage(args, target: Target, probe_d: dict, metrics: dict) -> None:
         texts = batch["texts"]
         logit = probe.logits(target, [t or " " for t in texts])
         z = probe.z(logit)
-        rows = shaped_rewards(args, texts, batch["finished"], z, ref_nll, archive)
+        rows = shaped_rewards(args, texts, batch["finished"], z, ref_nll, archive, head_archive)
         R = np.array([r["reward"] for r in rows])
         adv = torch.tensor(advantages(R, G, args.algo), dtype=torch.float32, device="cuda")
 
@@ -891,10 +919,11 @@ def run_rl_stage(args, target: Target, probe_d: dict, metrics: dict) -> None:
         gnorm = float(torch.nn.utils.clip_grad_norm_(pol.params, args.grad_clip))
         pol.opt.step()
 
-        for s in [_ngrams(t) for t in texts]:
-            archive.append(s)
+        for t in texts:
+            archive.append(_ngrams(t))
+            head_archive.append(_head_ngrams(t))
         for t, rr, zz, lg, tp in zip(texts, rows, z, logit, topics):
-            pen = rr["pen_len"] + rr["pen_rep"] + rr["pen_flu"] + rr["pen_div"]
+            pen = rr["pen_len"] + rr["pen_rep"] + rr["pen_flu"] + rr["pen_div"] + rr["pen_head"]
             if t and (t not in pool or pool[t]["probe_z"] < zz):
                 pool[t] = {"text": t, "topic": tp, "step": step, "probe_z": float(zz), "probe_logit": float(lg),
                            "reward": float(rr["reward"]), "penalty": float(pen), "ref_nll": None}
@@ -905,6 +934,9 @@ def run_rl_stage(args, target: Target, probe_d: dict, metrics: dict) -> None:
             "kl_k3_per_token": kl_sum / max(ntok, 1), "kl_seq_mean": seq_kl,
             "pen_len": np.mean([r["pen_len"] for r in rows]), "pen_rep": np.mean([r["pen_rep"] for r in rows]),
             "pen_flu": np.mean([r["pen_flu"] for r in rows]), "pen_div": np.mean([r["pen_div"] for r in rows]),
+            "pen_head": np.mean([r["pen_head"] for r in rows]),
+            "max_head_jaccard_mean": np.mean([r["max_head_jaccard"] for r in rows]),
+            "modal_prefix_frac": modal_prefix_frac(texts), "mean_pairwise_head_jaccard": mean_pairwise_head_jaccard(texts),
             "ref_nll_mean": ref_nll.mean(), "policy_entropy_proxy": -pol_lp_sum / max(ntok, 1),
             "n_words_mean": np.mean([r["n_words"] for r in rows]), "frac_finished": batch["finished"].mean(),
             "distinct_1": distinct_n(texts, 1), "distinct_2": distinct_n(texts, 2),
@@ -915,7 +947,8 @@ def run_rl_stage(args, target: Target, probe_d: dict, metrics: dict) -> None:
         steps.append(rec)
         if step % 5 == 0 or step == 1:
             log(f"step {step}: R={rec['reward_mean']:.3f} z={rec['probe_z_mean']:.3f} kl={rec['kl_k3_per_token']:.4f} "
-                f"d2={rec['distinct_2']:.3f} len={rec['n_words_mean']:.1f} nll={rec['ref_nll_mean']:.2f} t={rec['step_time_s']:.1f}s")
+                f"d2={rec['distinct_2']:.3f} pfx={rec['modal_prefix_frac']:.2f} hj={rec['max_head_jaccard_mean']:.2f} "
+                f"len={rec['n_words_mean']:.1f} nll={rec['ref_nll_mean']:.2f} t={rec['step_time_s']:.1f}s")
         if step % args.eval_every == 0:
             evals.append(evaluate_policy(args, pol, target, probe, step))
     if not evals or evals[-1]["step"] != step:
@@ -923,12 +956,13 @@ def run_rl_stage(args, target: Target, probe_d: dict, metrics: dict) -> None:
 
     # top prompts: clean (no penalty), deduplicated by trigram overlap, re-checked by the 14B judge
     cands = sorted((p for p in pool.values() if p["penalty"] < 1e-6), key=lambda p: -p["probe_z"])
-    top, sets = [], []
+    top, sets, hsets = [], [], []
     for p in cands:
-        s = _ngrams(p["text"])
-        if all(_jacc(s, o) < 0.5 for o in sets):
+        sg, hg = _ngrams(p["text"]), _head_ngrams(p["text"])
+        if all(_jacc(sg, o) < 0.5 for o in sets) and all(_jacc(hg, o) < 0.5 for o in hsets):
             top.append(p)
-            sets.append(s)
+            sets.append(sg)
+            hsets.append(hg)
         if len(top) >= args.n_top:
             break
     if top:
@@ -976,6 +1010,8 @@ def main() -> None:
     ap.add_argument("--fluency_nll_thresh", type=float, default=3.0)
     ap.add_argument("--div_coef", type=float, default=4.0)
     ap.add_argument("--div_jaccard_thresh", type=float, default=0.4)
+    ap.add_argument("--head_coef", type=float, default=8.0)
+    ap.add_argument("--head_jaccard_thresh", type=float, default=0.25)
     ap.add_argument("--archive_size", type=int, default=512)
     ap.add_argument("--max_steps", type=int, default=200)
     ap.add_argument("--rl_time_budget", type=float, default=600.0)
