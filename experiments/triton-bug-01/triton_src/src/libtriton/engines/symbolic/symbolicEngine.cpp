@@ -863,10 +863,20 @@ namespace triton {
         triton::uint64 address              = mem.getAddress();
         triton::uint32 size                 = mem.getSize();
         triton::uint8 raw[64]               = {0};
-        triton::uint512 value               = this->architecture->getConcreteMemoryValue(mem);
 
-        /* Convert the integer value to a raw buffer */
-        triton::utils::fromUintToBuffer(value, raw);
+        /*
+         * The concrete value is needed by the bitvector logic. In array mode it is not used
+         * to build the AST, but for a concrete access we still query it so that the
+         * GET_CONCRETE_MEMORY_VALUE callback can lazily provide (and concretize into the
+         * array) the memory before the select is built. For a symbolic-address access there
+         * is no single concrete location, so callbacks must not fire (#1352).
+         */
+        if (this->isArrayMode() == false) {
+          triton::utils::fromUintToBuffer(this->architecture->getConcreteMemoryValue(mem), raw);
+        }
+        else if (this->isSymbolicArrayAccess(mem, triton::modes::SYMBOLIZE_LOAD) == false) {
+          this->architecture->getConcreteMemoryValue(mem);
+        }
 
         /*
          * Symbolic optimization
@@ -1036,8 +1046,11 @@ namespace triton {
         /* Set explicit write of the memory access */
         inst.setStoreAccess(mem, node);
 
-        /* Synchronize the concrete state */
-        this->architecture->setConcreteMemoryValue(mem, node->evaluate());
+        /*
+         * Synchronize the concrete state. The concrete memory is always updated, but the
+         * SET_CONCRETE_MEMORY_VALUE callback is only invoked for concrete accesses (#1352).
+         */
+        this->architecture->setConcreteMemoryValue(mem, node->evaluate(), !this->isSymbolicArrayAccess(mem, triton::modes::SYMBOLIZE_STORE));
 
         /* Keep a symbolic expression that represents the original store assignment */
         se = this->newSymbolicExpression(node, MEMORY_EXPRESSION, "Original memory access - " + comment);
@@ -1348,6 +1361,15 @@ namespace triton {
 
       inline bool SymbolicEngine::isArrayMode(void) const {
         return this->modes->isModeEnabled(triton::modes::MEMORY_ARRAY);
+      }
+
+
+      bool SymbolicEngine::isSymbolicArrayAccess(const triton::arch::MemoryAccess& mem, triton::modes::mode_e indexMode) const {
+        if (this->isArrayMode() == false || this->modes->isModeEnabled(indexMode) == false) {
+          return false;
+        }
+        const auto& lea = mem.getLeaAst();
+        return lea != nullptr && lea->isSymbolized();
       }
 
     }; /* symbolic namespace */

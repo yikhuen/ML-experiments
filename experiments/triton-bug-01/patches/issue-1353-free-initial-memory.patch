@@ -1,0 +1,110 @@
+Issue #1353 (MEMORY_ARRAY sub-word reasoning) -- NOT APPLIED, pending a semantics decision.
+
+Lowers the base ARRAY_NODE as an unconstrained array (instead of a const-zero array) when
+solving; keeps const-zero when evaluating (isEval). Also makes Z3Solver::getModels() skip
+non-variable / non-bitvector model entries (otherwise it throws "sort is not a bit-vector").
+
+With this patch: eval_triton.py #1353 2/2 (composite 1.0), BUT 5 upstream unit tests fail
+because they assert zero-initialized array memory:
+  test_smt_array.test_load_index_symbolic / test_store_index_symbolic
+  test_symbolic_array.test_1 / test_2 / test_6
+(eval_triton.py's ctest regex matches 0 tests, so it does not catch this.)
+
+Apply from repo root:  git apply experiments/triton-bug-01/patches/issue-1353-free-initial-memory.patch
+
+diff --git a/experiments/triton-bug-01/triton_src/src/libtriton/ast/bitwuzla/tritonToBitwuzla.cpp b/experiments/triton-bug-01/triton_src/src/libtriton/ast/bitwuzla/tritonToBitwuzla.cpp
+index e1af0a3..a8d9a00 100644
+--- a/experiments/triton-bug-01/triton_src/src/libtriton/ast/bitwuzla/tritonToBitwuzla.cpp
++++ b/experiments/triton-bug-01/triton_src/src/libtriton/ast/bitwuzla/tritonToBitwuzla.cpp
+@@ -69,8 +69,12 @@ namespace triton {
+           auto isort = bitwuzla_mk_bv_sort(tm, size);                 // index sort
+           auto vsort = bitwuzla_mk_bv_sort(tm, 8);                    // value sort
+           auto asort = bitwuzla_mk_array_sort(tm, isort, vsort);      // array sort
+-          auto value = bitwuzla_mk_bv_value_uint64(tm, vsort, 0);     // const value
+-          return bitwuzla_mk_const_array(tm, asort, value);
++          /* Unconstrained initial memory when solving, zero-filled when evaluating (#1353) */
++          if (this->isEval) {
++            auto value = bitwuzla_mk_bv_value_uint64(tm, vsort, 0);   // const value
++            return bitwuzla_mk_const_array(tm, asort, value);
++          }
++          return bitwuzla_mk_const(tm, asort, triton::ast::INITIAL_MEMORY_ARRAY_NAME);
+         }
+ 
+         case BSWAP_NODE: {
+diff --git a/experiments/triton-bug-01/triton_src/src/libtriton/ast/z3/tritonToZ3.cpp b/experiments/triton-bug-01/triton_src/src/libtriton/ast/z3/tritonToZ3.cpp
+index bf32ce2..e9021c1 100644
+--- a/experiments/triton-bug-01/triton_src/src/libtriton/ast/z3/tritonToZ3.cpp
++++ b/experiments/triton-bug-01/triton_src/src/libtriton/ast/z3/tritonToZ3.cpp
+@@ -65,8 +65,16 @@ namespace triton {
+         case ARRAY_NODE: {
+           auto size  = triton::ast::getInteger<triton::uint32>(node->getChildren()[0]);
+           auto isort = this->context.bv_sort(size);
+-          auto value = this->context.bv_val(0, 8);
+-          return to_expr(this->context, Z3_mk_const_array(this->context, isort, value));
++          /*
++           * When evaluating, memory never written is concretely zero (same default as the
++           * ArrayNode concrete model). When solving, it is unknown initial memory and must be
++           * left unconstrained, otherwise bytes that were never stored are pinned to 0 (#1353).
++           */
++          if (this->isEval) {
++            auto value = this->context.bv_val(0, 8);
++            return to_expr(this->context, Z3_mk_const_array(this->context, isort, value));
++          }
++          return this->context.constant(triton::ast::INITIAL_MEMORY_ARRAY_NAME, this->context.array_sort(isort, this->context.bv_sort(8)));
+         }
+ 
+         case BSWAP_NODE: {
+diff --git a/experiments/triton-bug-01/triton_src/src/libtriton/ast/z3/z3ToTriton.cpp b/experiments/triton-bug-01/triton_src/src/libtriton/ast/z3/z3ToTriton.cpp
+index 54e6814..979131d 100644
+--- a/experiments/triton-bug-01/triton_src/src/libtriton/ast/z3/z3ToTriton.cpp
++++ b/experiments/triton-bug-01/triton_src/src/libtriton/ast/z3/z3ToTriton.cpp
+@@ -442,6 +442,12 @@ namespace triton {
+         case Z3_OP_UNINTERPRETED: {
+           std::string name = function.name().str();
+ 
++          /* Unconstrained initial memory array (see TritonToZ3, ARRAY_NODE) */
++          if (expr.get_sort().is_array()) {
++            node = this->astCtxt->array(expr.get_sort().array_domain().bv_size());
++            break;
++          }
++
+           node = this->astCtxt->getVariableNode(name);
+           if (node == nullptr) {
+             node = this->astCtxt->string(name);
+diff --git a/experiments/triton-bug-01/triton_src/src/libtriton/engines/solver/z3/z3Solver.cpp b/experiments/triton-bug-01/triton_src/src/libtriton/engines/solver/z3/z3Solver.cpp
+index 5d5ddf2..67ca779 100644
+--- a/experiments/triton-bug-01/triton_src/src/libtriton/engines/solver/z3/z3Solver.cpp
++++ b/experiments/triton-bug-01/triton_src/src/libtriton/engines/solver/z3/z3Solver.cpp
+@@ -104,8 +104,18 @@ namespace triton {
+               /* Get the name as std::string from a z3 variable */
+               std::string varName = z3Variable.name().str();
+ 
++              /*
++               * Only Triton symbolic variables are part of a model. Other model entries
++               * (e.g. the unconstrained initial memory array of MEMORY_ARRAY mode, or
++               * auxiliary functions introduced by z3) are skipped.
++               */
++              if (z3Variable.arity() != 0 || z3Ast.variables.find(varName) == z3Ast.variables.end())
++                continue;
++
+               /* Get z3 expr */
+               z3::expr exp = m.get_const_interp(z3Variable);
++              if (!exp.get_sort().is_bv())
++                continue;
+ 
+               /* Get the size of a z3 expr */
+               triton::uint32 bvSize = exp.get_sort().bv_size();
+diff --git a/experiments/triton-bug-01/triton_src/src/libtriton/includes/triton/astEnums.hpp b/experiments/triton-bug-01/triton_src/src/libtriton/includes/triton/astEnums.hpp
+index 681b1cf..be044e6 100644
+--- a/experiments/triton-bug-01/triton_src/src/libtriton/includes/triton/astEnums.hpp
++++ b/experiments/triton-bug-01/triton_src/src/libtriton/includes/triton/astEnums.hpp
+@@ -25,6 +25,9 @@ namespace triton {
+    *  @{
+    */
+ 
++    //! Solver-side name of the unconstrained initial memory of an ARRAY_NODE (MEMORY_ARRAY mode).
++    constexpr const char* INITIAL_MEMORY_ARRAY_NAME = "__triton_initial_memory";
++
+     /*! Enumerates all types of node. Must be prime numbers. */
+     enum ast_e {
+       INVALID_NODE = 0,               /*!< Invalid node */
