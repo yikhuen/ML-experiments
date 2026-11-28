@@ -1,0 +1,35 @@
+{
+  "issues": [
+    "#1352",
+    "#1353"
+  ],
+  "build_ok": true,
+  "build_s": 0.8,
+  "issue_1352": {
+    "passed": 1,
+    "total": 3,
+    "ok": false,
+    "sample_errors": [
+      "aarch64 symbolic callback fired: ['[@0x0]:64 bv[63..0]', '[@0x0]:64 bv[63..0]']",
+      "x86_64 symbolic callback fired: ['[@0x0]:64 bv[63..0]', '[@0x0]:64 bv[63..0]']"
+    ]
+  },
+  "issue_1353": {
+    "passed": 0,
+    "total": 2,
+    "ok": false,
+    "sample_errors": [
+      "aarch64 #1353 failed: m_alt=0 m_low_bad=0 m_x2_bad=0 m_x3_alt=0",
+      "x86_64 #1353 failed: m_alt=0 m_low_bad=0"
+    ]
+  },
+  "regression_rcl": {
+    "passed": 40,
+    "total": 40,
+    "ok": true,
+    "sample_errors": []
+  },
+  "ctest_ok": true,
+  "ctest_tail": "Internal ctest changing into directory: /opt/triton/build\nTest project /opt/triton/build\n\nNo tests were found!!!\n",
+  "composite_score": 0.2917
+}
