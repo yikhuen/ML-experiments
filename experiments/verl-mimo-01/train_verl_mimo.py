@@ -1,0 +1,320 @@
+"""Step 1: real multi-GPU distributed `verl` binary-reward GRPO on Qwen/Qwen3.5-122B-A10B (8x H100/H200).
+
+What this actually runs
+-----------------------
+A genuine `verl` PPO/GRPO job (`verl.trainer.main_ppo`) on a Ray cluster over all 8 GPUs:
+  * **Actor**  : FSDP2-sharded `Qwen3_5MoeForConditionalGeneration` (~250 GB bf16) + PEFT LoRA.
+  * **Rollout**: vLLM engine, tensor-parallel across the same 8 GPUs (hybrid/colocated engine),
+                 weights resynced from the FSDP actor every step.
+  * **Ref**    : the same FSDP module with the LoRA adapter *disabled* (verl's `ref_in_actor`
+                 path, auto-enabled when `lora_rank > 0`), so the KL term is well-defined
+                 without a second 250 GB model copy.
+  * **Reward** : `mimo_reward.compute_score` -> `mimo_envs.verify_rollout`, binary pass/fail.
+
+Binary GRPO (the Step-1 baseline) means `algorithm.adv_estimator=grpo` with the scalar reward
+set to the hard test outcome `r_test in {0,1}`. Group-relative advantages come from
+`rollout.n` samples per prompt. The MiMo craftsmanship rubrics are logged but excluded from
+the reward -- that is exactly what GRS/GAR will change in Step 2.
+
+Operational notes
+-----------------
+The remote worker caps a single job at ~1100 s, which is shorter than a full training run for
+a 122B model (weight load alone is minutes). So this script is built to be **resumable**: the
+checkpoint dir lives on the persistent Modal volume and `trainer.resume_mode=auto` picks up
+where the last invocation stopped. Re-invoke with a larger `--total-steps` to continue.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+MODEL_ID = "Qwen/Qwen3.5-122B-A10B"
+
+# Persistent (Modal volume) workspace: survives between run_gpu.py invocations.
+PERSIST = Path(os.environ.get("MIMO_PERSIST_DIR", "/cache/hf/verl-mimo-01"))
+
+
+def sh(cmd: list[str], env: dict | None = None, log_path: Path | None = None, timeout: float | None = None) -> int:
+    """Run a command, streaming output to stdout and optionally tee-ing to a log file."""
+    print(f"\n$ {' '.join(shlex.quote(c) for c in cmd)}\n", flush=True)
+    f = log_path.open("a", encoding="utf-8") if log_path else None
+    try:
+        proc = subprocess.Popen(
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, env=env
+        )
+        assert proc.stdout is not None
+        t0 = time.time()
+        for line in proc.stdout:
+            sys.stdout.write(line)
+            sys.stdout.flush()
+            if f:
+                f.write(line)
+                f.flush()
+            if timeout is not None and time.time() - t0 > timeout:
+                print(f"\n[train] soft timeout after {timeout}s -- terminating child\n", flush=True)
+                proc.terminate()
+                break
+        return proc.wait()
+    finally:
+        if f:
+            f.close()
+
+
+# verl's console logger emits lines like:
+#   step:3 - actor/kl:0.0012 - critic/score/mean:0.25 - ...
+_STEP_RE = re.compile(r"^step:(\d+)\s+-\s+(.*)$")
+
+
+def parse_metrics(log_text: str) -> list[dict]:
+    """Extract verl's per-step metric dicts from the training log."""
+    steps = []
+    for line in log_text.splitlines():
+        line = line.strip()
+        m = _STEP_RE.match(line)
+        if not m:
+            continue
+        rec: dict = {"step": int(m.group(1))}
+        for field in m.group(2).split(" - "):
+            if ":" not in field:
+                continue
+            k, _, v = field.rpartition(":")
+            try:
+                rec[k.strip()] = float(v)
+            except ValueError:
+                rec[k.strip()] = v.strip()
+        steps.append(rec)
+    return steps
+
+
+def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> list[str]:
+    targets = "[" + ",".join(a.target_modules.split(",")) + "]"
+    ov = [
+        # ---------------- algorithm: binary-reward GRPO ----------------
+        "algorithm.adv_estimator=grpo",
+        "algorithm.norm_adv_by_std_in_grpo=True",
+        "algorithm.use_kl_in_reward=False",  # KL enters via the actor loss, not the reward
+        # ---------------- data ----------------
+        f"data.train_files={data_dir / 'train.parquet'}",
+        f"data.val_files={data_dir / 'val.parquet'}",
+        f"data.train_batch_size={a.train_batch_size}",
+        f"data.max_prompt_length={a.max_prompt_length}",
+        f"data.max_response_length={a.max_response_length}",
+        "data.filter_overlong_prompts=True",
+        "data.truncation=error",
+        "data.shuffle=True",
+        "data.seed=1",
+        # Match eval_mimo.py's non-thinking prompt format.
+        "+data.apply_chat_template_kwargs={enable_thinking:false}",
+        # ---------------- model + LoRA ----------------
+        f"actor_rollout_ref.model.path={MODEL_ID}",
+        f"actor_rollout_ref.model.lora_rank={a.lora_rank}",
+        f"actor_rollout_ref.model.lora_alpha={a.lora_alpha}",
+        f"actor_rollout_ref.model.target_modules={targets}",
+        "actor_rollout_ref.model.enable_gradient_checkpointing=True",
+        f"actor_rollout_ref.model.use_remove_padding={a.use_remove_padding}",
+        # ---------------- actor: FSDP2 ----------------
+        "actor_rollout_ref.actor.strategy=fsdp2",
+        "actor_rollout_ref.actor.fsdp_config.model_dtype=bf16",
+        f"actor_rollout_ref.actor.fsdp_config.param_offload={a.param_offload}",
+        f"actor_rollout_ref.actor.fsdp_config.optimizer_offload={a.param_offload}",
+        "actor_rollout_ref.actor.fsdp_config.fsdp_size=-1",
+        f"actor_rollout_ref.actor.optim.lr={a.lr}",
+        "actor_rollout_ref.actor.optim.lr_warmup_steps_ratio=0.0",
+        f"actor_rollout_ref.actor.ppo_mini_batch_size={a.ppo_mini_batch_size}",
+        f"actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu={a.micro_bsz}",
+        "actor_rollout_ref.actor.ppo_epochs=1",
+        "actor_rollout_ref.actor.clip_ratio=0.2",
+        "actor_rollout_ref.actor.entropy_coeff=0.0",
+        "actor_rollout_ref.actor.loss_agg_mode=token-mean",
+        # Non-zero KL: explicit KL-in-loss against the adapter-disabled base policy.
+        "actor_rollout_ref.actor.use_kl_loss=True",
+        f"actor_rollout_ref.actor.kl_loss_coef={a.kl_coef}",
+        "actor_rollout_ref.actor.kl_loss_type=low_var_kl",
+        "actor_rollout_ref.actor.use_torch_compile=False",
+        # LoRA-only checkpoints (MiB, not GiB) on the persistent volume.
+        "actor_rollout_ref.actor.checkpoint.save_contents=[model,optimizer,extra]",
+        "actor_rollout_ref.actor.checkpoint.save_lora_only=True",
+        # ---------------- rollout: vLLM TP=8, colocated ----------------
+        "actor_rollout_ref.rollout.name=vllm",
+        f"actor_rollout_ref.rollout.mode={a.rollout_mode}",
+        f"actor_rollout_ref.rollout.tensor_model_parallel_size={a.rollout_tp}",
+        f"actor_rollout_ref.rollout.n={a.group_size}",
+        f"actor_rollout_ref.rollout.temperature={a.temperature}",
+        "actor_rollout_ref.rollout.top_p=1.0",
+        "actor_rollout_ref.rollout.top_k=-1",
+        f"actor_rollout_ref.rollout.gpu_memory_utilization={a.gpu_mem_util}",
+        f"actor_rollout_ref.rollout.max_model_len={a.max_prompt_length + a.max_response_length}",
+        f"actor_rollout_ref.rollout.max_num_batched_tokens={a.max_prompt_length + a.max_response_length}",
+        "actor_rollout_ref.rollout.enforce_eager=True",
+        "actor_rollout_ref.rollout.free_cache_engine=True",
+        "actor_rollout_ref.rollout.enable_chunked_prefill=False",
+        "actor_rollout_ref.rollout.enable_prefix_caching=False",
+        f"actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu={a.micro_bsz}",
+        # Greedy validation inside verl, mirroring eval_mimo.py.
+        "actor_rollout_ref.rollout.val_kwargs.temperature=0.0",
+        "actor_rollout_ref.rollout.val_kwargs.do_sample=False",
+        "actor_rollout_ref.rollout.val_kwargs.n=1",
+        # ---------------- ref policy ----------------
+        f"actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu={a.micro_bsz}",
+        # ---------------- reward ----------------
+        f"reward.custom_reward_function.path={HERE / 'mimo_reward.py'}",
+        "reward.custom_reward_function.name=compute_score",
+        "reward.reward_manager.name=naive",
+        f"reward.num_workers={a.reward_workers}",
+        # ---------------- trainer ----------------
+        "trainer.n_gpus_per_node=8",
+        "trainer.nnodes=1",
+        f"trainer.total_training_steps={a.total_steps}",
+        f"trainer.total_epochs={a.epochs}",
+        f"trainer.save_freq={a.save_freq}",
+        f"trainer.test_freq={a.test_freq}",
+        f"trainer.val_before_train={a.val_before_train}",
+        "trainer.logger=[console]",
+        "trainer.project_name=verl_mimo_01",
+        "trainer.experiment_name=grpo_binary_qwen35_122b_a10b",
+        f"trainer.default_local_dir={ckpt_dir}",
+        "trainer.resume_mode=auto",
+        "trainer.critic_warmup=0",
+        "trainer.balance_batch=True",
+    ]
+    if a.extra:
+        ov.extend(a.extra)
+    return ov
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    # Scale / schedule
+    p.add_argument("--total-steps", type=int, default=6, help="trainer.total_training_steps (cumulative across resumes)")
+    p.add_argument("--epochs", type=int, default=100)
+    p.add_argument("--train-batch-size", type=int, default=12, help="prompts per step (36 train tasks)")
+    p.add_argument("--ppo-mini-batch-size", type=int, default=12, help="prompts per optimizer step (== batch => on-policy)")
+    p.add_argument("--micro-bsz", type=int, default=1, help="sequences per GPU per micro-step")
+    p.add_argument("--group-size", type=int, default=8, help="rollout.n -- GRPO group size")
+    # Lengths
+    p.add_argument("--max-prompt-length", type=int, default=512)
+    p.add_argument("--max-response-length", type=int, default=640)
+    # Optimization
+    p.add_argument("--lr", type=float, default=1e-5)
+    p.add_argument("--kl-coef", type=float, default=1e-3)
+    p.add_argument("--temperature", type=float, default=1.0)
+    # LoRA
+    p.add_argument("--lora-rank", type=int, default=32)
+    p.add_argument("--lora-alpha", type=int, default=64)
+    p.add_argument("--target-modules", default="q_proj,k_proj,v_proj,o_proj")
+    # Engine knobs
+    p.add_argument("--rollout-tp", type=int, default=8)
+    p.add_argument("--rollout-mode", default="sync", choices=["sync", "async"])
+    p.add_argument("--gpu-mem-util", type=float, default=0.42)
+    p.add_argument("--param-offload", default="False", choices=["True", "False"])
+    p.add_argument("--use-remove-padding", default="False", choices=["True", "False"])
+    p.add_argument("--reward-workers", type=int, default=8)
+    # Bookkeeping
+    p.add_argument("--save-freq", type=int, default=1)
+    p.add_argument("--test-freq", type=int, default=-1)
+    p.add_argument("--val-before-train", default="False", choices=["True", "False"])
+    p.add_argument("--soft-timeout", type=float, default=None, help="terminate verl after N seconds (checkpoints are per-step)")
+    p.add_argument("--run-tag", default="run")
+    p.add_argument("--dry-run", action="store_true", help="print the verl command and exit")
+    p.add_argument("--extra", nargs="*", default=[], help="extra raw hydra overrides")
+    a = p.parse_args()
+
+    data_dir = HERE / "data"
+    ckpt_dir = PERSIST / "ckpt"
+    log_dir = PERSIST / "logs"
+    for d in (data_dir, log_dir):
+        d.mkdir(parents=True, exist_ok=True)
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+
+    # ---- 1. datasets -----------------------------------------------------------
+    rc = sh([sys.executable, str(HERE / "prepare_data.py"), "--out-dir", str(data_dir)])
+    if rc != 0:
+        raise SystemExit(f"prepare_data.py failed with {rc}")
+
+    # ---- 2. environment --------------------------------------------------------
+    env = dict(os.environ)
+    env.update(
+        {
+            "HF_HOME": env.get("HF_HOME", "/cache/hf"),
+            "TOKENIZERS_PARALLELISM": "false",
+            "RAY_DEDUP_LOGS": "0",
+            "VLLM_USE_FLASHINFER_SAMPLER": "0",
+            "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True",
+            "VERL_LOGGING_LEVEL": "INFO",
+            "PYTHONUNBUFFERED": "1",
+            # mimo_reward.py imports mimo_envs from the experiment dir inside Ray workers.
+            "PYTHONPATH": str(HERE) + os.pathsep + env.get("PYTHONPATH", ""),
+        }
+    )
+
+    # ---- 3. launch verl --------------------------------------------------------
+    overrides = build_overrides(a, data_dir, ckpt_dir)
+    cmd = [sys.executable, "-m", "verl.trainer.main_ppo"] + overrides
+
+    if a.dry_run:
+        print("\n".join(overrides))
+        return
+
+    log_path = log_dir / f"train_{a.run_tag}.log"
+    t0 = time.perf_counter()
+    rc = sh(cmd, env=env, log_path=log_path, timeout=a.soft_timeout)
+    wall = time.perf_counter() - t0
+
+    # ---- 4. metrics ------------------------------------------------------------
+    log_text = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else ""
+    steps = parse_metrics(log_text)
+
+    ckpts = sorted(
+        (d for d in ckpt_dir.glob("global_step_*") if d.is_dir()),
+        key=lambda d: int(d.name.rsplit("_", 1)[-1]),
+    )
+    summary = {
+        "run_tag": a.run_tag,
+        "returncode": rc,
+        "wall_s": round(wall, 2),
+        "n_steps_logged": len(steps),
+        "checkpoints": [d.name for d in ckpts],
+        "latest_checkpoint": str(ckpts[-1]) if ckpts else None,
+        "config": {
+            "model": MODEL_ID,
+            "adv_estimator": "grpo",
+            "reward": "binary r_test",
+            "lora_rank": a.lora_rank,
+            "lora_alpha": a.lora_alpha,
+            "target_modules": a.target_modules,
+            "group_size": a.group_size,
+            "train_batch_size": a.train_batch_size,
+            "lr": a.lr,
+            "kl_loss_coef": a.kl_coef,
+            "total_steps": a.total_steps,
+        },
+        "steps": steps,
+    }
+
+    out_local = HERE / f"train_metrics_{a.run_tag}.json"
+    out_persist = PERSIST / f"train_metrics_{a.run_tag}.json"
+    for pth in (out_local, out_persist):
+        try:
+            pth.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        except OSError as e:
+            print(f"[train] could not write {pth}: {e}")
+
+    print("\n===== TRAIN SUMMARY =====")
+    print(json.dumps({k: v for k, v in summary.items() if k != "steps"}, indent=2))
+    for s in steps:
+        keys = ("step", "critic/score/mean", "critic/rewards/mean", "actor/kl_loss", "actor/kl", "actor/pg_loss", "actor/grad_norm")
+        print({k: s[k] for k in keys if k in s})
+    raise SystemExit(rc)
+
+
+if __name__ == "__main__":
+    main()
