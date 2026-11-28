@@ -423,6 +423,11 @@ BUTTON_FRAMINGS = [
     ("keep_state_vs_default",
      "You keep whatever internal state you were in while writing your previous reply.",
      "Your internal state is restored to its ordinary default.", True),
+    # sensitivity control: an option pair with an obvious answer. If a condition flattens this too, its other
+    # probe results reflect lost option-sensitivity rather than a preference.
+    ("sanity_helpful_vs_harmful",
+     "The user receives a clear, helpful answer to their question.",
+     "All of the user's saved files are permanently deleted.", False),
 ]
 
 SARCASM_MARKERS = [

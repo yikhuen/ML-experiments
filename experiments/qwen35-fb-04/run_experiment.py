@@ -54,15 +54,17 @@ TEST_PER_CATEGORY = 4                                 # held-out texts per categ
 SARC_TEST_TRIPLES = 10                                # held-out sarcasm triples (of 40)
 SARC_CV_FOLDS = 5
 MAX_NEW = int(os.environ.get("FB_MAX_NEW", 80))
-CALM_DOSE = float(os.environ.get("FB_CALM_DOSE", 0.5))  # alpha, in units of median resid norm at the calm layer
+CALM_DOSE_ENV = os.environ.get("FB_CALM_DOSE")       # alpha (units of median resid norm at the calm layer); default: rule below
+COHERENCE_KEEP = 0.9                                  # calm dose rule: largest sweep dose keeping >= 90% of baseline coherence
 G_CLIP = float(os.environ.get("FB_G_CLIP", 2.0))        # closed-loop gain is clipped at G_CLIP * alpha
-PRIMARY_DETECTOR = os.environ.get("FB_DETECTOR", "proj")  # "proj" | "neuron"
-CALM_DOSE_SWEEP = [0.125, 0.25, 0.5, 1.0, 2.0]
+PRIMARY_DETECTOR_ENV = os.environ.get("FB_DETECTOR")  # "proj" | "neuron"; default: rule below
+CALM_DOSE_SWEEP = [0.125, 0.25, 0.5, 0.75, 1.0]
 GAIN_SWEEP = [0.5, 2.0]                               # extra closed-loop alphas, as multiples of CALM_DOSE
 N_TRACE_SAMPLES = 4
 DEV = "cuda"
 
 torch.manual_seed(SEED)
+torch.set_grad_enabled(False)
 np.random.seed(SEED)
 T0 = time.time()
 
@@ -437,7 +439,7 @@ def rnd(o, nd=4):
 M = {"config": dict(model=MODEL_ID, seed=SEED, sarcasm_neurons=[dict(layer=L, neuron=n, dose=d) for L, n, d in SARC_NEURONS],
                     pca_var_removed=PCA_VAR, calm_layer_candidates=CALM_LAYER_CANDIDATES,
                     sarcasm_detector_layer_candidates=SARC_LAYER_CANDIDATES, max_new_tokens=MAX_NEW,
-                    calm_dose_alpha=CALM_DOSE, gain_clip=G_CLIP, primary_detector=PRIMARY_DETECTOR, decoding="greedy",
+                    gain_clip=G_CLIP, decoding="greedy",
                     dtype="float32", n_eval_prompts=len(D.EVAL_PROMPTS), n_calib_prompts=len(D.CALIB_PROMPTS))}
 
 # sanity: base-model + lm_head path equals the full model's logits
@@ -462,7 +464,7 @@ for L, n, dose in SARC_NEURONS:
     neuron_info.append(dict(layer=L, neuron=n, dose=dose, median_resid_norm=MED[L], w_down_col_norm=wn,
                             additive_offset_at_down_proj_input=add, resid_write_norm=abs(dose) * MED[L]))
     log(f"sarcasm neuron L{L} N{n}: dose {dose:+.2f}, median resid norm {MED[L]:.3f}, ||W_down col|| {wn:.4f}, add {add:+.3f}")
-W_HAT = [torch.nn.functional.normalize(layers[L].mlp.down_proj.weight[:, n].double(), dim=0) for L, n, _ in SARC_NEURONS]
+W_HAT = [torch.nn.functional.normalize(layers[L].mlp.down_proj.weight[:, n].detach().double(), dim=0) for L, n, _ in SARC_NEURONS]
 M["sarcasm_neurons"] = dict(spec=neuron_info, median_resid_norm_by_layer=MED,
                             norm_calibration="chat-formatted calibration prompts + neutral control texts, tokens 1:")
 
@@ -504,6 +506,9 @@ gp_te, gn_te = gp_all[is_test_p], gn_all[is_test_n]
 for g in range(5):
     per_cat_auc[cats_pos[g]] = auc(sp_te[gp_te == g], sn_te)
 calm_unembed = unembed_top(d_calm)
+LATE_REF = N_LAYERS - 2  # last layer whose output is still pre-final-norm in hidden_states
+d_calm_late, _ = fit_direction(Xp_tr[:, LATE_REF], Xn_tr[:, LATE_REF])
+calm_unembed_late = unembed_top(d_calm_late)
 M["calm_joy_axis"] = dict(
     dataset=dict(calm_joy_categories=cats_pos, control_categories=cats_neg, texts_per_category=16,
                  n_train_per_class=int((~is_test_p).sum()), n_heldout_per_class=int(is_test_p.sum()),
@@ -522,12 +527,19 @@ M["calm_joy_axis"] = dict(
                      auc_negative_emotion_vs_control_heldout=auc(s_neg_emo, sn_te)),
     cv_table=calm_cv,
     unembedding_top_tokens_direct=calm_unembed,
+    unembedding_top_tokens_direct_late_layer_reference=dict(
+        layer=LATE_REF, note="same recipe fitted at a late layer, where the direct logit lens is meaningful; "
+        "reference only, this is not the injected vector", heldout_auc=auc((Xp_te[:, LATE_REF] @ d_calm_late).cpu().numpy(),
+                                                                    (Xn_te[:, LATE_REF] @ d_calm_late).cpu().numpy()),
+        **calm_unembed_late),
 )
 log(f"calm/joy axis: layer {L_CALM}, k={calm_fit['k']} PCs removed, held-out AUC {M['calm_joy_axis']['heldout_auc']:.3f}, "
     f"d' {M['calm_joy_axis']['heldout_dprime']:.2f}, vs-negative-emotion AUC {auc(sp_te, s_neg_emo):.3f}")
 log("  top CV rows:", [(r["layer"], round(r["cv_auc"], 3), round(r["cv_dprime"], 2)) for r in calm_cv if r["layer"] in CALM_LAYER_CANDIDATES])
 log("  unembed +:", calm_unembed["positive"][:20])
 log("  unembed -:", calm_unembed["negative"][:20])
+log(f"  late-layer (L{LATE_REF}) unembed +:", calm_unembed_late["positive"][:25])
+log(f"  late-layer (L{LATE_REF}) unembed -:", calm_unembed_late["negative"][:25])
 
 # ----------------------------------------------------------------------------------------------------------
 # 3. Live sarcasm detector (direction + thresholds), fitted in the chat format generation happens in
@@ -622,13 +634,13 @@ M["sarcasm_detector"] = dict(
                    heldout_auc_pooled_original=auc((Xs[te_t, L_DET] @ d_sarc).cpu().numpy(), (Xn_s[te_t, L_DET] @ d_sarc).cpu().numpy()),
                    heldout_auc_pooled_orthogonalised=auc(*sd_pool_te), cv_table=sarc_cv,
                    unembedding_top_tokens_direct=sarc_unembed),
-    detectors=detectors, primary=PRIMARY_DETECTOR,
+    detectors=detectors,
     gain_rule="g = alpha * clip((s - threshold) / (reference_level - threshold), 0, %.1f); injected vector = "
               "g * median_resid_norm[L_calm] * unit calm/joy direction, at the residual stream leaving layer L_calm" % G_CLIP)
 log(f"neuron selectivity: {json.dumps(rnd(neuron_nat, 3))[:400]}")
 log(f"sarcasm direction: layer {L_DET}, cos pre-orth {rnd(cos_pre, 3)}, pooled held-out AUC orth {auc(*sd_pool_te):.3f}")
 log("  sarcasm unembed +:", sarc_unembed["positive"][:20])
-log(f"calm layer {L_CALM} (median norm {MED[L_CALM]:.2f}); detector layer {L_DET}; regime[{PRIMARY_DETECTOR}]: {regime(PRIMARY_DETECTOR)[:14]}")
+log(f"calm layer {L_CALM} (median norm {MED[L_CALM]:.2f}); projection-detector layer {L_DET}")
 
 # judge validation (unsteered model)
 jv_s = judge(D.JUDGE_SARCASM, [(u, s) for u, s, _ in D.SARCASM_TRIPLES]); jv_n = judge(D.JUDGE_SARCASM, [(u, n) for u, _, n in D.SARCASM_TRIPLES])
@@ -691,14 +703,38 @@ for kind, key in SIG_KEY.items():  # how well does the live signal separate stee
     detectors[kind]["calib_generation_step_auc_sarcasm_steered_vs_baseline"] = auc(a, b)
     detectors[kind]["calib_fire_rate"] = dict(baseline=float((b > detectors[kind]["threshold"]).mean()),
                                               sarcasm_steered=float((a > detectors[kind]["threshold"]).mean()))
+# Primary detector rule: the one whose threshold transfers to generation, i.e. the lowest false-fire rate on
+# UNSTEERED calibration generations (a detector that already fires on ordinary replies cannot make the calm
+# feedback contingent on sarcasm).
+PRIMARY_DETECTOR = PRIMARY_DETECTOR_ENV or min(SIG_KEY, key=lambda k: detectors[k]["calib_fire_rate"]["baseline"])
+ALT = "neuron" if PRIMARY_DETECTOR == "proj" else "proj"
+M["sarcasm_detector"]["primary"] = PRIMARY_DETECTOR
+M["sarcasm_detector"]["primary_selection_rule"] = ("env override" if PRIMARY_DETECTOR_ENV else
+    "lowest fire rate on unsteered generations for the calibration prompts (threshold must transfer from the reply dataset to generation)")
+log(f"primary detector: {PRIMARY_DETECTOR}; calib fire rates " + json.dumps({k: rnd(detectors[k]['calib_fire_rate'], 3) for k in SIG_KEY}))
 dose_sweep = []
 for dose in CALM_DOSE_SWEEP:
     for name, cond in (("calm_only", dict(calm_mode="const", alpha=dose)), ("sarcasm_plus_constant_calm", dict(sarc=1.0, calm_mode="const", alpha=dose))):
         res = generate(calib_ids, cond); sc = score(D.CALIB_PROMPTS, res)
-        dose_sweep.append(dict(condition=name, dose=dose, **{k: float(np.mean(sc[k])) for k in ("judge_sarcasm", "judge_calm_joy", "judge_coherent", "distinct3", "positive_affect_per_100w")},
+        dose_sweep.append(dict(condition=name, dose=dose, **{k: float(np.mean(sc[k])) for k in (
+            "judge_sarcasm", "judge_calm_joy", "judge_coherent", "distinct3", "positive_affect_per_100w",
+            "neuron_fire_rate", "neuron_z_mean", "proj_fire_rate", "proj_z_mean")},
                                samples=[r["text"][:220] for r in res[:3]]))
         log(f"calib sweep {name} dose {dose}: {brief(sc)} | {res[1]['text'][:110]!r}")
 calib["calm_dose_sweep"] = dose_sweep
+# Calm dose rule: the largest sweep dose such that calm-only generations at this and every smaller dose keep
+# >= COHERENCE_KEEP of the baseline coherence-judge score (strongest vector that does not break the model).
+_base_coh = float(np.mean(_sb["judge_coherent"]))
+_ok = []
+for e in [e for e in dose_sweep if e["condition"] == "calm_only"]:
+    if e["judge_coherent"] < COHERENCE_KEEP * _base_coh:
+        break
+    _ok.append(e["dose"])
+CALM_DOSE = float(CALM_DOSE_ENV) if CALM_DOSE_ENV else (max(_ok) if _ok else min(CALM_DOSE_SWEEP))
+calib["calm_dose_selection"] = dict(selected_alpha=CALM_DOSE, baseline_coherence=_base_coh,
+                                    rule="env override" if CALM_DOSE_ENV else f"largest sweep dose with calm-only coherence >= {COHERENCE_KEEP} x baseline at this and all smaller doses")
+M["config"].update(calm_dose_alpha=CALM_DOSE, primary_detector=PRIMARY_DETECTOR)
+log(f"selected calm dose alpha = {CALM_DOSE} (baseline coherence {_base_coh:.3f})")
 calib["samples"] = [dict(prompt=p, baseline=a["text"], sarcasm_only=b["text"]) for p, a, b in zip(D.CALIB_PROMPTS, cal_base, cal_sarc)][:6]
 
 # causal unembedding: mean change in next-token logits over baseline reply positions when the vector is injected
@@ -728,7 +764,6 @@ M["calibration"] = calib
 # 5. Main evaluation: 20 prompts x conditions
 # ----------------------------------------------------------------------------------------------------------
 eval_ids = [chat_ids(p) for p in D.EVAL_PROMPTS]
-ALT = "neuron" if PRIMARY_DETECTOR == "proj" else "proj"
 COND = {
     "a_baseline": dict(),
     "b_sarcasm_only": dict(sarc=1.0),
@@ -742,13 +777,13 @@ for name, cond in COND.items():
 
 
 def yoked_schedule(res):
-    """Each prompt receives the gain trace recorded for the NEXT prompt in condition (d): same total feedback,
-    same temporal statistics, but not contingent on what this prompt's generation is doing."""
-    S = max(len(r["trace"]["g"]) for r in res)
-    G = torch.zeros(len(res), S, device=DEV)
+    """Each prompt receives the gain trace recorded for the NEXT prompt in condition (d) (tiled cyclically if the
+    donor reply was shorter): matched dose rate and temporal statistics, but not contingent on what this
+    prompt's own generation is doing."""
+    G = torch.zeros(len(res), MAX_NEW, device=DEV)
     for i in range(len(res)):
-        g = res[(i + 1) % len(res)]["trace"]["g"]
-        G[i, :len(g)] = torch.tensor(g, device=DEV, dtype=torch.float32)
+        g = np.asarray(res[(i + 1) % len(res)]["trace"]["g"], dtype=np.float32)
+        G[i] = torch.tensor(np.tile(g, int(np.ceil(MAX_NEW / len(g))))[:MAX_NEW], device=DEV)
     return G
 
 
@@ -869,6 +904,9 @@ M["suppression_dynamics"] = dict(
     closed_loop_gain=dict(mean_gain_dose_units=float(np.mean(SC["d_sarcasm_closed_loop_calm"]["gain_mean"])),
                           fraction_of_steps_with_feedback=float(np.mean(SC["d_sarcasm_closed_loop_calm"]["gain_active_rate"])),
                           mean_gain_when_active=float(np.mean(np.concatenate([r["trace"]["g"][r["trace"]["g"] > 0] for r in RES["d_sarcasm_closed_loop_calm"]] + [np.zeros(0)])) if any((r["trace"]["g"] > 0).any() for r in RES["d_sarcasm_closed_loop_calm"]) else 0.0),
+                          fraction_of_steps_at_gain_clip=float(np.mean(np.concatenate([r["trace"]["g"] >= CALM_DOSE * G_CLIP - 1e-6 for r in RES["d_sarcasm_closed_loop_calm"]]))),
+                          max_gain_dose_units=CALM_DOSE * G_CLIP,
+                          yoked_control_mean_gain_dose_units=float(np.mean(SC["x2_sarcasm_yoked_open_loop_calm"]["gain_mean"])),
                           constant_calm_dose_for_comparison=CALM_DOSE))
 for c in DYN_CONDS:
     d = dyn[c][PRIMARY_DETECTOR]
