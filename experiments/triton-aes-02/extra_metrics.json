@@ -1,0 +1,66 @@
+{
+  "passed": 15,
+  "total": 15,
+  "results": {
+    "vaesenc_ymm": {
+      "ok": true,
+      "detail": ""
+    },
+    "vaesenclast_ymm": {
+      "ok": true,
+      "detail": ""
+    },
+    "vaesdec_ymm": {
+      "ok": true,
+      "detail": ""
+    },
+    "vaesdeclast_ymm": {
+      "ok": true,
+      "detail": ""
+    },
+    "vaesdec_rrm": {
+      "ok": true,
+      "detail": ""
+    },
+    "vaesdeclast_rrm": {
+      "ok": true,
+      "detail": ""
+    },
+    "vaesenclast_rrm": {
+      "ok": true,
+      "detail": ""
+    },
+    "vaesimc_rm": {
+      "ok": true,
+      "detail": ""
+    },
+    "constant_folding_concrete": {
+      "ok": true,
+      "detail": "ast_chars nofold=3427227 fold=49"
+    },
+    "constant_folding_symbolic_inversion": {
+      "ok": true,
+      "detail": ""
+    },
+    "taint_propagation": {
+      "ok": true,
+      "detail": "aesenc_union=True aesimc_assign_clears=True"
+    },
+    "fips197_aes128_encrypt": {
+      "ok": true,
+      "detail": "69c4e0d86a7b0430d8cdb78070b4c55a"
+    },
+    "fips197_aes128_decrypt": {
+      "ok": true,
+      "detail": "00112233445566778899aabbccddeeff"
+    },
+    "aeskeygenassist_matches_schedule": {
+      "ok": true,
+      "detail": "f26b6fc56a6fc5f2fed7ab76d6ab76fe"
+    },
+    "symbolic_2round_inversion": {
+      "ok": true,
+      "detail": "solve_s=0.70"
+    }
+  }
+}
