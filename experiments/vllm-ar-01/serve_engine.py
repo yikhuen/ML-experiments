@@ -17,7 +17,6 @@ def build_engine(model_id: str):
     return LLM(
         model=model_id,
         dtype="bfloat16",
-        quantization="fp8",  # exp2: dynamic FP8 (W8A8) weight quantization
         gpu_memory_utilization=0.85,
         enforce_eager=False,  # exp1: CUDA graphs + torch.compile (vLLM default compilation)
     )

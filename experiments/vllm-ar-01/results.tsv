@@ -3,4 +3,4 @@ c9f989a	0.00	0.0000	crash	unmodified baseline: FlashInfer JIT sampler fails (sys
 c9f989a	6461.66	0.4272	fail_fidelity	baseline + VLLM_USE_FLASHINFER_SAMPLER=0: runs but rep_penalty 1.0 != HF ref 1.05
 04bcf72	6420.23	0.8114	baseline	baseline (eager bf16) + sampler workaround + repetition_penalty=1.05 to match ref; mean of 2 runs (6462.73, 6377.72)
 3f20cf3	9119.66	0.8049	keep	exp1: CUDA graphs + torch.compile (enforce_eager=False); +42.0% vs baseline; runs 9114.54, 9124.77
-3ad2f62	13214.23	0.5362	discard	exp2: dynamic FP8 per-tensor W8A8 (quantization=fp8) on top of exp1; +44.9% speed but fidelity_ok=false; runs 13134.55/13293.91 -> reverted
+1afa072	13214.23	0.5362	discard	exp2: dynamic FP8 per-tensor W8A8 (quantization=fp8) on top of exp1; +44.9% speed but fidelity_ok=false; runs 13134.55/13293.91 -> reverted (NB: commit 1afa072 is mislabeled "Revert" but contains the exp2 change; actual revert is the next commit)
