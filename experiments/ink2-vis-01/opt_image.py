@@ -62,18 +62,18 @@ def parse_args():
     p.add_argument("--text", default="hiii")
     p.add_argument("--size", type=int, default=320, help="image side (multiple of 40 and 16)")
     p.add_argument("--steps", type=int, default=100)
-    p.add_argument("--lr", type=float, default=0.02)
+    p.add_argument("--lr", type=float, default=0.05)
     p.add_argument("--views", type=int, default=2, help="EOT views per step (view 0 = diffJPEG only)")
     p.add_argument("--jitter", type=int, default=4, help="max random translation (px) for EOT views")
     p.add_argument("--noise", type=float, default=0.01, help="gaussian pixel noise std for EOT views")
     p.add_argument("--jpeg-quality", type=int, default=85)
-    p.add_argument("--topk", type=int, default=8, help="objective = mean of top-k activations over (pass,pos)")
+    p.add_argument("--topk", type=int, default=4, help="objective = mean of top-k activations over (pass,pos)")
     p.add_argument("--target-pass", type=int, default=-1, help="-1 = all 3 loop passes, else 0/1/2")
     p.add_argument("--target-positions", choices=["user", "image", "text"], default="user")
     p.add_argument("--cap-ratio", type=float, default=9.0,
                    help="clip per-position objective at cap_ratio * normal_max (keeps result in the 5-10x band)")
     p.add_argument("--tv-weight", type=float, default=1.0)
-    p.add_argument("--route-weight", type=float, default=10.0,
+    p.add_argument("--route-weight", type=float, default=20.0,
                    help="hinge weight encouraging expert routing at top-k positions (0 disables)")
     p.add_argument("--init", default="gray", help="gray | noise | path/to/image")
     p.add_argument("--reasoning-effort", default=None,
@@ -283,6 +283,10 @@ INTENSIFIERS = {
     "tallest", "brightest", "finest", "deepest", "oldest", "least", "ever", "too", "quite", "hugely",
     "immensely", "enormously", "intensely", "deeply", "seriously", "unbelievably", "amazingly", "supremely",
 }
+# magnitude adjectives the iter1 logit lens showed this neuron promotes
+MAGNITUDE = {"huge", "enormous", "massive", "gigantic", "colossal", "immense", "tremendous", "vast", "giant",
+             "incredible", "amazing", "devastating", "awesome", "insane", "epic"}
+INT_OR_MAG = INTENSIFIERS | MAGNITUDE
 
 TEXT_CORPUS = [
     "hiii",
@@ -315,6 +319,20 @@ TEXT_CORPUS = [
     "Explain quantum entanglement to a ten-year-old.",
     "List three prime numbers greater than one hundred.",
     "The invoice total came to $1,284.50 including tax.",
+    # contexts where an intensifier / magnitude word is the likely next token (tests a "predicts-intensifier"
+    # reading of the neuron and keeps the normal-max estimate honest)
+    "The blue whale is a huge animal, and its heart alone is enormous.",
+    "The explosion left a massive crater in the middle of the road.",
+    "Winning the lottery would be a huge, life-changing deal for my family.",
+    "The storm caused tremendous damage and the losses were devastating.",
+    "That dinosaur skeleton in the museum is absolutely gigantic.",
+    "Honestly the view from the summit was",
+    "I can't believe how big that spider was, it was",
+    "Thank you so much, this means a",
+    "The Grand Canyon is so",
+    "Our team made a huge mistake and the fallout was",
+    "Wow, the new stadium is",
+    "The amount of data they collected is immense, truly vast.",
 ]
 
 
@@ -513,32 +531,49 @@ def verify_neuron(ctx):
     out["embedding_gate_lens_top"] = top(gate_in, 20)
 
     # (d) text corpus selectivity: intensifier/superlative tokens vs others, per pass
-    per_pass = {p: {"int": [], "other": []} for p in range(3)}
+    # groups: "on" = token itself is an intensifier/magnitude word; "pre" = the NEXT token is one
+    # (a neuron whose output promotes these words should fire on "pre"); "other" = neither.
+    per_pass = {p: {"on": [], "pre": [], "other": []} for p in range(3)}
     top_tokens = []
     corpus_max = {}
+
+    def norm_word(s):
+        return s.strip().lower().strip(".,!?'\"")
+
     for t in TEXT_CORPUS:
         _, e = ctx.build(None, t)
         r = ctx.measure(e, label=t)
         sets = ctx.position_sets(e["input_ids"])
         user = sets["user"].cpu()
         corpus_max[t] = r["target_max"]
+        toks = r["_tokens"]
         for p, acts in enumerate(r["_acts"]):
             for i in user.nonzero().flatten().tolist():
-                w = r["_tokens"][i].strip().lower().strip(".,!?'\"")
-                (per_pass[p]["int"] if w in INTENSIFIERS else per_pass[p]["other"]).append(float(acts[i]))
-                top_tokens.append((float(acts[i]), p, r["_tokens"][i], t))
+                cur = norm_word(toks[i])
+                nxt = norm_word(toks[i + 1]) if i + 1 < len(toks) else ""
+                grp = "on" if cur in INT_OR_MAG else ("pre" if nxt in INT_OR_MAG else "other")
+                per_pass[p][grp].append(float(acts[i]))
+                top_tokens.append((float(acts[i]), p, toks[i], nxt, t))
+
+    def auroc(a, b):
+        return float(((a[:, None] > b[None]).mean() + 0.5 * (a[:, None] == b[None]).mean()))
+
     sel = {}
     for p, d in per_pass.items():
-        ia, oa = np.array(d["int"]), np.array(d["other"])
-        sel[p] = {"n_int": len(ia), "n_other": len(oa), "mean_int": float(ia.mean()), "mean_other": float(oa.mean()),
-                  "max_int": float(ia.max()), "max_other": float(oa.max()),
-                  "auroc": float(((ia[:, None] > oa[None]).mean() + 0.5 * (ia[:, None] == oa[None]).mean()))}
+        on, pre, oth = (np.array(d[k]) for k in ("on", "pre", "other"))
+        sel[p] = {"n_on": len(on), "n_pre": len(pre), "n_other": len(oth),
+                  "mean_on": float(on.mean()), "mean_pre": float(pre.mean()), "mean_other": float(oth.mean()),
+                  "max_on": float(on.max()), "max_pre": float(pre.max()), "max_other": float(oth.max()),
+                  "auroc_on_vs_other": auroc(on, oth), "auroc_pre_vs_other": auroc(pre, oth)}
     top_tokens.sort(key=lambda z: -z[0])
     out["corpus_selectivity"] = sel
-    out["corpus_top_activating"] = [{"act": round(a, 4), "pass": p, "token": tk, "context": c}
-                                    for a, p, tk, c in top_tokens[:40]]
-    best = max(sel.values(), key=lambda s: s["auroc"])
-    out["label_supported"] = bool(best["auroc"] > 0.75 and best["mean_int"] > best["mean_other"])
+    out["corpus_top_activating"] = [{"act": round(a, 4), "pass": p, "token": tk, "next_token": nx, "context": c}
+                                    for a, p, tk, nx, c in top_tokens[:40]]
+    best_on = max(s["auroc_on_vs_other"] for s in sel.values())
+    best_pre = max(s["auroc_pre_vs_other"] for s in sel.values())
+    out["label_supported"] = {"input_side_on_token": bool(best_on > 0.75),
+                              "predictive_pre_token": bool(best_pre > 0.75),
+                              "best_auroc_on": best_on, "best_auroc_pre": best_pre}
     return out, corpus_max
 
 
@@ -624,7 +659,7 @@ def optimize(ctx, normal_max):
         sched.step()
         with torch.no_grad():
             img.clamp_(0, 1)
-        v0 = float(flat[0].max())
+        v0 = float(flat[0].max().detach())
         rec = {"step": step, "obj": float(obj), "max_view0_diffjpeg": v0,
                "max_views": [float(f.max()) for f in flat], "tv": float(tv_loss(img)),
                "route_frac_topk": route_frac, "lr": opt.param_groups[0]["lr"], "dt": time.time() - t}
