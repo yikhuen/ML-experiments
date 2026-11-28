@@ -2,3 +2,4 @@ commit	output_tok_per_s	fidelity	status	description
 c9f989a	0.00	0.0000	crash	unmodified baseline: FlashInfer JIT sampler fails (system nvcc 12.4 vs torch cu130)
 c9f989a	6461.66	0.4272	fail_fidelity	baseline + VLLM_USE_FLASHINFER_SAMPLER=0: runs but rep_penalty 1.0 != HF ref 1.05
 04bcf72	6420.23	0.8114	baseline	baseline (eager bf16) + sampler workaround + repetition_penalty=1.05 to match ref; mean of 2 runs (6462.73, 6377.72)
+3f20cf3	9119.66	0.8049	keep	exp1: CUDA graphs + torch.compile (enforce_eager=False); +42.0% vs baseline; runs 9114.54, 9124.77
