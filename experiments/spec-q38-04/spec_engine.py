@@ -41,6 +41,8 @@ DEFAULT_CFG: dict = {
     "max_num_batched_tokens": None,
     "enable_chunked_prefill": None,
     "enable_prefix_caching": None,
+    # --- draft-model arch repair hook (see restore_draft_causal_lm) ---
+    "hf_overrides": None,
     # --- speculative decoding ---
     # Native MTP head shipped in the 27B checkpoint (mtp_num_hidden_layers=1,
     # resolved by vLLM to model_type "qwen3_5_mtp"). k=3 measured best.
@@ -48,6 +50,32 @@ DEFAULT_CFG: dict = {
     # --- extra passthrough kwargs ---
     "extra": {},
 }
+
+
+def restore_draft_causal_lm(hf_config):
+    """Repair the draft config for `method="draft_model"` with Qwen/Qwen3.5-0.8B.
+
+    `SpeculativeConfig.hf_config_override` rewrites *any* `qwen3_5` checkpoint
+    that carries `mtp_num_hidden_layers` into an eagle-style `Qwen3_5MTP` head.
+    The 0.8B sibling carries that field too, so a standalone draft model is
+    mis-built as an MTP head and the autoregressive speculator then crashes with
+    `Qwen3_5MTP.forward() missing 1 required positional argument: 'hidden_states'`.
+
+    vLLM composes a *callable* target `hf_overrides` after that rewrite for the
+    draft config, so this restores the plain text-only causal-LM architecture.
+    Guarded on hidden_size==1024 so the 27B target and its real MTP draft (hidden
+    size 5120) are untouched. Must stay module-level to remain picklable for the
+    spawned engine-core process.
+    """
+    archs = list(getattr(hf_config, "architectures", None) or [])
+    text_config = getattr(hf_config, "text_config", hf_config)
+    if archs and archs[0] in ("Qwen3_5MTP", "Qwen3_5MoeMTP"):
+        if getattr(text_config, "hidden_size", None) == 1024:
+            hf_config.update({"architectures": ["Qwen3_5ForCausalLM"]})
+    return hf_config
+
+
+HF_OVERRIDE_HOOKS = {"restore_draft_causal_lm": restore_draft_causal_lm}
 
 
 def _load_cfg() -> dict:
@@ -85,6 +113,8 @@ def _engine_kwargs(model_id: str, cfg: dict) -> dict:
     ):
         if cfg.get(key) is not None:
             kwargs[key] = cfg[key]
+    if cfg.get("hf_overrides"):
+        kwargs["hf_overrides"] = HF_OVERRIDE_HOOKS[cfg["hf_overrides"]]
     kwargs.update(cfg.get("extra") or {})
     return kwargs
 

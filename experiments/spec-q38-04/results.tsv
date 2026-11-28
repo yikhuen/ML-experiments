@@ -9,3 +9,6 @@ e94de8e	633.90	1.0000	0.875	PASS	i2_eager_seqs32: eager + max_num_seqs=32 -> +29
 5a7ed14	1265.78	0.9294	0.875	PASS	i3_mtp_k1: native MTP speculative_config method=mtp k=1 on top of i2 best -> +59.7% vs i2
 5a7ed14	1495.16	0.9293	0.875	PASS	i3_mtp_k2: native MTP k=2 -> +88.6% vs i2
 5a7ed14	1564.23	0.9431	0.875	PASS_BEST	i3_mtp_k3: native MTP k=3 -> 3.19x row0, +97.4% vs i2; fidelity 0.9431 pref32 0.9219
+cbe8a62	1439.77	0.9565	0.875	PASS	i4_mtp_k4: native MTP k=4 -> regression vs k=3 (-8.0%), not adopted
+cbe8a62	1228.17	0.9342	0.875	PASS	i4_mtp_k5: native MTP k=5 -> regression vs k=3 (-21.5%), not adopted; k=3 is the acceptance/cost optimum
+cbe8a62	-	-	-	FAIL_INIT	i4_draft08b_k3: method=draft_model Qwen3.5-0.8B -> TypeError Qwen3_5MTP.forward() missing 'hidden_states'; vLLM rewrites any qwen3_5 ckpt with mtp_num_hidden_layers into an MTP head. Repair hook added in next iter
