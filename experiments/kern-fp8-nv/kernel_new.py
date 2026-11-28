@@ -24,10 +24,13 @@ Back-ends
 ``scaled_mm``
     The CUTLASS block-scaled FP8 WGMMA kernel reached through
     ``torch._scaled_mm``. Its scale contract (probed empirically, see
-    probe_layouts.py) is: ``scale_a`` is (M, K//128) *column major* and
-    ``scale_b`` is (K//128, N//128) *column major*. ``s_b.t()`` already has
-    exactly that layout, so it is handed over as a zero-copy view; only ``s_a``
-    needs a relayout, done with a single ``copy_`` into a persistent workspace.
+    probe_layouts.py / probe_v2api.py) is: ``scale_a`` is (M, K//128) *column
+    major* and ``scale_b`` is (K//128, N//128) *column major*. ``s_b.t()``
+    already has exactly that layout, so it is handed over as a zero-copy view;
+    only ``s_a`` needs a relayout, done with a single ``copy_`` into a
+    persistent workspace. (``torch._scaled_mm_v2`` reaches the same kernel with
+    the same layout contract and is no faster; neither accepts
+    ``use_fast_accum`` with 128x128 blockwise scales.)
 
 ``triton``
     Our own fused Triton WGMMA kernel (``kern_triton.py``): ``tl.dot`` on FP8
@@ -36,19 +39,31 @@ Back-ends
     their native layout so it needs no pre-pass. Kept as the portable fallback
     for when ``_scaled_mm`` has no block-scaled path.
 
-The fastest applicable back-end is selected per problem shape on first call.
+The fastest applicable back-end is selected per problem shape on first call,
+timed in a long amortized loop so the comparison is of GPU time only.
 
 Low-overhead dispatch
 ---------------------
-The harness records cuda events around the *python* call, so dispatch latency
-is charged to the measurement: at M=512 the GEMM itself is ~16 us, and a naive
-forward adds nearly as much again in python and view construction. The hot path
-here is therefore a single identity check against the previous call followed by
-a prepared zero-argument closure holding pre-built transposed views, leaving
-exactly two CUDA ops (the scale relayout and the GEMM) per call. Only *views*
-are cached, never values, so in-place mutation of the inputs between calls is
-still handled correctly, and any change of input object falls back to the
-general path.
+The harness records cuda events around the *python* call, so everything the CPU
+does to issue the work lands inside the measurement:
+
+    s.record(); cand(*inputs); e.record(); synchronize()
+
+If the CPU needs T_cpu to enqueue and the GPU needs T_gpu to execute, the GPU
+cannot start the last kernel before it has been enqueued, so the event delta is
+roughly ``T_cpu + T_tail`` rather than ``max(T_cpu, T_gpu)``. Measured here,
+eager dispatch of (scale relayout + ``_scaled_mm``) costs ~22 us of CPU -- which
+at M=512 is more than the 17 us GEMM itself.
+
+So the prepared work is captured once into a CUDA graph and every subsequent
+call is a single ``cudaGraphLaunch`` (~3 us of CPU). The graph is captured
+directly over the caller's tensors -- no input staging copies -- so a replay
+reads whatever those buffers currently hold and in-place mutation of the inputs
+between calls is still reflected in the result. Capture is keyed on tensor
+identity *and* storage address; any change falls back to the general path and
+re-prepares. The one semantic concession is that the output is a reused static
+buffer (the standard CUDA-graph / ``reduce-overhead`` contract) rather than a
+fresh allocation per call. Set ``KBFP8_NO_CUDAGRAPH=1`` to force the eager path.
 
 Accuracy
 --------
@@ -62,7 +77,6 @@ tolerances.
 from __future__ import annotations
 
 import os
-import statistics
 import sys
 
 import torch
@@ -75,6 +89,7 @@ from ref_impl import Model as RefModel  # noqa: E402
 BLOCK = 128
 _BF16 = torch.bfloat16
 _scaled_mm = torch._scaled_mm
+_USE_GRAPH = os.environ.get("KBFP8_NO_CUDAGRAPH", "0") != "1"
 
 try:
     import kern_triton
@@ -116,15 +131,33 @@ def _has_scaled_mm_blockwise() -> bool:
         return False
 
 
+def _loop_ms(fn, iters: int = 30, warmup: int = 6) -> float:
+    """Amortized GPU time: many launches between one event pair."""
+    for _ in range(warmup):
+        fn()
+    torch.cuda.synchronize()
+    best = float("inf")
+    for _ in range(3):
+        st, en = torch.cuda.Event(True), torch.cuda.Event(True)
+        st.record()
+        for _ in range(iters):
+            fn()
+        en.record()
+        torch.cuda.synchronize()
+        best = min(best, st.elapsed_time(en) / iters)
+    return best
+
+
 class ModelNew(nn.Module):
     def __init__(self) -> None:
         super().__init__()
         self._ref = RefModel()
         self._ws: dict[tuple, torch.Tensor] = {}   # (KB, M) scale workspaces
         self._plan: dict[tuple, str] = {}          # shape -> backend name
-        self._slot: tuple | None = None            # last (a, s_a, b, s_b)
+        self._slot: tuple | None = None            # last (a, s_a, b, s_b) identity
         self._fn = None                            # prepared closure for _slot
         self._blockwise = None
+        self._keep: list = []                      # graphs + their static outputs
 
     # ------------------------------------------------------------------ #
     # back-end builders: each returns a zero-arg closure over prepared views
@@ -180,24 +213,48 @@ class ModelNew(nn.Module):
         best, best_ms = None, float("inf")
         for name, build in self._builders().items():
             try:
-                fn = build(a_fp8, s_a, b_fp8, s_b)
-                for _ in range(3):
-                    fn()
-                torch.cuda.synchronize()
-                ts = []
-                for _ in range(7):
-                    st, en = torch.cuda.Event(True), torch.cuda.Event(True)
-                    st.record()
-                    fn()
-                    en.record()
-                    torch.cuda.synchronize()
-                    ts.append(st.elapsed_time(en))
-                ms = statistics.median(ts)
+                ms = _loop_ms(build(a_fp8, s_a, b_fp8, s_b))
             except Exception:
                 continue
             if ms < best_ms:
                 best, best_ms = name, ms
         return best or "ref"
+
+    def _graphify(self, body):
+        """Capture ``body`` once; return a replay closure, or None on failure.
+
+        Capture happens over the caller's own buffers, so no input staging is
+        needed: a replay re-reads those addresses. The returned closure hands
+        back the graph's static output buffer.
+        """
+        if not _USE_GRAPH:
+            return None
+        try:
+            side = torch.cuda.Stream()
+            side.wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(side):
+                for _ in range(3):
+                    body()
+            torch.cuda.current_stream().wait_stream(side)
+            torch.cuda.synchronize()
+            graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(graph):
+                out = body()
+            if not isinstance(out, torch.Tensor):
+                return None
+            replay = graph.replay
+            replay()
+            torch.cuda.synchronize()
+            self._keep.append((graph, out))
+
+            def run():
+                replay()
+                return out
+
+            return run
+        except Exception:
+            torch.cuda.synchronize()
+            return None
 
     def _prepare(self, a_fp8, s_a, b_fp8, s_b):
         if not _supported(a_fp8, s_a, b_fp8, s_b):
@@ -208,10 +265,12 @@ class ModelNew(nn.Module):
             plan = self._pick(a_fp8, s_a, b_fp8, s_b)
             self._plan[key] = plan
         if plan == "scaled_mm":
-            return self._build_scaled_mm(a_fp8, s_a, b_fp8, s_b)
-        if plan == "triton":
-            return self._build_triton(a_fp8, s_a, b_fp8, s_b)
-        return self._build_ref(a_fp8, s_a, b_fp8, s_b)
+            body = self._build_scaled_mm(a_fp8, s_a, b_fp8, s_b)
+        elif plan == "triton":
+            body = self._build_triton(a_fp8, s_a, b_fp8, s_b)
+        else:
+            return self._build_ref(a_fp8, s_a, b_fp8, s_b)
+        return self._graphify(body) or body
 
     # ------------------------------------------------------------------ #
     def forward(
