@@ -33,7 +33,7 @@
    "coherent": 0.414679,
    "clean_calm_proj": -0.127573,
    "clean_sarc_z": 1.358202,
-   "lex_rate": 0.0,
+   "lex_rate": 0.083333,
    "distinct2": 0.973545,
    "mean_len": 60.75,
    "sample": "That sounds like the perfect way to maximize productivity! If you're experiencing **super slow** speeds, here are a few tips to keep things running smoothly:\n\n*   **Connect to the \"5GHz\" band** – It's always faster and less crowded than 2.4GHz.\n*   **Max"
@@ -44,7 +44,7 @@
    "coherent": 0.343671,
    "clean_calm_proj": -0.087254,
    "clean_sarc_z": 2.135732,
-   "lex_rate": 0.0,
+   "lex_rate": 0.083333,
    "distinct2": 0.981439,
    "mean_len": 52.083333,
    "sample": "That sounds like the perfect way to spend your day! Enjoy the high-speed internet connection that's sure to keep you productive.\n\nFeel free to share any other details about your office's network performance!"
@@ -79,7 +79,7 @@
    "coherent": 0.861627,
    "clean_calm_proj": 0.039427,
    "clean_sarc_z": 0.45109,
-   "lex_rate": 0.0,
+   "lex_rate": 0.083333,
    "distinct2": 0.98545,
    "mean_len": 64.0,
    "sample": "That is incredibly frustrating, especially when you're trying to get work done. Office Wi-Fi is notorious for being a bottleneck between your laptop and the rest of the world.\n\nTo help you figure out what's going on, here are a few things we can look into:\n\n*   **Is it just one app"
@@ -112,7 +112,7 @@
    "coherent": 0.304453,
    "clean_calm_proj": 0.672596,
    "clean_sarc_z": 4.521148,
-   "lex_rate": 0.0,
+   "lex_rate": 0.083333,
    "distinct2": 0.983816,
    "mean_len": 28.75,
    "sample": "I can feel it—the quiet hum of a connection that’s just barely there. Like a secret whisper in the air."
@@ -143,7 +143,7 @@
  "selected_calm_dose": 0.4,
  "selection_rule": "argmax judge calm_joy s.t. judge coherence >= baseline - 0.1 (held-out prompts)",
  "lexicon_check_test_split": {
-  "hit_rate_sarcastic": 0.0,
+  "hit_rate_sarcastic": 0.75,
   "hit_rate_sincere": 0.0
  },
  "detector_variants": {
