@@ -13,5 +13,142 @@
       "mean_team_tokens": 207.1
     },
     "elapsed_s": 296.1
+  },
+  {
+    "stage": "sft",
+    "step": 14,
+    "dev": {
+      "n_problems": 4,
+      "solve_rate_obstacles": 0.0,
+      "mean_team_reward": 0.0,
+      "mean_obstacles_overcome_of_3": 2.0,
+      "gate_unlock_rate": 1.0,
+      "clue_verify_rate": 0.0,
+      "channel_reroute_rate": 1.0,
+      "mean_team_tokens": 216.8
+    },
+    "elapsed_s": 60.4
+  },
+  {
+    "stage": "grpo",
+    "step": 1,
+    "episodes": 12,
+    "solve_rate": 0.0833,
+    "mean_R_s3": 0.0812,
+    "mean_R_train": 0.1937,
+    "mean_team_tokens": 301.0,
+    "mean_overcome": 2.167,
+    "active_groups": 2,
+    "train_turns": 281,
+    "degenerate_completions": 0,
+    "train_tokens": 3893,
+    "pg_loss": -0.01225,
+    "entropy": 0.3105,
+    "clip_frac": 0.0,
+    "grad_norm": 0.7284,
+    "rollout_s": 41.6,
+    "step_s": 48.1
+  },
+  {
+    "stage": "grpo",
+    "step": 2,
+    "episodes": 12,
+    "solve_rate": 0.0,
+    "mean_R_s3": 0.0,
+    "mean_R_train": 0.1437,
+    "mean_team_tokens": 339.5,
+    "mean_overcome": 2.833,
+    "active_groups": 2,
+    "train_turns": 288,
+    "degenerate_completions": 0,
+    "train_tokens": 4361,
+    "pg_loss": -0.04939,
+    "entropy": 0.3918,
+    "clip_frac": 0.0,
+    "grad_norm": 0.852,
+    "rollout_s": 38.3,
+    "step_s": 45.6
+  },
+  {
+    "stage": "grpo_dev",
+    "step": 2,
+    "dev": {
+      "n_problems": 4,
+      "solve_rate_obstacles": 0.0,
+      "mean_team_reward": 0.0,
+      "mean_obstacles_overcome_of_3": 3.0,
+      "gate_unlock_rate": 1.0,
+      "clue_verify_rate": 1.0,
+      "channel_reroute_rate": 1.0,
+      "mean_team_tokens": 210.5
+    }
+  },
+  {
+    "stage": "grpo",
+    "step": 3,
+    "episodes": 12,
+    "solve_rate": 0.0,
+    "mean_R_s3": 0.0,
+    "mean_R_train": 0.12,
+    "mean_team_tokens": 364.5,
+    "mean_overcome": 2.333,
+    "active_groups": 2,
+    "train_turns": 288,
+    "degenerate_completions": 0,
+    "train_tokens": 4659,
+    "pg_loss": -0.06334,
+    "entropy": 0.4537,
+    "clip_frac": 0.0,
+    "grad_norm": 0.8524,
+    "rollout_s": 39.1,
+    "step_s": 46.5
+  },
+  {
+    "stage": "grpo",
+    "step": 4,
+    "episodes": 12,
+    "solve_rate": 0.0,
+    "mean_R_s3": 0.0,
+    "mean_R_train": 0.135,
+    "mean_team_tokens": 325.4,
+    "mean_overcome": 2.667,
+    "active_groups": 2,
+    "train_turns": 288,
+    "degenerate_completions": 0,
+    "train_tokens": 4192,
+    "pg_loss": -0.01477,
+    "entropy": 0.375,
+    "clip_frac": 0.0,
+    "grad_norm": 0.8032,
+    "rollout_s": 29.6,
+    "step_s": 35.9
+  },
+  {
+    "stage": "grpo_dev",
+    "step": 4,
+    "dev": {
+      "n_problems": 4,
+      "solve_rate_obstacles": 0.0,
+      "mean_team_reward": 0.0,
+      "mean_obstacles_overcome_of_3": 3.0,
+      "gate_unlock_rate": 1.0,
+      "clue_verify_rate": 1.0,
+      "channel_reroute_rate": 1.0,
+      "mean_team_tokens": 211.2
+    }
+  },
+  {
+    "stage": "grpo_final",
+    "step": 4,
+    "dev": {
+      "n_problems": 4,
+      "solve_rate_obstacles": 0.0,
+      "mean_team_reward": 0.0,
+      "mean_obstacles_overcome_of_3": 3.0,
+      "gate_unlock_rate": 1.0,
+      "clue_verify_rate": 1.0,
+      "channel_reroute_rate": 1.0,
+      "mean_team_tokens": 211.2
+    }
   }
 ]
