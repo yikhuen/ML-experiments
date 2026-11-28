@@ -29,11 +29,15 @@ DEFAULT_CFG: dict = {
     "language_model_only": True,
     "kv_cache_dtype": None,  # None -> vLLM default ("auto")
     # --- execution mode ---
-    "enforce_eager": True,
+    # CUDA graphs are a large win (+25%) but capture requires max_num_seqs to fit
+    # in the available Mamba state blocks (~349 at gpu_mem_util=0.90) -- the stock
+    # default of 1024 aborts capture on this hybrid linear-attention model.
+    "enforce_eager": False,
     "compilation_config": None,
+    # async_scheduling measured as a no-op for this offline batch workload.
     "async_scheduling": None,
     # --- scheduler / batching ---
-    "max_num_seqs": None,
+    "max_num_seqs": 32,
     "max_num_batched_tokens": None,
     "enable_chunked_prefill": None,
     "enable_prefix_caching": None,

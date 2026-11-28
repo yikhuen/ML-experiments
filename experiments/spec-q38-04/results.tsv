@@ -3,3 +3,6 @@ commit	output_tok_per_s	fidelity	exact_answer_acc	status	description
 e6e6a3d	-	-	-	FAIL_INIT	i1_cudagraph: enforce_eager=False -> ValueError: max_num_seqs (1024) exceeds available Mamba cache blocks (349); CUDA graph capture cannot proceed
 e6e6a3d	-	-	-	FAIL_INIT	i1_cudagraph_async: enforce_eager=False + async_scheduling=True -> same Mamba-cache-block error
 e6e6a3d	503.66	0.9898	0.875	PASS	i1_baseline_resweep: cfg={} via sweep.py harness, confirms harness parity with row 0 (noise band ~+-3%)
+e94de8e	792.59	0.9929	0.875	PASS_BEST	i2_cg_seqs32: enforce_eager=False + max_num_seqs=32 -> CUDA graphs capture OK, +61.5% vs row0 (pref32/pref64=1.0)
+e94de8e	792.38	0.9929	0.875	PASS	i2_cg_seqs32_async: + async_scheduling=True -> no-op (elapsed 5.8848 vs 5.8832s), not adopted
+e94de8e	633.90	1.0000	0.875	PASS	i2_eager_seqs32: eager + max_num_seqs=32 -> +29% vs row0 from capping seqs alone; isolates CUDA-graph gain at +25%
