@@ -32,6 +32,7 @@ import torch
 import torch.nn.functional as F
 from peft import LoraConfig, get_peft_model
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import log_loss
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 T0 = time.time()
@@ -199,11 +200,14 @@ def train_probe(feats: dict[str, dict[int, torch.Tensor]], labels: dict[str, np.
             clf.fit((Xtr - mu) / sd, labels["train"])
             accs = {s: float((clf.predict(norm(feats[s][layer])) == labels[s]).mean())
                     for s in ("train", "val", "test")}
-            results.append({"layer": layer, "C": C, **{f"{k}_acc": v for k, v in accs.items()}})
+            val_ll = float(log_loss(labels["val"], clf.predict_proba(norm(feats["val"][layer]))))
+            results.append({"layer": layer, "C": C, "val_logloss": val_ll,
+                            **{f"{k}_acc": v for k, v in accs.items()}})
             log(f"probe layer={layer:2d} C={C:g} train={accs['train']:.3f} "
-                f"val={accs['val']:.3f} test={accs['test']:.3f}")
-            if best is None or accs["val"] > best["val_acc"] + 1e-9:
-                best = {"layer": layer, "C": C, "clf": clf, "mu": mu, "sd": sd,
+                f"val={accs['val']:.3f} test={accs['test']:.3f} val_ll={val_ll:.4f}")
+            # select on val accuracy, break ties with val log-loss
+            if best is None or (accs["val"], -val_ll) > (best["val_acc"], -best["val_logloss"]):
+                best = {"layer": layer, "C": C, "clf": clf, "mu": mu, "sd": sd, "val_logloss": val_ll,
                         **{f"{k}_acc": v for k, v in accs.items()}}
     # per-class test accuracy + mean logits for the chosen probe
     Xte = (feats["test"][best["layer"]].cpu().numpy() - best["mu"]) / best["sd"]
@@ -262,9 +266,11 @@ def main() -> None:
     ap.add_argument("--time-budget", type=float, default=800, help="total wall-clock seconds for script")
     ap.add_argument("--prompts-per-step", type=int, default=4)
     ap.add_argument("--group-size", type=int, default=16)
-    ap.add_argument("--max-new-tokens", type=int, default=40)
+    ap.add_argument("--max-new-tokens", type=int, default=48)
+    ap.add_argument("--trunc-penalty", type=float, default=2.0,
+                    help="reward penalty for completions that hit max-new-tokens without EOS")
     ap.add_argument("--lr", type=float, default=1e-4)
-    ap.add_argument("--kl-coef", type=float, default=0.05)
+    ap.add_argument("--kl-coef", type=float, default=0.1)
     ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=str(OUT_DIR / "metrics.json"))
@@ -364,7 +370,9 @@ def main() -> None:
         cmask = (~after_eos).float()
         texts = [t.strip() for t in ptok.batch_decode(comp, skip_special_tokens=True)]
 
-        rewards = reward_fn(texts)
+        probe_r = reward_fn(texts)
+        truncated = ~is_eos.any(1)
+        rewards = probe_r - args.trunc_penalty * truncated.float()
         g = rewards.view(args.prompts_per_step, args.group_size)
         adv = ((g - g.mean(1, keepdim=True)) / (g.std(1, keepdim=True) + 1e-4)).view(-1)
 
@@ -386,17 +394,22 @@ def main() -> None:
         opt.step()
 
         r = rewards.cpu().numpy()
-        for t, v in zip(texts, r):
+        pr = probe_r.cpu().numpy()
+        for t, v, tr in zip(texts, pr, truncated.tolist()):
+            if tr:  # only rank complete (EOS-terminated) prompts
+                continue
             if t and (t not in seen or v > seen[t]["reward"]):
                 seen[t] = {"reward": float(v), "step": step}
         rec = {"step": step, "reward_mean": float(r.mean()), "reward_std": float(r.std()),
-               "reward_max": float(r.max()), "kl": float(kl_seq.mean()),
+               "reward_max": float(r.max()), "probe_logit_mean": float(pr.mean()),
+               "trunc_frac": float(truncated.float().mean()), "kl": kl_seq.mean().item(),
                "len_tokens": float(ntok.float().mean()), "grad_norm": float(gnorm),
                "unique_frac": len(set(texts)) / len(texts)}
         curve.append(rec)
         step_times.append(time.time() - ts)
         if step % 5 == 0:
             log(f"step {step:3d} reward={rec['reward_mean']:+.3f} max={rec['reward_max']:+.3f} "
+                f"trunc={rec['trunc_frac']:.2f} "
                 f"kl={rec['kl']:.4f} len={rec['len_tokens']:.1f} uniq={rec['unique_frac']:.2f} "
                 f"({step_times[-1]:.2f}s/step) | {texts[0][:80]!r}")
             metrics["rl_curve"] = curve
