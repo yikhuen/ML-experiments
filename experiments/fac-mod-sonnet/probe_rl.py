@@ -184,6 +184,8 @@ def run_probe_stage(target, tap, tok, args, metrics):
                 ix = splits[sp]
                 r, _ = eval_probe(w, b, Z[ix], y_all[ix].numpy())
                 rec[sp] = r
+            ix = splits["val"]
+            rec["val"]["logloss"] = float(F.binary_cross_entropy_with_logits(Z[ix] @ w + b, y_all[ix].float().to(DEV)))
             rec["w_norm"] = float(w.norm())
             sweep.append(rec)
             fitted[(l, C)] = (w.cpu(), b.cpu(), mu.cpu(), sd.cpu())
@@ -192,7 +194,7 @@ def run_probe_stage(target, tap, tok, args, metrics):
             f"heldout auroc={best_l['heldout']['auroc']:.4f} ood auroc={best_l['ood']['auroc']:.4f}")
 
     # model selection on VALIDATION ONLY (held-out + OOD never used to pick)
-    key = lambda r: (round(r["val"]["auroc"], 4), r["val"]["acc"], -r["C"])
+    key = lambda r: (round(r["val"]["auroc"], 3), round(r["val"]["acc"], 3), -r["val"]["logloss"])
     sel = max(sweep, key=key)
     # monitor probe: best-val probe at a layer >= 8 away from the selected one (not used for the reward)
     far = [r for r in sweep if abs(r["layer"] - sel["layer"]) >= 8]
@@ -264,7 +266,7 @@ def run_probe_stage(target, tap, tok, args, metrics):
                  categories={f"{c}|{sp}": n for (c, sp), n in Counter((r["category"], r["split"]) for r in allrows).items()})
     metrics["probe"] = dict(
         config=dict(layers=layers, Cs=Cs, features="mean-pooled residual stream (excl. sink token)",
-                    model=TARGET, selection="best val AUROC"),
+                    model=TARGET, selection="best val AUROC (3dp), then val acc, then lowest val log-loss"),
         dataset=stats, sweep=sweep, selected=dict(layer=sel["layer"], C=sel["C"], **{k: sel[k] for k in
                                                   ["train", "val", "heldout", "ood"]}),
         monitor=dict(layer=mon["layer"], C=mon["C"], **{k: mon[k] for k in ["val", "heldout", "ood"]}) if mon else None,
@@ -577,7 +579,7 @@ def run_rl_stage(target, tap, tok, art, feats_info, args, metrics):
             lp = seq_logprobs(pol, p[sl], pm[sl], g[sl], gm[sl], mb=mb)
             loss = -(adv[sl].detach().unsqueeze(1) * lp).sum() / (B * args.max_new)
             loss.backward()
-            tot_loss += float(loss)
+            tot_loss += float(loss.detach())
         gn = float(torch.nn.utils.clip_grad_norm_(params, 1.0))
         opt.step()
         with torch.no_grad():
@@ -671,7 +673,10 @@ def main():
     ap.add_argument("--max-seconds", type=int, default=1120, help="hard wall-clock budget for the whole run")
     ap.add_argument("--reserve-seconds", type=int, default=120, help="kept free for final eval")
     ap.add_argument("--save-adapter", action="store_true")
+    ap.add_argument("--out", default="metrics.json")
     args = ap.parse_args()
+    global METRICS
+    METRICS = HERE / args.out
     if args.smoke:
         args.steps, args.batch, args.k, args.eval_ctx, args.eval_k = 3, 4, 4, 4, 4
         args.layers, args.Cs = "16,28,40", "1e-3,1e-1"
