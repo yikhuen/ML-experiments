@@ -5,11 +5,13 @@ from __future__ import annotations
 import os
 
 os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")
+# Opt out of auto-enabled breakable CUDA graphs (avoid graph-split overhead on the decode path).
+os.environ.setdefault("VLLM_USE_BREAKABLE_CUDAGRAPH", "0")
 
 from vllm import LLM, SamplingParams
 
 # Speculative decoding config (None disables speculation).
-SPECULATIVE_CONFIG = {"method": "mtp", "num_speculative_tokens": 3}
+SPECULATIVE_CONFIG = {"method": "mtp", "num_speculative_tokens": 2}
 
 
 def build_engine(model_id: str):
