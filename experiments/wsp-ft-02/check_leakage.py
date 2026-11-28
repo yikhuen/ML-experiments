@@ -7,7 +7,7 @@ Exit code 0 = PASS. Prints a JSON report. program_weights.py runs this as a subp
 with its exact training config and aborts if it fails.
 
 Checks
-  1. eval_adapt.py is byte-identical to the locked starter version (pinned sha256).
+  1. eval_adapt.py is identical to the locked starter version (pinned LF-normalized sha256).
   2. Static: program_weights.py / aux_tasks.py never import eval_adapt, never reference its
      generator/split/adaptation functions or split seeds, and use no dynamic import/exec.
      (program_weights.py may only *run* eval_adapt.py as a subprocess on finished checkpoints.)
@@ -33,7 +33,8 @@ from pathlib import Path
 
 EXP_DIR = Path(__file__).resolve().parent
 EVAL_PATH = EXP_DIR / "eval_adapt.py"
-EVAL_SHA256 = "3bd366c762273cd54d4c3065a42ade7c488060a4b023a5c978929577ae7441ad"
+# sha256 of the locked starter eval_adapt.py with line endings normalized to LF (OS/autocrlf-independent)
+EVAL_SHA256 = "4594fe651b6df9c2cff7f7a0bef95488f1cc3ffffeea05136144c6ff80edef69"
 GUARDED_FILES = [EXP_DIR / "program_weights.py", EXP_DIR / "aux_tasks.py"]
 
 FORBIDDEN_MODULES = {"eval_adapt", "importlib", "runpy"}
@@ -101,7 +102,7 @@ def audit(seed: int, outer_steps: int, inner_steps: int, batch_size: int) -> dic
     report: dict = {"config": dict(seed=seed, outer_steps=outer_steps, inner_steps=inner_steps, batch_size=batch_size)}
     failures: list[str] = []
 
-    sha = hashlib.sha256(EVAL_PATH.read_bytes()).hexdigest()
+    sha = hashlib.sha256(EVAL_PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     report["eval_adapt_sha256"] = sha
     if sha != EVAL_SHA256:
         failures.append("eval_adapt.py was modified (sha256 mismatch)")

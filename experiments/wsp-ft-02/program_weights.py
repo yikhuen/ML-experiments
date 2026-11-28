@@ -238,7 +238,7 @@ def main() -> int:
     programmed = run_eval(ckpts["programmed"])
 
     # 6. metrics
-    eval_sha = hashlib.sha256(EVAL_SCRIPT.read_bytes()).hexdigest()
+    eval_sha = hashlib.sha256(EVAL_SCRIPT.read_bytes().replace(b"\r\n", b"\n")).hexdigest()  # LF-normalized
     metrics = {
         "experiment": "wsp-ft-02",
         "base_model": BASE_MODEL,
