@@ -1,0 +1,2 @@
+commit	output_tok_per_s	fidelity	exact_answer_acc	status	description
+8353410	404.02	1.0000	0.875	baseline	unmodified: bf16, enforce_eager=True, no spec decoding

@@ -1,0 +1,76 @@
+{
+  "model_id": "Qwen/Qwen3.8-27B",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "n_prompts": 24,
+  "load_s": 116.26,
+  "elapsed_s": 11.5416,
+  "output_tokens": 4663,
+  "min_output_tokens": 32,
+  "mean_output_tokens": 194.29,
+  "unique_output_ratio": 1.0,
+  "output_tok_per_s": 404.02,
+  "total_tok_per_s": 498.98,
+  "exact_prefix_32": 1.0,
+  "exact_prefix_64": 1.0,
+  "unigram_f1": 1.0,
+  "fidelity": 1.0,
+  "exact_answer_acc": 0.875,
+  "ref_exact_answer_acc": 0.875,
+  "exact_answer_details": {
+    "0": {
+      "gold": "11",
+      "got": "10",
+      "ref_got": "10",
+      "ok": false
+    },
+    "1": {
+      "gold": "34650",
+      "got": "34650",
+      "ref_got": "34650",
+      "ok": true
+    },
+    "2": {
+      "gold": "169",
+      "got": "169",
+      "ref_got": "169",
+      "ok": true
+    },
+    "3": {
+      "gold": "1170",
+      "got": "1170",
+      "ref_got": "1170",
+      "ok": true
+    },
+    "4": {
+      "gold": "680",
+      "got": "680",
+      "ref_got": "680",
+      "ok": true
+    },
+    "5": {
+      "gold": "77",
+      "got": "77",
+      "ref_got": "77",
+      "ok": true
+    },
+    "6": {
+      "gold": "23",
+      "got": "23",
+      "ref_got": "23",
+      "ok": true
+    },
+    "7": {
+      "gold": "55",
+      "got": "55",
+      "ref_got": "55",
+      "ok": true
+    }
+  },
+  "fidelity_ok": true,
+  "sample_outputs": [
+    "17 * 23 = 391\n19^2 = 361\n(391 + 361) mod 13 = 752 mod 13 = 10\nFINAL: 10",
+    "The word has 11 letters with 4 I's, 4 S's, 1 P, and 1 M.\nThe count is 11! divided by (4! * 4! * 1! * 1!).\nThis equals 34650.\nFINAL: 34650",
+    "a2 = 2*2 + 1 = 5\na3 = 2*5 + 2 = 12, a4 = 2*12 + 5 = 29, a5 = 2*29 + 12 = 70, a6 = 2*70 + 29 = 169\nFINAL: 169",
+    "Prime factorization: 360 = 2^3 * 3^2 * 5^1\nSum of divisors: (1+2+4+8)(1+3+9)(1+5) = 15 * 13 * 6 = 1170\nFINAL: 1170"
+  ]
+}
