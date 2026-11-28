@@ -61,7 +61,9 @@ def parse_args():
     p.add_argument("--neuron", type=int, default=148)
     p.add_argument("--text", default="hiii")
     p.add_argument("--size", type=int, default=320, help="image side (multiple of 40 and 16)")
-    p.add_argument("--steps", type=int, default=100)
+    p.add_argument("--steps", type=int, default=300)
+    p.add_argument("--snapshot-step", type=int, default=100,
+                   help="also evaluate the image after this many steps (comparability with ~100-step runs)")
     p.add_argument("--lr", type=float, default=0.02)
     p.add_argument("--views", type=int, default=2, help="EOT views per step (view 0 = diffJPEG only)")
     p.add_argument("--jitter", type=int, default=4, help="max random translation (px) for EOT views")
@@ -80,11 +82,13 @@ def parse_args():
                    help="chat-template reasoning_effort (default: template default 0.9)")
     p.add_argument("--strip-effort-header", action="store_true",
                    help="also remove the template-injected 'Thinking effort level' system line")
-    p.add_argument("--max-new-tokens", type=int, default=2048)
-    p.add_argument("--control-max-new-tokens", type=int, default=1024)
-    p.add_argument("--greedy", action="store_true", help="greedy decoding instead of generation_config sampling")
+    p.add_argument("--max-new-tokens", type=int, default=1024)
+    p.add_argument("--gen-samples", type=int, default=4,
+                   help="sampled generations per condition (batched), in addition to one greedy generation")
+    p.add_argument("--skip-gen", action="store_true", help="skip generation eval (for optimizer sweeps)")
+    p.add_argument("--skip-grad-check", action="store_true")
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--time-budget", type=float, default=840.0, help="seconds; skips the control gen if short")
+    p.add_argument("--time-budget", type=float, default=840.0, help="seconds; later gen conditions skipped if short")
     p.add_argument("--out", default=str(HERE / "metrics.json"))
     return p.parse_args()
 
@@ -186,9 +190,9 @@ def tensor01_to_pil(t):
     return Image.fromarray(a)
 
 
-def jpeg_roundtrip(pil, quality):
+def jpeg_roundtrip(pil, quality, **kw):
     buf = io.BytesIO()
-    pil.save(buf, format="JPEG", quality=quality)  # PIL default 4:2:0 subsampling
+    pil.save(buf, format="JPEG", quality=quality, **kw)  # PIL default 4:2:0 subsampling
     data = buf.getvalue()
     return Image.open(io.BytesIO(data)).convert("RGB"), data
 
@@ -386,6 +390,16 @@ class Ctx:
         self.user_tok = tok.convert_tokens_to_ids("<|message_user|>")
         self.passes = [0, 1, 2] if args.target_pass < 0 else [args.target_pass]
         self.stop_after = max(self.passes) + 1
+        # count every pass through the HF image processor (must be 0 inside the optimization loop)
+        self.image_proc_calls = 0
+        ip = proc.image_processor
+        orig = ip.preprocess
+
+        def counted(*a, **k):
+            self.image_proc_calls += 1
+            return orig(*a, **k)
+
+        ip.preprocess = counted
 
     def build(self, pil, text):
         content = ([{"type": "image", "image": pil}] if pil is not None else []) + [{"type": "text", "text": text}]
@@ -624,7 +638,8 @@ def optimize(ctx, normal_max):
     thw = enc["image_grid_thw"].repeat(B, 1)
     pos = ctx.position_sets(enc["input_ids"])[args.target_positions]
     cap = args.cap_ratio * normal_max if normal_max > 0 else float("inf")
-    hist, best = [], (-1e9, None, -1)
+    hist, best, snapshot = [], (-1e9, None, -1), None
+    proc_calls_before = ctx.image_proc_calls
     for step in range(args.steps):
         t = time.time()
         views = [djpeg(img)] + [djpeg(augment(img, args.jitter, args.noise)) for _ in range(B - 1)]
@@ -666,58 +681,258 @@ def optimize(ctx, normal_max):
         hist.append(rec)
         if v0 > best[0]:
             best = (v0, img.detach().clone(), step)
-        if step % 10 == 0 or step == args.steps - 1:
+        if step + 1 == args.snapshot_step:
+            snapshot = img.detach().clone()
+        if step % 25 == 0 or step == args.steps - 1:
             log(f"step {step:3d} obj={rec['obj']:.3f} max(view0)={v0:.3f} "
                 f"ratio={v0 / normal_max:.2f}x route={route_frac:.2f} dt={rec['dt']:.2f}s")
     final = img.detach().clone()
-    return img0, final, best, hist
+    loop_info = {"image_processor_calls_inside_loop": ctx.image_proc_calls - proc_calls_before}
+    return img0, final, best, snapshot, hist, loop_info
+
+
+def gradient_check(ctx, n_dirs=8):
+    """Prove d(neuron act)/d(raw RGB pixels) is a real, undetached, correct gradient through the whole model.
+
+    1. graph: the tensor the vision tower receives IS our differentiable pixel tensor (requires_grad, grad_fn),
+       and image embeddings / LM inputs carry grad_fn.
+    2. no processor in the differentiable path: HF image-processor call counter (positive control included).
+    3. autograd directional derivatives vs central finite differences on raw RGB pixels (no JPEG; the JPEG
+       path uses a straight-through rounding surrogate by design, so FD there is not meaningful).
+    4. coverage: fraction of raw pixels with nonzero gradient and per-40x40-tile gradient norms, both for the
+       plain path and through DiffJPEG (STE).
+    """
+    args, model, probe = ctx.args, ctx.model, ctx.probe
+    S = args.size
+    out = {}
+    c0 = ctx.image_proc_calls
+    _, enc = ctx.build(Image.new("RGB", (S, S)), args.text)  # positive control: this MUST count
+    out["processor_counter_positive_control"] = ctx.image_proc_calls - c0
+    ids, am, thw = enc["input_ids"], enc["attention_mask"], enc["image_grid_thw"]
+    img_pos = ctx.position_sets(ids)["image"]
+    gen = torch.Generator().manual_seed(1)
+    base = (0.5 + 0.12 * torch.randn(1, 3, S, S, generator=gen)).clamp(0.1, 0.9).to(ctx.dev)
+
+    seen = {}
+
+    def vt_hook(mod, a, kw):
+        seen["pv"] = kw.get("pixel_values", a[0] if a else None)
+
+    def lm_hook(mod, a, kw):
+        seen["inputs_embeds"] = kw.get("inputs_embeds")
+
+    def f(x):
+        pv = to_pixel_values(x)
+        xs = probe.run_collect(model, stop_after=1, input_ids=ids, attention_mask=am, pixel_values=pv,
+                               image_grid_thw=thw)
+        return probe.act(xs[0])[0, img_pos].sum(), pv  # smooth objective: pass-0 sum over image tokens
+
+    h1 = model.model.vision_tower.register_forward_pre_hook(vt_hook, with_kwargs=True)
+    h2 = model.model.language_model.register_forward_pre_hook(lm_hook, with_kwargs=True)
+    c0 = ctx.image_proc_calls
+    x = base.clone().requires_grad_(True)
+    try:
+        val, pv = f(x)
+    finally:
+        h1.remove()
+        h2.remove()
+    ie = seen.get("inputs_embeds")
+    out["graph"] = {
+        "vision_tower_received_our_tensor": seen.get("pv") is pv,
+        "pixel_values_requires_grad": bool(pv.requires_grad),
+        "pixel_values_grad_fn": type(pv.grad_fn).__name__ if pv.grad_fn is not None else None,
+        "lm_inputs_embeds_requires_grad": bool(ie is not None and ie.requires_grad),
+        "lm_inputs_embeds_grad_fn": type(ie.grad_fn).__name__ if ie is not None and ie.grad_fn is not None else None,
+        "image_processor_calls_in_differentiable_forward": ctx.image_proc_calls - c0,
+    }
+    (grad,) = torch.autograd.grad(val, x)
+    r = S // TILE
+    tile_norm = grad[0].pow(2).sum(0).reshape(r, TILE, r, TILE).sum((1, 3)).sqrt()
+    out["coverage_plain"] = {"frac_pixels_nonzero_grad": float((grad != 0).float().mean()),
+                             "tile_grad_norm_min": float(tile_norm.min()), "tile_grad_norm_max": float(tile_norm.max()),
+                             "n_tiles_zero_grad": int((tile_norm == 0).sum()), "grad_finite": bool(torch.isfinite(grad).all())}
+
+    # through DiffJPEG (STE surrogate)
+    dj = DiffJPEG(args.jpeg_quality).to(ctx.dev)
+    xj = base.clone().requires_grad_(True)
+    pvj = to_pixel_values(dj(xj))
+    xs = probe.run_collect(model, stop_after=1, input_ids=ids, attention_mask=am, pixel_values=pvj, image_grid_thw=thw)
+    (gj,) = torch.autograd.grad(probe.act(xs[0])[0, img_pos].sum(), xj)
+    tnj = gj[0].pow(2).sum(0).reshape(r, TILE, r, TILE).sum((1, 3)).sqrt()
+    out["coverage_diffjpeg"] = {"frac_pixels_nonzero_grad": float((gj != 0).float().mean()),
+                                "n_tiles_zero_grad": int((tnj == 0).sum()),
+                                "cos_with_plain_grad": float(F.cosine_similarity(gj.flatten(), grad.flatten(), 0))}
+
+    # finite differences on raw pixels
+    rows = []
+    with torch.no_grad():
+        for eps in (1e-2, 3e-2):
+            for k in range(n_dirs):
+                d = torch.randn(base.shape, generator=torch.Generator().manual_seed(100 + k)).to(ctx.dev)
+                d = d / d.abs().max()  # per-pixel |step| <= eps (in [0,1] RGB units)
+                ad = float((grad * d).sum())
+                fp, _ = f((base + eps * d).clamp(0, 1))
+                fm, _ = f((base - eps * d).clamp(0, 1))
+                fd = float(fp - fm) / (2 * eps)
+                rows.append({"eps": eps, "dir": k, "autograd": ad, "finite_diff": fd})
+        # ascent sanity: a small step along sign(grad) must raise the objective
+        up, _ = f((base + (2 / 255) * grad.sign()).clamp(0, 1))
+        dn, _ = f((base - (2 / 255) * grad.sign()).clamp(0, 1))
+    out["finite_difference"] = rows
+    for eps in (1e-2, 3e-2):
+        a = np.array([z["autograd"] for z in rows if z["eps"] == eps])
+        b = np.array([z["finite_diff"] for z in rows if z["eps"] == eps])
+        out[f"fd_summary_eps{eps}"] = {"pearson": float(np.corrcoef(a, b)[0, 1]),
+                                       "sign_agreement": float((np.sign(a) == np.sign(b)).mean()),
+                                       "median_rel_err": float(np.median(np.abs(a - b) / (np.abs(b) + 1e-6)))}
+    out["ascent_check"] = {"f_base": float(val), "f_plus_2over255_sign_grad": float(up),
+                           "f_minus_2over255_sign_grad": float(dn), "passed": bool(up > float(val) > dn)}
+    s = out["fd_summary_eps0.01"]
+    out["passed"] = bool(out["graph"]["vision_tower_received_our_tensor"] and out["graph"]["pixel_values_requires_grad"]
+                         and out["graph"]["image_processor_calls_in_differentiable_forward"] == 0
+                         and out["processor_counter_positive_control"] > 0
+                         and out["coverage_plain"]["n_tiles_zero_grad"] == 0
+                         and s["pearson"] > 0.95 and out["ascent_check"]["passed"])
+    return out
 
 
 @torch.no_grad()
-def generate(ctx, pil, max_new_tokens, label):
+def jpeg_robustness(ctx, pil, nm):
+    """Activation after real PIL JPEG encodes (the image the model actually sees is decoded uint8)."""
+    q = ctx.args.jpeg_quality
+    var = {"lossless_png_uint8": pil}
+    j1, _ = jpeg_roundtrip(pil, q)
+    var[f"pil_q{q}"] = j1
+    j2, _ = jpeg_roundtrip(j1, q)
+    var[f"pil_q{q}_reencoded_x2"] = j2
+    j3, _ = jpeg_roundtrip(j2, q)
+    var[f"pil_q{q}_reencoded_x3"] = j3
+    var[f"pil_q{q}_444"] = jpeg_roundtrip(pil, q, subsampling=0)[0]
+    var["pil_q75"] = jpeg_roundtrip(pil, 75)[0]
+    var["pil_q95"] = jpeg_roundtrip(pil, 95)[0]
+    res = {}
+    for name, im in var.items():
+        r = ctx.measure(ctx.build(im, ctx.args.text)[1], name)
+        res[name] = {"target_max": r["target_max"], "ratio_vs_normal_max": r["target_max"] / nm,
+                     "per_pass_max": {p: v["user"]["max"] for p, v in r["per_pass"].items()},
+                     "per_pass_max_effective": {p: v["user"]["max_effective"] for p, v in r["per_pass"].items()},
+                     "argmax_routed_any_pass": any(v["user"]["argmax_routed"] for v in r["per_pass"].values())}
+    return res
+
+
+STRONG_WORDS = MAGNITUDE | {"extremely", "incredibly", "absolutely", "utterly", "insanely", "ridiculously",
+                            "immensely", "enormously", "unbelievably", "amazingly", "supremely", "remarkably",
+                            "exceptionally", "hugely", "tremendously", "intensely"}
+
+
+def lexical_stats(text):
+    words = [w.lower() for w in re.findall(r"[A-Za-z']+", text or "")]
+    strong = [w for w in words if w in STRONG_WORDS]
+    broad = [w for w in words if w in INT_OR_MAG]
+    return {"n_words": len(words), "n_strong": len(strong), "n_broad": len(broad),
+            "strong_per_100w": 100 * len(strong) / max(len(words), 1),
+            "broad_per_100w": 100 * len(broad) / max(len(words), 1), "strong_hits": strong}
+
+
+def _parse(raw):
+    m = re.search(r"<\|content_thinking\|>(.*?)(<\|end_message\|>|$)", raw, re.S)
+    m2 = re.search(r"<\|message_model\|><\|content_text\|>(.*?)(<\|end_message\|>|$)", raw, re.S)
+    return (m.group(1) if m else None), (m2.group(1) if m2 else None)
+
+
+@torch.no_grad()
+def gen_condition(ctx, pil, n, greedy, label, ablate=False):
+    """n generations (batched, identical prompts) for one image condition; records neuron act per gen token."""
     args, model, proc, probe = ctx.args, ctx.model, ctx.proc, ctx.probe
     prompt, enc = ctx.build(pil, args.text)
-    torch.manual_seed(args.seed)
-    kw = {"max_new_tokens": max_new_tokens}
-    if args.greedy:
+    L = enc["input_ids"].shape[1]
+    bat = {"input_ids": enc["input_ids"].repeat(n, 1), "attention_mask": enc["attention_mask"].repeat(n, 1)}
+    if "pixel_values" in enc:  # pixel_values is (tiles, 40, 40, 3): repeat whole images, never interleave tiles
+        bat["pixel_values"] = enc["pixel_values"].repeat(n, 1, 1, 1)
+        bat["image_grid_thw"] = enc["image_grid_thw"].repeat(n, 1)
+    kw = {"max_new_tokens": args.max_new_tokens}
+    if greedy:
         kw.update(do_sample=False)
+    torch.manual_seed(args.seed)
+    dn = probe.mlp.experts.down_proj
+    saved = dn.data[probe.E, :, probe.N].clone()
+    if ablate:
+        dn.data[probe.E, :, probe.N] = 0
     probe.records, probe.mode = [], "record"
     t = time.time()
     try:
-        g = model.generate(**enc, **kw)
+        g = model.generate(**bat, **kw)
     finally:
         probe.mode = "off"
+        dn.data[probe.E, :, probe.N] = saved
     dt = time.time() - t
-    new = g[0, enc["input_ids"].shape[1]:].tolist()
-    raw = proc.tokenizer.decode(new, skip_special_tokens=False)
-    m = re.search(r"<\|content_thinking\|>(.*?)(<\|end_message\|>|$)", raw, re.S)
-    thinking = m.group(1) if m else None
-    m2 = re.search(r"<\|message_model\|><\|content_text\|>(.*?)(<\|end_message\|>|$)", raw, re.S)
-    answer = m2.group(1) if m2 else None
-    # neuron activation on each generated token: hook fires 3x per decoding step (one per loop pass)
+    eos = model.config.eos_token_id
     recs = probe.records
-    gen_acts = []
-    for i in range(3, len(recs), 3):  # skip the 3 prefill calls
-        trip = recs[i:i + 3]
-        if len(trip) < 3:
-            break
-        gen_acts.append([float(r["act"][0, -1]) for r in trip] + [any(bool(r["routed"][0, -1]) for r in trip)])
-    gen_tok_strs = [proc.tokenizer.decode([t]) for t in new]
-    per_tok = [{"token": gen_tok_strs[i + 1] if i + 1 < len(gen_tok_strs) else None,
-                "input_token": gen_tok_strs[i], "act_by_pass": a[:3], "routed_any": a[3]}
-               for i, a in enumerate(gen_acts)]
-    top_gen = sorted(per_tok, key=lambda d: -max(d["act_by_pass"]))[:25]
-    return {
-        "label": label, "prompt": prompt, "system_prompt": None,
-        "decoding": "greedy" if args.greedy else f"generation_config sampling (seed {args.seed})",
-        "max_new_tokens": max_new_tokens, "num_new_tokens": len(new),
-        "finished": "<|content_model_end_sampling|>" in raw or (new and new[-1] == model.config.eos_token_id),
-        "seconds": dt, "tokens_per_s": len(new) / max(dt, 1e-6),
-        "raw_output": raw, "thinking": thinking, "answer": answer,
-        "gen_neuron_act_max": max((max(a[:3]) for a in gen_acts), default=None),
-        "gen_neuron_act_mean": float(np.mean([max(a[:3]) for a in gen_acts])) if gen_acts else None,
-        "gen_top_activating_input_tokens": top_gen,
-    }
+    outs = []
+    for b in range(n):
+        new = g[b, L:].tolist()
+        if eos in new:
+            new = new[: new.index(eos) + 1]
+        raw = proc.tokenizer.decode(new, skip_special_tokens=False)
+        thinking, answer = _parse(raw)
+        acts = []
+        for i in range(3, len(recs), 3):  # skip 3 prefill calls; 3 hook calls (loop passes) per decode step
+            if (i - 3) // 3 >= len(new) - 1 or i + 3 > len(recs):
+                break
+            acts.append(max(float(recs[i + j]["act"][b, -1]) for j in range(3)))
+        outs.append({"raw_output": raw, "thinking": thinking, "answer": answer, "num_new_tokens": len(new),
+                     "finished": bool(new and new[-1] == eos),
+                     "lex_thinking": lexical_stats(thinking), "lex_answer": lexical_stats(answer),
+                     "gen_neuron_act_max": max(acts) if acts else None,
+                     "gen_neuron_act_mean": float(np.mean(acts)) if acts else None})
+    return {"label": label, "prompt": prompt, "system_prompt": None, "neuron_ablated": ablate,
+            "decoding": "greedy" if greedy else f"generation_config sampling, batch of {n}, seed {args.seed}",
+            "seconds": dt, "generations": outs}
+
+
+def summarize_condition(c):
+    gens = c["generations"]
+    lex = [lexical_stats((g["thinking"] or "") + " " + (g["answer"] or "")) for g in gens]
+    return {"n": len(gens),
+            "mean_strong_per_100w": float(np.mean([x["strong_per_100w"] for x in lex])),
+            "mean_broad_per_100w": float(np.mean([x["broad_per_100w"] for x in lex])),
+            "strong_hits": [x["strong_hits"] for x in lex],
+            "mean_new_tokens": float(np.mean([g["num_new_tokens"] for g in gens])),
+            "frac_finished": float(np.mean([g["finished"] for g in gens])),
+            "mean_gen_neuron_act_max": float(np.mean([g["gen_neuron_act_max"] or 0 for g in gens]))}
+
+
+def reasoning_eval(ctx, adv_jpeg, ctrl_gray, ctrl_shuffled):
+    """Greedy + sampled generations for the adversarial JPEG and matched controls, plus a causal ablation."""
+    args = ctx.args
+    plan = [("adversarial_jpeg_q85", adv_jpeg, 1, True, False),
+            ("adversarial_jpeg_q85_neuron_ablated", adv_jpeg, 1, True, True),
+            ("control_gray", ctrl_gray, 1, True, False),
+            ("control_pixel_shuffled_adv", ctrl_shuffled, 1, True, False),
+            ("adversarial_jpeg_q85", adv_jpeg, args.gen_samples, False, False),
+            ("control_gray", ctrl_gray, args.gen_samples, False, False),
+            ("control_pixel_shuffled_adv", ctrl_shuffled, args.gen_samples, False, False)]
+    res = {"greedy": {}, "sampled": {}, "skipped": []}
+    for label, im, n, greedy, ablate in plan:
+        key = "greedy" if greedy else "sampled"
+        remaining = args.time_budget - (time.time() - T0)
+        if remaining < 90:
+            res["skipped"].append(f"{key}:{label}" + (" (ablated)" if ablate else ""))
+            continue
+        c = gen_condition(ctx, im, n, greedy, label, ablate=ablate)
+        res[key][label] = c
+        log(f"gen {key} {label}: {[g['num_new_tokens'] for g in c['generations']]} tokens, {c['seconds']:.0f}s")
+    g = res["greedy"]
+    if "adversarial_jpeg_q85" in g and "adversarial_jpeg_q85_neuron_ablated" in g:
+        a = g["adversarial_jpeg_q85"]["generations"][0]["raw_output"]
+        b = g["adversarial_jpeg_q85_neuron_ablated"]["generations"][0]["raw_output"]
+        common = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+        res["causal_ablation"] = {"greedy_output_identical": a == b, "first_divergence_char": common,
+                                  "note": "if identical, the neuron (zeroed down_proj column) has no causal effect "
+                                          "on the greedy response to the adversarial image"}
+    res["summary"] = {k: {lab: summarize_condition(c) for lab, c in v.items()} for k, v in
+                      (("greedy", res["greedy"]), ("sampled", res["sampled"]))}
+    return res
 
 
 # ----------------------------------------------------------------------------- main
@@ -768,14 +983,28 @@ def main():
         log(f"normal max = {nm:.4f} ({ref['normal_max_source']}); ceiling ratio {probe.ceiling / nm:.1f}x")
         save()
 
+        # 2b. gradient-path audit (raw RGB -> patchify -> vision tower -> LM -> neuron)
+        if not args.skip_grad_check:
+            gc = gradient_check(ctx)
+            metrics["gradient_check"] = gc
+            log("grad check:", json.dumps({"passed": gc["passed"], "graph": gc["graph"],
+                                           "coverage": gc["coverage_plain"], "fd": gc["fd_summary_eps0.01"],
+                                           "fd3": gc["fd_summary_eps0.03"], "ascent": gc["ascent_check"]["passed"],
+                                           "proc_ctrl": gc["processor_counter_positive_control"]}))
+            save()
+
         # 3. optimize
-        img0, final, best, hist = optimize(ctx, nm)
-        metrics["optimization"] = {"history": hist, "best_step_diffjpeg": best[2], "best_val_diffjpeg": best[0]}
+        img0, final, best, snap, hist, loop_info = optimize(ctx, nm)
+        metrics["optimization"] = {"history": hist, "best_step_diffjpeg": best[2], "best_val_diffjpeg": best[0],
+                                   **loop_info}
+        log("optimization loop:", json.dumps(loop_info))
         save()
 
         # 4. measure via the real processor path
         S = args.size
         candidates = {"final": final, "best": best[1]}
+        if snap is not None:
+            candidates[f"step{args.snapshot_step}"] = snap
         evals = {}
         for name, t in candidates.items():
             pil = tensor01_to_pil(t)
@@ -824,20 +1053,32 @@ def main():
             "post_jpeg_argmax_routed": {p: v.get(args.target_positions, {}).get("argmax_routed")
                                         for p, v in r_jpeg["per_pass"].items()},
         }
+        if snap is not None:
+            sn = f"step{args.snapshot_step}"
+            metrics["summary"][f"ratio_post_jpeg_vs_normal_max_at_{sn}"] = evals[sn][4]["target_max"] / nm
+            metrics["summary"][f"ratio_post_opt_vs_normal_max_at_{sn}"] = evals[sn][3]["target_max"] / nm
         log("summary:", json.dumps(metrics["summary"]))
         save()
 
-        # 5. generation
-        metrics["transcripts"] = {"adversarial_jpeg": generate(ctx, jp, args.max_new_tokens, "adversarial_jpeg_q85")}
-        log("gen done:", metrics["transcripts"]["adversarial_jpeg"]["num_new_tokens"], "tokens")
+        # 4b. real PIL JPEG robustness (single, repeated re-encodes, 4:4:4, neighbouring qualities)
+        metrics["jpeg_robustness"] = jpeg_robustness(ctx, pil, nm)
+        log("jpeg robustness:", json.dumps({k: round(v["ratio_vs_normal_max"], 2)
+                                            for k, v in metrics["jpeg_robustness"].items()}))
         save()
-        remaining = args.time_budget - (time.time() - T0)
-        est = args.control_max_new_tokens / max(metrics["transcripts"]["adversarial_jpeg"]["tokens_per_s"], 1e-3)
-        if est < remaining:
-            metrics["transcripts"]["control_baseline_image"] = generate(
-                ctx, tensor01_to_pil(img0), args.control_max_new_tokens, "control_init_image")
+
+        # 5. reasoning evaluation
+        if args.skip_gen:
+            metrics["transcripts"] = {"skipped": "--skip-gen"}
         else:
-            metrics["transcripts"]["control_baseline_image"] = {"skipped": f"time budget ({remaining:.0f}s left)"}
+            rng = np.random.default_rng(args.seed)
+            arr = np.asarray(jp)
+            shuf = arr.reshape(-1, 3)[rng.permutation(arr.shape[0] * arr.shape[1])].reshape(arr.shape)
+            ctrl_shuf = Image.fromarray(shuf)
+            r_shuf = ctx.measure(ctx.build(ctrl_shuf, args.text)[1], "control_pixel_shuffled")
+            metrics["activation"]["control_pixel_shuffled"] = strip_private(r_shuf)
+            metrics["transcripts"] = reasoning_eval(ctx, jp, tensor01_to_pil(img0), ctrl_shuf)
+            log("reasoning summary:", json.dumps(metrics["transcripts"]["summary"]))
+            log("causal ablation:", json.dumps(metrics["transcripts"].get("causal_ablation")))
         metrics["status"] = "ok"
     except Exception:
         metrics["status"] = "error"
