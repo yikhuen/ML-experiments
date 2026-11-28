@@ -62,18 +62,18 @@ def parse_args():
     p.add_argument("--text", default="hiii")
     p.add_argument("--size", type=int, default=320, help="image side (multiple of 40 and 16)")
     p.add_argument("--steps", type=int, default=100)
-    p.add_argument("--lr", type=float, default=0.05)
+    p.add_argument("--lr", type=float, default=0.02)
     p.add_argument("--views", type=int, default=2, help="EOT views per step (view 0 = diffJPEG only)")
     p.add_argument("--jitter", type=int, default=4, help="max random translation (px) for EOT views")
     p.add_argument("--noise", type=float, default=0.01, help="gaussian pixel noise std for EOT views")
     p.add_argument("--jpeg-quality", type=int, default=85)
-    p.add_argument("--topk", type=int, default=4, help="objective = mean of top-k activations over (pass,pos)")
+    p.add_argument("--topk", type=int, default=8, help="objective = mean of top-k activations over (pass,pos)")
     p.add_argument("--target-pass", type=int, default=-1, help="-1 = all 3 loop passes, else 0/1/2")
     p.add_argument("--target-positions", choices=["user", "image", "text"], default="user")
     p.add_argument("--cap-ratio", type=float, default=9.0,
                    help="clip per-position objective at cap_ratio * normal_max (keeps result in the 5-10x band)")
     p.add_argument("--tv-weight", type=float, default=1.0)
-    p.add_argument("--route-weight", type=float, default=20.0,
+    p.add_argument("--route-weight", type=float, default=0.0,
                    help="hinge weight encouraging expert routing at top-k positions (0 disables)")
     p.add_argument("--init", default="gray", help="gray | noise | path/to/image")
     p.add_argument("--reasoning-effort", default=None,
@@ -660,7 +660,7 @@ def optimize(ctx, normal_max):
         with torch.no_grad():
             img.clamp_(0, 1)
         v0 = float(flat[0].max().detach())
-        rec = {"step": step, "obj": float(obj), "max_view0_diffjpeg": v0,
+        rec = {"step": step, "obj": float(obj.detach()), "max_view0_diffjpeg": v0,
                "max_views": [float(f.max()) for f in flat], "tv": float(tv_loss(img)),
                "route_frac_topk": route_frac, "lr": opt.param_groups[0]["lr"], "dt": time.time() - t}
         hist.append(rec)

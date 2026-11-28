@@ -1,0 +1,17 @@
+[   22.1s] model loaded 52.8GB
+[   29.0s] verify: {"preproc_diff": 5.9138983488082886e-08, "ablation": {"n_routed_tokens": 9, "cos_mean": 0.999914288520813, "cos_min": 0.9997065663337708, "norm_ratio_median": 1.0004119873046875, "unrouted_delta_max": 0.0, "passed": true}, "label_supported": {"input_side_on_token": false, "predictive_pre_token": false, "best_auroc_on": 0.6238808274158691, "best_auroc_pre": 0.4358386075949367}}
+[   29.0s] logit lens top: [' huge', 'huge', 'HUGE', 'muhteşem', ' огром', 'obrov', ' enormous', 'ogrom', ' enorme', 'enorme', 'огром', ' devast', ' enorm', 'Huge', ' massive']
+[   30.8s] normal max = 1.1985 (text:Winning the lottery would be a huge, life-changing deal for my family.); ceiling ratio 83.4x
+[   32.9s] step   0 obj=0.281 max(view0)=0.390 ratio=0.33x route=nan dt=2.08s
+[   37.1s] step  10 obj=0.723 max(view0)=1.416 ratio=1.18x route=nan dt=0.43s
+[   41.4s] step  20 obj=1.179 max(view0)=2.266 ratio=1.89x route=nan dt=0.43s
+[   45.6s] step  30 obj=1.545 max(view0)=2.900 ratio=2.42x route=nan dt=0.43s
+[   49.8s] step  40 obj=1.776 max(view0)=3.435 ratio=2.87x route=nan dt=0.42s
+[   53.9s] step  50 obj=1.906 max(view0)=3.701 ratio=3.09x route=nan dt=0.39s
+[   58.3s] step  60 obj=2.051 max(view0)=3.958 ratio=3.30x route=nan dt=0.43s
+[   62.5s] step  70 obj=2.064 max(view0)=3.989 ratio=3.33x route=nan dt=0.43s
+[   66.9s] step  80 obj=2.203 max(view0)=4.058 ratio=3.39x route=nan dt=0.42s
+[   70.9s] step  90 obj=2.270 max(view0)=4.260 ratio=3.55x route=nan dt=0.41s
+[   74.5s] step  99 obj=2.349 max(view0)=4.358 ratio=3.64x route=nan dt=0.43s
+[   75.4s] summary: {"normal_max": 1.1985448598861694, "baseline_max": 0.38907936215400696, "post_opt_max": 3.6918129920959473, "post_jpeg_max": 4.407391548156738, "ratio_baseline_vs_normal_max": 0.32462644926862344, "ratio_post_opt_vs_normal_max": 3.0802459846572394, "ratio_post_jpeg_vs_normal_max": 3.6772854280776155, "ratio_post_jpeg_vs_baseline": 11.32774435466507, "jpeg_retention": 1.1938284949949582, "target_band_5_10x_met": false, "post_jpeg_argmax_routed": {"0": false, "1": false, "2": false}}
+[  113.8s] gen done: 232 tokens
