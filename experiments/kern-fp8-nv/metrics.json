@@ -1,0 +1,69 @@
+{
+  "task": "kb_fp8_gemm",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "correct": true,
+  "max_rel_l2": 0.0,
+  "max_cos_err": 1e-07,
+  "ref_ms": 1.519,
+  "new_ms": 1.5351,
+  "speedup": 0.99,
+  "fast_1": false,
+  "shapes": [
+    {
+      "shape": [
+        512,
+        4096,
+        4096
+      ],
+      "rel_l2": 0.0,
+      "cos": 1.0000001,
+      "ok": true,
+      "ref_ms": 0.2509,
+      "new_ms": 0.2541,
+      "speedup": 0.987,
+      "tflops": 67.6
+    },
+    {
+      "shape": [
+        2048,
+        4096,
+        4096
+      ],
+      "rel_l2": 0.0,
+      "cos": 0.9999999,
+      "ok": true,
+      "ref_ms": 0.3416,
+      "new_ms": 0.3451,
+      "speedup": 0.99,
+      "tflops": 199.11
+    },
+    {
+      "shape": [
+        4096,
+        4096,
+        4096
+      ],
+      "rel_l2": 0.0,
+      "cos": 1.0,
+      "ok": true,
+      "ref_ms": 0.5022,
+      "new_ms": 0.5061,
+      "speedup": 0.992,
+      "tflops": 271.58
+    },
+    {
+      "shape": [
+        1024,
+        7168,
+        4096
+      ],
+      "rel_l2": 0.0,
+      "cos": 1.0000001,
+      "ok": true,
+      "ref_ms": 0.4243,
+      "new_ms": 0.4298,
+      "speedup": 0.987,
+      "tflops": 139.9
+    }
+  ]
+}
