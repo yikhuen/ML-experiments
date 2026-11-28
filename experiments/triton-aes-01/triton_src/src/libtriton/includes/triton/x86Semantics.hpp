@@ -8,6 +8,9 @@
 #ifndef TRITON_X86SEMANTICS_H
 #define TRITON_X86SEMANTICS_H
 
+#include <string>
+#include <vector>
+
 #include <triton/archEnums.hpp>
 #include <triton/architecture.hpp>
 #include <triton/dllexport.hpp>
@@ -96,6 +99,43 @@ namespace triton {
 
           //! Update the FPU x87 Tag Word (whenever an MMX register changes)
           void updateFTW(triton::arch::Instruction& inst, const triton::engines::symbolic::SharedSymbolicExpression& parent);
+
+          //! AES helper: splits a 128-bit node into 16 byte nodes (index 0 is bits 7..0).
+          std::vector<triton::ast::SharedAbstractNode> aesBytes_s(const triton::ast::SharedAbstractNode& node);
+
+          //! AES helper: packs 16 byte nodes (index 0 is bits 7..0) into a 128-bit node.
+          triton::ast::SharedAbstractNode aesPack_s(const std::vector<triton::ast::SharedAbstractNode>& bytes);
+
+          //! AES helper: GF(2^8) multiplication by x (xtime), purely bitwise.
+          triton::ast::SharedAbstractNode aesXtime_s(const triton::ast::SharedAbstractNode& byte);
+
+          //! AES helper: S-box (or inverse S-box) lookup as a bit-indexed multiplexer tree.
+          triton::ast::SharedAbstractNode aesSbox_s(const triton::ast::SharedAbstractNode& byte, bool inverse);
+
+          //! AES helper: (Inv)SubBytes transformation.
+          std::vector<triton::ast::SharedAbstractNode> aesSubBytes_s(const std::vector<triton::ast::SharedAbstractNode>& state, bool inverse);
+
+          //! AES helper: (Inv)ShiftRows transformation.
+          std::vector<triton::ast::SharedAbstractNode> aesShiftRows_s(const std::vector<triton::ast::SharedAbstractNode>& state, bool inverse);
+
+          //! AES helper: (Inv)MixColumns transformation.
+          std::vector<triton::ast::SharedAbstractNode> aesMixColumns_s(const std::vector<triton::ast::SharedAbstractNode>& state, bool inverse);
+
+          //! AES helper: assigns the destination. VEX.128 forms also zero the upper bits of the YMM register.
+          triton::engines::symbolic::SharedSymbolicExpression aesAssign_s(triton::arch::Instruction& inst,
+                                                                          const triton::ast::SharedAbstractNode& node,
+                                                                          triton::arch::OperandWrapper& dst,
+                                                                          bool vex,
+                                                                          const std::string& comment);
+
+          //! Common semantics of AESENC, AESENCLAST, AESDEC, AESDECLAST and their VEX forms.
+          void aesRound_s(triton::arch::Instruction& inst, bool decrypt, bool last, bool vex);
+
+          //! Common semantics of AESIMC and VAESIMC.
+          void aesImc_s(triton::arch::Instruction& inst, bool vex);
+
+          //! Common semantics of AESKEYGENASSIST and VAESKEYGENASSIST.
+          void aesKeygenassist_s(triton::arch::Instruction& inst, bool vex);
 
           //! The AF semantics.
           void af_s(triton::arch::Instruction& inst,
@@ -466,6 +506,24 @@ namespace triton {
 
           //! The ADOX semantics.
           void adox_s(triton::arch::Instruction& inst);
+
+          //! The AESDEC semantics.
+          void aesdec_s(triton::arch::Instruction& inst);
+
+          //! The AESDECLAST semantics.
+          void aesdeclast_s(triton::arch::Instruction& inst);
+
+          //! The AESENC semantics.
+          void aesenc_s(triton::arch::Instruction& inst);
+
+          //! The AESENCLAST semantics.
+          void aesenclast_s(triton::arch::Instruction& inst);
+
+          //! The AESIMC semantics.
+          void aesimc_s(triton::arch::Instruction& inst);
+
+          //! The AESKEYGENASSIST semantics.
+          void aeskeygenassist_s(triton::arch::Instruction& inst);
 
           //! The AND semantics.
           void and_s(triton::arch::Instruction& inst);
@@ -1378,6 +1436,24 @@ namespace triton {
 
           //! The UNPCKLPS semantics.
           void unpcklps_s(triton::arch::Instruction& inst);
+
+          //! The VAESDEC semantics.
+          void vaesdec_s(triton::arch::Instruction& inst);
+
+          //! The VAESDECLAST semantics.
+          void vaesdeclast_s(triton::arch::Instruction& inst);
+
+          //! The VAESENC semantics.
+          void vaesenc_s(triton::arch::Instruction& inst);
+
+          //! The VAESENCLAST semantics.
+          void vaesenclast_s(triton::arch::Instruction& inst);
+
+          //! The VAESIMC semantics.
+          void vaesimc_s(triton::arch::Instruction& inst);
+
+          //! The VAESKEYGENASSIST semantics.
+          void vaeskeygenassist_s(triton::arch::Instruction& inst);
 
           //! The VERR semantics.
           void verr_s(triton::arch::Instruction& inst);
