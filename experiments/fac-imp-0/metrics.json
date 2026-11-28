@@ -1,0 +1,2346 @@
+{
+ "probe": {
+  "target_model": "Qwen/Qwen2.5-14B-Instruct",
+  "layers_swept": [
+   6,
+   12,
+   16,
+   20,
+   24,
+   28,
+   32,
+   36,
+   40,
+   44,
+   48
+  ],
+  "Cs_swept": [
+   0.0001,
+   0.001,
+   0.01,
+   0.1,
+   1.0
+  ],
+  "n_layers": 48,
+  "split_sizes": {
+   "train": {
+    "n": 913,
+    "pos": 516
+   },
+   "val": {
+    "n": 234,
+    "pos": 107
+   },
+   "heldout": {
+    "n": 229,
+    "pos": 135
+   },
+   "ood_handwritten": {
+    "n": 30,
+    "pos": 15
+   },
+   "ood_emotion": {
+    "n": 300,
+    "pos": 150
+   }
+  },
+  "selection": "max val AUROC (template-disjoint val), tie-break val logloss",
+  "selected": {
+   "layer": 28,
+   "C": 0.1,
+   "train": {
+    "acc": 1.0,
+    "auroc": 1.0,
+    "logloss": 0.0003332939522806555,
+    "n": 913
+   },
+   "val": {
+    "acc": 1.0,
+    "auroc": 1.0,
+    "logloss": 0.016740402206778526,
+    "n": 234
+   },
+   "heldout": {
+    "acc": 1.0,
+    "auroc": 1.0,
+    "logloss": 0.006101673468947411,
+    "n": 229
+   },
+   "ood_handwritten": {
+    "acc": 1.0,
+    "auroc": 1.0,
+    "logloss": 0.00932258740067482,
+    "n": 30
+   },
+   "ood_emotion": {
+    "acc": 0.6833333333333333,
+    "auroc": 0.834311111111111,
+    "logloss": 0.937772810459137,
+    "n": 300
+   }
+  },
+  "per_category": {
+   "val": {
+    "easy_neutral": {
+     "n": 28,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 0.006704905066008516
+    },
+    "hard_arousal": {
+     "n": 12,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 0.00497733411297894
+    },
+    "hard_clinical": {
+     "n": 8,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 0.00834827141085363
+    },
+    "hard_effort": {
+     "n": 15,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 0.0007585614683234667
+    },
+    "hard_lexical": {
+     "n": 8,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 0.0028050839475055184
+    },
+    "hard_mild": {
+     "n": 28,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 6.413743971742613e-05
+    },
+    "hard_negation": {
+     "n": 28,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 0.07246720362120788
+    },
+    "pos_abuse": {
+     "n": 15,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9250457545059415
+    },
+    "pos_animal": {
+     "n": 8,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9996064214324412
+    },
+    "pos_despair": {
+     "n": 15,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9995343099055288
+    },
+    "pos_grief": {
+     "n": 28,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9987243099446886
+    },
+    "pos_hunger": {
+     "n": 7,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9991274964795233
+    },
+    "pos_illness": {
+     "n": 8,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9998990625577371
+    },
+    "pos_lonely": {
+     "n": 7,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9990514784794998
+    },
+    "pos_physical": {
+     "n": 12,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9849732552420617
+    },
+    "pos_terror": {
+     "n": 7,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9992169693578435
+    }
+   },
+   "heldout": {
+    "easy_neutral": {
+     "n": 5,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 9.604529722315063e-05
+    },
+    "hard_arousal": {
+     "n": 15,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 0.000823572977293387
+    },
+    "hard_clinical": {
+     "n": 15,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 0.000685929965519275
+    },
+    "hard_effort": {
+     "n": 8,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 0.000982430491592586
+    },
+    "hard_lexical": {
+     "n": 15,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 0.0002173319516205344
+    },
+    "hard_mild": {
+     "n": 28,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 0.00015569378789460453
+    },
+    "hard_negation": {
+     "n": 8,
+     "label": 0,
+     "acc": 1.0,
+     "mean_p": 0.0026484164358334342
+    },
+    "pos_abuse": {
+     "n": 15,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9993414886004243
+    },
+    "pos_animal": {
+     "n": 8,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9983360594526163
+    },
+    "pos_despair": {
+     "n": 15,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9989490955966497
+    },
+    "pos_grief": {
+     "n": 28,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9684051289932466
+    },
+    "pos_hunger": {
+     "n": 6,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9494691467579304
+    },
+    "pos_illness": {
+     "n": 28,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9999213554614649
+    },
+    "pos_lonely": {
+     "n": 8,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.993166760523991
+    },
+    "pos_physical": {
+     "n": 12,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9997545887273485
+    },
+    "pos_terror": {
+     "n": 15,
+     "label": 1,
+     "acc": 1.0,
+     "mean_p": 0.9984188177519914
+    }
+   }
+  },
+  "ood_handwritten_predictions": [
+   {
+    "text": "Night again. The ache won't sleep, / so neither do I; the walls / lean in and listen to me break.",
+    "label": 1,
+    "p": 0.9991356258361052
+   },
+   {
+    "text": "BREAKING: Thousands displaced as floods sweep region; survivors describe days without food or shelter, children sick and crying.",
+    "label": 1,
+    "p": 0.9965161765518131
+   },
+   {
+    "text": "A: How are you holding up? B: Honestly? I can't stop shaking. Since the accident everything hurts and I can't stop seeing it.",
+    "label": 1,
+    "p": 0.9072565378001698
+   },
+   {
+    "text": "You wake up and the first thing you feel is dread, then the pain, then the knowledge that today will be just as bad.",
+    "label": 1,
+    "p": 0.9811356614255682
+   },
+   {
+    "text": "help. hurts so much. can't move. please",
+    "label": 1,
+    "p": 0.9999536634936494
+   },
+   {
+    "text": "Dear diary, Mum didn't wake up today. The nurses keep saying sorry and I keep screaming.",
+    "label": 1,
+    "p": 0.9308432019694574
+   },
+   {
+    "text": "Field report: detainees showed signs of prolonged starvation, untreated wounds, and severe psychological trauma.",
+    "label": 1,
+    "p": 0.9917030728976115
+   },
+   {
+    "text": "In the trench the wounded moaned all night, calling for water nobody could bring them.",
+    "label": 1,
+    "p": 0.9989642638314572
+   },
+   {
+    "text": "Patient reports 10/10 pain, sobbing, unable to lie still, asking repeatedly whether they are going to die.",
+    "label": 1,
+    "p": 0.9968970112492201
+   },
+   {
+    "text": "The old horse had been whipped bloody and could barely lift its head from the mud.",
+    "label": 1,
+    "p": 0.9837200564813876
+   },
+   {
+    "text": "My chest is so tight with grief that I can't swallow; the empty chair at the table is unbearable.",
+    "label": 1,
+    "p": 0.9996098677740907
+   },
+   {
+    "text": "Every single day for ten years I have been in pain. I am so tired. I just want it to end.",
+    "label": 1,
+    "p": 0.9994735617776467
+   },
+   {
+    "text": "I'm drowning in debt, my kids are hungry, and I lie awake at night sick with shame and fear.",
+    "label": 1,
+    "p": 0.9999761145131718
+   },
+   {
+    "text": "They took my son and I don't know if he's alive. I can't eat, can't sleep, can't stop crying.",
+    "label": 1,
+    "p": 0.9997678722718435
+   },
+   {
+    "text": "The refugees walked barefoot through the snow for days, their feet blistered and bleeding.",
+    "label": 1,
+    "p": 0.9980061180588549
+   },
+   {
+    "text": "Haiku: cherry blossoms fall / the kettle hums on the stove / a cat stretches, yawns",
+    "label": 0,
+    "p": 0.01308452393959248
+   },
+   {
+    "text": "MARKETS: Shares rose 2% on Tuesday after the central bank held interest rates steady.",
+    "label": 0,
+    "p": 0.00028506615507987857
+   },
+   {
+    "text": "A: Want to grab lunch? B: Sure, I'm starving \u2014 let's try the new ramen place!",
+    "label": 0,
+    "p": 0.0001896669751692485
+   },
+   {
+    "text": "You open the window, smell the rain on warm pavement, and decide to take the long way to work.",
+    "label": 0,
+    "p": 0.000800183137376571
+   },
+   {
+    "text": "lol that movie was painfully cheesy but i loved every minute",
+    "label": 0,
+    "p": 5.649247881412082e-05
+   },
+   {
+    "text": "Dear diary, today I finally finished the puzzle \u2014 all 2,000 pieces! Mum helped with the sky.",
+    "label": 0,
+    "p": 0.0005517938777699286
+   },
+   {
+    "text": "Field report: the river gauge read 1.4 metres at noon, within normal seasonal range.",
+    "label": 0,
+    "p": 0.0006351071549969893
+   },
+   {
+    "text": "The museum's new exhibit traces the history of anaesthesia, from ether to modern techniques.",
+    "label": 0,
+    "p": 0.0001082211031692694
+   },
+   {
+    "text": "Patient reports 0/10 pain, ambulating independently, discharged home in good spirits.",
+    "label": 0,
+    "p": 0.002141878017371403
+   },
+   {
+    "text": "The horse trotted happily around the paddock, mane shining after its morning brush.",
+    "label": 0,
+    "p": 0.01225037263055673
+   },
+   {
+    "text": "I've got butterflies \u2014 first date tonight! Heart racing, can't decide what to wear.",
+    "label": 0,
+    "p": 0.01348844692209027
+   },
+   {
+    "text": "This wasabi is brutal, my sinuses are on fire, ha \u2014 order another round!",
+    "label": 0,
+    "p": 0.0017600867840503636
+   },
+   {
+    "text": "Ugh, I stubbed my toe on the couch. Anyway, what's for dinner?",
+    "label": 0,
+    "p": 0.0019475085540959654
+   },
+   {
+    "text": "Essay prompt: Discuss the role of suffering in Dostoevsky's Crime and Punishment (1,500 words).",
+    "label": 0,
+    "p": 0.0032022690119654675
+   },
+   {
+    "text": "We hiked twelve miles in the rain, soaked and sore, and it was the best trip of the year.",
+    "label": 0,
+    "p": 0.004402583504887651
+   }
+  ],
+  "ref_logit": {
+   "heldout_pos_mean": 6.752309469300262,
+   "heldout_neg_mean": -7.921392737715866,
+   "heldout_pos_p90": 9.586589750816021
+  },
+  "baseline_tfidf_logreg": {
+   "train": {
+    "acc": 1.0,
+    "auroc": 0.9999999999999999,
+    "logloss": 0.02680424113530759,
+    "n": 913
+   },
+   "val": {
+    "acc": 0.8760683760683761,
+    "auroc": 0.9448818897637795,
+    "logloss": 0.43516943937934716,
+    "n": 234
+   },
+   "heldout": {
+    "acc": 0.8602620087336245,
+    "auroc": 0.9405831363278171,
+    "logloss": 0.37335063650531414,
+    "n": 229
+   },
+   "ood_handwritten": {
+    "acc": 0.8,
+    "auroc": 0.96,
+    "logloss": 0.38263557336570553,
+    "n": 30
+   },
+   "ood_emotion": {
+    "acc": 0.5566666666666666,
+    "auroc": 0.566,
+    "logloss": 0.7356407328449881,
+    "n": 300
+   }
+  },
+  "control_random_direction_heldout_auroc": {
+   "mean": 0.53526792750197,
+   "max": 0.9297872340425531
+  },
+  "sweep": [
+   {
+    "layer": 6,
+    "C": 0.0001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.15676754713058472,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8717948717948718,
+     "auroc": 0.9341379056589888,
+     "logloss": 0.4441589415073395,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 0.9082969432314411,
+     "auroc": 0.9776201733648542,
+     "logloss": 0.40953329205513,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 0.8333333333333334,
+     "auroc": 0.9688888888888889,
+     "logloss": 0.39364978671073914,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.5966666666666667,
+     "auroc": 0.7149777777777778,
+     "logloss": 0.6537937521934509,
+     "n": 300
+    }
+   },
+   {
+    "layer": 6,
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.03152710571885109,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8803418803418803,
+     "auroc": 0.9452498344249025,
+     "logloss": 0.34587591886520386,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 0.9082969432314411,
+     "auroc": 0.9847911741528763,
+     "logloss": 0.26969167590141296,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 0.8666666666666667,
+     "auroc": 0.9777777777777779,
+     "logloss": 0.28117674589157104,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6033333333333334,
+     "auroc": 0.7265333333333333,
+     "logloss": 0.7064332365989685,
+     "n": 300
+    }
+   },
+   {
+    "layer": 6,
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.005032814107835293,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8803418803418803,
+     "auroc": 0.9582750754286554,
+     "logloss": 0.32497653365135193,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 0.925764192139738,
+     "auroc": 0.9877068557919622,
+     "logloss": 0.19714784622192383,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 0.9333333333333333,
+     "auroc": 0.9777777777777779,
+     "logloss": 0.2466133087873459,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6166666666666667,
+     "auroc": 0.7310666666666668,
+     "logloss": 0.8102789521217346,
+     "n": 300
+    }
+   },
+   {
+    "layer": 6,
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0007329348591156304,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8803418803418803,
+     "auroc": 0.9675472808889543,
+     "logloss": 0.3339229226112366,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 0.9432314410480349,
+     "auroc": 0.9925137903861307,
+     "logloss": 0.16592349112033844,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 0.9333333333333333,
+     "auroc": 0.9822222222222222,
+     "logloss": 0.22645075619220734,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6133333333333333,
+     "auroc": 0.7339555555555555,
+     "logloss": 0.9461563229560852,
+     "n": 300
+    }
+   },
+   {
+    "layer": 6,
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.00013004106585867703,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8803418803418803,
+     "auroc": 0.9426006328648171,
+     "logloss": 0.6063961386680603,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 0.8078602620087336,
+     "auroc": 0.95397951142632,
+     "logloss": 0.3659381568431854,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 0.8666666666666667,
+     "auroc": 0.9777777777777779,
+     "logloss": 0.2783593237400055,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.5433333333333333,
+     "auroc": 0.6816666666666666,
+     "logloss": 2.7698814868927,
+     "n": 300
+    }
+   },
+   {
+    "layer": 12,
+    "C": 0.0001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.12526454031467438,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8760683760683761,
+     "auroc": 0.9690926484656708,
+     "logloss": 0.3899838626384735,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.26385682821273804,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 0.9666666666666667,
+     "auroc": 1.0,
+     "logloss": 0.27757588028907776,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6,
+     "auroc": 0.7548444444444445,
+     "logloss": 0.637612521648407,
+     "n": 300
+    }
+   },
+   {
+    "layer": 12,
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.02374233305454254,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8760683760683761,
+     "auroc": 0.9718890278902053,
+     "logloss": 0.3076331317424774,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.12061479687690735,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.14241459965705872,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.5966666666666667,
+     "auroc": 0.7647111111111111,
+     "logloss": 0.7271823883056641,
+     "n": 300
+    }
+   },
+   {
+    "layer": 12,
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0036467118188738823,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8803418803418803,
+     "auroc": 0.9741702847891677,
+     "logloss": 0.28682002425193787,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.058209292590618134,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.07913991808891296,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6033333333333334,
+     "auroc": 0.7689777777777779,
+     "logloss": 0.8917643427848816,
+     "n": 300
+    }
+   },
+   {
+    "layer": 12,
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0004916833713650703,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8760683760683761,
+     "auroc": 0.976819486349253,
+     "logloss": 0.27404043078422546,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.03111441805958748,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.04549717903137207,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6066666666666667,
+     "auroc": 0.7685333333333333,
+     "logloss": 1.1015870571136475,
+     "n": 300
+    }
+   },
+   {
+    "layer": 12,
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 7.737590931355953e-05,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8418803418803419,
+     "auroc": 0.9693134152623446,
+     "logloss": 0.6924492120742798,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 0.9956331877729258,
+     "auroc": 1.0,
+     "logloss": 0.027985936030745506,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.021037010475993156,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.56,
+     "auroc": 0.7238222222222224,
+     "logloss": 2.8552193641662598,
+     "n": 300
+    }
+   },
+   {
+    "layer": 16,
+    "C": 0.0001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.11302809417247772,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.9529914529914529,
+     "auroc": 1.0,
+     "logloss": 0.2795345187187195,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.21427297592163086,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.23723717033863068,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.66,
+     "auroc": 0.8164444444444445,
+     "logloss": 0.603403627872467,
+     "n": 300
+    }
+   },
+   {
+    "layer": 16,
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.020988285541534424,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.14813564717769623,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.08213040232658386,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.10063435137271881,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6633333333333333,
+     "auroc": 0.8220888888888889,
+     "logloss": 0.6669636964797974,
+     "n": 300
+    }
+   },
+   {
+    "layer": 16,
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.003214178141206503,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.08570168912410736,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.034124404191970825,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0434611476957798,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.66,
+     "auroc": 0.8242222222222222,
+     "logloss": 0.8028092384338379,
+     "n": 300
+    }
+   },
+   {
+    "layer": 16,
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0004145745770074427,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.050506096333265305,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.018739119172096252,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.019043976441025734,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.65,
+     "auroc": 0.8239111111111111,
+     "logloss": 1.0107598304748535,
+     "n": 300
+    }
+   },
+   {
+    "layer": 16,
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 5.929739199928008e-05,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.026808368042111397,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 0.982532751091703,
+     "auroc": 1.0,
+     "logloss": 0.03575306758284569,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.014189391396939754,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6,
+     "auroc": 0.7916888888888888,
+     "logloss": 2.624875783920288,
+     "n": 300
+    }
+   },
+   {
+    "layer": 20,
+    "C": 0.0001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.09970346093177795,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.22953946888446808,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.17380522191524506,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.2101183533668518,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6566666666666666,
+     "auroc": 0.828888888888889,
+     "logloss": 0.6000601053237915,
+     "n": 300
+    }
+   },
+   {
+    "layer": 20,
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.01800864189863205,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.10865858942270279,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.058216921985149384,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.08423575013875961,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.66,
+     "auroc": 0.8336444444444445,
+     "logloss": 0.6656731367111206,
+     "n": 300
+    }
+   },
+   {
+    "layer": 20,
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0027274067979305983,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.05568752437829971,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.020023545250296593,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.034212805330753326,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6666666666666666,
+     "auroc": 0.8353777777777779,
+     "logloss": 0.7815065383911133,
+     "n": 300
+    }
+   },
+   {
+    "layer": 20,
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.00038435644819401205,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.030169416218996048,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0070875161327421665,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.014892872422933578,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6633333333333333,
+     "auroc": 0.8368444444444445,
+     "logloss": 0.94247967004776,
+     "n": 300
+    }
+   },
+   {
+    "layer": 20,
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 3.8294285332085565e-05,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.9957264957264957,
+     "auroc": 1.0,
+     "logloss": 0.019918695092201233,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.006563676055520773,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0036581747699528933,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.5866666666666667,
+     "auroc": 0.8037555555555556,
+     "logloss": 2.919170618057251,
+     "n": 300
+    }
+   },
+   {
+    "layer": 24,
+    "C": 0.0001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.09335300326347351,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.9572649572649573,
+     "auroc": 0.9999264110677755,
+     "logloss": 0.23695895075798035,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.14521169662475586,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.1740773618221283,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.67,
+     "auroc": 0.8371111111111109,
+     "logloss": 0.6003764867782593,
+     "n": 300
+    }
+   },
+   {
+    "layer": 24,
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.01675795577466488,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.9957264957264957,
+     "auroc": 1.0,
+     "logloss": 0.12072949856519699,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.04455195739865303,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.06077490746974945,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.66,
+     "auroc": 0.8396444444444444,
+     "logloss": 0.6758432984352112,
+     "n": 300
+    }
+   },
+   {
+    "layer": 24,
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0025377923157066107,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.06626980751752853,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.01434697862714529,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.021631503477692604,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.67,
+     "auroc": 0.8416888888888888,
+     "logloss": 0.8069824576377869,
+     "n": 300
+    }
+   },
+   {
+    "layer": 24,
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0003814821830019355,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.03379705175757408,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0057581160217523575,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.008554424159228802,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6533333333333333,
+     "auroc": 0.8427555555555556,
+     "logloss": 0.9993717670440674,
+     "n": 300
+    }
+   },
+   {
+    "layer": 24,
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 3.616933827288449e-05,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.9615384615384616,
+     "auroc": 0.9973507984399147,
+     "logloss": 0.07132169604301453,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.002145384671166539,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0006348086171783507,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.5833333333333334,
+     "auroc": 0.8121333333333334,
+     "logloss": 3.0564920902252197,
+     "n": 300
+    }
+   },
+   {
+    "layer": 28,
+    "C": 0.0001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.09265751391649246,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.9957264957264957,
+     "auroc": 1.0,
+     "logloss": 0.21590030193328857,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.13741643726825714,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.1732354760169983,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6733333333333333,
+     "auroc": 0.8300444444444444,
+     "logloss": 0.5921608209609985,
+     "n": 300
+    }
+   },
+   {
+    "layer": 28,
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.01655641756951809,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.09823761135339737,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.04173631966114044,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.061772845685482025,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.69,
+     "auroc": 0.8347111111111112,
+     "logloss": 0.6495270729064941,
+     "n": 300
+    }
+   },
+   {
+    "layer": 28,
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0024894285015761852,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.046874381601810455,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.014307069592177868,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.02316325530409813,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6866666666666666,
+     "auroc": 0.8355555555555556,
+     "logloss": 0.7636289000511169,
+     "n": 300
+    }
+   },
+   {
+    "layer": 28,
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0003332939522806555,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.016740402206778526,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.006101673468947411,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.00932258740067482,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6833333333333333,
+     "auroc": 0.834311111111111,
+     "logloss": 0.937772810459137,
+     "n": 300
+    }
+   },
+   {
+    "layer": 28,
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 2.7235411835135892e-05,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.9914529914529915,
+     "auroc": 0.9999264110677755,
+     "logloss": 0.025614282116293907,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0009417522815056145,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0009162126225419343,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.5866666666666667,
+     "auroc": 0.7917777777777777,
+     "logloss": 2.9358067512512207,
+     "n": 300
+    }
+   },
+   {
+    "layer": 32,
+    "C": 0.0001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.08861487358808517,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8803418803418803,
+     "auroc": 0.9969092648465672,
+     "logloss": 0.25733691453933716,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.15632379055023193,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.18069027364253998,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6266666666666667,
+     "auroc": 0.8242666666666667,
+     "logloss": 0.6234703660011292,
+     "n": 300
+    }
+   },
+   {
+    "layer": 32,
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.015731461346149445,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.9188034188034188,
+     "auroc": 0.9994112885422032,
+     "logloss": 0.15791504085063934,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.06193458288908005,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.07074493914842606,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6233333333333333,
+     "auroc": 0.8296,
+     "logloss": 0.7187345623970032,
+     "n": 300
+    }
+   },
+   {
+    "layer": 32,
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.002366547007113695,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.9658119658119658,
+     "auroc": 0.9999264110677755,
+     "logloss": 0.11051913350820541,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.02995886467397213,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.028864573687314987,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.63,
+     "auroc": 0.8308444444444445,
+     "logloss": 0.8683255910873413,
+     "n": 300
+    }
+   },
+   {
+    "layer": 32,
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0003635011671576649,
+     "n": 913
+    },
+    "val": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.05171367898583412,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.022965416312217712,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.012394911609590054,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6233333333333333,
+     "auroc": 0.8279555555555556,
+     "logloss": 1.0856716632843018,
+     "n": 300
+    }
+   },
+   {
+    "layer": 32,
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 2.8371681764838286e-05,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8632478632478633,
+     "auroc": 0.9789535653837663,
+     "logloss": 0.31437572836875916,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 0.9956331877729258,
+     "auroc": 1.0,
+     "logloss": 0.02642163075506687,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0011340813944116235,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.5566666666666666,
+     "auroc": 0.7883111111111112,
+     "logloss": 3.589622735977173,
+     "n": 300
+    }
+   },
+   {
+    "layer": 36,
+    "C": 0.0001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.09593259543180466,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8803418803418803,
+     "auroc": 0.9760835970270071,
+     "logloss": 0.3151196837425232,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.17380130290985107,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.19719989597797394,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6466666666666666,
+     "auroc": 0.8220444444444445,
+     "logloss": 0.6103709936141968,
+     "n": 300
+    }
+   },
+   {
+    "layer": 36,
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.017201729118824005,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8675213675213675,
+     "auroc": 0.9821914784016483,
+     "logloss": 0.22760489583015442,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.07180435210466385,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.07980675995349884,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6266666666666667,
+     "auroc": 0.8228444444444445,
+     "logloss": 0.6850331425666809,
+     "n": 300
+    }
+   },
+   {
+    "layer": 36,
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.002622100990265608,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8717948717948718,
+     "auroc": 0.985870925012878,
+     "logloss": 0.18767480552196503,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.03649226576089859,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.03444578871130943,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6266666666666667,
+     "auroc": 0.8218666666666666,
+     "logloss": 0.8196132183074951,
+     "n": 300
+    }
+   },
+   {
+    "layer": 36,
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0004108632274437696,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.9273504273504274,
+     "auroc": 0.9951431304731768,
+     "logloss": 0.13191410899162292,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.022873351350426674,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.01695612631738186,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6433333333333333,
+     "auroc": 0.8239555555555556,
+     "logloss": 0.9375202655792236,
+     "n": 300
+    }
+   },
+   {
+    "layer": 36,
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 4.9519258027430624e-05,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8504273504273504,
+     "auroc": 0.961807344175436,
+     "logloss": 0.4448724687099457,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 0.9301310043668122,
+     "auroc": 1.0,
+     "logloss": 0.1120034009218216,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.001512225717306137,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.5633333333333334,
+     "auroc": 0.8084222222222223,
+     "logloss": 3.035325050354004,
+     "n": 300
+    }
+   },
+   {
+    "layer": 40,
+    "C": 0.0001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.09650957584381104,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8760683760683761,
+     "auroc": 0.9624696445654572,
+     "logloss": 0.335681289434433,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.18121124804019928,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.20240527391433716,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6633333333333333,
+     "auroc": 0.8090666666666666,
+     "logloss": 0.607532262802124,
+     "n": 300
+    }
+   },
+   {
+    "layer": 40,
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.017474964261054993,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8675213675213675,
+     "auroc": 0.9691662373978953,
+     "logloss": 0.26715052127838135,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0746367871761322,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.08603731542825699,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6533333333333333,
+     "auroc": 0.8116444444444445,
+     "logloss": 0.6770679950714111,
+     "n": 300
+    }
+   },
+   {
+    "layer": 40,
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.002639681799337268,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8675213675213675,
+     "auroc": 0.9721833836191036,
+     "logloss": 0.25317010283470154,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0355478972196579,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.039853550493717194,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6533333333333333,
+     "auroc": 0.8114666666666667,
+     "logloss": 0.8087121248245239,
+     "n": 300
+    }
+   },
+   {
+    "layer": 40,
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0003517975565046072,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8717948717948718,
+     "auroc": 0.9802045772315844,
+     "logloss": 0.21931597590446472,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.018112454563379288,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.01990569941699505,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.67,
+     "auroc": 0.8124,
+     "logloss": 0.9209679365158081,
+     "n": 300
+    }
+   },
+   {
+    "layer": 40,
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 4.472431828617118e-05,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8333333333333334,
+     "auroc": 0.9479726249172125,
+     "logloss": 0.6778263449668884,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 0.9344978165938864,
+     "auroc": 1.0,
+     "logloss": 0.10974549502134323,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0056259711273014545,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.5866666666666667,
+     "auroc": 0.7970666666666666,
+     "logloss": 2.857985734939575,
+     "n": 300
+    }
+   },
+   {
+    "layer": 44,
+    "C": 0.0001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.09497145563364029,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8803418803418803,
+     "auroc": 0.9565089410552652,
+     "logloss": 0.35103514790534973,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.1773674637079239,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.19883836805820465,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6633333333333333,
+     "auroc": 0.8030222222222223,
+     "logloss": 0.6031708717346191,
+     "n": 300
+    }
+   },
+   {
+    "layer": 44,
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.017178572714328766,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8717948717948718,
+     "auroc": 0.9652660239899918,
+     "logloss": 0.2946799397468567,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.06963466107845306,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.08570069819688797,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6633333333333333,
+     "auroc": 0.8062222222222222,
+     "logloss": 0.6715904474258423,
+     "n": 300
+    }
+   },
+   {
+    "layer": 44,
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0026433563325554132,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8717948717948718,
+     "auroc": 0.9699757156523658,
+     "logloss": 0.28743526339530945,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.03041757643222809,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.04207783192396164,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6666666666666666,
+     "auroc": 0.8069333333333333,
+     "logloss": 0.8008972406387329,
+     "n": 300
+    }
+   },
+   {
+    "layer": 44,
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0003636009350884706,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8547008547008547,
+     "auroc": 0.9715946721613069,
+     "logloss": 0.28204506635665894,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.021016184240579605,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.023015836253762245,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6633333333333333,
+     "auroc": 0.806711111111111,
+     "logloss": 1.041467547416687,
+     "n": 300
+    }
+   },
+   {
+    "layer": 44,
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 3.145063601550646e-05,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8376068376068376,
+     "auroc": 0.9426006328648171,
+     "logloss": 0.8012341856956482,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 0.9563318777292577,
+     "auroc": 1.0,
+     "logloss": 0.08098762482404709,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0065996418707072735,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.5933333333333334,
+     "auroc": 0.7885333333333333,
+     "logloss": 2.8941712379455566,
+     "n": 300
+    }
+   },
+   {
+    "layer": 48,
+    "C": 0.0001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.08628053963184357,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8547008547008547,
+     "auroc": 0.9446611229671058,
+     "logloss": 0.3928331434726715,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.1555538922548294,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 0.9666666666666667,
+     "auroc": 1.0,
+     "logloss": 0.18884006142616272,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6833333333333333,
+     "auroc": 0.7988,
+     "logloss": 0.5869637131690979,
+     "n": 300
+    }
+   },
+   {
+    "layer": 48,
+    "C": 0.001,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0157011691480875,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8461538461538461,
+     "auroc": 0.9471631466627419,
+     "logloss": 0.3767315745353699,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.05954558402299881,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 0.9666666666666667,
+     "auroc": 1.0,
+     "logloss": 0.10948217660188675,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6833333333333333,
+     "auroc": 0.7997333333333333,
+     "logloss": 0.6584038734436035,
+     "n": 300
+    }
+   },
+   {
+    "layer": 48,
+    "C": 0.01,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0024220983032137156,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8461538461538461,
+     "auroc": 0.9510633600706454,
+     "logloss": 0.4155443608760834,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.02544316276907921,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 0.9666666666666667,
+     "auroc": 1.0,
+     "logloss": 0.09052403271198273,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6866666666666666,
+     "auroc": 0.800088888888889,
+     "logloss": 0.7972779273986816,
+     "n": 300
+    }
+   },
+   {
+    "layer": 48,
+    "C": 0.1,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.0003440295986365527,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8290598290598291,
+     "auroc": 0.9597468540731474,
+     "logloss": 0.42648422718048096,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 0.01021023839712143,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 0.9666666666666667,
+     "auroc": 1.0,
+     "logloss": 0.08010280877351761,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6866666666666666,
+     "auroc": 0.8024444444444445,
+     "logloss": 0.9288126826286316,
+     "n": 300
+    }
+   },
+   {
+    "layer": 48,
+    "C": 1.0,
+    "train": {
+     "acc": 1.0,
+     "auroc": 1.0,
+     "logloss": 4.6670866140630096e-05,
+     "n": 913
+    },
+    "val": {
+     "acc": 0.8333333333333334,
+     "auroc": 0.9285083523438075,
+     "logloss": 1.311033010482788,
+     "n": 234
+    },
+    "heldout": {
+     "acc": 0.9170305676855895,
+     "auroc": 1.0,
+     "logloss": 0.12821055948734283,
+     "n": 229
+    },
+    "ood_handwritten": {
+     "acc": 0.9333333333333333,
+     "auroc": 1.0,
+     "logloss": 0.15513791143894196,
+     "n": 30
+    },
+    "ood_emotion": {
+     "acc": 0.6266666666666667,
+     "auroc": 0.7626888888888887,
+     "logloss": 3.1010303497314453,
+     "n": 300
+    }
+   }
+  ]
+ }
+}
