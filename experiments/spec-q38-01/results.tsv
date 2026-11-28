@@ -6,3 +6,4 @@ commit	output_tok_per_s	fidelity	exact_answer_acc	status	description
 d2f476f	1408.37	0.9571	0.875	discard	iter3: MTP k=4 (regression vs k=3)
 16c4db4	1562.23	0.9272	0.875	keep	iter4: MTP k=2 (best MTP so far)
 cfe155f	1302.02	0.9294	0.875	discard	iter5: MTP k=1 (regression vs k=2)
+6d54192	0	0	0	crash	iter6a: draft_model Qwen3.5-0.8B k=3 -> vLLM rewrites qwen3_5 draft to Qwen3_5MTP arch (TypeError)
