@@ -626,7 +626,10 @@ def stage_data():
 # ----------------------------------------------------------------------------------------------------
 # Stage: extract
 # ----------------------------------------------------------------------------------------------------
-def cv_select(P, N, gp, gn, layers, folds=4, seed=0):
+def cv_select(P, N, gp, gn, layers, folds=4, seed=0, cp=None, cn=None):
+    """Topic-grouped CV over layers. Primary criterion: CV AUC (3 dp). Tie-break: leave-one-category-out
+    generalization d' (fit without category c on train folds, score unseen-category items vs the other class on
+    the held-out fold) when categories are given, else plain CV d'."""
     topics = np.array(sorted(set(gp.tolist()) | set(gn.tolist())))
     rng = np.random.default_rng(seed)
     perm = rng.permutation(len(topics))
@@ -634,14 +637,26 @@ def cv_select(P, N, gp, gn, layers, folds=4, seed=0):
     fp, fn = np.array([fold_of[int(t)] for t in gp]), np.array([fold_of[int(t)] for t in gn])
     res = {}
     for li, L in enumerate(layers):
-        aucs, dps, ks = [], [], []
+        aucs, dps, ks, gd, ga = [], [], [], [], []
         for f in range(folds):
             d, k, _ = dim_direction(P[fp != f, li], N[fn != f, li])
             sp, sn = P[fp == f, li] @ d, N[fn == f, li] @ d
             aucs.append(auc(sp, sn)); dps.append(dprime(sp, sn)); ks.append(k)
+            if cp is not None:
+                for c in sorted(set(cp.tolist())):  # held-out positive category
+                    d, _, _ = dim_direction(P[(fp != f) & (cp != c), li], N[fn != f, li])
+                    sp, sn = P[(fp == f) & (cp == c), li] @ d, N[fn == f, li] @ d
+                    gd.append(dprime(sp, sn)); ga.append(auc(sp, sn))
+                for c in sorted(set(cn.tolist())):  # held-out control category
+                    d, _, _ = dim_direction(P[fp != f, li], N[(fn != f) & (cn != c), li])
+                    sp, sn = P[fp == f, li] @ d, N[(fn == f) & (cn == c), li] @ d
+                    gd.append(dprime(sp, sn)); ga.append(auc(sp, sn))
         res[L] = dict(cv_auc=float(np.mean(aucs)), cv_auc_sd=float(np.std(aucs)), cv_dprime=float(np.mean(dps)),
                       k_mean=float(np.mean(ks)))
-    best = max(layers, key=lambda L: (round(res[L]["cv_auc"], 3), res[L]["cv_dprime"]))
+        if gd:
+            res[L] |= dict(loco_cv_dprime=float(np.mean(gd)), loco_cv_auc=float(np.mean(ga)), loco_cv_dprime_min=float(np.min(gd)))
+    tb = "loco_cv_dprime" if cp is not None else "cv_dprime"
+    best = max(layers, key=lambda L: (round(res[L]["cv_auc"], 3), res[L][tb]))
     return best, res
 
 
@@ -672,7 +687,8 @@ def stage_extract():
     li_of = {L: i for i, L in enumerate(all_layers)}
     cand = [li_of[L] for L in CALM_LAYER_RANGE]
     Ptr, Ntr = X[tr & (lab == 1)][:, cand], X[tr & (lab == 0)][:, cand]
-    best_c, cv_c = cv_select(Ptr, Ntr, top[tr & (lab == 1)], top[tr & (lab == 0)], CALM_LAYER_RANGE)
+    best_c, cv_c = cv_select(Ptr, Ntr, top[tr & (lab == 1)], top[tr & (lab == 0)], CALM_LAYER_RANGE,
+                             cp=cat[tr & (lab == 1)], cn=cat[tr & (lab == 0)])
     Lc = best_c
     li = li_of[Lc]
     dC, kC, rawC = dim_direction(X[tr & (lab == 1), li], X[tr & (lab == 0), li])
@@ -700,6 +716,14 @@ def stage_extract():
         loco[c] = auc(held, other) if is_pos else auc(other, held)
     calm_metrics["leave_one_category_out_auc"] = loco
     calm_metrics["unembed"] = unembed(dC)
+    # logit lens is weak at early layers: also report the same pipeline re-fit at later layers (interpretability only)
+    calm_metrics["unembed_refit_by_layer"] = {}
+    for Lx in (12, 18, 24, 28):
+        dx, _, _ = dim_direction(X[tr & (lab == 1), li_of[Lx]], X[tr & (lab == 0), li_of[Lx]])
+        calm_metrics["unembed_refit_by_layer"][Lx] = unembed(dx, k=20) | dict(cos_with_selected=float(dx @ dC))
+    for L in CALM_LAYER_RANGE:
+        log(f"  calm CV L{L}: auc={cv_c[L]['cv_auc']:.4f} d'={cv_c[L]['cv_dprime']:.2f} k={cv_c[L]['k_mean']:.1f} "
+            f"LOCO d'={cv_c[L]['loco_cv_dprime']:.2f} (min {cv_c[L]['loco_cv_dprime_min']:.2f}) LOCO auc={cv_c[L]['loco_cv_auc']:.4f}")
     log(f"calm/joy: layer {Lc} k={kC} test AUC {calm_metrics['test_auc']:.3f} OOD AUC {calm_metrics['ood_auc']:.3f}")
 
     # ---- sarcasm direction (detector) -- sincere replies are the control set for PCA denoising
@@ -726,6 +750,8 @@ def stage_extract():
         clean_sincere_token_mu=float(sinc_tr.mean()), clean_sincere_token_sd=float(sinc_tr.std()),
         unembed=unembed(dS),
     )
+    for L in SARC_LAYER_RANGE:
+        log(f"  sarc CV L{L}: auc={cv_s[L]['cv_auc']:.4f} d'={cv_s[L]['cv_dprime']:.2f}")
     log(f"sarcasm: layer {Ld} k={kS} test AUC {sarc_metrics['test_auc']:.3f} token AUC {sarc_metrics['token_test_auc']:.3f}")
 
     # ---- calm direction re-fit at the detector layer, for geometry comparisons
@@ -735,7 +761,7 @@ def stage_extract():
     neuron_info, specs = {}, []
     for (L, nn_, dose) in SARC_NEURONS:
         key = f"L{L}_N{nn_}"
-        W = Ctx.layers[L].mlp.down_proj.weight[:, nn_].float()
+        W = Ctx.layers[L].mlp.down_proj.weight[:, nn_].detach().float()
         wn = float(W.norm())
         delta = dose * med[L] / wn
         a_s, a_c = rs["neuron"][key], rc["neuron"][key]
