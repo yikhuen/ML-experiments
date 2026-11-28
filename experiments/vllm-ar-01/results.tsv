@@ -4,3 +4,4 @@ c9f989a	6461.66	0.4272	fail_fidelity	baseline + VLLM_USE_FLASHINFER_SAMPLER=0: r
 04bcf72	6420.23	0.8114	baseline	baseline (eager bf16) + sampler workaround + repetition_penalty=1.05 to match ref; mean of 2 runs (6462.73, 6377.72)
 3f20cf3	9119.66	0.8049	keep	exp1: CUDA graphs + torch.compile (enforce_eager=False); +42.0% vs baseline; runs 9114.54, 9124.77
 1afa072	13214.23	0.5362	discard	exp2: dynamic FP8 per-tensor W8A8 (quantization=fp8) on top of exp1; +44.9% speed but fidelity_ok=false; runs 13134.55/13293.91 -> reverted (NB: commit 1afa072 is mislabeled "Revert" but contains the exp2 change; actual revert is the next commit)
+1b71403	13167.76	0.5596	discard	exp3: online FP8 per-channel W / per-token A (fp8_per_channel); +44.4% speed but fidelity_ok=false; runs 13175.10/13160.41 -> reverted
