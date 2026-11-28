@@ -507,6 +507,37 @@ stack("s1g_emblr15", "s1g", "s1g emb_lr 1.5e-2", emb_lr=1.5e-2)
 stack("s1g_compile", "s1g", "s1g + torch.compile", compile=True)
 
 # ----------------------------------------------------------------------------
+# Stage 3: separate "orthogonalization quality" from "step size".
+#
+# probe_orth.py measures mean|sigma-1| at 5 steps = 0.34 (Jordan) vs 0.20 (PE),
+# i.e. the Jordan quintic leaves mean sigma ~= 0.66 and PE ~= 0.80.  Because the
+# update is used unnormalized, Muon's tuned lr=0.02 has silently absorbed
+# Jordan's ~0.66 shrinkage: turning on ns_renorm (||X||_F -> sqrt(min(m,n)))
+# is therefore a ~1/0.66 = 1.5x effective LR increase, and swapping in PE is a
+# further ~1.21x.  That confound is almost certainly why s1g_nsrenorm regressed
+# and s1g_pe5renorm diverged outright rather than either being a clean test of
+# whether better orthogonality helps.
+#
+# These variants hold step size fixed by dividing the LR by the same factor
+# renorm multiplies it, so the ONLY remaining difference is spectral quality.
+# ----------------------------------------------------------------------------
+stack("s1g_renorm_lr13", "s1g", "s1g + step renorm, LR compensated 0.02->0.0133",
+      ns_renorm=True, muon_lr=0.0133)
+stack("s1g_pe5", "s1g", "s1g + safeguarded Polar Express, no renorm", ns_mode="pe_safe")
+stack("s1g_pe5renorm_lr13", "s1g", "s1g + PE + step renorm, LR compensated to 0.0133",
+      ns_mode="pe_safe", ns_renorm=True, muon_lr=0.0133)
+stack("s1g_pe5renorm_lr10", "s1g", "s1g + PE + step renorm, LR 0.010",
+      ns_mode="pe_safe", ns_renorm=True, muon_lr=0.010)
+
+# If step size is what matters and not spectral quality, then buying steps/sec
+# by cutting Newton-Schulz iterations should be free once renorm removes the
+# shrinkage confound.  NS is a fixed ~12 ms of every step regardless of batch
+# size, so at bs=16 it is a large fraction of the budget.
+stack("s1g_ns3", "s1g", "s1g with 3 Newton-Schulz steps (Jordan, cheaper)", ns_steps=3)
+stack("s1g_pe3renorm_lr13", "s1g", "s1g + PE 3 steps + renorm, LR 0.0133",
+      ns_mode="pe_safe", ns_steps=3, ns_renorm=True, muon_lr=0.0133)
+
+# ----------------------------------------------------------------------------
 # Training
 # ----------------------------------------------------------------------------
 def build_optimizers(model: nn.Module, cfg: Cfg):
