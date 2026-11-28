@@ -1,0 +1,28 @@
+{
+  "ckpt_path": "Qwen/Qwen2.5-0.5B",
+  "adapt_losses": [
+    {
+      "step": 0,
+      "loss": 2.4713
+    },
+    {
+      "step": 9,
+      "loss": 1.316
+    },
+    {
+      "step": 19,
+      "loss": 1.2647
+    },
+    {
+      "step": 29,
+      "loss": 1.3305
+    },
+    {
+      "step": 39,
+      "loss": 1.1323
+    }
+  ],
+  "test_correct": 6,
+  "test_n": 80,
+  "post_adapt_accuracy": 0.075
+}
