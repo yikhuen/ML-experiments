@@ -1,0 +1,2 @@
+commit	output_tok_per_s	fidelity	exact_answer_acc	status	description
+877cffe	460.55	0.9898	0.875	keep	row0 baseline: bf16, enforce_eager=True, max_model_len=2048, gpu_mem_util=0.90, no spec decode (fidelity_ok=true)
