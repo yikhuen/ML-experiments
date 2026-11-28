@@ -23,7 +23,6 @@ def build_engine(model_id: str):
         max_num_seqs=64,  # hybrid mamba: must be <= mamba cache blocks for cudagraph capture
         language_model_only=True,
         async_scheduling=True,  # overlap CPU scheduling with GPU step
-        attention_backend="FLASHINFER",  # vs default FLASH_ATTN (FA3) for the (k+1)-token verify step
     )
     if SPECULATIVE_CONFIG is not None:
         kwargs["speculative_config"] = dict(SPECULATIVE_CONFIG)
