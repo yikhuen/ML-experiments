@@ -1,0 +1,470 @@
+[run_gpu] GPU: NVIDIA H100 80GB HBM3, 81559 MiB | duration: 568.95s | exit: 0
+[data] train_tokens=2517232 val_tokens=262210 bytes_per_tok=4.3732
+val_bpb: 1.773012 | variant: s1 | steps: 2365 | ms/step: 38.15 | tokens_M: 19.374
+RESULT	{"variant": "s1", "budget_s": 90.0, "note": "STACK bf16 CE + bs16 + emb_lr 6e-3/no emb wd", "gpu": "NVIDIA H100 80GB HBM3", "val_bpb": 1.773012, "steps": 2365, "train_time_s": 90.04, "wall_total_s": 91.62, "tokens_M": 19.374, "ms_per_step": 38.15, "peak_mem_gb": 27.11, "train_curve": [{"step": 1900, "train_loss": 3.5849, "t_s": 72.28, "lr_mult": 1.0}, {"step": 1950, "train_loss": 3.7135, "t_s": 74.18, "lr_mult": 1.0}, {"step": 2000, "train_loss": 3.7495, "t_s": 76.08, "lr_mult": 1.0}, {"step": 2050, "train_loss": 3.7087, "t_s": 77.98, "lr_mult": 1.0}, {"step": 2100, "train_loss": 3.8144, "t_s": 79.89, "lr_mult": 1.0}, {"step": 2150, "train_loss": 3.5066, "t_s": 81.81, "lr_mult": 1.0}, {"step": 2200, "train_loss": 3.4752, "t_s": 83.74, "lr_mult": 1.0}, {"step": 2250, "train_loss": 3.4529, "t_s": 85.64, "lr_mult": 1.0}, {"step": 2300, "train_loss": 3.4206, "t_s": 87.56, "lr_mult": 1.0}, {"step": 2350, "train_loss": 3.4351, "t_s": 89.46, "lr_mult": 1.0}]}
+val_bpb: 1.749548 | variant: s1g | steps: 2644 | ms/step: 34.11 | tokens_M: 21.66
+RESULT	{"variant": "s1g", "budget_s": 90.0, "note": "s1 + batched Newton-Schulz", "gpu": "NVIDIA H100 80GB HBM3", "val_bpb": 1.749548, "steps": 2644, "train_time_s": 90.0, "wall_total_s": 90.22, "tokens_M": 21.66, "ms_per_step": 34.11, "peak_mem_gb": 27.11, "train_curve": [{"step": 2150, "train_loss": 3.5278, "t_s": 73.14, "lr_mult": 1.0}, {"step": 2200, "train_loss": 3.4425, "t_s": 74.84, "lr_mult": 1.0}, {"step": 2250, "train_loss": 3.4389, "t_s": 76.54, "lr_mult": 1.0}, {"step": 2300, "train_loss": 3.4215, "t_s": 78.25, "lr_mult": 1.0}, {"step": 2350, "train_loss": 3.4322, "t_s": 79.97, "lr_mult": 1.0}, {"step": 2400, "train_loss": 3.6701, "t_s": 81.68, "lr_mult": 1.0}, {"step": 2450, "train_loss": 3.4249, "t_s": 83.39, "lr_mult": 1.0}, {"step": 2500, "train_loss": 3.3595, "t_s": 85.1, "lr_mult": 1.0}, {"step": 2550, "train_loss": 3.1043, "t_s": 86.8, "lr_mult": 1.0}, {"step": 2600, "train_loss": 3.2971, "t_s": 88.5, "lr_mult": 1.0}]}
+val_bpb: 1.785473 | variant: grouped | steps: 1219 | ms/step: 74.14 | tokens_M: 19.972
+RESULT	{"variant": "grouped", "budget_s": 90.0, "note": "one batched NS per shape group (4 bmm vs 32 matmul chains)", "gpu": "NVIDIA H100 80GB HBM3", "val_bpb": 1.785473, "steps": 1219, "train_time_s": 90.01, "wall_total_s": 90.5, "tokens_M": 19.972, "ms_per_step": 74.14, "peak_mem_gb": 45.8, "train_curve": [{"step": 750, "train_loss": 4.8623, "t_s": 55.21, "lr_mult": 1.0}, {"step": 800, "train_loss": 4.9876, "t_s": 58.92, "lr_mult": 1.0}, {"step": 850, "train_loss": 4.8995, "t_s": 62.63, "lr_mult": 1.0}, {"step": 900, "train_loss": 4.6989, "t_s": 66.33, "lr_mult": 1.0}, {"step": 950, "train_loss": 4.6664, "t_s": 70.04, "lr_mult": 1.0}, {"step": 1000, "train_loss": 4.5335, "t_s": 73.75, "lr_mult": 1.0}, {"step": 1050, "train_loss": 4.3404, "t_s": 77.46, "lr_mult": 1.0}, {"step": 1100, "train_loss": 4.5215, "t_s": 81.18, "lr_mult": 1.0}, {"step": 1150, "train_loss": 4.2546, "t_s": 84.89, "lr_mult": 1.0}, {"step": 1200, "train_loss": 4.2949, "t_s": 88.6, "lr_mult": 1.0}]}
+val_bpb: 1.745706 | variant: emb_lronly | steps: 1158 | ms/step: 78.08 | tokens_M: 18.973
+RESULT	{"variant": "emb_lronly", "budget_s": 90.0, "note": "emb_lr=6e-3 only (keep emb weight decay)", "gpu": "NVIDIA H100 80GB HBM3", "val_bpb": 1.745706, "steps": 1158, "train_time_s": 90.03, "wall_total_s": 90.51, "tokens_M": 18.973, "ms_per_step": 78.08, "peak_mem_gb": 45.8, "train_curve": [{"step": 700, "train_loss": 4.674, "t_s": 54.29, "lr_mult": 1.0}, {"step": 750, "train_loss": 4.4659, "t_s": 58.2, "lr_mult": 1.0}, {"step": 800, "train_loss": 4.5891, "t_s": 62.1, "lr_mult": 1.0}, {"step": 850, "train_loss": 4.4535, "t_s": 65.99, "lr_mult": 1.0}, {"step": 900, "train_loss": 4.2295, "t_s": 69.89, "lr_mult": 1.0}, {"step": 950, "train_loss": 4.2254, "t_s": 73.79, "lr_mult": 1.0}, {"step": 1000, "train_loss": 4.1097, "t_s": 77.71, "lr_mult": 1.0}, {"step": 1050, "train_loss": 3.8749, "t_s": 81.61, "lr_mult": 1.0}, {"step": 1100, "train_loss": 4.1202, "t_s": 85.51, "lr_mult": 1.0}, {"step": 1150, "train_loss": 3.8166, "t_s": 89.41, "lr_mult": 1.0}]}
+val_bpb: 1.796068 | variant: emb_wdonly | steps: 1162 | ms/step: 77.83 | tokens_M: 19.038
+RESULT	{"variant": "emb_wdonly", "budget_s": 90.0, "note": "emb weight decay 0 only (keep lr 3e-3)", "gpu": "NVIDIA H100 80GB HBM3", "val_bpb": 1.796068, "steps": 1162, "train_time_s": 90.05, "wall_total_s": 90.45, "tokens_M": 19.038, "ms_per_step": 77.83, "peak_mem_gb": 45.8, "train_curve": [{"step": 700, "train_loss": 5.0493, "t_s": 54.09, "lr_mult": 1.0}, {"step": 750, "train_loss": 4.8783, "t_s": 57.98, "lr_mult": 1.0}, {"step": 800, "train_loss": 5.0189, "t_s": 61.87, "lr_mult": 1.0}, {"step": 850, "train_loss": 4.9219, "t_s": 65.76, "lr_mult": 1.0}, {"step": 900, "train_loss": 4.7391, "t_s": 69.65, "lr_mult": 1.0}, {"step": 950, "train_loss": 4.7115, "t_s": 73.54, "lr_mult": 1.0}, {"step": 1000, "train_loss": 4.5792, "t_s": 77.44, "lr_mult": 1.0}, {"step": 1050, "train_loss": 4.3565, "t_s": 81.34, "lr_mult": 1.0}, {"step": 1100, "train_loss": 4.5613, "t_s": 85.23, "lr_mult": 1.0}, {"step": 1150, "train_loss": 4.3034, "t_s": 89.12, "lr_mult": 1.0}]}
+val_bpb: 1.794513 | variant: s1g_bs24 | steps: 1904 | ms/step: 47.41 | tokens_M: 23.396
+RESULT	{"variant": "s1g_bs24", "budget_s": 90.0, "note": "s1g with bs=24", "gpu": "NVIDIA H100 80GB HBM3", "val_bpb": 1.794513, "steps": 1904, "train_time_s": 90.04, "wall_total_s": 90.37, "tokens_M": 23.396, "ms_per_step": 47.41, "peak_mem_gb": 28.26, "train_curve": [{"step": 1450, "train_loss": 3.8329, "t_s": 68.53, "lr_mult": 1.0}, {"step": 1500, "train_loss": 3.8259, "t_s": 70.9, "lr_mult": 1.0}, {"step": 1550, "train_loss": 3.7152, "t_s": 73.28, "lr_mult": 1.0}, {"step": 1600, "train_loss": 3.2592, "t_s": 75.65, "lr_mult": 1.0}, {"step": 1650, "train_loss": 3.61, "t_s": 78.02, "lr_mult": 1.0}, {"step": 1700, "train_loss": 3.5087, "t_s": 80.39, "lr_mult": 1.0}, {"step": 1750, "train_loss": 3.5032, "t_s": 82.75, "lr_mult": 1.0}, {"step": 1800, "train_loss": 3.4856, "t_s": 85.12, "lr_mult": 1.0}, {"step": 1850, "train_loss": 3.3854, "t_s": 87.49, "lr_mult": 1.0}, {"step": 1900, "train_loss": 3.1029, "t_s": 89.85, "lr_mult": 1.0}]}
+{
+  "runs": [
+    {
+      "variant": "s1",
+      "budget_s": 90.0,
+      "note": "STACK bf16 CE + bs16 + emb_lr 6e-3/no emb wd",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "val_bpb": 1.773012,
+      "steps": 2365,
+      "train_time_s": 90.04,
+      "wall_total_s": 91.62,
+      "tokens_M": 19.374,
+      "ms_per_step": 38.15,
+      "peak_mem_gb": 27.11,
+      "train_curve": [
+        {
+          "step": 1900,
+          "train_loss": 3.5849,
+          "t_s": 72.28,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1950,
+          "train_loss": 3.7135,
+          "t_s": 74.18,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2000,
+          "train_loss": 3.7495,
+          "t_s": 76.08,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2050,
+          "train_loss": 3.7087,
+          "t_s": 77.98,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2100,
+          "train_loss": 3.8144,
+          "t_s": 79.89,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2150,
+          "train_loss": 3.5066,
+          "t_s": 81.81,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2200,
+          "train_loss": 3.4752,
+          "t_s": 83.74,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2250,
+          "train_loss": 3.4529,
+          "t_s": 85.64,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2300,
+          "train_loss": 3.4206,
+          "t_s": 87.56,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2350,
+          "train_loss": 3.4351,
+          "t_s": 89.46,
+          "lr_mult": 1.0
+        }
+      ]
+    },
+    {
+      "variant": "s1g",
+      "budget_s": 90.0,
+      "note": "s1 + batched Newton-Schulz",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "val_bpb": 1.749548,
+      "steps": 2644,
+      "train_time_s": 90.0,
+      "wall_total_s": 90.22,
+      "tokens_M": 21.66,
+      "ms_per_step": 34.11,
+      "peak_mem_gb": 27.11,
+      "train_curve": [
+        {
+          "step": 2150,
+          "train_loss": 3.5278,
+          "t_s": 73.14,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2200,
+          "train_loss": 3.4425,
+          "t_s": 74.84,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2250,
+          "train_loss": 3.4389,
+          "t_s": 76.54,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2300,
+          "train_loss": 3.4215,
+          "t_s": 78.25,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2350,
+          "train_loss": 3.4322,
+          "t_s": 79.97,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2400,
+          "train_loss": 3.6701,
+          "t_s": 81.68,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2450,
+          "train_loss": 3.4249,
+          "t_s": 83.39,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2500,
+          "train_loss": 3.3595,
+          "t_s": 85.1,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2550,
+          "train_loss": 3.1043,
+          "t_s": 86.8,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 2600,
+          "train_loss": 3.2971,
+          "t_s": 88.5,
+          "lr_mult": 1.0
+        }
+      ]
+    },
+    {
+      "variant": "grouped",
+      "budget_s": 90.0,
+      "note": "one batched NS per shape group (4 bmm vs 32 matmul chains)",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "val_bpb": 1.785473,
+      "steps": 1219,
+      "train_time_s": 90.01,
+      "wall_total_s": 90.5,
+      "tokens_M": 19.972,
+      "ms_per_step": 74.14,
+      "peak_mem_gb": 45.8,
+      "train_curve": [
+        {
+          "step": 750,
+          "train_loss": 4.8623,
+          "t_s": 55.21,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 800,
+          "train_loss": 4.9876,
+          "t_s": 58.92,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 850,
+          "train_loss": 4.8995,
+          "t_s": 62.63,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 900,
+          "train_loss": 4.6989,
+          "t_s": 66.33,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 950,
+          "train_loss": 4.6664,
+          "t_s": 70.04,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1000,
+          "train_loss": 4.5335,
+          "t_s": 73.75,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1050,
+          "train_loss": 4.3404,
+          "t_s": 77.46,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1100,
+          "train_loss": 4.5215,
+          "t_s": 81.18,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1150,
+          "train_loss": 4.2546,
+          "t_s": 84.89,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1200,
+          "train_loss": 4.2949,
+          "t_s": 88.6,
+          "lr_mult": 1.0
+        }
+      ]
+    },
+    {
+      "variant": "emb_lronly",
+      "budget_s": 90.0,
+      "note": "emb_lr=6e-3 only (keep emb weight decay)",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "val_bpb": 1.745706,
+      "steps": 1158,
+      "train_time_s": 90.03,
+      "wall_total_s": 90.51,
+      "tokens_M": 18.973,
+      "ms_per_step": 78.08,
+      "peak_mem_gb": 45.8,
+      "train_curve": [
+        {
+          "step": 700,
+          "train_loss": 4.674,
+          "t_s": 54.29,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 750,
+          "train_loss": 4.4659,
+          "t_s": 58.2,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 800,
+          "train_loss": 4.5891,
+          "t_s": 62.1,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 850,
+          "train_loss": 4.4535,
+          "t_s": 65.99,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 900,
+          "train_loss": 4.2295,
+          "t_s": 69.89,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 950,
+          "train_loss": 4.2254,
+          "t_s": 73.79,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1000,
+          "train_loss": 4.1097,
+          "t_s": 77.71,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1050,
+          "train_loss": 3.8749,
+          "t_s": 81.61,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1100,
+          "train_loss": 4.1202,
+          "t_s": 85.51,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1150,
+          "train_loss": 3.8166,
+          "t_s": 89.41,
+          "lr_mult": 1.0
+        }
+      ]
+    },
+    {
+      "variant": "emb_wdonly",
+      "budget_s": 90.0,
+      "note": "emb weight decay 0 only (keep lr 3e-3)",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "val_bpb": 1.796068,
+      "steps": 1162,
+      "train_time_s": 90.05,
+      "wall_total_s": 90.45,
+      "tokens_M": 19.038,
+      "ms_per_step": 77.83,
+      "peak_mem_gb": 45.8,
+      "train_curve": [
+        {
+          "step": 700,
+          "train_loss": 5.0493,
+          "t_s": 54.09,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 750,
+          "train_loss": 4.8783,
+          "t_s": 57.98,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 800,
+          "train_loss": 5.0189,
+          "t_s": 61.87,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 850,
+          "train_loss": 4.9219,
+          "t_s": 65.76,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 900,
+          "train_loss": 4.7391,
+          "t_s": 69.65,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 950,
+          "train_loss": 4.7115,
+          "t_s": 73.54,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1000,
+          "train_loss": 4.5792,
+          "t_s": 77.44,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1050,
+          "train_loss": 4.3565,
+          "t_s": 81.34,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1100,
+          "train_loss": 4.5613,
+          "t_s": 85.23,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1150,
+          "train_loss": 4.3034,
+          "t_s": 89.12,
+          "lr_mult": 1.0
+        }
+      ]
+    },
+    {
+      "variant": "s1g_bs24",
+      "budget_s": 90.0,
+      "note": "s1g with bs=24",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "val_bpb": 1.794513,
+      "steps": 1904,
+      "train_time_s": 90.04,
+      "wall_total_s": 90.37,
+      "tokens_M": 23.396,
+      "ms_per_step": 47.41,
+      "peak_mem_gb": 28.26,
+      "train_curve": [
+        {
+          "step": 1450,
+          "train_loss": 3.8329,
+          "t_s": 68.53,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1500,
+          "train_loss": 3.8259,
+          "t_s": 70.9,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1550,
+          "train_loss": 3.7152,
+          "t_s": 73.28,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1600,
+          "train_loss": 3.2592,
+          "t_s": 75.65,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1650,
+          "train_loss": 3.61,
+          "t_s": 78.02,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1700,
+          "train_loss": 3.5087,
+          "t_s": 80.39,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1750,
+          "train_loss": 3.5032,
+          "t_s": 82.75,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1800,
+          "train_loss": 3.4856,
+          "t_s": 85.12,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1850,
+          "train_loss": 3.3854,
+          "t_s": 87.49,
+          "lr_mult": 1.0
+        },
+        {
+          "step": 1900,
+          "train_loss": 3.1029,
+          "t_s": 89.85,
+          "lr_mult": 1.0
+        }
+      ]
+    }
+  ]
+}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (2517232 > 131072). Running this sequence through the model will result in indexing errors

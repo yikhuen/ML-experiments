@@ -538,6 +538,38 @@ stack("s1g_pe3renorm_lr13", "s1g", "s1g + PE 3 steps + renorm, LR 0.0133",
       ns_mode="pe_safe", ns_steps=3, ns_renorm=True, muon_lr=0.0133)
 
 # ----------------------------------------------------------------------------
+# Stage 2b: rebuild the stack after batch B corrected the batch-A attribution.
+#
+# Batch A credited "emblr" (-0.041), but that variant bundled TWO changes.
+# Splitting them shows the credit was misassigned:
+#   emb_lronly (lr 6e-3, keep emb wd)   1.745706   <- the real winner
+#   emblr      (lr 6e-3, emb wd 0)      1.758209
+#   emb_wdonly (emb wd 0 only)          1.796068   <- ~neutral alone
+# so emb_wd=0 *costs* ~+0.0125, and every s1* stack inherited that harmful
+# half.  Worse, the stack is worse than its parts: bs16 alone is 1.758525 and
+# emblr alone 1.758209, but s1 (both) is 1.773012.  Halving the batch doubles
+# the number of optimizer steps, so a raised embedding LR is applied twice as
+# often -- the tied embedding over-updates.  The two winners are competing for
+# the same effective-LR headroom rather than composing.
+#
+# These variants probe batch size x embedding LR jointly in the fast
+# (bf16 CE + batched NS) regime, with emb_wd left at its default.
+# ----------------------------------------------------------------------------
+_FAST = dict(loss_mode="bf16", grouped=True)
+
+register("s2_bs32_emb6", "FAST bs32, emb_lr 6e-3 (best single, now sped up)",
+         bs=32, emb_lr=6e-3, **_FAST)
+register("s2_bs32_emb9", "FAST bs32, emb_lr 9e-3 (push emb LR where it helped)",
+         bs=32, emb_lr=9e-3, **_FAST)
+register("s2_bs16_emb6", "FAST bs16, emb_lr 6e-3 (= s1g but emb wd restored)",
+         bs=16, emb_lr=6e-3, **_FAST)
+register("s2_bs16_emb45", "FAST bs16, emb_lr 4.5e-3 (emb LR scaled down for 2x steps)",
+         bs=16, emb_lr=4.5e-3, **_FAST)
+register("s2_bs16_emb3", "FAST bs16, default emb_lr 3e-3 (does emb LR help at all here)",
+         bs=16, **_FAST)
+register("s2_bs8_emb45", "FAST bs8, emb_lr 4.5e-3", bs=8, emb_lr=4.5e-3, **_FAST)
+
+# ----------------------------------------------------------------------------
 # Training
 # ----------------------------------------------------------------------------
 def build_optimizers(model: nn.Module, cfg: Cfg):

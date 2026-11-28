@@ -1,6 +1,12 @@
 variant	val_bpb	delta_vs_base	steps	ms_per_step	tokens_M	train_time_s	wall_total_s	peak_mem_gb	note
+emb_lronly	1.745706	-0.053880	1158	78.08	18.973	90.03	90.51	45.80	emb_lr=6e-3 only (keep emb weight decay)
+s1g	1.749548	-0.050038	2644	34.11	21.660	90.00	90.22	27.11	s1 + batched Newton-Schulz
 emblr	1.758209	-0.041377	1173	77.10	19.218	90.05	90.47	45.80	Higher tied-embedding LR, no embedding weight decay
 bs16	1.758525	-0.041061	2013	44.84	16.490	90.04	90.38	31.75	half batch (2x optimizer steps per token)
+s1	1.773012	-0.026574	2365	38.15	19.374	90.04	91.62	27.11	STACK bf16 CE + bs16 + emb_lr 6e-3/no emb wd
 eff_bf16loss	1.783876	-0.015710	1412	64.01	23.134	90.06	90.39	31.89	bf16 cross-entropy (no fp32 logit materialization)
+grouped	1.785473	-0.014113	1219	74.14	19.972	90.01	90.5	45.80	one batched NS per shape group (4 bmm vs 32 matmul chains)
+s1g_bs24	1.794513	-0.005073	1904	47.41	23.396	90.04	90.37	28.26	s1g with bs=24
+emb_wdonly	1.796068	-0.003518	1162	77.83	19.038	90.05	90.45	45.80	emb weight decay 0 only (keep lr 3e-3)
 baseline	1.799586	+0.000000	1172	77.15	19.202	90.03	91.89	45.80	shipped Muon+AdamW baseline
 wsd	1.819607	+0.020021	1170	77.27	19.169	90.02	90.56	45.80	WSD: 3% warmup + 40% linear cooldown on wall-clock fraction
