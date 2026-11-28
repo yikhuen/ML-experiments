@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Usage (from repo root): bash experiments/spec-q38-02/run_iter.sh <tag> ['<SPEC_OVERRIDES json>']
+# Usage (from repo root): bash experiments/spec-q38-02/run_iter.sh <tag> ['<SPEC_OVERRIDES json>'] ['ENV=val ...']
 set -u
-TAG="$1"; OVR="${2:-}"
+TAG="$1"; OVR="${2:-}"; ENVP="${3:-}"
 D=experiments/spec-q38-02
 mkdir -p "$D/runs" "$D/logs"
 rm -f "$D/metrics.json"
@@ -10,6 +10,7 @@ if [ -n "$OVR" ]; then
 else
   CMD="python $D/eval_specdec.py"
 fi
+[ -n "$ENVP" ] && CMD="$ENVP $CMD"
 python scripts/run_gpu.py --gpu h100-vllm --timeout 720 --cmd "$CMD" > "$D/logs/$TAG.log" 2>&1
 RC=$?
 echo "rc=$RC"

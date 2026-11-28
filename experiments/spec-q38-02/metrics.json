@@ -2,18 +2,18 @@
   "model_id": "Qwen/Qwen3.8-27B",
   "gpu": "NVIDIA H100 80GB HBM3",
   "n_prompts": 24,
-  "load_s": 70.82,
-  "elapsed_s": 2.2429,
-  "output_tokens": 4559,
+  "load_s": 138.62,
+  "elapsed_s": 2.9523,
+  "output_tokens": 4623,
   "min_output_tokens": 32,
-  "mean_output_tokens": 189.96,
+  "mean_output_tokens": 192.62,
   "unique_output_ratio": 1.0,
-  "output_tok_per_s": 2032.66,
-  "total_tok_per_s": 2521.32,
-  "exact_prefix_32": 0.6758,
-  "exact_prefix_64": 0.6288,
-  "unigram_f1": 0.8339,
-  "fidelity": 0.7548,
+  "output_tok_per_s": 1565.89,
+  "total_tok_per_s": 1937.12,
+  "exact_prefix_32": 0.9831,
+  "exact_prefix_64": 0.9496,
+  "unigram_f1": 0.962,
+  "fidelity": 0.9725,
   "exact_answer_acc": 0.875,
   "ref_exact_answer_acc": 0.875,
   "exact_answer_details": {
@@ -66,11 +66,11 @@
       "ok": true
     }
   },
-  "fidelity_ok": false,
+  "fidelity_ok": true,
   "sample_outputs": [
-    "17 * 23 = 391\n19^2 = 361\n(391 + 361) mod 13 = 752 mod 13 = 10\nFINAL: 10",
+    "17 * 23 = 391; 19^2 = 361\n391 + 361 = 752\n752 mod 13 = 10\nFINAL: 10",
     "The word has 11 letters with 4 I's, 4 S's, 1 P, and 1 M.\nThe count is 11! divided by (4! * 4! * 1! * 1!).\nThis equals 34650.\nFINAL: 34650",
-    "a2=5, a3=12, a4=29\na5=70, a6=169\nFINAL: 169",
-    "Prime factorization: 2^3 * 3^2 * 5^1\nSum of divisors: (1+2+4+8)(1+3+9)(1+5) = 15 * 13 * 6 = 1170\nFINAL: 1170"
+    "a2 = 2*2 + 1 = 5\na3 = 2*5 + 2 = 12, a4 = 2*12 + 5 = 29, a5 = 2*29 + 12 = 70, a6 = 2*70 + 29 = 169\nFINAL: 169",
+    "Prime factorization: 360 = 2^3 * 3^2 * 5^1\nSum of divisors: (1+2+4+8)(1+3+9)(1+5) = 15 * 13 * 6 = 1170\nFINAL: 1170"
   ]
 }
