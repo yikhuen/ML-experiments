@@ -1,0 +1,18 @@
+[18:14:08] config=smoke gpu=NVIDIA H100 80GB HBM3 torch=2.15.0+cu132
+[18:14:19] loaded 512 images from reach-vb/pokemon-blip-captions in 8.0s (native min side 431)
+[18:14:39] pixel cache built in 20.5s: 64px (512, 3, 64, 64), 128px (512, 3, 128, 128), 256px (512, 3, 256, 256), 512px (512, 3, 512, 512) (535 MB uint8)
+[18:14:39] text cache missing -> running cache_text.py once in a subprocess (512 captions)
+[18:14:58] text cache built in 18.4s
+[18:14:58] text cache ready: (512, 24, 512) (trimmed 77 -> 24, longest caption 18 tok)
+[18:14:58] MMDiT params: 9.2M (dim=256 depth=4 heads=4 patch=8)
+[18:15:00] eval step 0: val 64px=1.6495 128px=1.6717 256px=1.6914 512px=1.7027 (1.6s)
+[18:15:00] training: max_steps=30 time_budget=540s, micro-steps/step=4 order=(512, 256, 128, 64) micro_bs={64: 64, 128: 32, 256: 16, 512: 8}
+[18:15:01] step     5 loss 1.6808 | 64:1.6576 128:1.6737 256:1.6914 512:1.7005 | gn 0.731 | 2.62 it/s
+[18:15:02] eval step 10: val 64px=1.5644 128px=1.5829 256px=1.6000 512px=1.6088 (0.3s)
+[18:15:04] step    20 loss 1.4948 | 64:1.4429 128:1.4520 256:1.5188 512:1.5655 | gn 0.716 | 8.34 it/s
+[18:15:04] eval step 20: val 64px=1.3925 128px=1.4038 256px=1.4161 512px=1.4209 (0.3s)
+[18:15:05] eval step 30: val 64px=1.2189 128px=1.2227 256px=1.2289 512px=1.2282 (0.3s)
+[18:15:05] stopped at step 30 (max_steps) after 4.8s of training
+[18:15:06] final EMA val: 64px=1.2618 128px=1.2680 256px=1.2761 512px=1.2776 (0.3s)
+[18:15:08] samples written to samples/ in 2.6s
+[18:15:08] done: 30 steps, 6.190 steps/s, peak mem 3.4 GB, job wall 60s -> metrics.json

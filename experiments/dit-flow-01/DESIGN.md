@@ -149,15 +149,17 @@ for l in 0..L-1:                                # every block has its own text w
   image content.
 - Each block has its own text-stream parameters (adaLN, QKV, Proj, MLP). They are **not shared** across blocks,
   and none are frozen.
-- Last block: the text output is never read, so its text Proj and MLP are omitted (SD3's `context_pre_only`).
-  Text still supplies K/V in that block.
+- Last block: the text output is never read, so its text stream is **K/V-only**: no Q, Proj or MLP (a stricter
+  form of SD3's `context_pre_only`, which leaves no unused parameters). Text still supplies K/V in that block.
 - Pad tokens are masked out as keys. The null caption keeps BOS/EOS, so CFG-dropped samples still have valid keys.
-- Tests (`tests/test_text_stream.py`):
-  The adaLN-Zero gates start at 0, which makes every block an identity at init and blocks grads to Proj/MLP.
-  Tests 1 and 2 therefore run **after one optimizer step**, not at init.
+  Because masked keys contribute nothing, the cache is trimmed to the longest caption, rounded up to a multiple
+  of 8. Image outputs are identical to using all 77 tokens.
+- Tests (`tests/test_design_contracts.py`):
+  Zero init means gradients open up one stage per optimizer step. Step 1 gives the final layer a gradient,
+  step 2 opens the image gates, and step 3 opens the text gates (text affects the loss only through image
+  attention). Tests 1 and 2 therefore run **after three optimizer steps**, not at init.
   1. `h_txt^l` differs from `h_txt^{l+1}` for every l < L−1 (it is not a pass-through).
-  2. After a second backward pass, every block's text-stream params have nonzero `.grad`. The last block is
-     excluded from the Proj/MLP check because those layers are omitted there.
+  2. After the next backward pass, every text-stream param (all blocks, plus `txt_embed`) has nonzero `.grad`.
   3. No parameter of the text stream has `requires_grad=False`.
 
 ## 5. Rectified-flow objective
