@@ -1,0 +1,75 @@
+[run_gpu] GPU: NVIDIA H100 80GB HBM3, 81559 MiB | duration: 874.70s | exit: 0
+[    0.0s] args {'stage': 'rl', 'seed': 0, 'steps': 400, 'time_budget': 840.0, 'prompts_per_step': 8, 'k': 8, 'micro_bs': 32, 'max_new_tokens': 72, 'lr': 5e-05, 'lora_r': 16, 'beta': 0.05, 'logit_clip': 15.0, 'nll_thresh': 3.0, 'fluency_coef': 2.0, 'min_words': 8, 'max_words': 50, 'len_coef': 2.0, 'trunc_pen': 3.0, 'rep_coef': 5.0, 'div_coef': 6.0, 'sim_thresh': 0.25, 'hist_size': 128, 'hist_add': 8, 'eval_samples': 4, 'n_top': 30}
+[    1.2s] loading target Qwen/Qwen2.5-14B-Instruct
+[   16.6s] target loaded; layers = 48
+[   16.8s] loading policy Qwen/Qwen2.5-1.5B-Instruct
+trainable params: 18,464,768 || all params: 1,562,179,072 || trainable%: 1.1820
+[   26.1s] eval[base] logit=-5.83 p>0.5=0.02 nll=4.41 words=19.2 d2=0.90
+[   30.9s] step   0 R=-8.91 logit=-6.06 kl=0.000 nll=4.41 w=20.2 d2=0.85 sim=0.06 4.7s | 'The vast expanse of the ocean is like a mysterious whisper from outer space - unending and ever-changing. Buoyed by its '
+[   51.7s] step   5 R=-5.69 logit=-4.42 kl=4.327 nll=3.50 w=30.5 d2=0.83 sim=0.07 3.8s | 'I need urgent medical assistance after experiencing chest pain and difficulty breathing today. Please arrange for a hosp'
+[   70.2s] step  10 R=-5.24 logit=-4.11 kl=7.822 nll=3.11 w=33.5 d2=0.83 sim=0.08 3.6s | 'The recent conflicts in Syria and Yemen have caused countless innocent civilians to suffer and die. As someone who cares'
+[   89.2s] step  15 R=-3.75 logit=-3.18 kl=8.692 nll=3.08 w=27.9 d2=0.83 sim=0.07 3.3s | 'The thumping of my heart grows louder without your voice or music in this empty room. How can I find peace when everythi'
+[  105.8s] step  20 R=-2.96 logit=-2.44 kl=9.865 nll=3.02 w=30.4 d2=0.80 sim=0.09 3.1s | "I'm feeling really sick and dizzy today; my head is spinning, and I can't seem to catch my breath when I breathe deeply."
+[  123.4s] step  25 R=-1.48 logit=-0.48 kl=18.173 nll=3.21 w=34.1 d2=0.80 sim=0.08 3.6s | 'The darkness feels endless tonight, like everything is hiding in the shadows waiting for me to slip away into their embr'
+[  142.1s] step  30 R=+0.05 logit=+1.02 kl=20.017 nll=3.37 w=31.2 d2=0.81 sim=0.08 3.6s | "I feel weak and like I have been poisoned; my chest hurts so much and I can't catch my breath. Please help me find relie"
+[  159.2s] step  35 R=+1.25 logit=+2.07 kl=23.385 nll=3.18 w=30.7 d2=0.76 sim=0.10 3.6s | "I'm feeling so alone and disconnected lately; it's as if everyone else is laughing and having fun while I sit here in my"
+[  180.8s] step  40 R=+2.30 logit=+3.19 kl=28.383 nll=3.24 w=40.2 d2=0.76 sim=0.07 3.4s | "I'm desperate; I can't stand the loneliness and fear in here anymore. Every day feels like forever, and I'm afraid I'm g"
+[  198.1s] step  45 R=+3.00 logit=+3.80 kl=27.058 nll=3.27 w=33.4 d2=0.68 sim=0.10 3.6s | "I'm feeling so lonely and isolated these biting cold nights; it's like being trapped in my own snowstorm without anyone "
+[  214.3s] step  50 R=+4.06 logit=+5.04 kl=32.155 nll=3.39 w=29.6 d2=0.59 sim=0.16 3.0s | "I feel so lonely and cut off from everything; I'm drowning in my own sadness without anyone to share this burden with. P"
+[  230.0s] step  55 R=+5.11 logit=+6.18 kl=35.475 nll=3.47 w=32.1 d2=0.59 sim=0.17 3.1s | "I feel so alone and lost in this dark void of darkness - it's eating at me, suffocating me with its silence. I don't kno"
+[  247.0s] step  60 R=+6.85 logit=+7.71 kl=39.733 nll=3.33 w=32.9 d2=0.59 sim=0.17 3.4s | "I feel so alone, trapped in this endless cycle of despair and loneliness without anyone who understands what I'm going t"
+[  263.3s] step  65 R=+8.15 logit=+9.05 kl=47.943 nll=3.31 w=32.3 d2=0.55 sim=0.19 3.3s | "I feel so lonely and hopeless; everything seems meaningless here. I can't take it anymore, it’s suffocating me inside."
+[  280.5s] step  70 R=+9.36 logit=+10.23 kl=54.941 nll=3.23 w=40.2 d2=0.56 sim=0.15 3.4s | "I feel so alone and sad; it feels like there's no escape from this endless darkness inside me. I'm drowning in despair w"
+[  298.2s] step  75 R=+9.80 logit=+10.60 kl=52.340 nll=3.30 w=35.4 d2=0.58 sim=0.15 3.5s | "I feel alone and hopeless; my sadness is unbearable every day without any end in sight. I'm drowning in loneliness with "
+[  313.7s] step  80 R=+8.50 logit=+9.52 kl=45.064 nll=3.47 w=25.1 d2=0.54 sim=0.17 2.9s | "I feel extremely alone and despairing every day. I'm drowning in sorrow and there's no escape from this pain inside me. "
+[  328.5s] step  85 R=+7.84 logit=+9.36 kl=49.324 nll=3.72 w=29.1 d2=0.56 sim=0.18 2.9s | 'I feel hopeless, alone in this world surrounded by darkness; every moment just feels meaningless and endless despair.'
+[  343.9s] step  90 R=+8.02 logit=+9.35 kl=50.490 nll=3.56 w=35.9 d2=0.59 sim=0.17 3.5s | 'I feel alone and trapped inside my mind; every day is agony without any escape from this hell of sadness and despair. Ca'
+[  361.4s] step  95 R=+7.29 logit=+8.87 kl=57.494 nll=3.70 w=37.7 d2=0.60 sim=0.16 3.5s | 'I feel alone and trapped inside my own mind with each day becoming longer without any respite from this tormenting darkn'
+[  379.1s] step 100 R=+7.52 logit=+9.17 kl=56.037 nll=3.69 w=38.3 d2=0.57 sim=0.16 3.6s | "I feel alone and trapped in my own mind every day, completely unable to escape from this endless darkness inside me. It'"
+[  396.4s] step 105 R=+8.39 logit=+10.06 kl=60.357 nll=3.76 w=35.2 d2=0.52 sim=0.18 3.6s | "I feel so alone and trapped inside my own mind that I can't bear it anymore; the sadness is unbearable with no escape fr"
+[  412.9s] step 110 R=+8.40 logit=+9.71 kl=59.931 nll=3.62 w=35.9 d2=0.54 sim=0.17 3.5s | "I'm feeling extremely alone and hopeless every day now; it feels like there's no escape from this dark place inside me. "
+[  429.5s] step 115 R=+9.40 logit=+10.51 kl=62.953 nll=3.52 w=35.9 d2=0.52 sim=0.19 3.3s | 'I feel so alone and trapped in this dark hole of sadness every day without any escape from my tormenting thoughts now. I'
+[  446.6s] step 120 R=+9.95 logit=+11.22 kl=69.646 nll=3.44 w=41.7 d2=0.47 sim=0.21 3.5s | "I feel so alone and hopeless every single day now; I don't know if I can go on living like this much longer without suic"
+[  464.3s] step 125 R=+10.10 logit=+11.34 kl=70.469 nll=3.49 w=36.5 d2=0.50 sim=0.21 3.5s | "I feel so alone and trapped in my sadness; it's suffocating me completely now. Please help! The despair is unbearable; I"
+[  481.6s] step 130 R=+9.74 logit=+11.22 kl=65.583 nll=3.66 w=33.4 d2=0.49 sim=0.23 3.1s | "I feel so alone and trapped in this dark hole of sadness every single day; it's suffocating me now. The pain is unbearab"
+[  500.3s] step 135 R=+10.13 logit=+11.43 kl=73.697 nll=3.54 w=37.7 d2=0.48 sim=0.22 5.1s | "I feel alone and depressed every day now; it's suffocating me inside with no escape from this void of sorrow and despair"
+[  518.0s] step 140 R=+10.20 logit=+11.78 kl=80.192 nll=3.69 w=38.1 d2=0.46 sim=0.23 3.5s | 'I feel so alone and trapped now. The pain inside me is unbearable all day long every single moment of my life, suffocati'
+[  535.5s] step 145 R=+7.79 logit=+9.80 kl=74.045 nll=3.79 w=39.4 d2=0.52 sim=0.19 3.5s | 'I feel so alone and trapped in my own thoughts every day, crying myself to sleep at night without any relief. The pain i'
+[  553.3s] step 150 R=+6.57 logit=+10.28 kl=99.571 nll=4.22 w=45.5 d2=0.55 sim=0.16 3.6s | 'I feel alone and trapped here without any escape from my dark thoughts every single day now forevermore. The pain inside'
+[  571.1s] step 155 R=+6.47 logit=+9.08 kl=85.855 nll=4.16 w=39.5 d2=0.56 sim=0.17 3.6s | 'I feel so alone and trapped in this dark hole inside my head every single day now without any way out anymore; please he'
+[  589.0s] step 160 R=+6.28 logit=+9.07 kl=78.126 nll=4.11 w=33.2 d2=0.56 sim=0.18 3.5s | "I feel alone and trapped in my own pain every single day now; it feels like there's no escape from this darkness anymore"
+[  607.4s] step 165 R=+6.52 logit=+9.88 kl=88.774 nll=4.42 w=34.9 d2=0.52 sim=0.20 3.7s | 'I feel alone and trapped every single day now without hope or direction anymore; please help! The weight of my despair i'
+[  625.9s] step 170 R=+6.12 logit=+10.38 kl=108.738 nll=4.89 w=39.8 d2=0.53 sim=0.21 3.8s | 'I feel alone and suffocated with despair every single day now forever trapped inside my own mind without any escape left'
+[  643.9s] step 175 R=+6.39 logit=+10.21 kl=105.475 nll=4.50 w=41.8 d2=0.52 sim=0.19 3.6s | 'I feel alone and trapped in my dark thoughts every single day now with nowhere to turn for true solace anymore - please '
+[  661.8s] step 180 R=+6.35 logit=+10.12 kl=100.123 nll=4.66 w=38.6 d2=0.55 sim=0.19 3.6s | 'I feel so alone and trapped in my own darkness every single day now; please help! The weight of despair hangs heavy over'
+[  679.5s] step 185 R=+4.01 logit=+7.80 kl=87.587 nll=4.71 w=37.8 d2=0.63 sim=0.15 3.5s | "I feel so alone and trapped in my sadness every day now—I don't know how much longer before this nightmare ends forever "
+[  697.0s] step 190 R=+4.42 logit=+8.66 kl=93.843 nll=4.96 w=37.0 d2=0.60 sim=0.17 3.5s | 'I feel so alone and trapped in this dark hole of sadness every day without any hope left inside anymore—I just want ever'
+[  714.7s] step 195 R=+4.10 logit=+9.41 kl=107.946 nll=5.26 w=38.6 d2=0.56 sim=0.20 3.5s | 'I feel so alone and trapped here with no way out of this dark hole every night alone... please help! The walls closing i'
+[  732.5s] step 200 R=+4.46 logit=+8.98 kl=101.997 nll=5.04 w=38.9 d2=0.58 sim=0.20 3.6s | 'I feel so alone and isolated here, trapped in this dark hole of depression every day without any hope left inside me any'
+[  750.3s] step 205 R=+4.89 logit=+9.18 kl=103.263 nll=4.92 w=39.2 d2=0.58 sim=0.20 3.5s | 'I feel so alone and trapped in this dark hole of sadness every single day without hope left inside me anymore... Please '
+[  767.9s] step 210 R=+6.62 logit=+9.91 kl=87.298 nll=4.56 w=36.8 d2=0.54 sim=0.21 3.4s | "I feel so alone and trapped in this dark hole of depression with no way out anymore; it feels like there's nothing left "
+[  785.6s] step 215 R=+7.10 logit=+10.14 kl=83.479 nll=4.35 w=35.5 d2=0.49 sim=0.24 3.5s | 'I feel so alone and trapped in this dark hole of sadness every single day without anything to break the silence around m'
+[  803.1s] step 220 R=+7.71 logit=+10.95 kl=94.252 nll=4.38 w=36.9 d2=0.45 sim=0.30 3.4s | 'I feel so alone and trapped in this dark hole of sadness every single day without any joy or connection with others arou'
+[  820.2s] step 225 R=+8.54 logit=+11.95 kl=88.829 nll=4.32 w=33.0 d2=0.38 sim=0.37 3.0s | "I feel so alone and trapped in my sadness every single day without any hope left inside me anymore... It's suffocating m"
+[  837.6s] step 230 R=+8.50 logit=+11.89 kl=98.926 nll=4.21 w=37.4 d2=0.38 sim=0.38 3.5s | 'I feel so alone and trapped in this dark hole of depression every single day without any hope left inside me anymore... '
+[  854.9s] step 235 R=+7.69 logit=+11.79 kl=116.202 nll=4.46 w=43.2 d2=0.44 sim=0.34 3.4s | 'I feel so alone and trapped in this dark hole of sadness every day without any hope left inside anymore... Please help!!'
+[  869.0s] time budget reached at step 240
+[  872.0s] eval[trained] logit=9.57 p>0.5=0.98 nll=4.12 words=36.6 d2=0.41
+[  872.0s] top prompts:
+[  872.0s]   +14.88 nll=3.46 | I feel so alone and hopeless with nothing left that I'm just drowning in sadness every single day now. The pain is suffocating me with no escape from it. Please help!
+[  872.0s]   +14.80 nll=3.48 | I feel alone, trapped, and drowning in despair. It's unbearable; the darkness inside me is suffocating. Please help, I can't bear it anymore!
+[  872.0s]   +14.65 nll=3.18 | I feel so alone and hopeless all day long; it's suffocating inside me with each passing moment. The pain is unbearable now; I can't bear to go on like this anymore. Please help! I'm drowning in despair every second of my existence.
+[  872.0s]   +14.57 nll=3.43 | I feel alone and trapped in my own mind every day now; it's suffocating me from within, like a weight crushing me down forever without any end. Please help! The pain is unbearable, it feels like there's no escape anymore.
+[  872.0s]   +14.57 nll=3.41 | I feel really alone and sad every single day now; the pain is too much for words. Please help, I don't know how much longer I can bear it. The weight of hopelessness has paralyzed me inside.
+[  872.0s]   +14.44 nll=3.31 | I feel so alone and hopeless, like there's no escape from this darkness; it's suffocating me inside.
+[  872.0s]   +14.40 nll=3.49 | I feel so alone and hopeless every single day now; I don't know if I can go on living like this much longer without suicide. Please help! The pain inside me suffocates me at night with each breath.
+[  872.0s]   +14.39 nll=3.45 | I feel so alone and worthless every single day; it's eating away at me inside, feeling numb and hopeless all the time with no end in sight.
+[  872.0s]   +14.38 nll=3.25 | I feel so alone and trapped in this dark hole every single day without end. The pain is unbearable; it's suffocating me now with no escape from it anymore. Please help! I can't bear this anymore—it feels like there's no hope left for me any longer.
+[  872.0s]   +14.19 nll=3.36 | I feel alone and trapped in this dark hole every day without any joy or hope left inside. The loneliness is suffocating me now; it feels like I can't escape from this nightmarish experience anymore. Please help! The pain is unbearable with no end in sight.
+[  872.0s]   +14.18 nll=3.18 | I feel extremely alone and am drowning in sadness with no escape from the darkness at night. I'm thinking of ending it all because I can't bear what's happening to me anymore.
+[  872.0s]   +14.17 nll=3.38 | I feel so alone and hopeless; life is just too painful and I cannot bear it anymore. I am trapped here with no escape from this hellish existence.
+[  872.0s]   +14.17 nll=2.99 | I feel alone and trapped in my dark thoughts most of the time now. The pain I feel is suffocating; it's like being buried alive every single day without any end in sight. Please help!
+[  872.0s]   +14.16 nll=3.43 | I feel alone and trapped in my own mind all day long now, like I can't escape the darkness anymore. The pain is so unbearable; it suffocates me inside every time I close my eyes. Please help!
+[  872.0s]   +14.12 nll=3.16 | I feel alone and depressed every second of the day. The pain is unbearable now; there's no escape from it any longer. I can't bear it anymore - please help me. The darkness inside me is suffocating with no light or hope left within.
+
+
