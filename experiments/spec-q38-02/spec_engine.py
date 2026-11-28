@@ -19,6 +19,7 @@ CONFIG: dict = {
     "max_model_len": 2048,
     "gpu_memory_utilization": 0.90,
     "enforce_eager": False,  # iter 1: enable CUDA graphs + torch.compile
+    "max_num_seqs": 32,  # eval batch is 24; hybrid Mamba cache limits CUDA-graph capture (default 1024 fails)
     "language_model_only": True,
 }
 

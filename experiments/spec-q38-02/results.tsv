@@ -1,2 +1,3 @@
 commit	output_tok_per_s	fidelity	exact_answer_acc	status	description
 b28bf5c	599.45	1.0000	0.875	baseline	unmodified baseline: bf16, enforce_eager=True, no spec decode (pref32=1.0, fidelity_ok=true)
+ac8bcfb	NA	NA	NA	crash	iter1a: enforce_eager=False alone -> crash: max_num_seqs(1024) > Mamba cache blocks(349)
