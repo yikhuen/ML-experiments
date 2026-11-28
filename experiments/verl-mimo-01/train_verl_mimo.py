@@ -148,7 +148,14 @@ def build_env() -> dict:
         env["CUDA_HOME"] = str(CU13)
         env["CUDA_PATH"] = str(CU13)
         env["PATH"] = str(CU13 / "bin") + os.pathsep + env.get("PATH", "")
-        print(f"[train] CUDA_HOME -> {CU13} (cu13 nvcc, avoids --compress-mode nvcc 12.4 failure)")
+        # The cu13 wheel pairs a 13.5 nvcc with 13.0 toolkit headers, and FlashInfer's vendored
+        # CCCL demands an exact major.minor match, so JIT dies with "CUDA compiler and CUDA
+        # toolkit headers are incompatible". 13.5-compiler/13.0-headers is within CUDA's minor
+        # version compatibility guarantee, so take CCCL's documented escape hatch.
+        prepend = "-DCCCL_DISABLE_CTK_COMPATIBILITY_CHECK"
+        existing = env.get("NVCC_PREPEND_FLAGS", "")
+        env["NVCC_PREPEND_FLAGS"] = f"{existing} {prepend}".strip()
+        print(f"[train] CUDA_HOME -> {CU13}; NVCC_PREPEND_FLAGS={env['NVCC_PREPEND_FLAGS']}")
     else:
         print(f"[train] WARNING: {CU13} not found; FlashInfer JIT may fail against PATH nvcc")
     return env
@@ -171,8 +178,10 @@ def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> li
         "data.truncation=error",
         "data.shuffle=True",
         "data.seed=1",
-        # Match eval_mimo.py's non-thinking prompt format.
-        "data.apply_chat_template_kwargs={enable_thinking:false}",
+        # Match eval_mimo.py's non-thinking prompt format. The schema declares this as an
+        # empty struct dict, so a plain override fails with "Key 'enable_thinking' is not in
+        # struct"; '++' force-adds the key.
+        "++data.apply_chat_template_kwargs={enable_thinking:false}",
         # ---------------- model + LoRA ----------------
         f"actor_rollout_ref.model.path={a.model}",
         f"actor_rollout_ref.model.lora_rank={a.lora_rank}",
@@ -201,7 +210,9 @@ def build_overrides(a: argparse.Namespace, data_dir: Path, ckpt_dir: Path) -> li
         "actor_rollout_ref.actor.use_torch_compile=False",
         # LoRA-only checkpoints (MiB, not GiB) on the persistent volume.
         "actor_rollout_ref.actor.checkpoint.save_contents=[model,optimizer,extra]",
-        "actor_rollout_ref.actor.checkpoint.save_lora_only=True",
+        # Not declared on the actor's checkpoint subclass schema (only on the base
+        # CheckpointConfig), so force-add it; the checkpoint manager reads it via getattr/.get.
+        "++actor_rollout_ref.actor.checkpoint.save_lora_only=True",
         # ---------------- rollout: vLLM TP=8, colocated ----------------
         "actor_rollout_ref.rollout.name=vllm",
         f"actor_rollout_ref.rollout.mode={a.rollout_mode}",
@@ -347,7 +358,7 @@ def main() -> None:
         "checkpoints": [d.name for d in ckpts],
         "latest_checkpoint": str(ckpts[-1]) if ckpts else None,
         "config": {
-            "model": MODEL_ID,
+            "model": a.model,
             "adv_estimator": "grpo",
             "reward": "binary r_test",
             "lora_rank": a.lora_rank,

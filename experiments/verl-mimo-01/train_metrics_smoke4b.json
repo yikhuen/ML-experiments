@@ -1,0 +1,22 @@
+{
+  "run_tag": "smoke4b",
+  "returncode": 1,
+  "wall_s": 9.81,
+  "n_steps_logged": 0,
+  "checkpoints": [],
+  "latest_checkpoint": null,
+  "config": {
+    "model": "Qwen/Qwen3.5-4B",
+    "adv_estimator": "grpo",
+    "reward": "binary r_test",
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "target_modules": "q_proj,k_proj,v_proj,o_proj,in_proj_qkv,in_proj_z,in_proj_a,in_proj_b,out_proj",
+    "group_size": 4,
+    "train_batch_size": 4,
+    "lr": 1e-05,
+    "kl_loss_coef": 0.001,
+    "total_steps": 2
+  },
+  "steps": []
+}
