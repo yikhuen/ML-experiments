@@ -3217,11 +3217,12 @@ namespace triton {
       }
 
 
-      std::vector<triton::ast::SharedAbstractNode> x86Semantics::aesBytes_s(const triton::ast::SharedAbstractNode& node) {
+      std::vector<triton::ast::SharedAbstractNode> x86Semantics::aesBytes_s(const triton::ast::SharedAbstractNode& node, triton::uint32 low) {
         std::vector<triton::ast::SharedAbstractNode> bytes;
         bytes.reserve(16);
         for (triton::uint32 i = 0; i < 16; i++) {
-          bytes.push_back(this->astCtxt->extract(i * triton::bitsize::byte + 7, i * triton::bitsize::byte, node));
+          triton::uint32 bit = low + i * triton::bitsize::byte;
+          bytes.push_back(this->astCtxt->extract(bit + 7, bit, node));
         }
         return bytes;
       }
@@ -3246,8 +3247,27 @@ namespace triton {
       }
 
 
-      triton::ast::SharedAbstractNode x86Semantics::aesSbox_s(const triton::ast::SharedAbstractNode& byte, bool inverse) {
+      triton::ast::SharedAbstractNode x86Semantics::aesSbox_s(const triton::ast::SharedAbstractNode& byte, bool inverse, std::vector<triton::ast::SharedAbstractNode>& leaves) {
         const triton::uint8* table = inverse ? aesInvSbox : aesSbox;
+
+        /*
+         * A byte without symbolic variables can only evaluate to one value, so
+         * the lookup is folded into a constant. This is exact (same result as
+         * evaluating the full tree) and keeps concrete emulation cheap.
+         */
+        if (!byte->isSymbolized()) {
+          return this->astCtxt->bv(table[static_cast<triton::uint32>(byte->evaluate()) & 0xff], triton::bitsize::byte);
+        }
+
+        /* The 256 table constants and the bit-test constant are shared by every lookup of the instruction */
+        if (leaves.empty()) {
+          leaves.reserve(257);
+          for (triton::uint32 i = 0; i < 256; i++) {
+            leaves.push_back(this->astCtxt->bv(table[i], triton::bitsize::byte));
+          }
+          leaves.push_back(this->astCtxt->bvtrue());
+        }
+        const auto& one = leaves[256];
 
         /*
          * Build a balanced multiplexer tree indexed by the bits of the input
@@ -3255,14 +3275,9 @@ namespace triton {
          * level is an ite on a single extracted bit, which bit-blasts into a
          * small mux network and keeps the lookup SMT-solvable.
          */
-        std::vector<triton::ast::SharedAbstractNode> level;
-        level.reserve(256);
-        for (triton::uint32 i = 0; i < 256; i++) {
-          level.push_back(this->astCtxt->bv(table[i], triton::bitsize::byte));
-        }
-
+        std::vector<triton::ast::SharedAbstractNode> level(leaves.begin(), leaves.begin() + 256);
         for (triton::uint32 bit = 0; bit < triton::bitsize::byte; bit++) {
-          auto cond = this->astCtxt->equal(this->astCtxt->extract(bit, bit, byte), this->astCtxt->bvtrue());
+          auto cond = this->astCtxt->equal(this->astCtxt->extract(bit, bit, byte), one);
           std::vector<triton::ast::SharedAbstractNode> next;
           next.reserve(level.size() / 2);
           for (std::size_t i = 0; i < level.size(); i += 2) {
@@ -3275,11 +3290,11 @@ namespace triton {
       }
 
 
-      std::vector<triton::ast::SharedAbstractNode> x86Semantics::aesSubBytes_s(const std::vector<triton::ast::SharedAbstractNode>& state, bool inverse) {
+      std::vector<triton::ast::SharedAbstractNode> x86Semantics::aesSubBytes_s(const std::vector<triton::ast::SharedAbstractNode>& state, bool inverse, std::vector<triton::ast::SharedAbstractNode>& leaves) {
         std::vector<triton::ast::SharedAbstractNode> out;
         out.reserve(state.size());
         for (const auto& byte : state) {
-          out.push_back(this->aesSbox_s(byte, inverse));
+          out.push_back(this->aesSbox_s(byte, inverse, leaves));
         }
         return out;
       }
@@ -3348,25 +3363,38 @@ namespace triton {
 
       void x86Semantics::aesRound_s(triton::arch::Instruction& inst, bool decrypt, bool last, bool vex) {
         /*
-         * SSE: AESxxx  xmm1, xmm2/m128        (state = xmm1, round key = xmm2/m128)
-         * VEX: VAESxxx xmm1, xmm2, xmm3/m128  (state = xmm2, round key = xmm3/m128)
+         * SSE: AESxxx  xmm1, xmm2/m128                    (state = xmm1, round key = xmm2/m128)
+         * VEX: VAESxxx xmm1, xmm2, xmm3/m128              (state = xmm2, round key = xmm3/m128)
+         * VAES (VEX.256 / EVEX.512): VAESxxx ymm/zmm, ... (the round is applied to each 128-bit lane)
          */
         auto& dst   = inst.operands[0];
         auto& state = vex ? inst.operands[1] : inst.operands[0];
         auto& key   = vex ? inst.operands[2] : inst.operands[1];
 
+        const triton::uint32 size = dst.getBitSize();
+        if (size == 0 || size % triton::bitsize::dqword != 0 || state.getBitSize() != size || key.getBitSize() != size) {
+          throw triton::exceptions::Semantics("x86Semantics::aesRound_s(): Invalid operand size.");
+        }
+
         /* Create symbolic operands */
         auto op1 = this->symbolicEngine->getOperandAst(inst, state);
         auto op2 = this->symbolicEngine->getOperandAst(inst, key);
 
-        /* Create the semantics: (Inv)ShiftRows, (Inv)SubBytes, [(Inv)MixColumns], AddRoundKey */
-        auto bytes = this->aesBytes_s(op1);
-        bytes = this->aesShiftRows_s(bytes, decrypt);
-        bytes = this->aesSubBytes_s(bytes, decrypt);
-        if (!last) {
-          bytes = this->aesMixColumns_s(bytes, decrypt);
+        /* Create the semantics: (Inv)ShiftRows, (Inv)SubBytes, [(Inv)MixColumns], AddRoundKey on each lane */
+        std::vector<triton::ast::SharedAbstractNode> leaves;
+        std::vector<triton::ast::SharedAbstractNode> lanes; /* most significant lane first */
+        for (triton::uint32 low = size; low > 0;) {
+          low -= triton::bitsize::dqword;
+          auto bytes = this->aesBytes_s(op1, low);
+          bytes = this->aesShiftRows_s(bytes, decrypt);
+          bytes = this->aesSubBytes_s(bytes, decrypt, leaves);
+          if (!last) {
+            bytes = this->aesMixColumns_s(bytes, decrypt);
+          }
+          auto roundKey = (size == triton::bitsize::dqword) ? op2 : this->astCtxt->extract(low + triton::bitsize::dqword - 1, low, op2);
+          lanes.push_back(this->astCtxt->bvxor(this->aesPack_s(bytes), roundKey));
         }
-        auto node = this->astCtxt->bvxor(this->aesPack_s(bytes), op2);
+        auto node = (lanes.size() == 1) ? lanes[0] : this->astCtxt->concat(lanes);
 
         /* Create symbolic expression */
         std::string comment = std::string(vex ? "V" : "") + (decrypt ? "AESDEC" : "AESENC") + (last ? "LAST" : "") + " operation";
@@ -3387,11 +3415,15 @@ namespace triton {
         auto& dst = inst.operands[0];
         auto& src = inst.operands[1];
 
+        if (dst.getBitSize() != triton::bitsize::dqword || src.getBitSize() != triton::bitsize::dqword) {
+          throw triton::exceptions::Semantics("x86Semantics::aesImc_s(): Invalid operand size.");
+        }
+
         /* Create symbolic operands */
         auto op = this->symbolicEngine->getOperandAst(inst, src);
 
         /* Create the semantics */
-        auto node = this->aesPack_s(this->aesMixColumns_s(this->aesBytes_s(op), true));
+        auto node = this->aesPack_s(this->aesMixColumns_s(this->aesBytes_s(op, 0), true));
 
         /* Create symbolic expression */
         auto expr = this->symbolicEngine->createSymbolicExpression(inst, node, dst, vex ? "VAESIMC operation" : "AESIMC operation");
@@ -3409,19 +3441,23 @@ namespace triton {
         auto& src = inst.operands[1];
         auto& imm = inst.operands[2];
 
+        if (dst.getBitSize() != triton::bitsize::dqword || src.getBitSize() != triton::bitsize::dqword) {
+          throw triton::exceptions::Semantics("x86Semantics::aesKeygenassist_s(): Invalid operand size.");
+        }
+
         /* Create symbolic operands */
         auto op   = this->symbolicEngine->getOperandAst(inst, src);
         auto rcon = this->astCtxt->zx(triton::bitsize::dword - triton::bitsize::byte,
                       this->astCtxt->extract(7, 0, this->symbolicEngine->getOperandAst(inst, imm)));
 
         /* Create the semantics */
-        auto bytes = this->aesBytes_s(op);
+        auto bytes = this->aesBytes_s(op, 0);
 
         /* X1 = SRC[63:32], X3 = SRC[127:96] */
-        std::vector<triton::ast::SharedAbstractNode> s1, s3;
+        std::vector<triton::ast::SharedAbstractNode> leaves, s1, s3;
         for (triton::uint32 i = 0; i < 4; i++) {
-          s1.push_back(this->aesSbox_s(bytes[4 + i], false));
-          s3.push_back(this->aesSbox_s(bytes[12 + i], false));
+          s1.push_back(this->aesSbox_s(bytes[4 + i], false, leaves));
+          s3.push_back(this->aesSbox_s(bytes[12 + i], false, leaves));
         }
 
         /* SubWord(X), and RotWord(SubWord(X)) = ROR(SubWord(X), 8) XOR RCON; concat() is most significant byte first */

@@ -100,8 +100,8 @@ namespace triton {
           //! Update the FPU x87 Tag Word (whenever an MMX register changes)
           void updateFTW(triton::arch::Instruction& inst, const triton::engines::symbolic::SharedSymbolicExpression& parent);
 
-          //! AES helper: splits a 128-bit node into 16 byte nodes (index 0 is bits 7..0).
-          std::vector<triton::ast::SharedAbstractNode> aesBytes_s(const triton::ast::SharedAbstractNode& node);
+          //! AES helper: splits the 128-bit lane starting at bit `low` into 16 byte nodes (index 0 is the least significant byte).
+          std::vector<triton::ast::SharedAbstractNode> aesBytes_s(const triton::ast::SharedAbstractNode& node, triton::uint32 low);
 
           //! AES helper: packs 16 byte nodes (index 0 is bits 7..0) into a 128-bit node.
           triton::ast::SharedAbstractNode aesPack_s(const std::vector<triton::ast::SharedAbstractNode>& bytes);
@@ -109,11 +109,11 @@ namespace triton {
           //! AES helper: GF(2^8) multiplication by x (xtime), purely bitwise.
           triton::ast::SharedAbstractNode aesXtime_s(const triton::ast::SharedAbstractNode& byte);
 
-          //! AES helper: S-box (or inverse S-box) lookup as a bit-indexed multiplexer tree.
-          triton::ast::SharedAbstractNode aesSbox_s(const triton::ast::SharedAbstractNode& byte, bool inverse);
+          //! AES helper: S-box (or inverse S-box) lookup as a bit-indexed multiplexer tree (folded if the byte is not symbolized). `leaves` caches the table constants per instruction.
+          triton::ast::SharedAbstractNode aesSbox_s(const triton::ast::SharedAbstractNode& byte, bool inverse, std::vector<triton::ast::SharedAbstractNode>& leaves);
 
           //! AES helper: (Inv)SubBytes transformation.
-          std::vector<triton::ast::SharedAbstractNode> aesSubBytes_s(const std::vector<triton::ast::SharedAbstractNode>& state, bool inverse);
+          std::vector<triton::ast::SharedAbstractNode> aesSubBytes_s(const std::vector<triton::ast::SharedAbstractNode>& state, bool inverse, std::vector<triton::ast::SharedAbstractNode>& leaves);
 
           //! AES helper: (Inv)ShiftRows transformation.
           std::vector<triton::ast::SharedAbstractNode> aesShiftRows_s(const std::vector<triton::ast::SharedAbstractNode>& state, bool inverse);
@@ -121,7 +121,7 @@ namespace triton {
           //! AES helper: (Inv)MixColumns transformation.
           std::vector<triton::ast::SharedAbstractNode> aesMixColumns_s(const std::vector<triton::ast::SharedAbstractNode>& state, bool inverse);
 
-          //! Common semantics of AESENC, AESENCLAST, AESDEC, AESDECLAST and their VEX forms.
+          //! Common semantics of AESENC, AESENCLAST, AESDEC, AESDECLAST and their VEX/VAES forms (applied per 128-bit lane).
           void aesRound_s(triton::arch::Instruction& inst, bool decrypt, bool last, bool vex);
 
           //! Common semantics of AESIMC and VAESIMC.
