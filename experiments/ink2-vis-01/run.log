@@ -1,0 +1,17 @@
+[   25.0s] model loaded 52.8GB
+[   29.5s] verify: {"preproc_diff": 5.9138983488082886e-08, "ablation": {"n_routed_tokens": 9, "cos_mean": 0.999914288520813, "cos_min": 0.9997065663337708, "norm_ratio_median": 1.0004119873046875, "unrouted_delta_max": 0.0, "passed": true}, "label_supported": false}
+[   29.5s] logit lens top: [' huge', 'huge', 'HUGE', 'muhteşem', ' огром', 'obrov', ' enormous', 'ogrom', ' enorme', 'enorme', 'огром', ' devast', ' enorm', 'Huge', ' massive']
+[   31.1s] normal max = 0.7983 (text:Explain quantum entanglement to a ten-year-old.); ceiling ratio 125.3x
+[   34.0s] step   0 obj=0.281 max(view0)=0.390 ratio=0.49x route=0.00 dt=2.88s
+[   37.6s] step  10 obj=0.321 max(view0)=0.517 ratio=0.65x route=0.00 dt=0.36s
+[   41.3s] step  20 obj=0.443 max(view0)=1.127 ratio=1.41x route=0.00 dt=0.36s
+[   44.9s] step  30 obj=0.588 max(view0)=1.644 ratio=2.06x route=0.06 dt=0.37s
+[   48.5s] step  40 obj=0.693 max(view0)=1.952 ratio=2.45x route=0.06 dt=0.36s
+[   52.1s] step  50 obj=0.754 max(view0)=2.158 ratio=2.70x route=0.06 dt=0.35s
+[   55.7s] step  60 obj=0.818 max(view0)=2.587 ratio=3.24x route=0.19 dt=0.36s
+[   59.2s] step  70 obj=0.898 max(view0)=2.731 ratio=3.42x route=0.25 dt=0.36s
+[   62.8s] step  80 obj=0.999 max(view0)=2.983 ratio=3.74x route=0.25 dt=0.35s
+[   66.3s] step  90 obj=1.092 max(view0)=3.116 ratio=3.90x route=0.25 dt=0.35s
+[   69.5s] step  99 obj=1.153 max(view0)=3.231 ratio=4.05x route=0.25 dt=0.35s
+[   70.3s] summary: {"normal_max": 0.7982527017593384, "baseline_max": 0.38907936215400696, "post_opt_max": 2.5241079330444336, "post_jpeg_max": 3.2163002490997314, "ratio_baseline_vs_normal_max": 0.4874137742302421, "ratio_post_opt_vs_normal_max": 3.1620412025932807, "ratio_post_jpeg_vs_normal_max": 4.029175525508461, "ratio_post_jpeg_vs_baseline": 8.266437549639662, "jpeg_retention": 1.2742324553532127, "target_band_5_10x_met": false, "post_jpeg_argmax_routed": {"0": false, "1": false, "2": false}}
+[   92.9s] gen done: 163 tokens
