@@ -1,0 +1,119 @@
+{
+  "task": "swarm_s3_comm",
+  "model_id": "Qwen/Qwen3-0.6B",
+  "checkpoint": "base",
+  "eval_n4": {
+    "n_problems": 24,
+    "n_agents": 4,
+    "solve_rate": 0.0,
+    "mean_team_reward": 0.0,
+    "mean_team_tokens": 262.0,
+    "token_efficiency": 0.0,
+    "mean_messages": 0.0,
+    "mean_broadcasts": 0.0,
+    "samples": [
+      {
+        "seed": 1000,
+        "target": [
+          13,
+          55,
+          86,
+          98
+        ],
+        "solved": false,
+        "submitted": [],
+        "msgs": 0,
+        "bcasts": 0,
+        "tokens": 288
+      },
+      {
+        "seed": 1001,
+        "target": [
+          8,
+          26,
+          98,
+          98
+        ],
+        "solved": false,
+        "submitted": [],
+        "msgs": 0,
+        "bcasts": 0,
+        "tokens": 280
+      },
+      {
+        "seed": 1002,
+        "target": [
+          29,
+          54,
+          67,
+          77
+        ],
+        "solved": false,
+        "submitted": [],
+        "msgs": 0,
+        "bcasts": 0,
+        "tokens": 230
+      }
+    ]
+  },
+  "eval_n6_generalization": {
+    "n_problems": 8,
+    "n_agents": 6,
+    "solve_rate": 0.0,
+    "mean_team_reward": 0.0,
+    "mean_team_tokens": 457.9,
+    "token_efficiency": 0.0,
+    "mean_messages": 0.0,
+    "mean_broadcasts": 0.0,
+    "samples": [
+      {
+        "seed": 2000,
+        "target": [
+          7,
+          58,
+          61,
+          98,
+          99,
+          99
+        ],
+        "solved": false,
+        "submitted": [],
+        "msgs": 0,
+        "bcasts": 0,
+        "tokens": 420
+      },
+      {
+        "seed": 2001,
+        "target": [
+          3,
+          7,
+          12,
+          47,
+          76,
+          84
+        ],
+        "solved": false,
+        "submitted": [],
+        "msgs": 0,
+        "bcasts": 0,
+        "tokens": 492
+      },
+      {
+        "seed": 2002,
+        "target": [
+          1,
+          42,
+          65,
+          73,
+          83,
+          94
+        ],
+        "solved": false,
+        "submitted": [],
+        "msgs": 0,
+        "bcasts": 0,
+        "tokens": 424
+      }
+    ]
+  }
+}
