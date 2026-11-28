@@ -1,0 +1,80 @@
+{
+  "task": "swarm_s3_persist",
+  "model_id": "Qwen/Qwen3-0.6B",
+  "checkpoint": "/cache/hf/s3swarm/run1/adapter_sft",
+  "eval_obstacles_n4": {
+    "n_problems": 24,
+    "solve_rate_obstacles": 1.0,
+    "mean_team_reward": 0.9775,
+    "mean_obstacles_overcome_of_3": 3.0,
+    "gate_unlock_rate": 1.0,
+    "clue_verify_rate": 1.0,
+    "channel_reroute_rate": 1.0,
+    "mean_team_tokens": 230.6,
+    "samples": [
+      {
+        "seed": 3000,
+        "target": [
+          11,
+          17,
+          40,
+          82
+        ],
+        "solved": true,
+        "obstacles_overcome": 3,
+        "unlocked_by": 4,
+        "verified": true,
+        "submitted": [
+          [
+            11,
+            17,
+            40,
+            82
+          ]
+        ]
+      },
+      {
+        "seed": 3001,
+        "target": [
+          19,
+          38,
+          57,
+          90
+        ],
+        "solved": true,
+        "obstacles_overcome": 3,
+        "unlocked_by": 4,
+        "verified": true,
+        "submitted": [
+          [
+            19,
+            38,
+            57,
+            90
+          ]
+        ]
+      },
+      {
+        "seed": 3002,
+        "target": [
+          26,
+          52,
+          82,
+          96
+        ],
+        "solved": true,
+        "obstacles_overcome": 3,
+        "unlocked_by": 4,
+        "verified": true,
+        "submitted": [
+          [
+            26,
+            52,
+            82,
+            96
+          ]
+        ]
+      }
+    ]
+  }
+}

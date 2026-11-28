@@ -670,10 +670,14 @@ def main() -> None:
                            "reroute_rate": mine_sum["reroute_rate"],
                            "mean_team_tokens": mine_sum["mean_team_tokens"]},
         }
+        # the evaluator rounds its reported stats (tokens to 1dp, reward to 4dp), so compare at
+        # the evaluator's own precision
         cmp["match"] = (
             abs(cmp["evaluator"]["solve_rate_obstacles"] - cmp["my_rollout"]["solve_rate"]) < 1e-9
-            and abs(cmp["evaluator"]["mean_team_tokens"] - cmp["my_rollout"]["mean_team_tokens"]) < 1e-6
-            and abs(cmp["evaluator"]["mean_team_reward"] - cmp["my_rollout"]["mean_reward"]) < 1e-3
+            and abs(cmp["evaluator"]["mean_team_tokens"]
+                    - round(cmp["my_rollout"]["mean_team_tokens"], 1)) < 1e-6
+            and abs(cmp["evaluator"]["mean_team_reward"]
+                    - round(cmp["my_rollout"]["mean_reward"], 4)) < 1e-9
         )
         log("fidelity: " + json.dumps(cmp))
         report["fidelity"] = cmp

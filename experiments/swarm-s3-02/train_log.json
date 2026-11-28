@@ -1,0 +1,163 @@
+[
+  {
+    "stage": "sft",
+    "args": {
+      "stage": "sft",
+      "state_dir": "/cache/hf/s3swarm/run1",
+      "log_out": "/tmp/job_s38zopca/experiments/swarm-s3-02/train_log.json",
+      "sft_episodes": 300,
+      "sft_epochs": 1,
+      "sft_lr": 0.0002,
+      "sft_perturb": 0.15,
+      "sft_batch_size": 64,
+      "submit_oversample": 2,
+      "sft_log_every": 10,
+      "grpo_steps": 24,
+      "group_size": 6,
+      "problems_per_step": 4,
+      "grpo_lr": 1e-05,
+      "clip_eps": 0.2,
+      "inner_epochs": 1,
+      "temperature": 1.0,
+      "no_std_norm": false,
+      "max_grad_norm": 1.0,
+      "lora_r": 32,
+      "lora_alpha": 64,
+      "max_mb_tokens": 3072,
+      "max_gen_batch": 96,
+      "max_seconds": 660.0,
+      "reserve_s": 90.0,
+      "step_reserve_s": 45.0,
+      "dev_n": 8,
+      "inspect_n": 2,
+      "seed": 0
+    },
+    "resumed_state": {
+      "grpo_step": 0,
+      "sft_done": false,
+      "sft_steps_done": 0
+    },
+    "sft_data": {
+      "episodes": 300,
+      "expert_solve_rate": 1.0,
+      "expert_mean_rounds": 6.903333333333333,
+      "expert_mean_obstacles_overcome": 2.9966666666666666,
+      "n_samples": 8331,
+      "action_kinds": {
+        "broadcast": 1763,
+        "verify": 345,
+        "reroute": 358,
+        "unlock": 1411,
+        "read": 1814,
+        "submit": 2604,
+        "nudge": 36
+      },
+      "mean_prompt_tokens": 355.72644340415314,
+      "mean_target_tokens": 30.35685992077782
+    },
+    "sft_data_build_s": 5.8,
+    "sft": {
+      "steps_done": 124,
+      "total_steps": 124,
+      "complete": true,
+      "epochs_planned": 1,
+      "tokens_per_s": 14847,
+      "loss_curve": [
+        {
+          "step": 1,
+          "nll_per_token": 0.9823,
+          "tokens_per_s": 4877
+        },
+        {
+          "step": 10,
+          "nll_per_token": 0.0607,
+          "tokens_per_s": 9150
+        },
+        {
+          "step": 20,
+          "nll_per_token": 0.0494,
+          "tokens_per_s": 10745
+        },
+        {
+          "step": 30,
+          "nll_per_token": 0.0258,
+          "tokens_per_s": 11758
+        },
+        {
+          "step": 40,
+          "nll_per_token": 0.012,
+          "tokens_per_s": 12448
+        },
+        {
+          "step": 50,
+          "nll_per_token": 0.0048,
+          "tokens_per_s": 12922
+        },
+        {
+          "step": 60,
+          "nll_per_token": 0.0019,
+          "tokens_per_s": 13345
+        },
+        {
+          "step": 70,
+          "nll_per_token": 0.0076,
+          "tokens_per_s": 13754
+        },
+        {
+          "step": 80,
+          "nll_per_token": 0.0003,
+          "tokens_per_s": 14003
+        },
+        {
+          "step": 90,
+          "nll_per_token": 0.0002,
+          "tokens_per_s": 14223
+        },
+        {
+          "step": 100,
+          "nll_per_token": 0.0001,
+          "tokens_per_s": 14392
+        },
+        {
+          "step": 110,
+          "nll_per_token": 0.0001,
+          "tokens_per_s": 14638
+        },
+        {
+          "step": 120,
+          "nll_per_token": 0.0005,
+          "tokens_per_s": 14761
+        }
+      ]
+    },
+    "dev_eval": {
+      "n_teams": 8,
+      "solve_rate": 1.0,
+      "mean_reward": 0.9772216796875,
+      "mean_team_tokens": 233.25,
+      "mean_obstacles_overcome": 3.0,
+      "gate_unlock_rate": 1.0,
+      "clue_verify_rate": 1.0,
+      "reroute_rate": 1.0,
+      "mean_turns": 0.0,
+      "seeds": [
+        2500,
+        2501,
+        2502,
+        2503,
+        2504,
+        2505,
+        2506,
+        2507
+      ]
+    },
+    "elapsed_s": 261.5,
+    "state_after": {
+      "grpo_step": 0,
+      "sft_done": true,
+      "sft_steps_done": 124,
+      "sft_total_steps": 124
+    },
+    "grpo_history": []
+  }
+]
