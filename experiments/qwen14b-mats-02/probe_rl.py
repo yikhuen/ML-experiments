@@ -462,6 +462,7 @@ def main() -> None:
     ap.add_argument("--ent-coef", type=float, default=0.005)
     ap.add_argument("--dup-coef", type=float, default=0.3)
     ap.add_argument("--trunc-pen", type=float, default=0.1)
+    ap.add_argument("--micro-batch", type=int, default=16)
     ap.add_argument("--eval-every", type=int, default=40)
     ap.add_argument("--eval-samples", type=int, default=4, help="samples per held-out eval seed")
     ap.add_argument("--time-budget", type=float, default=720.0, help="stop RL after this many seconds total")
@@ -528,7 +529,7 @@ def main() -> None:
         f"auroc={bow_res['test']['auroc']:.3f} per-cat={bow_res['test']['per_category_acc']}")
 
     # --- activation probe sweep: layer x C, selected by val log-loss ---
-    C_GRID = (1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 1.0)
+    C_GRID = (1e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1, 1.0, 10.0, 100.0)
     grid, per_layer = [], {}
     best = None
     for l in layers:
@@ -680,10 +681,12 @@ def main() -> None:
         ent = -(logp.exp() * logp).sum(-1) if with_entropy else None
         return tok_lp, ent
 
+    MB = args.micro_batch
+
     @torch.no_grad()
     def ref_logprobs(gen, attn, P):
         with policy.disable_adapter():
-            return token_logprobs(gen, attn, P)[0]
+            return torch.cat([token_logprobs(gen[i:i + MB], attn[i:i + MB], P)[0] for i in range(0, len(gen), MB)])
 
     def text_diagnostics(msgs, logits):
         bow_p = bow.predict_proba(msgs)[:, 1]
@@ -746,23 +749,31 @@ def main() -> None:
 
         ref_lp = ref_logprobs(gen, attn, P)
         policy.train()
-        lp, ent = token_logprobs(gen, attn, P, with_entropy=True)
         ntok = mask.sum().clamp(min=1)
-        pg_loss = -(adv[:, None] * lp * mask).sum() / ntok
-        log_r = ref_lp - lp
-        k3 = torch.exp(log_r) - log_r - 1
-        kl_loss = (k3 * mask).sum() / ntok
-        ent_mean = (ent * mask).sum() / ntok
-        loss = pg_loss + beta * kl_loss - args.ent_coef * ent_mean
         opt.zero_grad(set_to_none=True)
-        loss.backward()
+        lp_all, ent_sum = [], 0.0
+        for i in range(0, B, MB):  # micro-batched gradient accumulation (full-vocab logits are large)
+            sl = slice(i, i + MB)
+            lp, ent = token_logprobs(gen[sl], attn[sl], P, with_entropy=True)
+            m = mask[sl]
+            log_r = ref_lp[sl] - lp
+            k3 = torch.exp(log_r) - log_r - 1
+            ent_s = (ent * m).sum()
+            loss = (-(adv[sl, None] * lp * m).sum() + beta * (k3 * m).sum() - args.ent_coef * ent_s) / ntok
+            loss.backward()
+            lp_all.append(lp.detach())
+            ent_sum += float(ent_s.detach())
         gnorm = float(torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.0))
         opt.step()
 
         with torch.no_grad():
+            lp = torch.cat(lp_all)
+            log_r = ref_lp - lp
+            k3 = torch.exp(log_r) - log_r - 1
             kl_k3_seq = float((k3 * mask).sum(1).mean())
             kl_k1_seq = float(((lp - ref_lp) * mask).sum(1).mean())
             ref_nll = float((-(ref_lp * mask).sum() / ntok))
+            ent_mean = ent_sum / float(ntok)
         # adaptive KL controller (proportional, clipped)
         err = float(np.clip(kl_k3_seq / args.kl_target - 1.0, -0.5, 0.5))
         beta = float(np.clip(beta * (1.0 + 0.2 * err), 1e-3, 10.0))
