@@ -1,0 +1,1 @@
+[{}, {"control": "random"}, {"rounding": "nearest"}, {"n_cols": 1024}, {"n_cols": 256}, {"n_cols": 64}, {"layers": [16, 17, 18, 19]}, {"layers": [18, 19]}, {"layers": [19]}, {"component": "attn"}, {"n_cols": 256, "rounding": "nearest"}, {"layers": [16, 17, 18, 19], "n_cols": 256}]
