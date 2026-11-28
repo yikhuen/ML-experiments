@@ -158,6 +158,23 @@ ARMS: dict[str, dict] = {
     "head32": {"untie_lm_head": True, "head_scale": 32},
     "head8_inv": {"untie_lm_head": True, "head_scale": 1 / 8},
 
+    # --- backbone FREEZING: same invariances run in reverse (B<1), making the
+    # --- big matrices larger and hence relatively immobile under AdamW.
+    # --- Tests whether the locked recipe is over-plastic and erodes the
+    # --- pretrained computation rather than under-fitting it.
+    "frz2": {"global_plasticity": 0.5},
+    "frz4": {"global_plasticity": 0.25},
+    "frz8": {"global_plasticity": 0.125},
+    "frz4_head8": {"global_plasticity": 0.25, "untie_lm_head": True, "head_scale": 8},
+    "frz4_head32": {"global_plasticity": 0.25, "untie_lm_head": True, "head_scale": 32},
+    "frz8_head32": {"global_plasticity": 0.125, "untie_lm_head": True, "head_scale": 32},
+    "frz16": {"global_plasticity": 1 / 16},
+    "frz32": {"global_plasticity": 1 / 32},
+    "frz64": {"global_plasticity": 1 / 64},
+    "frz128": {"global_plasticity": 1 / 128},
+    "frz16_head8": {"global_plasticity": 1 / 16, "untie_lm_head": True, "head_scale": 8},
+    "frz32_head8": {"global_plasticity": 1 / 32, "untie_lm_head": True, "head_scale": 8},
+
     # --- global plasticity gain (function-preserving) ---
     "glob2": {"global_plasticity": 2},
     "glob4": {"global_plasticity": 4},

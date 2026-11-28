@@ -78,6 +78,15 @@ def main() -> None:
     ap.add_argument("--skip-firewall", action="store_true")
     ap.add_argument("--dump-preds", type=int, default=0,
                     help="print N sample predictions per arm (error analysis)")
+    ap.add_argument("--n-test", type=int, default=240,
+                    help="proxy test-set size (larger = lower selection noise)")
+    ap.add_argument("--proxy-seeds", default="0",
+                    help="comma-separated proxy resample seeds; results averaged")
+    ap.add_argument("--lr", type=float, default=2e-5,
+                    help="DIAGNOSTIC ONLY: override the locked adaptation lr. "
+                         "Used to test whether a weight-space program is "
+                         "equivalent to simply lowering the learning rate. "
+                         "Never used for a reported headline number.")
     args = ap.parse_args()
 
     results = {"pool": args.pool, "arms": {}}
@@ -85,13 +94,22 @@ def main() -> None:
     if not args.skip_firewall:
         results["firewall"] = aux_tasks.verify_firewall()
 
+    seeds = [int(x) for x in args.proxy_seeds.split(",")]
     if args.pool == "proxy":
-        adapt, test = aux_tasks.proxy_splits()
+        splits = [
+            (s, aux_tasks.proxy_splits(90001 + 1000 * s, 90099 + 1000 * s, args.n_test))
+            for s in seeds
+        ]
     else:
         from eval_adapt import get_adaptation_splits
-        adapt, test = get_adaptation_splits()
+        splits = [(0, get_adaptation_splits())]
         print("[study] WARNING: scoring on the OFFICIAL held-out pool. "
               "Use for reporting only, never for arm selection.")
+    if args.lr != 2e-5:
+        print(f"[study] DIAGNOSTIC: adaptation lr overridden to {args.lr} "
+              f"(locked recipe uses 2e-05); not a reportable configuration.")
+    results["adapt_lr"] = args.lr
+    results["proxy_seeds"] = seeds
 
     tok = locked_recipe.load_tokenizer()
 
@@ -106,66 +124,84 @@ def main() -> None:
         if not arm:
             continue
         t0 = time.time()
-        model = pw.load_base()
-        cfg = pw.build_config(arm)
+        per_seed, report, ic = [], None, None
 
-        nll_before = locked_recipe.pre_adapt_nll(model, tok, GENERIC_TEXTS)
-        report = pw.apply_program(model, tok, cfg)
-        bf16_roundtrip(model)
-        nll_after = locked_recipe.pre_adapt_nll(model, tok, GENERIC_TEXTS)
+        for seed, (adapt, test) in splits:
+            model = pw.load_base()
+            cfg = pw.build_config(arm)
 
-        snap = snapshot(model)
-        res = locked_recipe.run_adaptation(
-            None, adapt, test, model=model, tok=tok, label=arm,
-            dump_preds=args.dump_preds,
-        )
-        res["relative_displacement_after_adapt"] = displacement_table(model, snap)
-        del snap
-        res["program"] = report
+            nll_before = locked_recipe.pre_adapt_nll(model, tok, GENERIC_TEXTS)
+            report = pw.apply_program(model, tok, cfg)
+            bf16_roundtrip(model)
+            nll_after = locked_recipe.pre_adapt_nll(model, tok, GENERIC_TEXTS)
 
-        # Sharpest invariance test available: for an exactly function-preserving
-        # program the loss on the very first adaptation batch -- recorded before
-        # that batch's optimizer step -- must match identity's bit for bit.
-        step0 = res["adapt_losses"][0]["loss"]
-        if arm == "identity":
-            identity_step0 = step0
-        claims_fp = report["exactly_function_preserving_program"]
-        res["invariance_check"] = {
-            "pre_adapt_nll_base": round(nll_before, 6),
-            "pre_adapt_nll_programmed": round(nll_after, 6),
-            "nll_abs_delta": round(abs(nll_after - nll_before), 8),
-            "step0_adapt_loss": step0,
-            "identity_step0_adapt_loss": identity_step0,
-            "step0_matches_identity": (
-                None if identity_step0 is None else step0 == identity_step0
-            ),
-            "claims_function_preserving": claims_fp,
-        }
-        if claims_fp and identity_step0 is not None and step0 != identity_step0:
-            res["invariance_check"]["VIOLATION"] = (
-                "program claims to be function-preserving but changed the "
-                f"step-0 adaptation loss ({step0} vs {identity_step0})"
+            snap = snapshot(model)
+            r = locked_recipe.run_adaptation(
+                None, adapt, test, model=model, tok=tok, label=f"{arm}/s{seed}",
+                lr=args.lr, dump_preds=args.dump_preds,
             )
+            r["relative_displacement_after_adapt"] = displacement_table(model, snap)
+            r["proxy_seed"] = seed
+            del snap
+            per_seed.append(r)
 
-        n, k = res["test_n"], res["test_correct"]
+            # Sharpest invariance test available: for an exactly
+            # function-preserving program the loss on the very first adaptation
+            # batch -- recorded before that batch's optimizer step -- must match
+            # identity's bit for bit.
+            step0 = r["adapt_losses"][0]["loss"]
+            if arm == "identity" and seed == splits[0][0]:
+                identity_step0 = step0
+            claims_fp = report["exactly_function_preserving_program"]
+            ic = {
+                "pre_adapt_nll_base": round(nll_before, 6),
+                "pre_adapt_nll_programmed": round(nll_after, 6),
+                "nll_abs_delta": round(abs(nll_after - nll_before), 8),
+                "step0_adapt_loss": step0,
+                "identity_step0_adapt_loss": identity_step0,
+                "step0_matches_identity": (
+                    None if identity_step0 is None else step0 == identity_step0
+                ),
+                "claims_function_preserving": claims_fp,
+            }
+            if claims_fp and identity_step0 is not None and step0 != identity_step0:
+                ic["VIOLATION"] = (
+                    "program claims to be function-preserving but changed the "
+                    f"step-0 adaptation loss ({step0} vs {identity_step0})"
+                )
+            del model
+            torch.cuda.empty_cache()
+
+        k = sum(r["test_correct"] for r in per_seed)
+        n = sum(r["test_n"] for r in per_seed)
         phat = k / n
-        res["stderr"] = round((phat * (1 - phat) / n) ** 0.5, 4)
-        res["wall_s"] = round(time.time() - t0, 1)
+        res = {
+            "label": arm,
+            "post_adapt_accuracy": round(phat, 4),
+            "test_correct": k,
+            "test_n": n,
+            "stderr": round((phat * (1 - phat) / n) ** 0.5, 4),
+            "per_seed_accuracy": [r["post_adapt_accuracy"] for r in per_seed],
+            "adapt_losses": per_seed[0]["adapt_losses"],
+            "relative_displacement_after_adapt": per_seed[0]["relative_displacement_after_adapt"],
+            "invariance_check": ic,
+            "program": report,
+            "runs": per_seed,
+            "wall_s": round(time.time() - t0, 1),
+        }
         results["arms"][arm] = res
 
-        ic = res["invariance_check"]
         disp = res["relative_displacement_after_adapt"]
         hot = sorted(disp.items(), key=lambda kv: -kv[1])[:3]
         flag = "  <-- INVARIANCE VIOLATION" if "VIOLATION" in ic else ""
-        fp = "fp" if claims_fp else "  "
-        print(f"[study] {arm:14s} acc={res['post_adapt_accuracy']:.4f}+-{res['stderr']:.4f} "
-              f"({k}/{n})  loss {step0:.3f}->{res['adapt_losses'][-1]['loss']:.3f}  "
-              f"{fp} nll_d={ic['nll_abs_delta']:.1e}  "
+        fp = "fp" if ic["claims_function_preserving"] else "  "
+        ps = ",".join(f"{a:.3f}" for a in res["per_seed_accuracy"])
+        print(f"[study] {arm:14s} acc={phat:.4f}+-{res['stderr']:.4f} ({k}/{n}) "
+              f"seeds[{ps}]  loss {ic['step0_adapt_loss']:.3f}->"
+              f"{res['adapt_losses'][-1]['loss']:.3f}  {fp} "
+              f"nll_d={ic['nll_abs_delta']:.1e}  "
               f"moved[{', '.join(f'{a}={b:.3f}' for a, b in hot)}]  "
               f"{res['wall_s']}s{flag}", flush=True)
-
-        del model
-        torch.cuda.empty_cache()
 
     ranked = sorted(results["arms"].items(),
                     key=lambda kv: -kv[1]["post_adapt_accuracy"])
