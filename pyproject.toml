@@ -1,0 +1,8 @@
+[project]
+name = "ml-experiments"
+version = "0.1.0"
+description = "PyTorch, CUDA/Triton, diffusion, and LLM training experiments"
+requires-python = ">=3.11"
+dependencies = [
+    "modal>=1.6.0",
+]
