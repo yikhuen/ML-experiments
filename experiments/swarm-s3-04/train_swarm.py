@@ -44,6 +44,10 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# The H100 worker is shared with other experiment lines, so keep the allocator flexible
+# and be ready to shrink micro-batches (must be set before torch initializes CUDA).
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
 import torch
 import torch.nn.functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -227,6 +231,7 @@ def rollout(
     max_len: int = 1024,
     collect_turns: bool = True,
     tokenize: bool = True,
+    gen_chunk_size: int = 32,
 ) -> tuple[list[EpRecord], list[Turn]]:
     """Run `problems` as independent decentralized team episodes.
 
@@ -282,25 +287,42 @@ def rollout(
                 else [len(t.split()) for t in executed]
             )
         else:
-            enc = tok(prompts, return_tensors="pt", padding=True).to(device)
-            out = model.generate(
-                **enc,
-                max_new_tokens=MAX_NEW_TOKENS,
-                do_sample=(mode == "sample"),
-                temperature=temperature if mode == "sample" else None,
-                top_p=1.0 if mode == "sample" else None,
-                top_k=0 if mode == "sample" else None,
-                pad_token_id=eos_id,
-            )
-            plen = enc["input_ids"].shape[1]
-            prompt_ids_list = [
-                [t for t, m in zip(enc["input_ids"][k].tolist(), enc["attention_mask"][k].tolist()) if m]
-                for k in range(len(slots))
-            ]
-            gen = out[:, plen:]
-            comp_ids_list = [_trim_completion(gen[k], eos_ids) for k in range(len(slots))]
-            exec_tok_counts = [int((gen[k] != eos_id).sum().item()) for k in range(len(slots))]
-            executed = [tok.decode(gen[k], skip_special_tokens=True).strip() for k in range(len(slots))]
+            prompt_ids_list, comp_ids_list, exec_tok_counts, executed = [], [], [], []
+
+            def gen_chunk(chunk: list[str], depth: int = 0) -> None:
+                try:
+                    enc = tok(chunk, return_tensors="pt", padding=True).to(device)
+                    out = model.generate(
+                        **enc,
+                        max_new_tokens=MAX_NEW_TOKENS,
+                        do_sample=(mode == "sample"),
+                        temperature=temperature if mode == "sample" else None,
+                        top_p=1.0 if mode == "sample" else None,
+                        top_k=0 if mode == "sample" else None,
+                        pad_token_id=eos_id,
+                    )
+                except torch.OutOfMemoryError:
+                    torch.cuda.empty_cache()
+                    if len(chunk) == 1 or depth > 6:
+                        raise
+                    half = max(1, len(chunk) // 2)
+                    log(f"OOM during generate; splitting chunk of {len(chunk)}")
+                    gen_chunk(chunk[:half], depth + 1)
+                    gen_chunk(chunk[half:], depth + 1)
+                    return
+                plen = enc["input_ids"].shape[1]
+                gen = out[:, plen:]
+                for k in range(len(chunk)):
+                    prompt_ids_list.append(
+                        [t for t, m in zip(enc["input_ids"][k].tolist(), enc["attention_mask"][k].tolist()) if m]
+                    )
+                    comp_ids_list.append(_trim_completion(gen[k], eos_ids))
+                    # Token accounting identical to eval_swarm (non-EOS tokens of the window).
+                    exec_tok_counts.append(int((gen[k] != eos_id).sum().item()))
+                    executed.append(tok.decode(gen[k], skip_special_tokens=True).strip())
+
+            for c0 in range(0, len(prompts), gen_chunk_size):
+                gen_chunk(prompts[c0:c0 + gen_chunk_size])
 
         # Sequential environment stepping, exactly as the evaluator does it.
         done_eps: set[int] = set()
@@ -332,15 +354,29 @@ def rollout(
 _SUPPORTS_LOGITS_TO_KEEP: bool | None = None
 
 
-def _supports_logits_to_keep(model) -> bool:
+def _window_logits(model, kwargs: dict, cmax: int):
+    """Logits for the `cmax` positions that predict the right-aligned completion window.
+
+    `logits_to_keep` avoids materializing a [B, L, 152k] tensor. PEFT forwards it through
+    `**kwargs`, so signature inspection is unreliable -- probe it once and verify the
+    returned shape, then fall back to slicing full logits.
+    """
     global _SUPPORTS_LOGITS_TO_KEEP
-    if _SUPPORTS_LOGITS_TO_KEEP is None:
+    if _SUPPORTS_LOGITS_TO_KEEP is not False:
         try:
-            sig = inspect.signature(model.forward)
-            _SUPPORTS_LOGITS_TO_KEEP = "logits_to_keep" in sig.parameters
-        except (TypeError, ValueError):
+            logits = model(**kwargs, logits_to_keep=cmax + 1).logits
+        except TypeError:
             _SUPPORTS_LOGITS_TO_KEEP = False
-    return _SUPPORTS_LOGITS_TO_KEEP
+        else:
+            if logits.shape[1] == cmax + 1:
+                if _SUPPORTS_LOGITS_TO_KEEP is None:
+                    _SUPPORTS_LOGITS_TO_KEEP = True
+                    log("using logits_to_keep for the completion window")
+                return logits[:, :-1]
+            _SUPPORTS_LOGITS_TO_KEEP = False
+            log("logits_to_keep ignored by the model; slicing full logits instead")
+            return logits[:, -(cmax + 1):-1]
+    return model(**kwargs).logits[:, -(cmax + 1):-1]
 
 
 def make_microbatch(turns: list[Turn], pad_id: int, device) -> dict:
@@ -383,10 +419,7 @@ def completion_logprobs(model, batch: dict, want_entropy: bool = False):
         position_ids=batch["position_ids"],
         use_cache=False,
     )
-    if _supports_logits_to_keep(model):
-        logits = model(**kwargs, logits_to_keep=cmax + 1).logits[:, :-1]
-    else:
-        logits = model(**kwargs).logits[:, -(cmax + 1):-1]
+    logits = _window_logits(model, kwargs, cmax)
     sel = batch["cmask"]
     flat_logits = logits[sel].float()                 # [n_comp_tokens, V]
     flat_targets = batch["targets"][sel]
@@ -415,6 +448,34 @@ def microbatches(turns: list[Turn], token_budget: int):
             cur_max = new_max
     if cur:
         yield cur
+
+
+class OomGuard:
+    """The H100 is shared; a co-tenant can take most of the device mid-run.
+
+    Rather than dying, split the offending micro-batch and retry, and only give up on a
+    single sample. Counts are logged so a run that quietly shed data is visible.
+    """
+
+    def __init__(self, max_retries: int = 4):
+        self.max_retries = max_retries
+        self.oom_events = 0
+        self.dropped = 0
+
+    def run(self, fn, mb: list, depth: int = 0) -> None:
+        try:
+            fn(mb)
+            return
+        except torch.OutOfMemoryError:
+            self.oom_events += 1
+            torch.cuda.empty_cache()
+            if len(mb) == 1 or depth >= self.max_retries:
+                self.dropped += len(mb)
+                log(f"OOM: dropping {len(mb)} sample(s) after {depth} split(s)")
+                return
+            half = max(1, len(mb) // 2)
+            self.run(fn, mb[:half], depth + 1)
+            self.run(fn, mb[half:], depth + 1)
 
 
 def _assert_masking(tok, turns: list[Turn], strict: bool = True) -> int:
@@ -558,31 +619,49 @@ def stage_sft(args, state_dir: Path) -> None:
 
     rng.shuffle(turns)
     batches = list(microbatches(turns, args.token_budget))
-    total = len(batches) * args.sft_epochs
+    accum = max(1, args.grad_accum)
+    total = (len(batches) // accum) * args.sft_epochs
     sched = torch.optim.lr_scheduler.OneCycleLR(
         opt, max_lr=args.sft_lr, total_steps=max(total, 1), pct_start=0.05, anneal_strategy="cos"
     )
+    guard = OomGuard()
     step = 0
+    running = []
+    stop = False
     for epoch in range(args.sft_epochs):
         rng.shuffle(batches)
-        for mb in batches:
-            batch = make_microbatch(mb, tok.pad_token_id, device)
-            logp, _ = completion_logprobs(model, batch)
-            loss = -logp.mean()
-            loss.backward()
+        for bi in range(0, len(batches) - accum + 1, accum):
+            group = batches[bi:bi + accum]
+            n_tok = sum(len(t.comp_ids) for mb in group for t in mb)
+
+            def fwd_bwd(mb):
+                batch = make_microbatch(mb, tok.pad_token_id, device)
+                logp, _ = completion_logprobs(model, batch)
+                # Token-mean over the whole accumulation group (no length bias).
+                (-logp.sum() / max(n_tok, 1)).backward()
+                running.append(float(-logp.mean().detach()))
+
+            opt.zero_grad(set_to_none=True)
+            for mb in group:
+                guard.run(fwd_bwd, mb)
             torch.nn.utils.clip_grad_norm_(params, 1.0)
             opt.step()
-            sched.step()
+            if step < total:
+                sched.step()
             opt.zero_grad(set_to_none=True)
             step += 1
-            if step % 50 == 0 or step == 1:
-                log(f"sft step {step}/{total} loss={loss.item():.4f} ppl={math.exp(min(loss.item(), 20)):.2f}")
+            if step % 25 == 0 or step == 1:
+                loss_v = sum(running[-accum:]) / max(len(running[-accum:]), 1)
+                log(f"sft step {step}/{total} loss={loss_v:.4f} ppl={math.exp(min(loss_v, 20)):.2f} "
+                    f"lr={opt.param_groups[0]['lr']:.2e}")
             if time.time() - t0 > args.max_seconds:
                 log("SFT wall-clock budget reached, stopping early")
+                stop = True
                 break
-        else:
-            continue
-        break
+        if stop:
+            break
+    if guard.oom_events:
+        log(f"SFT OOM events={guard.oom_events} dropped_samples={guard.dropped}")
 
     meta = {"stage": "sft", "sft_steps": step, "grpo_step": 0, "sft_problems": args.sft_problems}
     save_state(model, state_dir, meta=meta)
@@ -648,6 +727,7 @@ def stage_grpo(args, state_dir: Path) -> None:
         recs, turns = rollout(
             model, tok, probs, groups=groups, mode="sample",
             temperature=args.temperature, rng=rng, max_len=args.max_len,
+            gen_chunk_size=args.gen_chunk,
         )
         roll_s = time.time() - step_t0
         if not turns:
@@ -682,42 +762,66 @@ def stage_grpo(args, state_dir: Path) -> None:
         # ---- old log-probs (single policy snapshot for the whole step) ----
         model.eval()
         mbs = list(microbatches(turns, args.token_budget))
-        old_logps = []
-        with torch.no_grad():
-            for mb in mbs:
+        old_lp_by_turn: dict[int, torch.Tensor] = {}
+        guard = OomGuard()
+        model.eval()
+
+        def snapshot(mb):
+            with torch.no_grad():
                 batch = make_microbatch(mb, tok.pad_token_id, device)
                 lp, _ = completion_logprobs(model, batch)
-                old_logps.append(lp.detach())
-        total_tokens = sum(int(l.numel()) for l in old_logps)
+            off = 0
+            for j, t in enumerate(mb):
+                n = int(batch["cmask"][j].sum())
+                old_lp_by_turn[id(t)] = lp[off:off + n].detach().clone()
+                off += n
+
+        for mb in mbs:
+            guard.run(snapshot, mb)
+        # Only turns with a valid snapshot can be trained on this step.
+        mbs = [[t for t in mb if id(t) in old_lp_by_turn] for mb in mbs]
+        mbs = [mb for mb in mbs if mb]
+        total_tokens = sum(len(t.comp_ids) for mb in mbs for t in mb)
+        if total_tokens == 0:
+            log(f"step {step}: no trainable turns survived (OOM={guard.oom_events}), skipping")
+            step += 1
+            continue
 
         # ---- clipped GRPO policy-gradient update (token-mean normalized) ----
         model.train()
         stats = {"pg": 0.0, "ent": 0.0, "clipfrac": 0.0, "kl": 0.0}
+        gnorm = torch.tensor(0.0)
+
+        def pg_step(mb):
+            batch = make_microbatch(mb, tok.pad_token_id, device)
+            old_lp = torch.cat([old_lp_by_turn[id(t)] for t in mb])
+            a = torch.tensor([adv[t.ep_idx] for t in mb], device=device, dtype=torch.float32)
+            a_tok = a.repeat_interleave(batch["cmask"].sum(-1))
+            logp, ent = completion_logprobs(model, batch, want_entropy=True)
+            ratio = torch.exp(logp - old_lp)
+            unclipped = ratio * a_tok
+            clipped = torch.clamp(ratio, 1 - args.clip_eps, 1 + args.clip_eps) * a_tok
+            pg = -torch.min(unclipped, clipped).sum() / total_tokens
+            loss = pg
+            if args.kl_coef > 0:
+                kl = (torch.exp(old_lp - logp) - (old_lp - logp) - 1).sum() / total_tokens
+                loss = loss + args.kl_coef * kl
+                stats["kl"] += float(kl.detach())
+            loss.backward()
+            stats["pg"] += float(pg.detach())
+            stats["ent"] += float(ent.sum().detach()) / max(total_tokens, 1)
+            stats["clipfrac"] += float(
+                ((ratio - 1).abs() > args.clip_eps).float().sum().detach()
+            ) / max(total_tokens, 1)
+
         for inner in range(args.inner_epochs):
             opt.zero_grad(set_to_none=True)
-            for mb, old_lp in zip(mbs, old_logps):
-                batch = make_microbatch(mb, tok.pad_token_id, device)
-                a = torch.tensor([adv[t.ep_idx] for t in mb], device=device, dtype=torch.float32)
-                a_tok = a.repeat_interleave(batch["cmask"].sum(-1))
-                logp, ent = completion_logprobs(model, batch, want_entropy=True)
-                ratio = torch.exp(logp - old_lp)
-                unclipped = ratio * a_tok
-                clipped = torch.clamp(ratio, 1 - args.clip_eps, 1 + args.clip_eps) * a_tok
-                pg = -torch.min(unclipped, clipped).sum() / total_tokens
-                loss = pg
-                if args.kl_coef > 0:
-                    kl = (torch.exp(old_lp - logp) - (old_lp - logp) - 1).sum() / total_tokens
-                    loss = loss + args.kl_coef * kl
-                    stats["kl"] += float(kl.detach())
-                loss.backward()
-                stats["pg"] += float(pg.detach())
-                stats["ent"] += float(ent.sum().detach()) / max(total_tokens, 1)
-                stats["clipfrac"] += float(
-                    ((ratio - 1).abs() > args.clip_eps).float().sum().detach()
-                ) / max(total_tokens, 1)
+            for mb in mbs:
+                guard.run(pg_step, mb)
             gnorm = torch.nn.utils.clip_grad_norm_(params, args.max_grad_norm)
             opt.step()
         opt.zero_grad(set_to_none=True)
+        del old_lp_by_turn
 
         step += 1
         solved = sum(int(r.solved) for r in recs)
@@ -794,7 +898,9 @@ def parse_args(argv=None):
     p.add_argument("--seed", type=int, default=17)
     p.add_argument("--max-seconds", type=float, default=760.0, help="wall-clock budget per stage")
     p.add_argument("--max-len", type=int, default=1024)
-    p.add_argument("--token-budget", type=int, default=16384, help="padded tokens per microbatch")
+    p.add_argument("--token-budget", type=int, default=6144, help="padded tokens per microbatch")
+    p.add_argument("--grad-accum", type=int, default=6, help="microbatches per SFT optimizer step")
+    p.add_argument("--gen-chunk", type=int, default=32, help="sequences per generate() call")
     # LoRA
     p.add_argument("--lora-r", type=int, default=32)
     # SFT warm start
