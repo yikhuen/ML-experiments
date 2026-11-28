@@ -25,6 +25,9 @@ from vllm import LLM, SamplingParams
 # Best fidelity-passing preset found so far (updated as the campaign progresses).
 DEFAULT_PRESET = "mtp3"
 
+# Cached small sibling used for draft-model speculative decoding (exact vocab match).
+DRAFT_MODEL = "Qwen/Qwen3.5-0.8B"
+
 # Shared across every preset: matches the evaluator's reference engine settings.
 BASE: dict = {
     "dtype": "bfloat16",
@@ -61,6 +64,40 @@ def _preset(name: str) -> dict:
     if name.startswith("mtp") and name[3:].isdigit():
         k = int(name[3:])
         return {**CG, "speculative_config": {"method": "mtp", "num_speculative_tokens": k}}
+
+    # --- iter 3: draft-model speculative decoding with the cached 0.8B sibling -----
+    # Qwen3.5-0.8B shares the qwen3_5 architecture and the exact 248320-token vocab,
+    # so it can draft for the 27B target with no vocab remapping.
+    if name.startswith("draft") and name[5:].isdigit():
+        k = int(name[5:])
+        return {
+            **CG,
+            "speculative_config": {
+                "method": "draft_model",
+                "model": DRAFT_MODEL,
+                "num_speculative_tokens": k,
+                "draft_tensor_parallel_size": 1,
+            },
+        }
+
+    # --- iter 4: prompt-lookup (n-gram) and suffix-automaton drafting --------------
+    # Zero extra weights: drafts come from repeated token spans in the prompt/output.
+    if name == "ngram":
+        return {
+            **CG,
+            "speculative_config": {
+                "method": "ngram",
+                "num_speculative_tokens": 3,
+                "prompt_lookup_min": 2,
+                "prompt_lookup_max": 4,
+            },
+        }
+
+    if name == "suffix":
+        return {
+            **CG,
+            "speculative_config": {"method": "suffix", "num_speculative_tokens": 3},
+        }
 
     raise KeyError(f"unknown SPEC_PRESET: {name!r}")
 
