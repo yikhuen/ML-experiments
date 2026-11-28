@@ -165,6 +165,9 @@ class LoopController:
         self.halt_fraction: list[float] = []
         self.halt_pass_mean: list[float] = []
         self.passes_saved: list[float] = []
+        # Answer-position trajectory of each prefill forward, for lag-k (cycle) analysis.
+        self._traj: list[torch.Tensor] = []
+        self.trajectories: list[list[torch.Tensor]] = []
 
     # -- gate wrapper ----------------------------------------------------------------------
     def _damping(self) -> float:
@@ -181,6 +184,14 @@ class LoopController:
         """Reimplement `Inkling2LoopMessageGate.forward` with M1/M2/M3 applied."""
 
         def fwd(hidden_states: torch.Tensor, message: torch.Tensor) -> torch.Tensor:
+            # The gates of pass t run while `_pass_idx == t - 1` (the core-exit hook increments at
+            # the end of a pass).
+            t = self._pass_idx + 1
+            # Every mitigation is inert at or below the trained depth, so p <= TRAINED_PASSES is
+            # bit-identical to naive. Perturbing the trained computation measurably hurt accuracy
+            # (see runlogs/smoke-8item.md, Finding 3).
+            beyond = t > TRAINED_PASSES
+
             hidden_states, message = hidden_states.float(), message.float()
             gate_hidden = torch.cat([gate.norm(hidden_states), gate.norm(message)], dim=-1)
             gate_hidden = gate.down_proj(gate_hidden.to(gate.down_proj.weight.dtype)).float()
@@ -189,16 +200,16 @@ class LoopController:
             message_gate = torch.tanh(gate.message_gate_proj(gate_hidden))
 
             carry = 1.0 - forget_gate
-            if self.cfg["carry_clamp"]:
+            if beyond and self.cfg["carry_clamp"]:
                 # M1: forbid the (0,2) carry gain from exceeding 1 -> non-expansive carry.
                 carry = carry.clamp(max=1.0)
 
             # M2: shrink refinements made beyond the trained depth.
-            msg_scale = self._damping()
+            msg_scale = self._damping() if beyond else 1.0
             out = carry * hidden_states + msg_scale * message_gate * message
 
             kappa = self.cfg["norm_cap_kappa"]
-            if kappa is not None and kappa > 0:
+            if beyond and kappa is not None and kappa > 0:
                 # M3: one-sided RMS cap relative to this gate's own hidden-state input.
                 limit = kappa * _rms(hidden_states)
                 cur = _rms(out)
@@ -209,6 +220,9 @@ class LoopController:
 
     # -- hooks -----------------------------------------------------------------------------
     def _reset_forward_state(self, *_):
+        if self._traj:
+            self.trajectories.append(self._traj)
+        self._traj = []
         self._pass_idx = 0
         self._prev_state = None
         self._frozen = None
@@ -230,6 +244,7 @@ class LoopController:
         is_prefill = state.shape[1] > 1
         if is_prefill:
             ans = cur[:, -1, :]
+            self._traj.append(ans[0].detach().clone())
             self.norm_by_pass.setdefault(t, []).append(float(ans.norm(dim=-1).mean()))
             if self._prev_state is not None:
                 prev_ans = self._prev_state[:, -1, :]
@@ -299,6 +314,12 @@ class LoopController:
             yield self
 
     # -- reporting -------------------------------------------------------------------------
+    def flush(self) -> None:
+        """Commit the final forward's trajectory (the pre-hook only commits the previous one)."""
+        if self._traj:
+            self.trajectories.append(self._traj)
+            self._traj = []
+
     def stats(self) -> dict:
         def agg(d):
             return {str(k): round(statistics.fmean(v), 4) for k, v in sorted(d.items()) if v}
@@ -404,8 +425,11 @@ def run_looped_batch(
     finally:
         lm.config.loop_num_passes = prev_passes
 
+    ctrl.flush()
     stats = ctrl.stats()
     stats["n_items"] = len(items)
     stats["max_new_tokens"] = MAX_NEW_TOKENS
     stats["protocol"] = "forced answer channel (no CoT scratchpad), greedy, batch=1"
-    return {"predictions": preds, "norm_stats": stats}
+    # `trajectories` holds raw tensors for offline cycle analysis; it is deliberately kept out of
+    # `norm_stats` so the evaluator's JSON report stays serialisable.
+    return {"predictions": preds, "norm_stats": stats, "trajectories": ctrl.trajectories}
