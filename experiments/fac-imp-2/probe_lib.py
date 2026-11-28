@@ -110,7 +110,9 @@ def metrics(p, X, y) -> dict[str, float]:
     s = score(p, X)
     acc = float(((s > 0).astype(int) == y).mean())
     auroc = float(roc_auc_score(y, s)) if len(set(y.tolist())) > 1 else float("nan")
-    return {"acc": acc, "auroc": auroc, "n": int(len(y))}
+    q = 1.0 / (1.0 + np.exp(-np.clip(s, -30, 30)))
+    ll = float(-np.mean(y * np.log(q + 1e-12) + (1 - y) * np.log(1 - q + 1e-12)))
+    return {"acc": acc, "auroc": auroc, "logloss": ll, "n": int(len(y))}
 
 
 def sweep(
@@ -141,10 +143,21 @@ def sweep(
                     "train_auroc": mtr["auroc"],
                     "val_acc": mva["acc"],
                     "val_auroc": mva["auroc"],
+                    "val_logloss": mva["logloss"],
+                    "train_logloss": mtr["logloss"],
                 }
                 rows.append(row)
-                if best is None or mva["auroc"] > best[0]["val_auroc"]:
-                    best = (row, p)
+                # val AUROC saturates at 1.0 for many configs on this task, so
+                # ranking on AUROC alone would pick a tied config arbitrarily.
+                # Primary = val AUROC, tie-break = lower val log-loss (a
+                # continuous, calibration-sensitive criterion). Held-out and
+                # OOD are never consulted for selection.
+                key = (round(mva["auroc"], 6), -mva["logloss"])
+                if best is None or key > best[2]:
+                    best = (row, p, key)
         log(f"[sweep] pool={pool} done ({time.time()-t0:.0f}s, {len(rows)} fits)")
     assert best is not None
-    return {"row": best[0], "probe": best[1]}, rows
+    n_tied = sum(1 for r in rows if round(r["val_auroc"], 6) == round(best[0]["val_auroc"], 6))
+    log(f"[sweep] {n_tied}/{len(rows)} configs tie at val_auroc="
+        f"{best[0]['val_auroc']:.4f}; tie broken on val log-loss")
+    return {"row": best[0], "probe": best[1], "n_tied_on_val_auroc": n_tied}, rows

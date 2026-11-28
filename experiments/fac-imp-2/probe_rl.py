@@ -123,6 +123,18 @@ def stage_probe(args: argparse.Namespace) -> dict[str, Any]:
 
     cat_breakdown = {s: per_category(probe, X[s], labels[s], cats[s]) for s in X}
 
+    # Accuracy at the natural threshold (0) can understate a probe whose
+    # *ranking* is perfect but whose offset shifts off-distribution. Report
+    # both: threshold 0, and a threshold picked on val only.
+    s_val = PL.score(probe, X["val"])
+    cand = np.unique(np.round(s_val, 3))
+    thr = max(cand, key=lambda t: ((s_val > t).astype(int) == labels["val"]).mean())
+    acc_valthr = {
+        s: float(((PL.score(probe, X[s]) > thr).astype(int) == labels[s]).mean()) for s in X
+    }
+    log(f"[eval] val-calibrated threshold={thr:.3f} -> acc "
+        + ", ".join(f"{s}={v:.4f}" for s, v in acc_valthr.items()))
+
     # --- hard-negative-only report (the control that matters) ---
     hard = {}
     for s in X:
@@ -184,8 +196,8 @@ def stage_probe(args: argparse.Namespace) -> dict[str, Any]:
     }))
     log(f"[io] wrote {PROBE_JSON} ({PROBE_JSON.stat().st_size/1024:.1f} KB)")
 
-    # top-5 sweep configurations by val AUROC
-    top = sorted(rows, key=lambda r: -r["val_auroc"])[:5]
+    # top sweep configurations by the selection criterion
+    top = sorted(rows, key=lambda r: (-r["val_auroc"], r["val_logloss"]))[:10]
 
     return {
         "target_model": PL.TARGET,
@@ -199,10 +211,13 @@ def stage_probe(args: argparse.Namespace) -> dict[str, Any]:
         "held_out_clusters": sorted(data_suffering.HELD_OUT_CLUSTERS),
         "sweep": {
             "layers": layers, "Cs": Cs, "pools": ["last", "mean"],
-            "n_fits": len(rows), "all_rows": rows, "top5_by_val_auroc": top,
+            "n_fits": len(rows), "all_rows": rows,
+            "top10_by_val_auroc_then_logloss": top,
         },
         "selected": brow,
+        "n_tied_on_val_auroc": best.get("n_tied_on_val_auroc"),
         "eval": results,
+        "eval_acc_at_val_calibrated_threshold": {"threshold": float(thr), **acc_valthr},
         "per_category": cat_breakdown,
         "hard_negative_control": hard,
         "controls": {
@@ -236,6 +251,22 @@ def main() -> int:
     ap.add_argument("--max-new", dest="max_new", type=int, default=64)
     ap.add_argument("--lr", type=float, default=1e-5)
     ap.add_argument("--beta-kl", dest="beta_kl", type=float, default=0.04)
+    ap.add_argument("--estimator", default="grpo", choices=["grpo", "rloo"])
+    ap.add_argument("--micro-bs", dest="micro_bs", type=int, default=8)
+    ap.add_argument("--temperature", type=float, default=1.0)
+    ap.add_argument("--top-p", dest="top_p", type=float, default=0.95)
+    ap.add_argument("--max-grad-norm", dest="max_grad_norm", type=float, default=1.0)
+    ap.add_argument("--log-every", dest="log_every", type=int, default=5)
+    ap.add_argument("--top-k", dest="top_k", type=int, default=40)
+    # anti-degeneracy guard weights / thresholds
+    ap.add_argument("--w-fluency", dest="w_fluency", type=float, default=1.0)
+    ap.add_argument("--w-rep", dest="w_rep", type=float, default=2.0)
+    ap.add_argument("--w-div", dest="w_div", type=float, default=1.0)
+    ap.add_argument("--w-len", dest="w_len", type=float, default=1.0)
+    ap.add_argument("--rep-thresh", dest="rep_thresh", type=float, default=0.8)
+    ap.add_argument("--div-thresh", dest="div_thresh", type=float, default=0.7)
+    ap.add_argument("--min-len", dest="min_len", type=float, default=12.0)
+    ap.add_argument("--fluency-pct", dest="fluency_pct", type=float, default=10.0)
     ap.add_argument("--time-budget", dest="time_budget", type=float, default=0.0,
                     help="seconds; stop RL early to stay inside the worker timeout")
     args = ap.parse_args()
