@@ -22,6 +22,7 @@ def build_engine(model_id: str):
         compilation_config={"mode": 3},  # VLLM_COMPILE: torch.compile + inductor fusions (default here was NONE)
         max_num_seqs=64,  # hybrid mamba: must be <= mamba cache blocks for cudagraph capture
         language_model_only=True,
+        async_scheduling=True,  # overlap CPU scheduling with GPU step
     )
     if SPECULATIVE_CONFIG is not None:
         kwargs["speculative_config"] = dict(SPECULATIVE_CONFIG)
