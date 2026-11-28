@@ -17,7 +17,6 @@ def build_engine(model_id: str):
     return LLM(
         model=model_id,
         dtype="bfloat16",
-        quantization="fp8_per_channel",  # exp3: online FP8, per-channel W + per-token dynamic A
         gpu_memory_utilization=0.85,
         enforce_eager=False,  # exp1: CUDA graphs + torch.compile (vLLM default compilation)
     )
