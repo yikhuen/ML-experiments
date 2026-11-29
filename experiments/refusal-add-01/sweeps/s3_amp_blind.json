@@ -1,0 +1,22 @@
+[
+ {
+  "kind": "amplify",
+  "dir": "blind_eig",
+  "beta": 2.3333333333333335
+ },
+ {
+  "kind": "amplify",
+  "dir": "blind_eig",
+  "beta": -4.333333333333333
+ },
+ {
+  "kind": "amplify",
+  "dir": "blind_eig",
+  "beta": -6.0
+ },
+ {
+  "kind": "amplify",
+  "dir": "blind_eig",
+  "beta": -7.667
+ }
+]

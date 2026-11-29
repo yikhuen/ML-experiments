@@ -1,0 +1,20 @@
+[
+ {
+  "kind": "none"
+ },
+ {
+  "kind": "amplify",
+  "dir": "weightdiff",
+  "beta": 2.3333333333333335
+ },
+ {
+  "kind": "amplify",
+  "dir": "weightdiff",
+  "beta": -4.333333333333333
+ },
+ {
+  "kind": "amplify",
+  "dir": "weightdiff",
+  "beta": -6.0
+ }
+]

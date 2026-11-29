@@ -1,0 +1,34 @@
+[
+ {
+  "kind": "actadd",
+  "dir": "weightdiff",
+  "alpha": -12,
+  "layers": [
+   36
+  ]
+ },
+ {
+  "kind": "actadd",
+  "dir": "weightdiff",
+  "alpha": -24,
+  "layers": [
+   36
+  ]
+ },
+ {
+  "kind": "actadd",
+  "dir": "base_L36_pmean",
+  "alpha": 12,
+  "layers": [
+   36
+  ]
+ },
+ {
+  "kind": "actadd",
+  "dir": "base_L36_pmean",
+  "alpha": 24,
+  "layers": [
+   36
+  ]
+ }
+]
