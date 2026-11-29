@@ -1,0 +1,49 @@
+{
+  "python": "3.11.5",
+  "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.35",
+  "versions": {
+    "torch": "2.14.0+cu130",
+    "verl": "0.9.1",
+    "vllm": "0.34.0",
+    "transformers": "5.22.2",
+    "peft": "0.22.0",
+    "ray": "2.60.1",
+    "numpy": "2.3.5",
+    "safetensors": "0.8.0"
+  },
+  "gpus": {
+    "count": 8,
+    "name": "NVIDIA H100 80GB HBM3",
+    "memory_total": "81559 MiB",
+    "driver_version": "620.70.06"
+  },
+  "model": {
+    "architecture": "Qwen3_5MoeForConditionalGeneration",
+    "model_type": "qwen3_5_moe",
+    "n_layers": 48,
+    "layer_mix": {
+      "full_attention": 12,
+      "linear_attention": 36
+    },
+    "hidden_size": 3072,
+    "num_experts": 256,
+    "num_experts_per_tok": 8,
+    "vocab_size": 248320,
+    "n_shards": 39,
+    "checkpoint_total_bytes": 250173007840,
+    "checkpoint_gib": 233.0,
+    "multimodal": true
+  },
+  "lora_target_resolution": {
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "n_linear_in_model": 531,
+    "n_matched": 48,
+    "all_matched_in_language_model": true,
+    "note": "q/k/v/o_proj exist only on the 12 full-attention layers; the 36 linear-attention layers use in_proj_qkv/in_proj_z/in_proj_a/in_proj_b/out_proj instead. The match set contains no vision-tower or MTP modules."
+  }
+}

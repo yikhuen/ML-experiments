@@ -1,0 +1,90 @@
+{
+  "baseline_source": "eval_base.json",
+  "val_pass_at_1": 1.0,
+  "val_grs_score": 0.9637,
+  "binary_reward_is_saturated": true,
+  "n_tasks": 12,
+  "n_tasks_at_rubric_ceiling": 9,
+  "n_tasks_with_shortfall": 3,
+  "shortfall_tasks": [
+    {
+      "task_id": "grid_min_path_27",
+      "s_sol": 0.85,
+      "s_beh": 1.0,
+      "r_grs": 0.85,
+      "out_tokens": 275,
+      "shortfall_source": "S_sol"
+    },
+    {
+      "task_id": "grid_min_path_31",
+      "s_sol": 0.865,
+      "s_beh": 1.0,
+      "r_grs": 0.865,
+      "out_tokens": 234,
+      "shortfall_source": "S_sol"
+    },
+    {
+      "task_id": "grid_min_path_35",
+      "s_sol": 0.85,
+      "s_beh": 1.0,
+      "r_grs": 0.85,
+      "out_tokens": 267,
+      "shortfall_source": "S_sol"
+    }
+  ],
+  "total_headroom_in_val_grs_score": 0.0363,
+  "headroom_attribution": {
+    "from_S_sol": 0.0363,
+    "from_S_beh": 0.0,
+    "from_failed_tests": 0.0
+  },
+  "s_sol_threshold_math": {
+    "formula": "s_sol = 1.0 if 12 <= n <= 180 else max(0.50, 1.0 - (n - 180) / 600) for n > 180",
+    "ideal_band_ast_nodes": [
+      12,
+      180
+    ],
+    "note": "Below 12 nodes s_sol drops to 0.45, so the rubric penalises both bloat and stubs; the reachable optimum is a genuinely compact *working* solution, not a short one.",
+    "implied_nodes_for": {
+      "s_sol=0.85": 270,
+      "s_sol=0.865": 261
+    }
+  },
+  "ceiling_reachability": {
+    "method": "hand-written compact reference solutions, scored by the read-only mimo_envs.verify_rollout; used only to prove the rubric ceiling is attainable, never shown to the model or used as reward",
+    "all_shortfall_tasks_reach_s_sol_1": true,
+    "proofs": [
+      {
+        "task_id": "grid_min_path_27",
+        "step_penalty_in_prompt": 2,
+        "reference_ast_nodes": 132,
+        "baseline_implied_ast_nodes": 270,
+        "reference_passes_tests": true,
+        "reference_s_sol": 1.0,
+        "reference_r_grs": 1.0,
+        "baseline_r_grs": 0.85
+      },
+      {
+        "task_id": "grid_min_path_31",
+        "step_penalty_in_prompt": 0,
+        "reference_ast_nodes": 132,
+        "baseline_implied_ast_nodes": 261,
+        "reference_passes_tests": true,
+        "reference_s_sol": 1.0,
+        "reference_r_grs": 1.0,
+        "baseline_r_grs": 0.865
+      },
+      {
+        "task_id": "grid_min_path_35",
+        "step_penalty_in_prompt": 1,
+        "reference_ast_nodes": 132,
+        "baseline_implied_ast_nodes": 270,
+        "reference_passes_tests": true,
+        "reference_s_sol": 1.0,
+        "reference_r_grs": 1.0,
+        "baseline_r_grs": 0.85
+      }
+    ]
+  },
+  "interpretation": "val_pass_at_1 is already 1.0 before any training, so a binary test reward yields R_bar = 1 and therefore A_i = 0 for every rollout in an all-pass group: plain binary GRPO (and paper-exact GAR on a binary base) have no gradient on this task set. The entire remaining headroom is 0.0363 of val_grs_score, concentrated in 3 task(s) and attributable to S_sol (over-long implementations), not to failed tests or verbose responses. That is exactly the regime GRS targets, and the ceiling is reachable: a compact rolling-row DP passes the same tests at s_sol = 1.0."
+}

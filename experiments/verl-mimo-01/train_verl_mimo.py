@@ -48,6 +48,7 @@ import os
 import re
 import shlex
 import subprocess
+import threading
 import sys
 import time
 from pathlib import Path
@@ -77,27 +78,48 @@ def gpu_mem_gib() -> float:
 
 
 def sh(cmd: list[str], env: dict | None = None, log_path: Path | None = None, timeout: float | None = None) -> int:
-    """Run a command, streaming output to stdout and optionally tee-ing to a log file."""
+    """Run a command, streaming output to stdout and optionally tee-ing to a log file.
+
+    The soft timeout is enforced by a watchdog thread rather than checked inside the stdout
+    loop. Checking it per line only works while the child keeps talking: a child that hangs
+    silently (or just goes quiet during a long model load) would never be terminated, the job
+    would run into the worker's hard ~1200 s kill, and this script would die before writing its
+    metrics summary. Since the whole run is built around being resumable from per-step
+    checkpoints, losing the summary to a hard kill is the expensive failure mode.
+    """
     print(f"\n$ {' '.join(shlex.quote(c) for c in cmd)}\n", flush=True)
     f = log_path.open("a", encoding="utf-8") if log_path else None
+    timer = None
     try:
         proc = subprocess.Popen(
             cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, env=env
         )
         assert proc.stdout is not None
-        t0 = time.time()
+
+        if timeout is not None:
+            def _stop() -> None:
+                print(
+                    f"\n[train] soft timeout after {timeout}s -- terminating child\n", flush=True
+                )
+                try:
+                    proc.terminate()
+                except Exception:
+                    pass
+
+            timer = threading.Timer(timeout, _stop)
+            timer.daemon = True
+            timer.start()
+
         for line in proc.stdout:
             sys.stdout.write(line)
             sys.stdout.flush()
             if f:
                 f.write(line)
                 f.flush()
-            if timeout is not None and time.time() - t0 > timeout:
-                print(f"\n[train] soft timeout after {timeout}s -- terminating child\n", flush=True)
-                proc.terminate()
-                break
         return proc.wait()
     finally:
+        if timer is not None:
+            timer.cancel()
         if f:
             f.close()
 

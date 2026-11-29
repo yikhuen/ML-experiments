@@ -1,0 +1,433 @@
+{
+  "generated_at": "2026-11-28T22:55:48Z",
+  "python": "3.11.9",
+  "unit_tests": {
+    "command": "pytest experiments/verl-mimo-01/test_grs_gar.py -v",
+    "returncode": 0,
+    "n_tests": 28,
+    "n_passed": 28,
+    "n_failed": 0,
+    "all_passed": true,
+    "wall_s": 5.77,
+    "tests": [
+      {
+        "test": "test_grs_is_exactly_the_eq2_product",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_grs_failed_trajectories_retain_zero_reward",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_grs_hack_is_hard_zero_even_when_tests_pass",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_grs_gives_signal_when_every_rollout_passes",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_grs_matches_mimo_envs_product_formula",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_grs_contrastive_keeps_failures_zero_and_invents_no_spread",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_quality_factors_lie_in_zero_one_and_best_keeps_full_weight",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_quality_factors_handle_ties_and_single_pass",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_quality_factors_reject_nonpositive_f_min_that_would_flip_signs",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_normalized_ranks_average_ties",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_gar_matches_the_closed_eq3_formula_exactly",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_gar_redistributes_credit_toward_higher_quality_passes",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_gar_sum_preserved_over_randomized_groups",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_gar_is_vacuous_when_every_rollout_passes",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_gar_uniform_quality_is_an_exact_no_op",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_gar_falls_back_to_original_advantages_when_unusable",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_gar_single_pass_keeps_full_weight_and_preserves_sum",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_gar_capping_lambda_is_reported_not_hidden",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_gar_uncapped_reports_sum_preserved_true",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_hack_correction_zeroes_the_reward_before_group_statistics",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_hack_rubric_scores_never_leak_into_other_trajectories",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_hack_cannot_receive_redistributed_credit",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_all_hacked_group_collapses_to_zero_advantages",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_recentering_yields_zero_mean_over_all_trajectories",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_recentering_preserves_relative_ordering",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_gar_on_a_grs_reward_base_differentiates_an_all_pass_group",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_gar_batch_applies_per_group_and_ignores_row_order",
+        "status": "PASSED"
+      },
+      {
+        "test": "test_gar_batch_rejects_mismatched_lengths",
+        "status": "PASSED"
+      }
+    ],
+    "tail": "experiments/verl-mimo-01/test_grs_gar.py::test_gar_batch_rejects_mismatched_lengths PASSED [100%]\n\n============================= 28 passed in 0.34s =============================="
+  },
+  "invariant_audit": {
+    "n_groups": 4000,
+    "seed": 20261129,
+    "cases_checked": 4000,
+    "groups_redistributed": 2527,
+    "groups_skipped": 1473,
+    "groups_lambda_capped": 0,
+    "skip_reasons": {
+      "empty_passing_set": 1031,
+      "ill_conditioned_denominator": 442
+    },
+    "tolerance": 1e-09,
+    "max_sum_drift_over_P": 8.881784197001252e-16,
+    "max_failed_trajectory_delta": 0.0,
+    "max_output_mean_abs": 5.551115123125783e-17,
+    "sum_preserved_within_tol": true,
+    "failed_unaltered_within_tol": true,
+    "zero_mean_within_tol": true
+  },
+  "sharpness_sweep_f_min": {
+    "group_size": 8,
+    "n_groups_per_setting": 2000,
+    "seed": 7,
+    "note": "f_min=1.0 is the identity (uniform factors are an exact no-op by Eq. (3)); smaller f_min tilts credit harder toward the best-ranked pass. mean_abs_adv_passing staying flat across f_min is the sum constraint doing its job.",
+    "sweep": [
+      {
+        "f_min": 1.0,
+        "factor_ratio_best_worst": 1.0,
+        "mean_lambda": 1.0,
+        "adv_ratio_best_worst": 1.0,
+        "mean_abs_adv_passing": 0.24122,
+        "frac_groups_differentiated": 0.988,
+        "max_sum_drift": 0.0
+      },
+      {
+        "f_min": 0.75,
+        "factor_ratio_best_worst": 1.3333,
+        "mean_lambda": 1.05922,
+        "adv_ratio_best_worst": 1.3333,
+        "mean_abs_adv_passing": 0.23759,
+        "frac_groups_differentiated": 1.0,
+        "max_sum_drift": 4.440892098500626e-16
+      },
+      {
+        "f_min": 0.5,
+        "factor_ratio_best_worst": 2.0,
+        "mean_lambda": 1.14559,
+        "adv_ratio_best_worst": 2.0,
+        "mean_abs_adv_passing": 0.23547,
+        "frac_groups_differentiated": 1.0,
+        "max_sum_drift": 4.440892098500626e-16
+      },
+      {
+        "f_min": 0.35,
+        "factor_ratio_best_worst": 2.8571,
+        "mean_lambda": 1.20679,
+        "adv_ratio_best_worst": 2.8571,
+        "mean_abs_adv_passing": 0.2342,
+        "frac_groups_differentiated": 1.0,
+        "max_sum_drift": 4.440892098500626e-16
+      },
+      {
+        "f_min": 0.25,
+        "factor_ratio_best_worst": 4.0,
+        "mean_lambda": 1.25246,
+        "adv_ratio_best_worst": 4.0,
+        "mean_abs_adv_passing": 0.23335,
+        "frac_groups_differentiated": 1.0,
+        "max_sum_drift": 4.440892098500626e-16
+      },
+      {
+        "f_min": 0.1,
+        "factor_ratio_best_worst": 10.0,
+        "mean_lambda": 1.32983,
+        "adv_ratio_best_worst": 10.0,
+        "mean_abs_adv_passing": 0.23206,
+        "frac_groups_differentiated": 1.0,
+        "max_sum_drift": 4.440892098500626e-16
+      }
+    ]
+  },
+  "group_size_analysis": {
+    "n_groups_per_setting": 4000,
+    "seed": 11,
+    "note": "frac_groups_no_grpo_signal = share of groups that are all-pass or all-fail under a binary reward, where every GRPO advantage is exactly 0. GRS removes the all-pass half of that (rubric spread still differentiates), which is the point of composing them. frac_groups_gar_can_redistribute needs |P|>=2.",
+    "rows": [
+      {
+        "group_size": 2,
+        "rollouts_per_prompt": 2,
+        "by_pass_rate": [
+          {
+            "pass_rate": 0.2,
+            "frac_groups_no_grpo_signal": 0.6977,
+            "frac_groups_gar_can_redistribute": 0.035
+          },
+          {
+            "pass_rate": 0.4,
+            "frac_groups_no_grpo_signal": 0.5308,
+            "frac_groups_gar_can_redistribute": 0.1475
+          },
+          {
+            "pass_rate": 0.6,
+            "frac_groups_no_grpo_signal": 0.519,
+            "frac_groups_gar_can_redistribute": 0.3473
+          },
+          {
+            "pass_rate": 0.8,
+            "frac_groups_no_grpo_signal": 0.6552,
+            "frac_groups_gar_can_redistribute": 0.608
+          }
+        ],
+        "mean_frac_no_grpo_signal": 0.6007,
+        "mean_frac_gar_usable": 0.2844
+      },
+      {
+        "group_size": 4,
+        "rollouts_per_prompt": 4,
+        "by_pass_rate": [
+          {
+            "pass_rate": 0.2,
+            "frac_groups_no_grpo_signal": 0.4315,
+            "frac_groups_gar_can_redistribute": 0.164
+          },
+          {
+            "pass_rate": 0.4,
+            "frac_groups_no_grpo_signal": 0.1658,
+            "frac_groups_gar_can_redistribute": 0.4935
+          },
+          {
+            "pass_rate": 0.6,
+            "frac_groups_no_grpo_signal": 0.1517,
+            "frac_groups_gar_can_redistribute": 0.8067
+          },
+          {
+            "pass_rate": 0.8,
+            "frac_groups_no_grpo_signal": 0.3718,
+            "frac_groups_gar_can_redistribute": 0.9625
+          }
+        ],
+        "mean_frac_no_grpo_signal": 0.2802,
+        "mean_frac_gar_usable": 0.6067
+      },
+      {
+        "group_size": 8,
+        "rollouts_per_prompt": 8,
+        "by_pass_rate": [
+          {
+            "pass_rate": 0.2,
+            "frac_groups_no_grpo_signal": 0.1872,
+            "frac_groups_gar_can_redistribute": 0.4597
+          },
+          {
+            "pass_rate": 0.4,
+            "frac_groups_no_grpo_signal": 0.0238,
+            "frac_groups_gar_can_redistribute": 0.8698
+          },
+          {
+            "pass_rate": 0.6,
+            "frac_groups_no_grpo_signal": 0.015,
+            "frac_groups_gar_can_redistribute": 0.99
+          },
+          {
+            "pass_rate": 0.8,
+            "frac_groups_no_grpo_signal": 0.1338,
+            "frac_groups_gar_can_redistribute": 1.0
+          }
+        ],
+        "mean_frac_no_grpo_signal": 0.09,
+        "mean_frac_gar_usable": 0.8299
+      },
+      {
+        "group_size": 12,
+        "rollouts_per_prompt": 12,
+        "by_pass_rate": [
+          {
+            "pass_rate": 0.2,
+            "frac_groups_no_grpo_signal": 0.078,
+            "frac_groups_gar_can_redistribute": 0.7047
+          },
+          {
+            "pass_rate": 0.4,
+            "frac_groups_no_grpo_signal": 0.0035,
+            "frac_groups_gar_can_redistribute": 0.9742
+          },
+          {
+            "pass_rate": 0.6,
+            "frac_groups_no_grpo_signal": 0.0013,
+            "frac_groups_gar_can_redistribute": 0.9992
+          },
+          {
+            "pass_rate": 0.8,
+            "frac_groups_no_grpo_signal": 0.0455,
+            "frac_groups_gar_can_redistribute": 1.0
+          }
+        ],
+        "mean_frac_no_grpo_signal": 0.0321,
+        "mean_frac_gar_usable": 0.9195
+      },
+      {
+        "group_size": 16,
+        "rollouts_per_prompt": 16,
+        "by_pass_rate": [
+          {
+            "pass_rate": 0.2,
+            "frac_groups_no_grpo_signal": 0.0335,
+            "frac_groups_gar_can_redistribute": 0.8373
+          },
+          {
+            "pass_rate": 0.4,
+            "frac_groups_no_grpo_signal": 0.0005,
+            "frac_groups_gar_can_redistribute": 0.9968
+          },
+          {
+            "pass_rate": 0.6,
+            "frac_groups_no_grpo_signal": 0.0003,
+            "frac_groups_gar_can_redistribute": 1.0
+          },
+          {
+            "pass_rate": 0.8,
+            "frac_groups_no_grpo_signal": 0.0158,
+            "frac_groups_gar_can_redistribute": 1.0
+          }
+        ],
+        "mean_frac_no_grpo_signal": 0.0125,
+        "mean_frac_gar_usable": 0.9585
+      }
+    ]
+  },
+  "factor_shape_examples": [
+    {
+      "quality_ranked_desc": [
+        0.95,
+        0.9,
+        0.72,
+        0.55
+      ],
+      "f_min": 1.0,
+      "factors_in_quality_order": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "quality_ranked_desc": [
+        0.95,
+        0.9,
+        0.72,
+        0.55
+      ],
+      "f_min": 0.75,
+      "factors_in_quality_order": [
+        1.0,
+        0.9167,
+        0.8333,
+        0.75
+      ]
+    },
+    {
+      "quality_ranked_desc": [
+        0.95,
+        0.9,
+        0.72,
+        0.55
+      ],
+      "f_min": 0.5,
+      "factors_in_quality_order": [
+        1.0,
+        0.8333,
+        0.6667,
+        0.5
+      ]
+    },
+    {
+      "quality_ranked_desc": [
+        0.95,
+        0.9,
+        0.72,
+        0.55
+      ],
+      "f_min": 0.25,
+      "factors_in_quality_order": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "quality_ranked_desc": [
+        0.95,
+        0.9,
+        0.72,
+        0.55
+      ],
+      "f_min": 0.05,
+      "factors_in_quality_order": [
+        1.0,
+        0.6833,
+        0.3667,
+        0.05
+      ]
+    }
+  ]
+}
