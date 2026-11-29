@@ -61,6 +61,68 @@ killed the first baseline eval attempt (after 424 s of model loading).
 redirects the flashinfer/vLLM/inductor/triton caches onto the **writable** persistent
 `/cache/hf` volume so JIT artifacts survive the ephemeral job containers.
 
+## BLOCKER 2 FOUND + FIXED: flashinfer's LINK step (`cannot find -lcudart`)
+Fixing the nvcc version (above) got flashinfer past *compilation* but it then died at
+*linking*, which is what actually killed every vLLM startup:
+
+    c++ ... -L<cu13>/lib64 -L<cu13>/lib64/stubs -lcudart -lcuda -o trtllm_mnnvl_comm.so
+    /usr/bin/ld: cannot find -lcudart: No such file or directory
+
+flashinfer hardcodes `$CUDA_HOME/lib64`, and the `nvidia/cu13` **pip** package does not
+look like a CUDA toolkit:
+1. its shared objects live in `lib/`, not `lib64/` -- so `-L<cu13>/lib64` points at a
+   directory that does not exist at all;
+2. even in `lib/`, pip ships only versioned sonames (`libcudart.so.13`); there is no
+   unversioned `libcudart.so` dev symlink, which is exactly what `-lcudart` resolves; and
+3. there is no `lib64/stubs/libcuda.so` (the driver stub exists only in the CUDA 12.4 tree).
+
+**Fix:** `env_setup.sh` synthesizes a toolkit-shaped shim on the persistent volume
+(`/cache/hf/_cuda_shim`): `bin`/`include`/`nvvm` symlinked from cu13, a real `lib64/` with
+both the versioned sonames *and* the missing `libfoo.so` dev symlinks, plus the 12.4
+`libcuda.so` stub for link time. Verified end to end: the `trtllm_mnnvl_comm` module that
+was killing engine init now JIT-builds in **5.4 s**, and the artifact is cached on
+`/cache` for later jobs.
+
+## BLOCKER 3 FOUND + FIXED: `torchdata` and `peft` are MISSING from the image
+`verl.trainer.main_ppo` could not even be **imported**, so no training run was ever
+possible:
+
+    ray_trainer.py:33: from torchdata.stateful_dataloader import StatefulDataLoader
+    ModuleNotFoundError: No module named 'torchdata'
+
+and `peft` (required for LoRA) is absent too, despite the experiment README listing it as
+pre-installed.
+
+The missing-`peft` failure is **badly disguised** -- transformers' lazy module reports it as
+
+    ModuleNotFoundError: Could not import module 'MistralForSequenceClassification'
+
+which reads like a transformers-version incompatibility (verl 0.9.1 pins
+`transformers<5.11`; this image has 5.22.2, and 5.22.2 is what supports `Qwen3_5Moe`, so
+downgrading is not an option). It is not: `verl/utils/model.py` imports that symbol,
+transformers tries to resolve it, and the `ImportError` from the absent `peft` underneath
+is re-reported under the symbol's name. **With `peft` present, verl 0.9.1 imports cleanly
+against transformers 5.22.2.** Confirmed: `ray_trainer OK`.
+
+**Fix:** `env_setup.sh` installs both into the persistent `/cache/hf/_pylibs` and puts it
+on `PYTHONPATH`. It MUST use `--no-deps`: a plain `pip install torchdata` resolves
+**torch 2.15.0** into the target dir, which then shadows the image's `torch 2.14.0+cu130`
+that vLLM 0.34.0 is compiled against. Verified `torch.__version__ == 2.14.0+cu130` after
+the install.
+
+Also absent (harmless, verl degrades gracefully): `flash_attn` (hence
+`use_remove_padding=False`), `torchtitan`, `veomni`, `nemo_automodel`, `megatron`.
+
+## Plugging GAR into verl 0.9.1 without monkey-patching
+`ray_trainer.compute_advantage()` has an if/elif over its built-in `AdvantageEstimator`
+enum, but its final `else` resolves **any** other name through
+`core_algos.get_adv_estimator_fn(name)` -> `ADV_ESTIMATOR_REGISTRY`. So a custom estimator
+only needs `@core_algos.register_adv_est("mimo_gar")`, and the registry is populated by
+import side effect -- the one real constraint is that the module must be imported **in the
+driver process** (the one running `RayPPOTrainer.fit`) before step 1. `main_mimo_ppo.py`
+does exactly that, then delegates to verl's hydra main unchanged.
+`algorithm.adv_estimator` is a plain `str` with no validation, so no schema surgery.
+
 ## Timing budget (`--timeout` max 1200 s)
 Loading the 245 GB model into vLLM TP=8 takes ~6-7 min, so a single job has only a few
 minutes of headroom. Persistent compile caches matter.

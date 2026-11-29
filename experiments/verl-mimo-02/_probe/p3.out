@@ -1,0 +1,181 @@
+[run_gpu] GPU: 8x NVIDIA H200, 143771 MiB | duration: 7.50s | exit: 0
+##### (a) BUILD SHIM #####
+lrwxrwxrwx 1 root root 71 Nov 29 06:20 /cache/hf/_cuda_shim/lib64/libcudart.so -> /usr/local/lib/python3.11/site-packages/nvidia/cu13/lib/libcudart.so.13
+lrwxrwxrwx 1 root root 62 Nov 29 06:20 /cache/hf/_cuda_shim/lib64/stubs/libcuda.so -> /usr/local/cuda-12.4/targets/x86_64-linux/lib/stubs/libcuda.so
+nvcc: /cache/hf/_cuda_shim/bin/nvcc
+Build cuda_13.5.r13.5/compiler.39125733_0
+##### (b) REPLICATE THE EXACT FAILING LINK #####
+nvcc compile rc=0
+LINK rc=0 ; result:
+-rwxr-xr-x 1 root root 17056 Nov 29 06:20 /tmp/t.so
+##### (c) REAL FLASHINFER JIT OF THE MODULE THAT DIED #####
+FLASHINFER JIT BUILD OK in 5.4s
+##### (d) VERL ADV-ESTIMATOR PLUMBING #####
+--- AdvantageEstimator enum ---
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py:88:class AdvantageEstimator(str, Enum):
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-89-    """Using an enumeration class to avoid spelling errors in adv_estimator.
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-90-
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-91-    Note(haibin.lin): this enum class is immutable after creation. Extending this
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-92-    enum for new estimators may not be necessary since users can always just call
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-93-    `verl.trainer.ppo.core_algos.register` with string name for a custom advantage
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-94-    estimator instead.
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-95-    """
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-96-
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-97-    GAE = "gae"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-98-    GRPO = "grpo"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-99-    REINFORCE_PLUS_PLUS = "reinforce_plus_plus"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-100-    REINFORCE_PLUS_PLUS_BASELINE = "reinforce_plus_plus_baseline"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-101-    REMAX = "remax"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-102-    RLOO = "rloo"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-103-    OPO = "opo"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-104-    GRPO_PASSK = "grpo_passk"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-105-    GPG = "gpg"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-106-    RLOO_VECTORIZED = "rloo_vectorized"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-107-    GRPO_VECTORIZED = "grpo_vectorized"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-108-    OPTIMAL_TOKEN_BASELINE = "optimal_token_baseline"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-109-    TIR_OPTIMAL_TOKEN_BASELINE = "tir_optimal_token_baseline"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-110-    GDPO = "gdpo"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-111-
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-112-
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py-113-ADV_ESTIMATOR_REGISTRY: dict[str, Any] = {}
+--- register_adv_est + get_adv_estimator_fn ---
+116:def register_adv_est(name_or_enum: str | AdvantageEstimator) -> Any:
+117-    """Decorator to register a advantage estimator function with a given name.
+118-
+119-    Args:
+120-        name_or_enum: `(str)` or `(AdvantageEstimator)`
+121-            The name or enum of the advantage estimator.
+122-
+123-    """
+124-
+125-    def decorator(fn):
+126-        name = name_or_enum.value if isinstance(name_or_enum, Enum) else name_or_enum
+127-        if name in ADV_ESTIMATOR_REGISTRY and ADV_ESTIMATOR_REGISTRY[name] != fn:
+128-            raise ValueError(
+129-                f"Adv estimator {name} has already been registered: {ADV_ESTIMATOR_REGISTRY[name]} vs {fn}"
+130-            )
+131-        ADV_ESTIMATOR_REGISTRY[name] = fn
+132-        return fn
+133-
+134-    return decorator
+135-
+136-
+137-def get_adv_estimator_fn(name_or_enum):
+138-    """Get the advantage estimator function with a given name.
+139-
+140-    Args:
+141-        name_or_enum: `(str)` or `(AdvantageEstimator)`
+142-            The name or enum of the advantage estimator.
+143-
+144-    Returns:
+145-        `(callable)`: The advantage estimator function.
+146-    """
+--- compute_grpo_outcome_advantage signature ---
+268:def compute_grpo_outcome_advantage(
+269-    token_level_rewards: torch.Tensor,
+270-    response_mask: torch.Tensor,
+271-    index: np.ndarray,
+272-    epsilon: float = 1e-6,
+273-    norm_adv_by_std_in_grpo: bool = True,
+274-    config: Optional[AlgoConfig] = None,
+275-) -> tuple[torch.Tensor, torch.Tensor]:
+276-    """
+277-    Compute advantage for GRPO, operating only on Outcome reward
+278-    (with only one scalar reward for each response).
+279-
+280-    Args:
+281-        token_level_rewards: `(torch.Tensor)`
+282-            shape is (bs, response_length)
+283-        response_mask: `(torch.Tensor)`
+284-            shape is (bs, response_length)
+285-        index: `(np.ndarray)`
+286-            index array for grouping
+287-        epsilon: `(float)`
+288-            small value to avoid division by zero
+289-        norm_adv_by_std_in_grpo: `(bool)`
+290-            whether to scale the GRPO advantage
+291-        config: `(Optional[AlgoConfig])`
+292-            algorithm configuration object
+293-
+294-    Note:
+295-        If norm_adv_by_std_in_grpo is True, the advantage is scaled by the std, as in the original GRPO.
+296-        If False, the advantage is not scaled, as in Dr.GRPO (https://arxiv.org/abs/2503.20783).
+297-
+298-    Returns:
+299-        advantages: `(torch.Tensor)`
+300-            shape is (bs, response_length)
+301-        Returns: `(torch.Tensor)`
+302-            shape is (bs, response_length)
+303-    """
+304-    scores = token_level_rewards.sum(dim=-1)
+305-
+306-    id2score = defaultdict(list)
+307-    id2mean = {}
+308-    id2std = {}
+309-
+310-    with torch.no_grad():
+311-        bsz = scores.shape[0]
+312-        for i in range(bsz):
+313-            id2score[index[i]].append(scores[i])
+--- the generic compute_advantage caller ---
+187:def compute_advantage(
+188-    data: DataProto,
+189-    adv_estimator: AdvantageEstimator,
+190-    gamma: float = 1.0,
+191-    lam: float = 1.0,
+192-    num_repeat: int = 1,
+193-    norm_adv_by_std_in_grpo: bool = True,
+194-    config: Optional[AlgoConfig] = None,
+195-) -> DataProto:
+196-    """Compute advantage estimates for policy optimization.
+197-
+198-    This function computes advantage estimates using various estimators like GAE, GRPO, REINFORCE++, etc.
+199-    The advantage estimates are used to guide policy optimization in RL algorithms.
+200-
+201-    Args:
+202-        data (DataProto): The data containing batched model outputs and inputs.
+203-        adv_estimator (AdvantageEstimator): The advantage estimator to use (e.g., GAE, GRPO, REINFORCE++).
+204-        gamma (float, optional): Discount factor for future rewards. Defaults to 1.0.
+205-        lam (float, optional): Lambda parameter for GAE. Defaults to 1.0.
+206-        num_repeat (int, optional): Number of times to repeat the computation. Defaults to 1.
+207-        norm_adv_by_std_in_grpo (bool, optional): Whether to normalize advantages by standard deviation in
+208-            GRPO. Defaults to True.
+209-        config (dict, optional): Configuration dictionary for algorithm settings. Defaults to None.
+210-
+211-    Returns:
+212-        DataProto: The updated data with computed advantages and returns.
+213-    """
+214-    # Back-compatible with trainers that do not compute response mask in fit
+215-    if "response_mask" not in data.batch.keys():
+216-        data.batch["response_mask"] = compute_response_mask(data)
+217-    # prepare response group
+218-    if adv_estimator == AdvantageEstimator.GAE:
+219-        # Compute advantages and returns using Generalized Advantage Estimation (GAE)
+220-        advantages, returns = core_algos.compute_gae_advantage_return(
+221-            token_level_rewards=data.batch["token_level_rewards"],
+222-            values=data.batch["values"],
+223-            response_mask=data.batch["response_mask"],
+224-            gamma=gamma,
+225-            lam=lam,
+226-        )
+227-        data.batch["advantages"] = advantages
+228-        data.batch["returns"] = returns
+229-        if config.get("use_pf_ppo", False):
+230-            data = core_algos.compute_pf_ppo_reweight_data(
+231-                data,
+232-                config.pf_ppo.get("reweight_method"),
+233-                config.pf_ppo.get("weight_pow"),
+234-            )
+235-    elif adv_estimator == AdvantageEstimator.GRPO:
+236-        # Initialize the mask for GRPO calculation
+237-        grpo_calculation_mask = data.batch["response_mask"]
+238-
+239-        # Call compute_grpo_outcome_advantage with parameters matching its definition
+240-        advantages, returns = core_algos.compute_grpo_outcome_advantage(
+241-            token_level_rewards=data.batch["token_level_rewards"],
+242-            response_mask=grpo_calculation_mask,
+243-            index=data.non_tensor_batch["uid"],
+244-            norm_adv_by_std_in_grpo=norm_adv_by_std_in_grpo,
+245-        )
+246-        data.batch["advantages"] = advantages
+247-        data.batch["returns"] = returns

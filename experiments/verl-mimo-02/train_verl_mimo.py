@@ -176,8 +176,10 @@ def build_overrides(args, train_p: Path, val_p: Path, ckpt_dir: Path) -> list[st
         # the same flag to its vLLM engine.
         "+actor_rollout_ref.rollout.engine_kwargs.vllm.language_model_only=True",
         # ---- reward ----
+        # `compute_score` = binary R_test baseline arm;
+        # `compute_score_grs` = MiMo GRS composite R_test * S_sol * S_beh arm.
         f"custom_reward_function.path={reward_path}",
-        "custom_reward_function.name=compute_score",
+        f"custom_reward_function.name={args.reward_fn}",
         f"reward.num_workers={args.reward_workers}",
         # ---- trainer ----
         "trainer.n_gpus_per_node=8",
@@ -200,13 +202,19 @@ def build_overrides(args, train_p: Path, val_p: Path, ckpt_dir: Path) -> list[st
 
 
 def launch_verl(args, overrides: list[str], log_path: Path) -> int:
-    cmd = [sys.executable, "-u", "-m", "verl.trainer.main_ppo", *overrides]
+    # Always go through our own entry module: it imports `mimo_gar` (which
+    # registers the "mimo_gar" advantage estimator into verl's registry by
+    # import side effect) and then calls verl's own hydra main unchanged. It is
+    # a no-op for the binary/GRPO arm, so both arms share one code path.
+    cmd = [sys.executable, "-u", str(HERE / "main_mimo_ppo.py"), *overrides]
     print("[verl] launching:\n  " + " \\\n  ".join(cmd), flush=True)
 
     env = dict(os.environ)
     env.setdefault("RAY_DEDUP_LOGS", "0")
     env.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")
     env.setdefault("TOKENIZERS_PARALLELISM", "false")
+    # GAR temperature knob, read by mimo_gar._gar_sharpness() in the driver.
+    env["MIMO_GAR_SHARPNESS"] = str(args.gar_sharpness)
     # mimo_envs.verify_rollout shells out to `sys.executable -I -c ...`; keep
     # the reward subprocesses off the GPUs.
     env.setdefault("PYTHONPATH", str(HERE) + os.pathsep + env.get("PYTHONPATH", ""))
@@ -255,6 +263,39 @@ def parse_step_metrics(log_path: Path) -> list[dict]:
         if s not in best or len(r) > len(best[s]):
             best[s] = r
     return [best[k] for k in sorted(best)]
+
+
+_GAR_RE = re.compile(r"\[gar\]\s+(.*)")
+
+
+def parse_gar_diagnostics(log_path: Path) -> list[dict]:
+    """Scrape the `[gar] ...` lines mimo_gar prints once per advantage call.
+
+    verl's advantage-estimator contract returns only (advantages, returns), so
+    there is no channel to hand metrics back into verl's own logging -- printing
+    and scraping is the way to get GAR's internals (crucially
+    `zero_adv_group_frac`, the share of groups that produced NO gradient) into
+    the learning curve.
+    """
+    recs: list[dict] = []
+    if not log_path.exists():
+        return recs
+    for line in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = _GAR_RE.search(line)
+        if not m:
+            continue
+        rec: dict = {}
+        for part in m.group(1).split():
+            if ":" not in part:
+                continue
+            k, _, v = part.rpartition(":")
+            try:
+                rec[k] = float(v)
+            except ValueError:
+                continue
+        if rec:
+            recs.append(rec)
+    return recs
 
 
 def grep_log(log_path: Path, patterns: list[str], limit: int = 12) -> list[str]:
@@ -411,7 +452,13 @@ def main() -> int:
     p.add_argument("--lora-alpha", type=int, default=64, dest="lora_alpha")
     p.add_argument("--lr", type=float, default=1e-5)
     p.add_argument("--kl-coef", type=float, default=0.001, dest="kl_coef")
-    p.add_argument("--adv-estimator", default="grpo", dest="adv_estimator")
+    p.add_argument("--adv-estimator", default="grpo", dest="adv_estimator",
+                   help="'grpo' for the baseline arm, 'mimo_gar' for the MiMo GAR arm")
+    p.add_argument("--reward-fn", default="compute_score", dest="reward_fn",
+                   choices=["compute_score", "compute_score_grs"],
+                   help="'compute_score' = binary R_test, 'compute_score_grs' = GRS composite")
+    p.add_argument("--gar-sharpness", type=float, default=2.0, dest="gar_sharpness",
+                   help="GAR inverse temperature (1/tau). 0 == exact GRPO limit")
     p.add_argument("--strategy", default="fsdp2")
     p.add_argument("--rollout-mode", default="async", dest="rollout_mode")
     p.add_argument("--gpu-mem-util", type=float, default=0.55, dest="gpu_mem_util")
@@ -464,8 +511,11 @@ def main() -> int:
         "n_train_envs": n_train,
         "n_val_envs": n_val,
         "verl_returncode": rc,
+        "arm": args.experiment_name,
         "config": {
             "adv_estimator": args.adv_estimator,
+            "reward_fn": args.reward_fn,
+            "gar_sharpness": args.gar_sharpness,
             "strategy": args.strategy,
             "lora_rank": args.lora_rank,
             "lora_alpha": args.lora_alpha,
@@ -479,6 +529,7 @@ def main() -> int:
             "param_offload": args.param_offload,
         },
         "step_metrics": steps,
+        "gar_diagnostics": parse_gar_diagnostics(log_path),
         "verification": checks,
         "lora_adapter_path": str(adapter) if adapter else None,
         "wall_s": round(time.perf_counter() - t_start, 2),

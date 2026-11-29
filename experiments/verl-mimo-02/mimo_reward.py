@@ -71,3 +71,57 @@ def compute_score(
         "passed": float(bool(sc["passed"])),
         "unknown_task": 0.0,
     }
+
+
+def compute_score_grs(
+    data_source: str | None = None,
+    solution_str: str = "",
+    ground_truth: str | None = None,
+    extra_info: dict | None = None,
+    **kwargs,
+) -> dict:
+    """MiMo-V2.6 **GRS** reward: the composite ``r_grs = R_test * S_sol * S_beh``.
+
+    This is the arm that, together with the GAR advantage estimator
+    (``mimo_gar.py``), has to beat the binary-reward plateau produced by
+    ``compute_score`` above.
+
+    The *only* difference from the binary baseline is which number lands in
+    ``score`` -- every diagnostic field is identical, so the two runs log the
+    same quantities and are directly comparable.
+
+    Why this escapes the plateau: ``R_test`` alone is in {0, 1}, so a group whose
+    rollouts all pass (or all fail) has zero reward variance and therefore zero
+    GRPO/GAR advantage -- the prompt is burned for no gradient. Multiplying by
+    the craftsmanship (``S_sol``, AST-size based) and behaviour (``S_beh``,
+    response-length based) rubrics keeps an all-passing group informative, and
+    points the surviving gradient at solutions that are correct *and* clean
+    *and* concise -- which is what `eval_mimo.py` scores as `val_grs_score` and
+    `mean_output_tokens`.
+
+    The multiplicative form matters: ``S_sol``/``S_beh`` can only ever *scale* a
+    reward that ``R_test`` has already earned, so no amount of pretty, concise,
+    wrong code gets a positive reward. `mimo_envs.verify_rollout` additionally
+    zeroes ``R_test`` for reward-hacking completions, so hacks score 0 here too.
+    """
+    task_id = ground_truth
+    if task_id is None and extra_info:
+        task_id = extra_info.get("task_id")
+
+    task = _TASKS.get(task_id) if task_id else None
+    if task is None:
+        return {"score": 0.0, "r_test": 0.0, "unknown_task": 1.0}
+
+    sc = mimo_envs.verify_rollout(task, solution_str)
+
+    return {
+        "score": float(sc["r_grs"]),  # composite GRS -> the training signal
+        "r_test": float(sc["r_test"]),
+        "partial_test": float(sc["partial_test"]),
+        "s_sol": float(sc["s_sol"]),
+        "s_beh": float(sc["s_beh"]),
+        "r_grs": float(sc["r_grs"]),
+        "is_hack": float(bool(sc["is_hack"])),
+        "passed": float(bool(sc["passed"])),
+        "unknown_task": 0.0,
+    }

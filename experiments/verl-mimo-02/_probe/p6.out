@@ -1,0 +1,40 @@
+[run_gpu] GPU: 8x NVIDIA H100 80GB HBM3, 81559 MiB | duration: 43.37s | exit: 0
+[env_setup] nvcc      : /cache/hf/_cuda_shim/bin/nvcc (Build cuda_13.5.r13.5/compiler.39125733_0)
+[env_setup] CUDA_HOME : /cache/hf/_cuda_shim
+[env_setup] NVCC_FLAGS: -DCCCL_DISABLE_CTK_COMPATIBILITY_CHECK
+[env_setup] cache root: /cache/hf/_compile_cache
+##### (a) clean reinstall of ONLY the missing pure-python deps #####
+
+[notice] A new release of pip is available: 23.2.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+torch        2.14.0+cu130 <- MUST be 2.14.0+cu130
+torchdata    0.11.0+cpu
+peft         0.22.0
+transformers 5.22.2
+torch file   /usr/local/lib/python3.11/site-packages/torch/__init__.py
+##### (b) REAL traceback for the Mistral lazy-import failure #####
+[transformers] Detected torch version: 2.14.0
+[transformers] Detected accelerate version: 1.16.0
+[transformers] Detected mistral_common version: 1.13.1
+[transformers] Detected torch version: 2.14.0
+direct import OK
+##### (c) WHICH verl module references it? #####
+/usr/local/lib/python3.11/site-packages/verl/utils/model.py:33:    AutoModelForSequenceClassification,
+/usr/local/lib/python3.11/site-packages/verl/utils/model.py:36:    MistralForSequenceClassification,
+/usr/local/lib/python3.11/site-packages/verl/utils/model.py:445:            model = MistralForSequenceClassification.from_pretrained(
+/usr/local/lib/python3.11/site-packages/verl/utils/model.py:689:    "ForSequenceClassification": AutoModelForSequenceClassification,
+--- verl model registry / monkey patch files ---
+/usr/local/lib/python3.11/site-packages/verl/utils/model.py
+/usr/local/lib/python3.11/site-packages/verl/models/registry.py
+##### (d) full traceback of the verl import itself #####
+/usr/local/lib/python3.11/site-packages/verl/workers/engine/__init__.py:32: UserWarning: torchtitan engine is not available: ModuleNotFoundError("No module named 'torchtitan'")
+  warnings.warn(f"torchtitan engine is not available: {e!r}", stacklevel=1)
+/usr/local/lib/python3.11/site-packages/verl/workers/engine/__init__.py:41: UserWarning: veomni engine is not available: ModuleNotFoundError("No module named 'veomni'")
+  warnings.warn(f"veomni engine is not available: {e!r}", stacklevel=1)
+/usr/local/lib/python3.11/site-packages/verl/workers/engine/__init__.py:50: UserWarning: automodel engine is not available: ModuleNotFoundError("No module named 'nemo_automodel'")
+  warnings.warn(f"automodel engine is not available: {e!r}", stacklevel=1)
+/usr/local/lib/python3.11/site-packages/verl/workers/engine/__init__.py:60: UserWarning: mindspeed engine is not available: ModuleNotFoundError("No module named 'megatron'")
+  warnings.warn(f"mindspeed engine is not available: {e!r}", stacklevel=1)
+/usr/local/lib/python3.11/site-packages/verl/workers/engine/__init__.py:69: UserWarning: megatron engine is not available: ModuleNotFoundError("No module named 'megatron'")
+  warnings.warn(f"megatron engine is not available: {e!r}", stacklevel=1)
+ray_trainer OK

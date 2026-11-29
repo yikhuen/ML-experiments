@@ -1,0 +1,286 @@
+[run_gpu] GPU: 8x NVIDIA H200, 143771 MiB | duration: 13.56s | exit: 0
+##### (a) FULL compute_advantage BODY #####
+##### (a2) is there a registry fallback at all? #####
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py:21:__all__ = ["register_adv_est", "get_adv_estimator_fn", "AdvantageEstimator"]
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/core_algos.py:137:def get_adv_estimator_fn(name_or_enum):
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:250:        adv_estimator_fn = core_algos.get_adv_estimator_fn(adv_estimator)
+##### (b) adv_estimator VALIDATION sites #####
+/usr/local/lib/python3.11/site-packages/verl/trainer/config/algorithm.py:629:        adv_estimator (str): Advantage estimator type: "gae", "grpo", "reinforce_plus_plus", etc.
+/usr/local/lib/python3.11/site-packages/verl/trainer/config/algorithm.py:657:    adv_estimator: str = "gae"
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:189:    adv_estimator: AdvantageEstimator,
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:203:        adv_estimator (AdvantageEstimator): The advantage estimator to use (e.g., GAE, GRPO, REINFORCE++).
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:218:    if adv_estimator == AdvantageEstimator.GAE:
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:235:    elif adv_estimator == AdvantageEstimator.GRPO:
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:250:        adv_estimator_fn = core_algos.get_adv_estimator_fn(adv_estimator)
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:261:        if adv_estimator in (AdvantageEstimator.GDPO, "gdpo"):
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:265:        if adv_estimator in (AdvantageEstimator.OPTIMAL_TOKEN_BASELINE, AdvantageEstimator.TIR_OPTIMAL_TOKEN_BASELINE):
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:279:        advantages, returns = adv_estimator_fn(**adv_kwargs)
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:1493:                if self.config.algorithm.adv_estimator == AdvantageEstimator.REMAX:
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:1525:                    if self.config.algorithm.adv_estimator == AdvantageEstimator.REMAX:
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:1669:                            adv_estimator=self.config.algorithm.adv_estimator,
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:1775:                if gdpo_reward_keys and self.config.algorithm.adv_estimator in ("gdpo", AdvantageEstimator.GDPO):
+--- any 'not in ADV_ESTIMATOR_REGISTRY' / KeyError path ---
+def get_adv_estimator_fn(name_or_enum):
+    """Get the advantage estimator function with a given name.
+
+    Args:
+        name_or_enum: `(str)` or `(AdvantageEstimator)`
+            The name or enum of the advantage estimator.
+
+    Returns:
+        `(callable)`: The advantage estimator function.
+    """
+    name = name_or_enum.value if isinstance(name_or_enum, Enum) else name_or_enum
+    if name not in ADV_ESTIMATOR_REGISTRY:
+        raise ValueError(f"Unknown advantage estimator simply: {name}")
+    return ADV_ESTIMATOR_REGISTRY[name]
+
+
+class AdaptiveKLController:
+    """
+    Adaptive KL controller described in the paper:
+    https://arxiv.org/pdf/1909.08593.pdf
+    """
+
+    def __init__(self, init_kl_coef, target_kl, horizon):
+        self.value = init_kl_coef
+        self.target = target_kl
+        self.horizon = horizon
+
+    def update(self, current_kl, n_steps):
+        """Update the KL coefficient based on current KL divergence.
+
+        Args:
+            current_kl (float): Current KL divergence value.
+            n_steps (int): Number of steps taken.
+        """
+        target = self.target
+        proportional_error = np.clip(current_kl / target - 1, -0.2, 0.2)
+        mult = 1 + proportional_error * n_steps / self.horizon
+        self.value *= mult
+
+##### (c) AlgoConfig definition #####
+# Copyright 2024 Bytedance Ltd. and/or its affiliates
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+from dataclasses import dataclass, field
+from typing import Any, Optional
+
+from verl.base_config import BaseConfig
+
+__all__ = ["AlgoConfig", "FilterGroupsConfig", "KLControlConfig", "RolloutCorrectionConfig"]
+
+
+@dataclass
+class KLControlConfig(BaseConfig):
+    """Configuration for KL control.
+
+    The inheritance from BaseConfig provides omegaconf.DictConfig-like interface for a dataclass config.
+
+    Args:
+        type (str): Type of KL control. Can be "fixed" or "adaptive".
+        kl_coef (float): Initial coefficient for KL penalty.
+        horizon (int): Horizon value for adaptive controller.
+        target_kl (float): Target KL divergence for adaptive controller.
+    """
+
+    type: str = "fixed"
+    kl_coef: float = 0.001
+    horizon: int = 10000
+    target_kl: float = 0.1
+
+
+@dataclass
+class FilterGroupsConfig(BaseConfig):
+    """Configuration for filter groups (used in DAPO and Entropy).
+
+    The inheritance from BaseConfig provides omegaconf.DictConfig-like interface for a dataclass config.
+
+    Args:
+        enable (bool): Whether to enable filter groups.
+        metric (Optional[str]): Metric to use for filtering. "reward" selects the canonical pre-KL reward from
+            rm_scores; "acc", "score", "seq_reward", etc. select a reward_extra_info field.
+        max_num_gen_batches (int): Non-positive values mean no upper limit.
+        max_inflight_gen_batches (int): Maximum Sync DAPO prompt batches concurrently pending or running,
+            measured in ``data.train_batch_size`` units.
+    """
+
+    enable: bool = False
+    metric: Optional[str] = None
+    max_num_gen_batches: int = 0
+    max_inflight_gen_batches: int = 1
+
+
+@dataclass
+class RolloutCorrectionConfig(BaseConfig):
+    """Configuration for Rollout Correction (addresses off-policy issues in RL training).
+
+    The inheritance from BaseConfig provides omegaconf.DictConfig-like interface for a dataclass config.
+
+    Rollout Correction handles off-policiness from multiple sources:
+    1. Policy mismatch: Rollout policy (e.g., vLLM BF16) vs Training policy (e.g., FSDP FP32)
+    2. Model update staleness: Rollout data collected from older policy checkpoints
+    3. General off-policy scenarios: Any distribution shift between data collection and training
+
+    For more details, see:
+    "When Speed Kills Stability: Demystifying RL Collapse from the Training-Inference Mismatch"
+    https://richardli.xyz/rl-collapse
+
+    This typed config replaces the old dict-based approach and provides:
+    - Type safety and validation
+    - Clear documentation of all parameters
+    - Named factory methods for common presets (TIS, MIS, etc.)
+    - Sensible defaults
+
+    Args:
+        rollout_is (Optional[str]): IS weight aggregation level.
+            - None: No IS weights (metrics only)
+            - "token": Per-token IS weights (low variance, biased)
+            - "sequence": Per-sequence IS weights (unbiased, high variance)
+            Default: "sequence"
+
+        rollout_is_threshold (str | float): Threshold specification for IS weighting.
+            Typical range: 1.5-5.0 for token level, 2.0-10.0 for sequence level.
+            - Single float or float-like string (e.g. ``2.0``): TIS, clamp weights to the upper bound
+            - ``"lower_upper"`` string (e.g. ``"0.5_5.0"``): IcePop, zero weights outside [lower, upper]
+            Default: 2.0
+
+        rollout_is_batch_normalize (bool): Apply batch normalization to IS weights.
+            - True: Normalize IS weights to have mean=1.0 within each batch
+            - False: Use raw (truncated) IS weights (standard)
+            - Reduces variance by ensuring average weight is 1.0 per batch
+            - Only affects IS weight values, not rejection sampling
+            Default: False (no batch normalization)
+
+        rollout_rs (Optional[str]): Rejection sampling aggregation modes.
+            Accepts a comma-delimited list (duplicates removed) of canonical options implemented in
+            ``rollout_corr_helper``:
+            - "token_k1": Token-level rejection with ``-log r`` (ratio thresholds supplied via
+              ``rollout_rs_threshold`` as ``lower_upper``)
+            - "token_k2": Token-level rejection with ``0.5 * (log r)^2`` (upper bound only)
+            - "token_k3": Token-level rejection with ``exp(log r) - 1 - log r`` (upper bound only)
+            - "seq_sum_k1": Sequence sum of ``-log r`` (ratio bounds)
+            - "seq_sum_k2": Sequence sum of rejection with ``0.5 * (log r)^2`` (upper bound only)
+            - "seq_sum_k3": Sequence sum of rejection with ``exp(log r) - 1 - log r`` (upper bound only)
+            - "seq_mean_k1": Sequence mean of ``-log r`` (ratio bounds)
+            - "seq_mean_k2": Sequence mean of rejection with ``0.5 * (log r)^2`` (upper bound only)
+            - "seq_mean_k3": Sequence mean of rejection with ``exp(log r) - 1 - log r`` (upper bound only)
+            - "seq_max_k2": Sequence max of rejection with ``0.5 * (log r)^2`` (upper bound only)
+            - "seq_max_k3": Sequence max of rejection with ``exp(log r) - 1 - log r`` (upper bound only)
+            names automatically. Default: None
+
+##### (d) where custom_reward_function is imported #####
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/reward.py:50:def get_custom_reward_fn(config: DictConfig) -> Optional[RawRewardFn]:
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/reward.py:57:        config (dict): Configuration dictionary containing custom_reward_function
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/reward.py:70:    reward_fn_config = config.reward.get("custom_reward_function") or {}
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/reward.py:111:def load_reward_manager(config: DictConfig, tokenizer: Any, **reward_kwargs: Any) -> RewardManagerBase:
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/reward.py:126:    compute_score = get_custom_reward_fn(config)
+--- load_reward_manager source ---
+def get_custom_reward_fn(config: DictConfig) -> Optional[RawRewardFn]:
+    """Load and return a custom reward function from external file.
+
+    Dynamically imports a reward function from a specified file path and wraps
+    it with additional keyword arguments from the configuration.
+
+    Args:
+        config (dict): Configuration dictionary containing custom_reward_function
+                      settings with 'path', 'name', and 'reward_kwargs' fields.
+
+    Returns:
+        callable or None: Wrapped reward function with merged kwargs, or None
+                         if no custom reward function is configured.
+
+    Raises:
+        FileNotFoundError: If the specified reward function file doesn't exist.
+        RuntimeError: If there's an error loading the module from file.
+        AttributeError: If the specified function name isn't found in the module.
+    """
+
+    reward_fn_config = config.reward.get("custom_reward_function") or {}
+    module_path = reward_fn_config.get("path")
+    if not module_path:
+        return None
+
+    fn_name = reward_fn_config.get("name")
+    assert fn_name is not None
+
+    from verl.utils.import_utils import load_extern_object
+
+    raw_fn = load_extern_object(module_path=module_path, object_name=fn_name)
+
+    reward_kwargs = dict(reward_fn_config.get("reward_kwargs", {}))
+    if not inspect.iscoroutinefunction(raw_fn):
+        return partial(_call_with_kwargs, raw_fn, reward_kwargs)
+    else:
+        return partial(_call_with_kwargs_async, raw_fn, reward_kwargs)
+
+def load_reward_manager(config: DictConfig, tokenizer: Any, **reward_kwargs: Any) -> RewardManagerBase:
+    """
+    Load and initialize a reward manager based on the configuration.
+
+    Args:
+        config: PPO trainer configuration object containing reward_model fields.
+        tokenizer: Tokenizer object used for processing text.
+        **reward_kwargs: Additional keyword arguments for the reward manager.
+
+    Returns:
+        An instance of the specified reward manager class.
+    """
+
+    # Try to get a custom reward function based on the configuration
+    # user defined reward manager can be registered in custom_reward_fn
+    compute_score = get_custom_reward_fn(config)
+    final_compute_score = compute_score
+
+    reward_manager_cfg: RewardManagerConfig = config.reward.reward_manager
+    reward_manager_cls = resolve_reward_manager_cls(config)
+
+    default_compute_score_ = get_default_compute_score(reward_manager_cfg.name)
+
+    if compute_score is None:
+        sandbox_config = config.reward.get("sandbox_fusion")
+        sandbox_url = sandbox_config.get("url") if sandbox_config else None
+        memory_limit_mb = sandbox_config.get("memory_limit_mb", 1024) if sandbox_config else 1024
+        if sandbox_url:
+            sandbox_manager = multiprocessing.Manager()
+            # Create a semaphore to control concurrent access to the sandbox
+            _concurrent_semaphore = sandbox_manager.Semaphore(sandbox_config.get("max_concurrent", 64))
+            final_compute_score = partial(
+                default_compute_score_,
+                sandbox_fusion_url=sandbox_url,
+                concurrent_semaphore=_concurrent_semaphore,
+                memory_limit_mb=memory_limit_mb,
+            )
+        else:
+            final_compute_score = default_compute_score_
+
+    # Instantiate and return the reward manager with the specified parameters
+    return reward_manager_cls(
+        config=config,
+        tokenizer=tokenizer,
+        compute_score=final_compute_score,
+        **reward_kwargs,
+    )
+
+/usr/local/lib/python3.11/site-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+  warnings.warn(
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py", line 33, in <module>
+    from torchdata.stateful_dataloader import StatefulDataLoader
+ModuleNotFoundError: No module named 'torchdata'
+grep: /usr/local/lib/python3.11/site-packages/verl/trainer/ppo/__pycache__/core_algos.cpython-311.pyc: binary file matches
+grep: /usr/local/lib/python3.11/site-packages/verl/trainer/ppo/__pycache__/ray_trainer.cpython-311.pyc: binary file matches
+/usr/local/lib/python3.11/site-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+  warnings.warn(

@@ -1,0 +1,84 @@
+[run_gpu] GPU: 8x NVIDIA H200, 143771 MiB | duration: 158.89s | exit: 0
+[env_setup] nvcc      : /cache/hf/_cuda_shim/bin/nvcc (Build cuda_13.5.r13.5/compiler.39125733_0)
+[env_setup] CUDA_HOME : /cache/hf/_cuda_shim
+[env_setup] NVCC_FLAGS: -DCCCL_DISABLE_CTK_COMPATIBILITY_CHECK
+[env_setup] cache root: /cache/hf/_compile_cache
+##### (a) pip / network #####
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'torchdata'
+PYLIBS writable: yes
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+verl 0.9.1 requires pybind11, which is not installed.
+verl 0.9.1 requires tensorboard, which is not installed.
+verl 0.9.1 requires wandb, which is not installed.
+verl 0.9.1 requires tensordict!=0.9.0,<=0.10.0,>=0.8.0, but you have tensordict 0.15.6 which is incompatible.
+verl 0.9.1 requires transformers!=5.6.0,<5.11,>=5.5.3, but you have transformers 5.22.2 which is incompatible.
+vllm 0.34.0 requires torch==2.14.0, but you have torch 2.15.0 which is incompatible.
+torchvision 0.29.0 requires torch==2.14.0, but you have torch 2.15.0 which is incompatible.
+
+[notice] A new release of pip is available: 23.2.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+pip rc=0
+__pycache__
+_distutils_hack
+bin
+certifi
+certifi-2026.11.20.dist-info
+charset_normalizer
+charset_normalizer-3.5.3.dist-info
+cuda
+cuda_bindings-13.5.0.dist-info
+cuda_pathfinder-1.9.1.dist-info
+cuda_toolkit-13.2.2.dist-info
+distutils-precedence.pth
+filelock
+filelock-4.3.2.dist-info
+fsspec
+fsspec-2026.9.0.dist-info
+functorch
+idna
+idna-3.20.dist-info
+isympy.py
+##### (b) what does verl use from torchdata? #####
+/usr/local/lib/python3.11/site-packages/verl/trainer/sft_trainer.py:31:from torchdata.stateful_dataloader import StatefulDataLoader
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/v1/trainer_base.py:34:from torchdata.stateful_dataloader import StatefulDataLoader
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/utils.py:154:    from torchdata.stateful_dataloader.sampler import RandomSampler
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:33:from torchdata.stateful_dataloader import StatefulDataLoader
+/usr/local/lib/python3.11/site-packages/verl/trainer/sft_trainer_ray.py:32:from torchdata.stateful_dataloader import StatefulDataLoader
+--- StatefulDataLoader usage sites ---
+/usr/local/lib/python3.11/site-packages/verl/trainer/sft_trainer.py:31:from torchdata.stateful_dataloader import StatefulDataLoader
+/usr/local/lib/python3.11/site-packages/verl/trainer/sft_trainer.py:244:        self.train_dataloader = StatefulDataLoader(
+/usr/local/lib/python3.11/site-packages/verl/trainer/sft_trainer.py:259:            self.val_dataloader = StatefulDataLoader(
+/usr/local/lib/python3.11/site-packages/verl/trainer/sft_trainer.py:330:        # With StatefulDataLoader, we don't need to manually calculate epochs and steps
+/usr/local/lib/python3.11/site-packages/verl/trainer/sft_trainer.py:334:                f"StatefulDataLoader will automatically resume from global step: {global_step}",
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/v1/trainer_base.py:34:from torchdata.stateful_dataloader import StatefulDataLoader
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/v1/trainer_base.py:743:        self.train_dataloader = StatefulDataLoader(
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/v1/trainer_base.py:752:        self.val_dataloader = StatefulDataLoader(
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:33:from torchdata.stateful_dataloader import StatefulDataLoader
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:405:        self.train_dataloader = StatefulDataLoader(
+/usr/local/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py:418:        self.val_dataloader = StatefulDataLoader(
+/usr/local/lib/python3.11/site-packages/verl/trainer/sft_trainer_ray.py:32:from torchdata.stateful_dataloader import StatefulDataLoader
+/usr/local/lib/python3.11/site-packages/verl/trainer/sft_trainer_ray.py:192:        self.train_dataloader = StatefulDataLoader(
+/usr/local/lib/python3.11/site-packages/verl/trainer/sft_trainer_ray.py:207:            self.val_dataloader = StatefulDataLoader(
+/usr/local/lib/python3.11/site-packages/verl/trainer/sft_trainer_ray.py:265:        # With StatefulDataLoader, we don't need to manually calculate epochs and steps
+/usr/local/lib/python3.11/site-packages/verl/trainer/sft_trainer_ray.py:269:                f"StatefulDataLoader will automatically resume from global step: {global_step}",
+/usr/local/lib/python3.11/site-packages/verl/utils/checkpoint/checkpoint_handler.py:121:            # Use StatefulDataLoader's built-in state dict functionality
+/usr/local/lib/python3.11/site-packages/verl/utils/checkpoint/checkpoint_handler.py:165:        # Always load dataloader state for StatefulDataLoader
+/usr/local/lib/python3.11/site-packages/verl/utils/checkpoint/checkpoint_handler.py:176:            # Use StatefulDataLoader's built-in state dict functionality
+##### (c) does main_ppo import now? #####
+OK     torchdata.stateful_dataloader
+FAIL   verl.trainer.ppo.ray_trainer: ModuleNotFoundError: Could not import module 'MistralForSequenceClassification'. Are this object's requirements defined correctly? Set the logging verbosity to DEBUG for the original import error.
+FAIL   verl.trainer.main_ppo: ModuleNotFoundError: Could not import module 'MistralForSequenceClassification'. Are this object's requirements defined correctly? Set the logging verbosity to DEBUG for the original import error.
+##### (d) other things verl needs that may be absent #####
+MISS flash_attn: ModuleNotFoundError
+OK   torchdata 0.11.0+cpu
+MISS peft: ModuleNotFoundError
+OK   ray 2.60.1
+OK   vllm 0.34.0
+OK   tensordict 0.15.6
+OK   codetiming 1.4.0
+OK   omegaconf 2.3.1
+OK   hydra 1.3.8
+OK   pandas 3.1.1
+OK   pyarrow 26.0.1
+OK   safetensors 0.8.0
